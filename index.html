@@ -46,6 +46,36 @@
   <main id="view"></main>
 </div>
 
+<!-- v10 悬浮收音机：常驻顶部，替代旧 pinbanner。把手下拉展开 / 上推收起，声波区左右滑调频 -->
+<div id="radio">
+  <div id="rdradio">
+    <div class="rd-top">
+      <div id="rdrec"><i></i><span>EDEN/<span id="rdpod">000</span></span><time>00:00</time></div>
+      <span id="rdminiStation">干扰噪声 · 正在扫描</span>
+      <span id="rdminiSignal">6%</span>
+      <div class="rd-icons">
+        <button class="icon-btn" id="rdpin" aria-pressed="false" title="固定在展开态">○</button>
+        <button class="icon-btn" id="rdmute" aria-pressed="false" title="声音开关">♪</button>
+      </div>
+    </div>
+    <div class="rd-expand">
+      <div class="wave-area" id="rdwaveWrap">
+        <canvas id="rdwave"></canvas>
+        <div class="rd-read"><b id="rdfreq">91.5</b><small>MHz</small><em id="rdsig">6%</em></div>
+        <div class="reticle" id="rdreticle"><span></span></div>
+      </div>
+      <div class="rd-info">
+        <span id="rdstation">干扰噪声</span>
+        <span id="rdtag">宇宙背景噪声</span>
+        <span id="rdcabin">正常运行</span>
+      </div>
+      <canvas id="rddial"></canvas>
+      <div id="rddots"></div>
+    </div>
+    <div id="rdtoggle"><i></i></div>
+  </div>
+</div>
+
 <!-- 黑场大字卡：开场「伊甸」与进入切片世界共用。字直接蹦出（不缩放不淡入），停两秒再渐隐 -->
 <div id="intro" hidden>
   <div class="ititle">伊甸</div>
@@ -65,18 +95,8 @@
   </div>
 </div>
 
-<div id="pinbanner">
-  <div class="pb">
-    <img id="pbimg" src="space.svg" alt="">
-    <div class="pb-bar">
-      <span class="pb-brand">EDEN / <span id="podnum">000</span></span>
-      <span class="pb-status" id="pincabin">正常运行</span>
-      <button id="pinreset" title="重新开始">∞</button>
-    </div>
-  </div>
-</div>
-
 <script src="data.js"></script>
+<script src="radio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
