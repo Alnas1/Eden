@@ -9,6 +9,9 @@
  *     全出/逐行/逐字 + 慢/中/快，存 eden-fx-v1（独立于存档），默认逐行·中速，
  *     打字中点屏幕=立刻显示完；选项按钮在打字结束后才出现。
  * v9：大字卡节奏=亮1.5秒→淡1秒；对焦小游戏热气球改用真图 th.jpg（数字浮在球体上）。
+ * v10：悬浮收音机（radio.js）替代 pinbanner 常驻顶部——开场新增调频节点(tune)，
+ *     滑声波锁到目标台才推进剧情；每个世界可藏电台 worlds[名].radio=[{id,f,name,tag,text,flag,add,unlock}]，
+ *     首次锁定把节目文字落进 log（radioLogs，随档保存），可给 flag/天数/收藏品。
  */
 (function () {
   'use strict';
@@ -113,6 +116,7 @@
       s.feed = [D.start];
     }
     if (!s.box) s.box = [];                       /* v5 老档迁移 */
+    if (!s.radioLogs) s.radioLogs = [];           /* v10 收音机收听记录 */
     if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
     if (s.tab === 'album') s.tab = 'box';
     return s;
@@ -141,7 +145,10 @@
   }
 
   var state = loadState();
-  function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+  function save() {
+    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.saveTo(state);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }
   save();
 
   /* 文本占位符：??? 舱号；{名字} {性别} {年限} {余额} {停留} {扣减} {相位} */
@@ -290,7 +297,11 @@
     tailEl = el('div', 'choice-list');
     var cur = D.nodes[state.node];
 
-    if (cur && cur.focus) {
+    if (cur && cur.tune) {
+      /* 调频节点：不出按钮，推进全靠上方收音机锁定目标台 */
+      var tip = el('div', 'fhint', esc(sub(cur.tunehint || '收音机还活着。拉开它，左右划动声波调频——找到目标频率，信号强了就停住别动。')));
+      tailEl.appendChild(tip);
+    } else if (cur && cur.focus) {
       focusHolder = el('div', 'choice-list');
       tailEl.appendChild(focusHolder);
       renderFocusCard(cur);
@@ -404,6 +415,14 @@
     window.addEventListener('pointercancel', stopPress);
   }
 
+  /* 收音机收听记录块（v10）：首次锁定某台时落进 log，重开档也在 */
+  function radioBlock(rec) {
+    var box = el('div', 'block');
+    box.appendChild(el('h2', null, esc('📻 ' + rec.name)));
+    (rec.lines || []).forEach(function (p) { box.appendChild(el('p', 'sys radioquote', esc(sub(p)))); });
+    return box;
+  }
+
   function rebuildFeed() {
     $view.innerHTML = '';
     tailEl = null;
@@ -413,6 +432,7 @@
       var n = D.nodes[id];
       if (n) feedEl.appendChild(blockNode(n, false));
     });
+    (state.radioLogs || []).forEach(function (r) { feedEl.appendChild(radioBlock(r)); });
     renderTail();
   }
 
@@ -440,7 +460,8 @@
     save();
 
     applyTheme();
-    document.getElementById('pincabin').textContent = sub(state.status);
+    var rp = document.getElementById('rdpod'); if (rp) rp.textContent = state.pod;
+    radioSync();
     renderTabs();
     /* 打字期间旧选项先撤掉，防止连点两下跳两节 */
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
@@ -538,10 +559,10 @@
   }
 
   function renderHead() {
-    document.getElementById('podnum').textContent = state.pod;
-    document.getElementById('pincabin').textContent = sub(state.status);
+    var rp = document.getElementById('rdpod'); if (rp) rp.textContent = state.pod;
     applyTheme();
     renderTabs();
+    radioSync();
   }
 
   /* 每个世界一套图片+配色：D.worlds[世界名] = { img, label, theme:{CSS变量} } */
@@ -554,7 +575,6 @@
     appliedVars.forEach(function (k) { document.documentElement.style.setProperty(k, th[k]); });
     var img = w.img || 'space.svg';
     var vi = document.getElementById('vpimg'); if (vi) vi.src = img;
-    var pi = document.getElementById('pbimg'); if (pi) pi.src = img;
     var ti = document.getElementById('vptitle'); if (ti) ti.textContent = w.label || '太空舱 · 外部视野';
   }
 
@@ -572,21 +592,53 @@
       else if (state.tab === 'box') renderBox();
       window.scrollTo(0, 0);
     }
-    onScroll();
   }
 
-  /* 往上滑：外部视野图片滑出一半，顶部条幅就开始落下 */
-  var vp = document.getElementById('viewport');
-  var pin = document.getElementById('pinbanner');
-  function onScroll() {
-    var show = vp.getBoundingClientRect().bottom <= vp.offsetHeight * 0.5;
-    pin.classList.toggle('show', show);
-    document.documentElement.style.setProperty('--pinh', show ? pin.offsetHeight + 'px' : '0px');
+  /* ===== v10 悬浮收音机：常驻顶部，开场调频 + 每世界藏台 ===== */
+  function worldRadio() {
+    var w = (D.worlds || {})[state.world] || {};
+    return (w.radio || []).slice();
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  function radioSync() {
+    if (!window.EdenRadio || !EdenRadio.isReady()) return;
+    var list = worldRadio();
+    var cur = D.nodes[state.node];
+    var tgt = (cur && cur.tune) ? cur.tune.station : null;
+    if (tgt) list.sort(function (a, b) { return (b.id === tgt) - (a.id === tgt); });
+    EdenRadio.setStations(list);
+    EdenRadio.setTarget(tgt);
+  }
+  /* 首次锁定某台：节目文字落进 log，附赠 flag/天数/收藏品；重复锁定只算回味 */
+  function radioLock(st, firstTime) {
+    if (!st || !firstTime || !st.text || !st.text.length) return;
+    var rec = { id: st.id, name: st.name, lines: st.text.slice() };
+    state.radioLogs.push(rec);
+    if (st.flag) state.flags[st.flag] = 1;
+    if (typeof st.add === 'number') state.day = Math.max(0, state.day + st.add);
+    (st.unlock || []).forEach(function (c) { if (state.collect.indexOf(c) < 0) state.collect.push(c); });
+    save();
+    if (state.tab === 'log' && feedEl && feedEl.parentNode === $view) {
+      var blk = radioBlock(rec);
+      feedEl.appendChild(blk);
+      typeBlock(blk, function () { renderTail(); });
+    }
+  }
+  function radioTuneDone() {
+    var cur = D.nodes[state.node];
+    if (cur && cur.tune) setTimeout(function () { go(cur.tune.ok); }, 700);
+  }
+  var r0 = state.radio || {};
+  EdenRadio.init({
+    stations: worldRadio(),
+    seen: r0.seen || {}, seenTarget: !!state.seenTarget,
+    freq: r0.freq, pinned: r0.pinned, muted: !!r0.muted,
+    collapsed: r0.collapsed !== false,
+    audio: audio,
+    statusText: function () { return sub(state.status); },
+    onLock: radioLock,
+    onTuneDone: radioTuneDone
+  });
 
-  document.getElementById('pinreset').onclick = reset;
   document.getElementById('tabreset').onclick = reset;
 
   /* ===== 输出方式设置面板（导航栏最右 ▸▸）===== */
