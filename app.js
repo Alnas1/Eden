@@ -104,6 +104,12 @@
     return { name: name, rate: rate, phase: phase, left: left, age: age, spent: 0, charged: 0 };
   }
 
+  /* v15：聊天室临时身份。食物名+三位数字，仅进入带 cookie:true 的世界且尚无身份时烘焙。 */
+  function bakeCookie() {
+    var foods = (D.slice && D.slice.foods) || ['蜂蜜松饼'];
+    return foods[Math.floor(Math.random() * foods.length)] + Math.floor(100 + Math.random() * 900);
+  }
+
   function loadState() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { s = null; }
@@ -112,7 +118,8 @@
         pod: String(Math.floor(Math.random() * 1000)).padStart(3, '0'),
         day: 0, years: 0, quiz: 0, node: D.start, feed: [], items: [], collect: [], box: [],
         flags: {}, status: '正常运行', tab: 'log',
-        char: null, slice: null, world: '舰内'
+        char: null, slice: null, world: '舰内',
+        cookie: null, scene: { anchor: 'entry', hold: null, sit: false, mode: 'scene' }, scenelog: []
       };
       applyNode(D.nodes[D.start], s);
       s.feed = [D.start];
@@ -120,6 +127,9 @@
     if (!s.box) s.box = [];                       /* v5 老档迁移 */
     if (!s.radioLogs) s.radioLogs = [];           /* v10 收音机收听记录 */
     if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
+    if (s.cookie === undefined) s.cookie = null;  /* v15 聊天室临时身份 */
+    if (!s.scene) s.scene = { anchor: 'entry', hold: null, sit: false, mode: 'scene' };
+    if (!s.scenelog) s.scenelog = [];             /* v15 场景事件日志 */
     if (s.tab === 'album') s.tab = 'box';
     return s;
   }
@@ -129,8 +139,16 @@
     if (typeof node.days === 'number') s.day = node.days;
     if (typeof node.add === 'number') s.day = Math.max(0, s.day + node.add);
     if (node.status) s.status = node.status;
-    if (node.enter && D.worlds && D.worlds[node.enter]) { s.slice = newSlice(node.enter); s.world = node.enter; }
+    if (node.enter && D.worlds && D.worlds[node.enter]) {
+      s.slice = newSlice(node.enter); s.world = node.enter;
+      /* v15：进入切片世界时烘焙临时 Cookie（只在没有时生成；重生才重置），并把场景状态归位。
+         注意 node.world（区域切换）不走这里，不重掷流速——脐带/温室同属一个切片。 */
+      if (D.worlds[node.enter].cookie && !s.cookie) s.cookie = bakeCookie();
+      s.scene = { anchor: 'entry', hold: s.scene ? s.scene.hold : null, sit: false, mode: 'scene' };
+    }
     if (node.world) s.world = node.world;
+    if ('hold' in node) s.scene.hold = node.hold || null;   /* v15 手持物（白玫瑰） */
+    if (node.sit) s.scene.sit = true;                       /* v15 坐下（等着被挤） */
     if (typeof node.stay === 'number') {
       if (s.slice) {
         var ch = Math.max(1, Math.round(node.stay / s.slice.rate));
@@ -153,9 +171,10 @@
   }
   save();
 
-  /* 文本占位符：??? 舱号；{名字} {性别} {年限} {余额} {停留} {扣减} {相位} */
+  /* 文本占位符：??? 舱号；{名字} {性别} {年限} {余额} {停留} {扣减} {相位} {cookie} */
   function sub(text) {
     var s = String(text).replace(/\?\?\?/g, state.pod);
+    s = s.replace(/\{cookie\}/g, state.cookie || '???');
     s = s.replace(/\{名字\}/g, state.char ? state.char.name : '???');
     s = s.replace(/\{性别\}/g, state.char ? state.char.sex : '???');
     s = s.replace(/\{年限\}/g, state.years || '???');
@@ -170,9 +189,12 @@
 
   function needOk(need) {
     if (!need) return true;
+    var neg = String(need).charAt(0) === '!';      /* v15："!旗标" = 未设置时才显示 */
+    if (neg) need = String(need).slice(1);
     var p = String(need).split('=');
     var v = state.flags[p[0]];
-    return p.length > 1 ? String(v) === p[1] : !!v;
+    var ok = p.length > 1 ? String(v) === p[1] : !!v;
+    return neg ? !ok : ok;
   }
 
   var $view = document.getElementById('view');
@@ -444,6 +466,7 @@
       if (n) feedEl.appendChild(blockNode(n, false));
     });
     (state.radioLogs || []).forEach(function (r) { feedEl.appendChild(radioBlock(r)); });
+    (state.scenelog || []).forEach(function (r) { feedEl.appendChild(sceneBlock(r)); });
     renderTail();
   }
 
@@ -465,6 +488,17 @@
   function go(id) {
     var node = resolve(id);
     if (!node) { return; }
+    /* v15：node.fade = 剪切转场（剪开墙壁切地图）：黑幕盖住全屏→中途换世界→掀开 */
+    if (node.fade && fadeEl) {
+      fadeEl.classList.add('on');
+      setTimeout(function () {
+        proceed(id, node);
+        setTimeout(function () { fadeEl.classList.remove('on'); }, 560);
+      }, 500);
+    } else { proceed(id, node); }
+  }
+
+  function proceed(id, node) {
     applyNode(node, state);
     state.node = D.nodes[id] && node !== D.nodes[id] ? idOf(node) : id;
     if (node.focus) { state.quiz = 10 + Math.floor(Math.random() * 90); }
@@ -475,6 +509,7 @@
 
     applyTheme();
     radioSync();
+    sliceSync();
     renderTabs();
     /* 打字期间旧选项先撤掉，防止连点两下跳两节 */
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
@@ -507,6 +542,8 @@
   }
 
   function renderMap() {
+    /* v15：切片世界 → 交给 slice.js 画真正的俯视地图（可点击移动）；舰内保留文字列表 */
+    if (window.EdenSlice && EdenSlice.isReady && EdenSlice.isReady() && EdenSlice.renderMap($view, state)) return;
     var atShip = !state.world || state.world === '舰内';
     (D.map || []).forEach(function (m) {
       var here = atShip ? !!m.here : (m.name === state.world);
@@ -576,6 +613,7 @@
     applyTheme();
     renderTabs();
     radioSync();
+    sliceSync();
   }
 
   /* 每个世界一套图片+配色：D.worlds[世界名] = { img, label, theme:{CSS变量} } */
@@ -643,6 +681,28 @@
     var cur = D.nodes[state.node];
     if (cur && cur.tune) setTimeout(function () { go(cur.tune.ok); }, 700);
   }
+
+  /* ===== v15 切片场景：黑幕转场 / 场景同步 / 场景事件日志 ===== */
+  var fadeEl = document.getElementById('cutfade');
+  function sliceSync() {
+    if (window.EdenSlice && EdenSlice.isReady()) EdenSlice.sync();
+  }
+  /* 场景事件（气泡、被挤下长椅…）落进同一条 log 流；重开档在 feed、电台记录之后重建 */
+  function sceneBlock(rec) { return blockNode({ speaker: rec.sp, text: rec.lines }, false); }
+  function appendLog(speaker, lines) {
+    var rec = { sp: speaker || '系统', lines: (lines || []).slice() };
+    state.scenelog.push(rec);
+    if (state.scenelog.length > 60) state.scenelog.shift();
+    save();
+    if (state.tab === 'log' && feedEl && feedEl.parentNode === $view) {
+      var blk = blockNode({ speaker: rec.sp, text: rec.lines }, true);
+      feedEl.appendChild(blk);
+      typeBlock(blk, function () { renderTail(); });
+      var sc = docScroll();
+      sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+    }
+  }
+
   var r0 = state.radio || {};
   EdenRadio.init({
     stations: worldRadio(),
@@ -655,6 +715,18 @@
     onLock: radioLock,
     onTuneDone: radioTuneDone
   });
+
+  /* v15：切片场景模块（SVG 场景 + 俯视地图 + 幽灵 NPC），仅切片世界启用 */
+  if (window.EdenSlice) {
+    EdenSlice.init({
+      data: D.slice,
+      state: function () { return state; },
+      save: save,
+      go: go,
+      appendLog: appendLog,
+      sub: sub
+    });
+  }
 
   document.getElementById('tabreset').onclick = reset;
 
