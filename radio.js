@@ -1,11 +1,15 @@
-/* EDEN 悬浮收音机（v11）——按外部原型 eden_radio_floating_overlay_v3.html 一比一移植：
-   通栏横幅贴顶、声波满幅、REC 徽标左上、MHz 胶囊+静音+图钉右上、展开=台名行+底部原生滑杆、
-   收起=底行小字+信号%、把手拖拽 ±42px 吸附、正文下滑 30px 自动收起（从不自动展开）。
-   结构与样式在 index.html + style.css（选择器全部以 #radio 开头），本文件只管状态机与交互。
+/* EDEN 收音机（v13）——从浮层改成与正文上下分屏：
+   #radio 是 #app 的第一个子元素，自己占高度；#content-scroll 吃掉剩下的高度并独立滚动，
+   展开/收起只改变正文可用高度，不再盖住正文。
+   顶部一行：世界名（左）+ 频率/信号读数块 + 静音 + 固定（右）；展开另有台名行、声波、滑杆。
+   结构在 index.html，样式在 style.css（选择器以 #radio/.rd- 开头），本文件只管状态机与交互。
    对外 API（app.js 调用，勿改签名）：
-     EdenRadio.init(hook)  hook={stations,seen,seenTarget,freq,pinned,muted,collapsed,audio,statusText,onLock,onTuneDone}
+     EdenRadio.init(hook)  hook={stations,seen,seenTarget,freq,pinned,muted,collapsed,audio,onLock,onTuneDone}
      EdenRadio.setStations(list)   // [{id,f,name,tag}] 当前世界电台
      EdenRadio.setTarget(id|null)  // 开场调频目标：非 null 进入搜寻态（强制展开、只显该台、把手禁用），锁定后自动收起常驻
+     EdenRadio.setWorld(name)      // 顶部左端的世界名（app.js 按 state.world 传）
+     EdenRadio.setPhoto(src)       // 世界照片铺满整块收音机（app.js 按 state.world 的 img 传）
+     EdenRadio.setFocusView(on)    // 对焦小游戏「夺舍」收音机：强制展开、藏起控件，让热气球占中
      EdenRadio.isSeen(id) / markSeen(id)
      EdenRadio.saveTo(state)
    首次锁定某台的节目文字由 app.js 落进 log（一次性）。 */
@@ -16,25 +20,31 @@ var BAND_MIN = 88, BAND_MAX = 108;
 var LOCK_ON = 0.88;          /* 原型：信号 > 0.88 起算锁定 */
 var LOCK_MS = 500;           /* 原型：须连续保持 500ms，掉信号按半速衰减 */
 var LOCK_WINDOW = 2.2;       /* 原型：sig = 1 - dist/2.2 */
-var SCROLL_COLLAPSE = 30;    /* 原型：累计下滑 30px 自动收起 */
-var DRAG_SNAP = 42;          /* 原型：把手拖动方向阈值 */
+var SCROLL_COLLAPSE = 30;    /* 累计下滑 30px 自动收起 */
+var DRAG_SNAP = 42;          /* 把手拖动方向阈值 */
 var LOCK_SHOW_MS = 1600;     /* 目标台锁定后"已锁定"展示多久再收起 */
 var LOCK_FADE_MS = 3800;     /* 非目标台锁定态显示时长 */
+var TRANS_MS = 320;          /* 与 CSS 高度过渡 .3s 对齐 */
 
-var banner = null, els = {}, ctx = null, hookFn = null;
+var banner = null, scroller = null, ctx = null, hookFn = null, els = {};
 var stations = [], seen = {}, seenTarget = false, targetIdLast = null;
 var freq = 91.5, collapsed = true, pinned = false, muted = false;
 var hunting = false, target = null, locked = null, lockedLabel = '', lockedUntil = 0;
-var lockHoldMs = 0, startedAt = Date.now(), ready = false;
+var lockHoldMs = 0, ready = false;
 var lastSig = 0.08;
+/* v14：世界照片 + 对焦夺舍态 */
+var photo = 'space.svg', focusing = false;
 
 /* 音频（复用 app.js 的 audio() 单例，别开第二个 AudioContext） */
 var actxRef = null, noiseGain = null, carrier = null, carrierGain = null;
 
 function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
-function pad2(n) { return (n < 10 ? '0' : '') + n; }
-function miniH() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radio-mini-h')) || 96; }
-function fullH() { return clamp(window.innerHeight * 0.46, 250, 460); }
+function safeTop() { return banner ? (parseFloat(getComputedStyle(banner).paddingTop) || 0) : 0; }
+function miniH() {
+  var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radio-mini-h'));
+  return (v || 72) + safeTop();
+}
+function fullH() { return clamp(window.innerHeight * 0.36, 220, 360) + safeTop(); }
 function haptic(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 
 /* ---------- 电台与信号（原型 getStations / computeSignal） ---------- */
@@ -60,18 +70,38 @@ function computeSignal() {
   return best;
 }
 
-/* ---------- 展开 / 收起（原型 setCollapsed） ---------- */
+/* 展开/收起时的高度过渡本身会引发一次 scroll 事件（可用高度变了，位置会被夹回），
+   这段时间里的滚动不算"玩家在往下翻"，否则刚展开就又被自动收起。 */
+var scrollGuardUntil = 0;
+
+/* ---------- 展开 / 收起 ---------- */
+var transTimer = 0;
 function setCollapsed(next) {
   if (hunting && next) return;                  /* 搜寻伊甸期间不许收起 */
+  if (focusing && next) return;                 /* 对焦小游戏夺舍期间不许收起 */
+  var keepTop = scroller ? scroller.scrollTop : 0;
   collapsed = Boolean(next);
+  downScroll = 0;
+  scrollGuardUntil = performance.now() + TRANS_MS + 150;
   banner.classList.toggle('collapsed', collapsed);
   banner.style.height = '';
   banner.classList.remove('dragging');
-  els.toggle.setAttribute('aria-expanded', String(!collapsed));
-  resizeCanvas();
+  if (els.toggle) els.toggle.setAttribute('aria-expanded', String(!collapsed));
+  /* 高度是 0.3s 过渡：动画走完再同步画布，并把阅读位置还回原处 */
+  clearTimeout(transTimer);
+  transTimer = setTimeout(function () {
+    resizeCanvas();
+    if (scroller) {
+      if (Math.abs(scroller.scrollTop - keepTop) > 1) {
+        scroller.scrollTop = keepTop;
+        lastScrollY = scroller.scrollTop;
+      }
+      downScroll = 0;
+    }
+  }, TRANS_MS);
 }
 
-/* ---------- 文案与读数（原型 updateFreq） ---------- */
+/* ---------- 文案与读数 ---------- */
 function updateFreq(value) {
   freq = clamp(value, BAND_MIN, BAND_MAX);
   els.dial.value = String(Math.round(freq * 10));
@@ -80,27 +110,21 @@ function updateFreq(value) {
   var n = computeSignal();
   lastSig = n.sig;
   var pct = Math.round(n.sig * 100);
-  els.signal.textContent = '信号 ' + pct + '%';
-  els.miniSignal.textContent = '信号 ' + pct + '%';
+  els.signal.textContent = pct + '%';
 
-  var stationText;
   if (locked) {
     els.freqPill.classList.add('locked');
     els.station.innerHTML = '<strong style="color:var(--radio-amber)">' + lockedLabel + '</strong>';
-    stationText = lockedLabel;
   } else if (n.station && n.sig > 0.72) {
     els.freqPill.classList.toggle('locked', hunting);
     els.station.innerHTML = '<strong style="color:' + (hunting ? 'var(--radio-amber)' : 'var(--radio-green)') + '">' +
       n.station.name + '</strong> · ' + (n.station.tag || '');
-    stationText = n.station.name + ' · ' + (n.station.tag || '');
   } else {
     els.freqPill.classList.remove('locked');
     els.station.innerHTML = hunting
       ? '<strong>宇宙背景噪声</strong> · 搜寻 ' + targetFreq() + ' MHz'
       : '<strong>干扰噪声</strong> · 左右滑动调频';
-    stationText = hunting ? '宇宙背景噪声 · 搜寻中' : '干扰噪声 · 正在扫描';
   }
-  els.miniStation.textContent = stationText;
   applyAudio();
 }
 function targetFreq() {
@@ -141,7 +165,7 @@ function applyAudio() {
   carrier.frequency.setTargetAtTime(baseHz + (n.sig - 0.8) * 18, now, 0.06);
 }
 
-/* ---------- 锁定（原型 render 里的 hold 判定 + 我们的 onLock 回调） ---------- */
+/* ---------- 锁定（hold 判定 + onLock 回调） ---------- */
 function attemptLock(dt) {
   if (collapsed || dragging !== null) return;
   var n = computeSignal();
@@ -176,10 +200,10 @@ function clearLock() {
   updateFreq(freq);
 }
 
-/* ---------- 把手：拖拽 + 点击（原型 toggle-btn 逻辑） ---------- */
-var dragging = null, ignoreHandleClick = false, lastMoveY = 0;
+/* ---------- 把手：拖拽 + 点击。拖动用 rAF 合并，避免每个 pointermove 都改布局/重设画布 ---------- */
+var dragging = null, ignoreHandleClick = false, lastMoveY = 0, pendingH = 0, rafDrag = false;
 function onHandleDown(ev) {
-  if (hunting) return;
+  if (hunting || focusing) return;
   if (ev.button !== undefined && ev.button !== 0) return;
   dragging = { startY: ev.clientY, startHeight: banner.getBoundingClientRect().height };
   lastMoveY = ev.clientY; ignoreHandleClick = false;
@@ -189,34 +213,44 @@ function onHandleDown(ev) {
 }
 function onHandleMove(ev) {
   if (!dragging) return;
-  var deltaY = ev.clientY - dragging.startY;
   lastMoveY = ev.clientY;
+  var deltaY = ev.clientY - dragging.startY;
   if (Math.abs(deltaY) > 5) ignoreHandleClick = true;
-  banner.style.height = clamp(dragging.startHeight + deltaY, miniH(), fullH()) + 'px';
-  resizeCanvas();
+  pendingH = clamp(dragging.startHeight + deltaY, miniH(), fullH());
+  if (!rafDrag) {
+    rafDrag = true;
+    requestAnimationFrame(function () {
+      rafDrag = false;
+      if (dragging) banner.style.height = pendingH + 'px';
+    });
+  }
 }
 function finishHandleDrag() {
   if (!dragging) return;
   var deltaY = lastMoveY - dragging.startY;
+  var h = banner.getBoundingClientRect().height;
+  dragging = null;
   if (Math.abs(deltaY) > 8) {
     if (deltaY > DRAG_SNAP) setCollapsed(false);
     else if (deltaY < -DRAG_SNAP) setCollapsed(true);
-    else setCollapsed(banner.getBoundingClientRect().height < (miniH() + fullH()) / 2);
+    else setCollapsed(h < (miniH() + fullH()) / 2);
   } else {
     banner.classList.remove('dragging');
     banner.style.height = '';
+    resizeCanvas();
   }
-  dragging = null;
 }
 function onHandleClick(ev) {
   ev.stopPropagation();
+  if (focusing) return;
   if (ignoreHandleClick) { ignoreHandleClick = false; ev.preventDefault(); return; }
   setCollapsed(!collapsed);
 }
 
-/* ---------- 声波区左右拖动调频（原型 tuneStartX） ---------- */
+/* ---------- 声波区左右拖动调频 ---------- */
 var tuneStartX = null, tuneStartFreq = freq;
 function onZoneDown(ev) {
+  if (focusing) return;
   if (!ev.target.closest || !ev.target.closest('.rd-wavezone')) return;
   if (ev.pointerType === 'mouse' && ev.button !== 0) return;
   ensureAudio();
@@ -229,43 +263,53 @@ function onZoneMove(ev) {
 }
 function stopTune() { tuneStartX = null; }
 
-/* ---------- 滚动自动收起（原型：只收不展，图钉忽略） ---------- */
-var lastScrollY = window.scrollY || 0, downScroll = 0;
+/* ---------- 滚动自动收起（只收不展，图钉忽略）。v13：监听 #content-scroll 而不是 window ---------- */
+var lastScrollY = 0, downScroll = 0;
 function onScroll() {
-  var currentY = window.scrollY || 0, delta = currentY - lastScrollY;
+  if (!scroller) return;
+  var currentY = scroller.scrollTop, delta = currentY - lastScrollY;
   lastScrollY = currentY;
-  if (pinned || hunting) { downScroll = 0; return; }
+  /* 已收起/固定/搜寻/过渡中：不累计——收起状态下累积的位移会在下次展开时立刻把它又收回去 */
+  if (pinned || hunting || focusing || collapsed || performance.now() < scrollGuardUntil) { downScroll = 0; return; }
   if (delta > 0) {
     downScroll += delta;
-    if (downScroll > SCROLL_COLLAPSE && !collapsed) { setCollapsed(true); downScroll = 0; }
+    if (downScroll > SCROLL_COLLAPSE) { setCollapsed(true); downScroll = 0; }
   } else if (delta < 0) {
     downScroll = 0;
   }
 }
 
-/* ---------- 波形画布（原型 render 的原样移植：中线+包络正弦+噪声抖动） ---------- */
+/* ---------- 波形画布：只有真实尺寸变化才重设缓冲区；拖动期间不动 ---------- */
 function resizeCanvas() {
-  if (!ctx) return;
+  if (!ctx || !banner || dragging) return;
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var w = banner.clientWidth, h = banner.clientHeight;
   if (!w || !h) return;
-  banner.__cw = Math.round(w * dpr); banner.__ch = Math.round(h * dpr);
-  els.scope.width = banner.__cw; els.scope.height = banner.__ch;
+  var cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+  if (cw === banner.__cw && ch === banner.__ch) return;
+  banner.__cw = cw; banner.__ch = ch;
+  els.scope.width = cw; els.scope.height = ch;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function drawWave(now) {
   var w = banner.clientWidth, h = banner.clientHeight;
   if (!w || !h) return;
   ctx.clearRect(0, 0, w, h);
-  var isMini = collapsed;
-  var waveTop = 96, waveBottom = h - 56;
-  var room = Math.max(28, waveBottom - waveTop);
-  var midY = isMini ? h * 0.52 : waveTop + room * 0.5;
+  var top = 40, bottom = h - 40;
+  if (els.zone) {
+    var br = banner.getBoundingClientRect(), zr = els.zone.getBoundingClientRect();
+    top = Math.max(0, zr.top - br.top);
+    bottom = Math.min(h, zr.bottom - br.top);
+  }
+  var room = Math.max(10, bottom - top);
+  var midY = top + room / 2;
+
   ctx.strokeStyle = 'rgba(255,255,255,0.055)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
 
-  var amp = (isMini ? 6 : Math.min(25, room * 0.27)) * (0.25 + lastSig * 0.85);
-  var noiseAmount = (1 - lastSig) * (isMini ? 3 : Math.min(9, room * 0.1));
+  var isMini = collapsed;
+  var amp = Math.min(isMini ? 7 : 25, room * 0.42) * (0.25 + lastSig * 0.85);
+  var noiseAmount = (1 - lastSig) * Math.min(isMini ? 3 : 9, room * 0.18);
   var waveColor = locked ? '#fbbf24' : (hunting && lastSig > 0.7 ? '#fbbf24' : '#6ee7b7');
   ctx.strokeStyle = waveColor;
   ctx.lineWidth = isMini ? 1.4 : 2.1;
@@ -283,8 +327,6 @@ function drawWave(now) {
 var lastFrame = 0;
 function render(now) {
   var dt = Math.min(now - lastFrame, 80); lastFrame = now;
-  var elapsed = Math.floor((now - startedAt) / 1000);
-  els.recTime.textContent = 'REC ' + pad2(Math.floor(elapsed / 3600)) + ':' + pad2(Math.floor(elapsed % 3600 / 60)) + ':' + pad2(elapsed % 60);
   if (locked && now > lockedUntil) clearLock();
   var n = computeSignal();
   if (!locked && Math.abs(n.sig - lastSig) > 0.004) updateFreq(freq);   /* 信号条随锁定/台集变化刷新 */
@@ -299,12 +341,13 @@ function init(hook) {
   hookFn = hook || {};
   banner = document.getElementById('radio');
   if (!banner) return;
-  var IDS = { scope: 'rdscope', recTime: 'rdrectime', freqPill: 'rdfreqpill', mute: 'rdmute', pin: 'rdpin',
-    station: 'rdstation', signal: 'rdsignal', dial: 'rddial', miniStation: 'rdministation',
-    miniSignal: 'rdminisignal', cabin: 'rdcabin', toggle: 'rdtoggle' };
+  var IDS = { scope: 'rdscope', world: 'rdworld', freqPill: 'rdfreqpill', signal: 'rdsignal', bg: 'rdbg',
+    mute: 'rdmute', pin: 'rdpin', station: 'rdstation', dial: 'rddial', toggle: 'rdtoggle' };
   Object.keys(IDS).forEach(function (k) { els[k] = document.getElementById(IDS[k]); });
+  els.zone = banner.querySelector('.rd-wavezone');
   ctx = els.scope.getContext('2d');
 
+  scroller = document.getElementById('content-scroll');
   stations = (hookFn.stations || []).slice();
   seen = hookFn.seen || {};
   seenTarget = !!hookFn.seenTarget;
@@ -313,10 +356,11 @@ function init(hook) {
   freq = (hookFn.freq && hookFn.freq > BAND_MIN && hookFn.freq < BAND_MAX) ? hookFn.freq : 91.5;
 
   els.pin.setAttribute('aria-pressed', String(pinned));
-  els.pin.title = pinned ? '已固定：滚动时不会自动收起' : '固定横幅';
+  els.pin.title = pinned ? '已固定：滚动时不会自动收起' : '固定收音机';
   els.mute.textContent = muted ? '×' : '♪';
 
   setCollapsed(hookFn.collapsed !== false);   /* 新档开局直接是调频页，不出现小条 */
+  if (els.bg) els.bg.src = photo;
   resizeCanvas();
   updateFreq(freq);
 
@@ -342,11 +386,22 @@ function init(hook) {
     ev.stopPropagation();
     pinned = !pinned;
     els.pin.setAttribute('aria-pressed', String(pinned));
-    els.pin.title = pinned ? '已固定：滚动时不会自动收起' : '固定横幅';
+    els.pin.title = pinned ? '已固定：滚动时不会自动收起' : '固定收音机';
   });
-  window.addEventListener('scroll', onScroll, { passive: true });
+  if (scroller) {
+    lastScrollY = scroller.scrollTop || 0;
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+  }
   window.addEventListener('resize', function () { resizeCanvas(); });
-  if ('ResizeObserver' in window) { try { new ResizeObserver(resizeCanvas).observe(banner); } catch (e) {} }
+  if ('ResizeObserver' in window) {
+    try {
+      new ResizeObserver(function () {
+        if (dragging) return;
+        if (rafDrag) return;
+        requestAnimationFrame(resizeCanvas);
+      }).observe(banner);
+    } catch (e) {}
+  }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && noiseGain && actxRef) { noiseGain.gain.setTargetAtTime(0, actxRef.currentTime, 0.05); carrierGain.gain.setTargetAtTime(0, actxRef.currentTime, 0.05); }
     else applyAudio();
@@ -356,11 +411,6 @@ function init(hook) {
   function unlockArm() { ensureAudio(); window.removeEventListener('pointerdown', unlockArm, true); }
   window.addEventListener('pointerdown', unlockArm, true);
 
-  setInterval(function () {
-    if (els.cabin && hookFn.statusText) els.cabin.textContent = hookFn.statusText();
-  }, 800);
-  if (els.cabin && hookFn.statusText) els.cabin.textContent = hookFn.statusText();
-
   ready = true;
   requestAnimationFrame(render);
 }
@@ -368,6 +418,26 @@ function init(hook) {
 global.EdenRadio = {
   init: init,
   setStations: function (list) { stations = (list || []).slice(); updateFreq(freq); },
+  setWorld: function (name) { if (els.world) els.world.textContent = name || ''; },
+  /* v14：世界照片铺满收音机；对焦夺舍期间不改它（夺舍结束再补上） */
+  setPhoto: function (src) {
+    photo = src || 'space.svg';
+    if (els.bg && !focusing) els.bg.src = photo;
+  },
+  /* v14：对焦小游戏暂时夺舍——强制展开、藏控件，热气球由 app.js 挂进来 */
+  setFocusView: function (on) {
+    focusing = !!on;
+    if (!banner) return;
+    banner.classList.toggle('focusing', focusing);
+    if (focusing) {
+      setCollapsed(false);
+      if (els.bg) els.bg.src = photo;   /* 先摆好底图，CSS 里 focus 态会把它藏起来 */
+    } else {
+      banner.classList.remove('focusing');
+      if (els.bg) els.bg.src = photo;
+      resizeCanvas();
+    }
+  },
   setTarget: function (id) {
     if (id === target) return;
     target = id || null;
