@@ -46,34 +46,29 @@
   <main id="view"></main>
 </div>
 
-<!-- v10 悬浮收音机：常驻顶部，替代旧 pinbanner。把手下拉展开 / 上推收起，声波区左右滑调频 -->
-<div id="radio">
-  <div id="rdradio">
-    <div class="rd-top">
-      <div id="rdrec"><i></i><span>EDEN/<span id="rdpod">000</span></span><time>00:00</time></div>
-      <span id="rdminiStation">干扰噪声 · 正在扫描</span>
-      <span id="rdminiSignal">6%</span>
-      <div class="rd-icons">
-        <button class="icon-btn" id="rdpin" aria-pressed="false" title="固定在展开态">○</button>
-        <button class="icon-btn" id="rdmute" aria-pressed="false" title="声音开关">♪</button>
-      </div>
-    </div>
-    <div class="rd-expand">
-      <div class="wave-area" id="rdwaveWrap">
-        <canvas id="rdwave"></canvas>
-        <div class="rd-read"><b id="rdfreq">91.5</b><small>MHz</small><em id="rdsig">6%</em></div>
-        <div class="reticle" id="rdreticle"><span></span></div>
-      </div>
-      <div class="rd-info">
-        <span id="rdstation">干扰噪声</span>
-        <span id="rdtag">宇宙背景噪声</span>
-        <span id="rdcabin">正常运行</span>
-      </div>
-      <canvas id="rddial"></canvas>
-      <div id="rddots"></div>
-    </div>
-    <div id="rdtoggle"><i></i></div>
+<!-- v11 悬浮收音机：按外部原型 V3 移植——通栏横幅贴顶、声波满幅、REC 徽标左上、MHz/♪/图钉右上，展开=台名行+原生滑杆，收起=底行小字+信号%，把手拖拽吸附 -->
+<div id="radio" class="collapsed" aria-label="悬浮收音机互动面板">
+  <canvas id="rdscope" aria-hidden="true"></canvas>
+  <div class="rd-rec"><span class="rd-dot"></span><span id="rdrectime">REC 00:00:00</span><span class="rd-sep"></span><span class="rd-pod">EDEN/<b id="rdpod">000</b></span></div>
+  <div class="rd-topright">
+    <span class="rd-freqpill" id="rdfreqpill">91.5 MHz</span>
+    <button class="rd-icon" id="rdmute" type="button" aria-pressed="false" aria-label="静音切换">♪</button>
+    <button class="rd-icon" id="rdpin" type="button" aria-pressed="false" aria-label="固定横幅" title="固定横幅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5-4 1-4 5-1 4-2-2-4 4-1-1 4-4-2-2 4-1 5-4z"></path></svg></button>
   </div>
+  <div class="rd-stationline" aria-live="polite">
+    <span id="rdstation"><strong>干扰噪声</strong> · 左右滑动调频</span>
+    <span class="rd-signal" id="rdsignal">信号 12%</span>
+  </div>
+  <div class="rd-wavezone" aria-label="在声波区域左右拖动调频"></div>
+  <div class="rd-tuner">
+    <input id="rddial" type="range" min="880" max="1080" step="1" value="915" aria-label="收音机频率">
+  </div>
+  <div class="rd-mini" aria-live="polite">
+    <span id="rdministation">干扰噪声 · 正在扫描</span>
+    <span id="rdcabin">正常运行</span>
+    <span class="rd-minisig" id="rdminisignal">信号 12%</span>
+  </div>
+  <button id="rdtoggle" type="button" aria-label="拖动展开或收起横幅" aria-expanded="false"></button>
 </div>
 
 <!-- 黑场大字卡：开场「伊甸」与进入切片世界共用。字直接蹦出（不缩放不淡入），停两秒再渐隐 -->
