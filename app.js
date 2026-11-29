@@ -12,6 +12,8 @@
  * v10：悬浮收音机（radio.js）替代 pinbanner 常驻顶部——开场新增调频节点(tune)，
  *     滑声波锁到目标台才推进剧情；每个世界可藏电台 worlds[名].radio=[{id,f,name,tag,text,flag,add,unlock}]，
  *     首次锁定把节目文字落进 log（radioLogs，随档保存），可给 flag/天数/收藏品。
+ * v11：收音机层按外部原型 V3 一比一重做（通栏横幅+满幅声波+REC 徽标+MHz 胶囊+底部滑杆+把手拖拽，
+ *     下滑自动收起；开场直接从展开态开始，锁定 104.8 后自动收起常驻）。对外 API 不变。
  */
 (function () {
   'use strict';
@@ -632,7 +634,8 @@
     stations: worldRadio(),
     seen: r0.seen || {}, seenTarget: !!state.seenTarget,
     freq: r0.freq, pinned: r0.pinned, muted: !!r0.muted,
-    collapsed: r0.collapsed !== false,
+    collapsed: r0.collapsed !== undefined ? !!r0.collapsed : false,
+    targetSeen: r0.targetSeen,
     audio: audio,
     statusText: function () { return sub(state.status); },
     onLock: radioLock,
