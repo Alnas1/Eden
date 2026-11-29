@@ -11,64 +11,58 @@
 </head>
 <body>
 <div id="app">
-  <section class="status-card" id="statuscard">
-    <div class="viewport" id="viewport">
-      <img id="vpimg" src="space.svg" alt="外部视野">
-      <div class="status-title" id="vptitle">太空舱 · 外部视野</div>
+  <!-- v13 收音机：从浮层改成与正文上下分屏——它是 #app 第一个子元素，#content-scroll 占剩下的高度 -->
+  <div id="radio" class="collapsed" aria-label="收音机互动面板">
+    <img class="rd-bg" id="rdbg" src="space.svg" alt="" draggable="false">
+    <div class="rd-shade" aria-hidden="true"></div>
+    <canvas id="rdscope" aria-hidden="true"></canvas>
+    <div class="rd-bar">
+      <span class="rd-world" id="rdworld">舰内</span>
+      <span class="rd-right">
+        <span class="rd-readout">
+          <span id="rdfreqpill">91.5 MHz</span>
+          <span class="rd-signal" id="rdsignal" title="信号强度">12%</span>
+        </span>
+        <button class="rd-icon" id="rdmute" type="button" aria-pressed="false" aria-label="静音切换">♪</button>
+        <button class="rd-icon" id="rdpin" type="button" aria-pressed="false" aria-label="固定横幅" title="固定横幅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5-4 1-4 5-1 4-2-2-4 4-1-1 4-4-2-2 4-1 5-4z"></path></svg></button>
+      </span>
     </div>
-  </section>
+    <div class="rd-stationline" aria-live="polite"><span id="rdstation"><strong>干扰噪声</strong> · 左右滑动调频</span></div>
+    <div class="rd-wavezone" aria-label="在声波区域左右拖动调频"></div>
+    <div class="rd-tuner">
+      <input id="rddial" type="range" min="880" max="1080" step="1" value="915" aria-label="收音机频率">
+    </div>
+    <button id="rdtoggle" type="button" aria-label="拖动展开或收起收音机" aria-expanded="false"></button>
+  </div>
 
-  <nav class="tabbar" id="tabbar">
-    <div class="tabtools">
-      <a class="tbtn" href="dev.html" title="编辑页">✎</a>
-      <button class="tbtn" id="tabreset" title="重新开始">∞</button>
-      <button class="tbtn" id="tabfx" title="输出方式">▸▸</button>
-    </div>
-    <div id="fxpanel" hidden>
-      <div class="fx-row"><span>输出方式</span>
-        <div class="seg" id="fxmode">
-          <button data-v="none">全出</button>
-          <button data-v="line">逐行</button>
-          <button data-v="char">逐字</button>
-        </div>
+  <div id="content-scroll">
+    <nav class="tabbar" id="tabbar">
+      <div class="tabtools">
+        <a class="tbtn" href="dev.html" title="编辑页">✎</a>
+        <button class="tbtn" id="tabreset" title="重新开始">∞</button>
+        <button class="tbtn" id="tabfx" title="输出方式">▸▸</button>
       </div>
-      <div class="fx-row"><span>速度</span>
-        <div class="seg" id="fxspeed">
-          <button data-v="slow">慢</button>
-          <button data-v="mid">中</button>
-          <button data-v="fast">快</button>
+      <div id="fxpanel" hidden>
+        <div class="fx-row"><span>输出方式</span>
+          <div class="seg" id="fxmode">
+            <button data-v="none">全出</button>
+            <button data-v="line">逐行</button>
+            <button data-v="char">逐字</button>
+          </div>
         </div>
+        <div class="fx-row"><span>速度</span>
+          <div class="seg" id="fxspeed">
+            <button data-v="slow">慢</button>
+            <button data-v="mid">中</button>
+            <button data-v="fast">快</button>
+          </div>
+        </div>
+        <div class="fx-tip">逐字=一个字一个字出。打字途中点一下屏幕，立刻全部显示完。</div>
       </div>
-      <div class="fx-tip">逐字=一个字一个字出。打字途中点一下屏幕，立刻全部显示完。</div>
-    </div>
-  </nav>
+    </nav>
 
-  <main id="view"></main>
-</div>
-
-<!-- v11 悬浮收音机：按外部原型 V3 移植——通栏横幅贴顶、声波满幅、REC 徽标左上、MHz/♪/图钉右上，展开=台名行+原生滑杆，收起=底行小字+信号%，把手拖拽吸附 -->
-<div id="radio" class="collapsed" aria-label="悬浮收音机互动面板">
-  <canvas id="rdscope" aria-hidden="true"></canvas>
-  <div class="rd-rec"><span class="rd-dot"></span><span id="rdrectime">REC 00:00:00</span><span class="rd-sep"></span><span class="rd-pod">EDEN/<b id="rdpod">000</b></span></div>
-  <div class="rd-topright">
-    <span class="rd-freqpill" id="rdfreqpill">91.5 MHz</span>
-    <button class="rd-icon" id="rdmute" type="button" aria-pressed="false" aria-label="静音切换">♪</button>
-    <button class="rd-icon" id="rdpin" type="button" aria-pressed="false" aria-label="固定横幅" title="固定横幅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5-4 1-4 5-1 4-2-2-4 4-1-1 4-4-2-2 4-1 5-4z"></path></svg></button>
+    <main id="view"></main>
   </div>
-  <div class="rd-stationline" aria-live="polite">
-    <span id="rdstation"><strong>干扰噪声</strong> · 左右滑动调频</span>
-    <span class="rd-signal" id="rdsignal">信号 12%</span>
-  </div>
-  <div class="rd-wavezone" aria-label="在声波区域左右拖动调频"></div>
-  <div class="rd-tuner">
-    <input id="rddial" type="range" min="880" max="1080" step="1" value="915" aria-label="收音机频率">
-  </div>
-  <div class="rd-mini" aria-live="polite">
-    <span id="rdministation">干扰噪声 · 正在扫描</span>
-    <span id="rdcabin">正常运行</span>
-    <span class="rd-minisig" id="rdminisignal">信号 12%</span>
-  </div>
-  <button id="rdtoggle" type="button" aria-label="拖动展开或收起横幅" aria-expanded="false"></button>
 </div>
 
 <!-- 黑场大字卡：开场「伊甸」与进入切片世界共用。字直接蹦出（不缩放不淡入），停两秒再渐隐 -->
