@@ -355,21 +355,17 @@
     $view.appendChild(tailEl);
   }
 
-  /* 对焦小游戏：把顶部「外部视野」画面换成热气球视力表，按住画面逐渐变清晰 */
+  /* 对焦小游戏（v14）：不再占用正文上方的图片卡，而是暂时「夺舍」收音机——
+     收音机强制展开、控件淡出，模糊的热气球占中，按住任意处把它拧清晰。 */
   function renderFocusCard(cur) {
-    var vpEl = document.getElementById('viewport');
-    var imgEl = document.getElementById('vpimg');
-    var tiEl = document.getElementById('vptitle');
     var old = document.getElementById('focuspad');
     if (old) old.parentNode.removeChild(old);
     if (focusPadCleanup) { focusPadCleanup(); focusPadCleanup = null; }
-    if (!cur || !cur.focus) {
-      if (imgEl) imgEl.style.display = '';
-      if (tiEl) tiEl.style.display = '';
+    var radioEl = document.getElementById('radio');
+    if (!cur || !cur.focus || !radioEl) {
+      if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setFocusView(false);
       return;
     }
-    if (imgEl) imgEl.style.display = 'none';
-    if (tiEl) tiEl.style.display = 'none';
 
     var pad = el('div', 'focuspad');
     pad.id = 'focuspad';
@@ -379,7 +375,8 @@
       '<div class="fnum">' + state.quiz + '</div>' +
       '</div>' +
       '<div class="fhint">按住画面 · 把热气球拧到清晰</div>';
-    vpEl.appendChild(pad);
+    radioEl.appendChild(pad);
+    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setFocusView(true);
 
     var fg = pad.querySelector('.fg');
     var hint = pad.querySelector('.fhint');
@@ -402,7 +399,7 @@
       });
       if (hint) hint.textContent = '看清了。把数字报给伊甸——往下滑。';
     }
-    pad.addEventListener('pointerdown', function (e) {
+    function onPadDown(e) {
       e.preventDefault();
       audio();
       stopPress();
@@ -416,11 +413,14 @@
           fg.style.filter = 'blur(' + blur + 'px)';
         }
       }, 70);
-    });
+    }
+    /* 按住收音机任意处都算——不只是热气球那一小块 */
+    radioEl.addEventListener('pointerdown', onPadDown);
     window.addEventListener('pointerup', stopPress);
     window.addEventListener('pointercancel', stopPress);
     focusPadCleanup = function () {
       stopPress();
+      radioEl.removeEventListener('pointerdown', onPadDown);
       window.removeEventListener('pointerup', stopPress);
       window.removeEventListener('pointercancel', stopPress);
     };
@@ -459,6 +459,9 @@
     return n;
   }
 
+  /* v13：正文滚动搬进 #content-scroll（收音机与正文上下分屏），body 不再滚 */
+  function docScroll() { return document.getElementById('content-scroll') || document.documentElement; }
+
   function go(id) {
     var node = resolve(id);
     if (!node) { return; }
@@ -471,7 +474,6 @@
     save();
 
     applyTheme();
-    var rp = document.getElementById('rdpod'); if (rp) rp.textContent = state.pod;
     radioSync();
     renderTabs();
     /* 打字期间旧选项先撤掉，防止连点两下跳两节 */
@@ -480,7 +482,8 @@
     /* 剧情真正落屏（打完字）之后，才放尾部按钮和复诵弹窗 */
     function settle() {
       renderTail();
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      var sc = docScroll();
+      sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
       if (node.ask) openAsk();
     }
     function typeIn() {
@@ -570,7 +573,6 @@
   }
 
   function renderHead() {
-    var rp = document.getElementById('rdpod'); if (rp) rp.textContent = state.pod;
     applyTheme();
     renderTabs();
     radioSync();
@@ -585,15 +587,18 @@
     appliedVars = Object.keys(th);
     appliedVars.forEach(function (k) { document.documentElement.style.setProperty(k, th[k]); });
     var img = w.img || 'space.svg';
-    var vi = document.getElementById('vpimg'); if (vi) vi.src = img;
-    var ti = document.getElementById('vptitle'); if (ti) ti.textContent = w.label || '太空舱 · 外部视野';
+    /* v14：世界照片直接铺到收音机上（原来那张视野卡片已删） */
+    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setPhoto(img);
+    /* v13：收音机左端世界名跟着当前世界走（别再往舱号上写死） */
+    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setWorld(state.world || '');
   }
 
   function render() {
     renderHead();
     if (state.tab === 'log') {
       rebuildFeed();
-      window.scrollTo(0, document.body.scrollHeight);
+      var sc = docScroll();
+      sc.scrollTop = sc.scrollHeight;
     } else {
       feedEl = null; tailEl = null;
       $view.innerHTML = '';
@@ -601,7 +606,7 @@
       else if (state.tab === 'hour') renderHour();
       else if (state.tab === 'bag') renderBag();
       else if (state.tab === 'box') renderBox();
-      window.scrollTo(0, 0);
+      docScroll().scrollTop = 0;
     }
   }
 
