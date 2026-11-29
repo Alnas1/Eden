@@ -293,6 +293,9 @@
   var feedEl = null;
   var tailEl = null;
   var focusHolder = null;
+  /* 对焦小游戏挂到 window 上的监听/计时器统一回收：
+   * 每次进节点都会重画 focuspad，若不摘旧监听会一直累积。 */
+  var focusPadCleanup = null;
 
   function renderTail() {
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
@@ -359,6 +362,7 @@
     var tiEl = document.getElementById('vptitle');
     var old = document.getElementById('focuspad');
     if (old) old.parentNode.removeChild(old);
+    if (focusPadCleanup) { focusPadCleanup(); focusPadCleanup = null; }
     if (!cur || !cur.focus) {
       if (imgEl) imgEl.style.display = '';
       if (tiEl) tiEl.style.display = '';
@@ -415,6 +419,11 @@
     });
     window.addEventListener('pointerup', stopPress);
     window.addEventListener('pointercancel', stopPress);
+    focusPadCleanup = function () {
+      stopPress();
+      window.removeEventListener('pointerup', stopPress);
+      window.removeEventListener('pointercancel', stopPress);
+    };
   }
 
   /* 收音机收听记录块（v10）：首次锁定某台时落进 log，重开档也在 */
