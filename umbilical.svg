@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c1220"/>
+      <stop offset=".55" stop-color="#7a2a3a"/>
+      <stop offset="1" stop-color="#57182a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <path d="M0,0 H640 V96 C560,130 520,60 440,100 C380,130 330,70 260,104 C190,136 120,74 60,106 C40,116 20,100 0,110 Z" fill="#3c0e1c" opacity=".9"/>
+  <path d="M0,360 H640 V300 C580,286 520,318 450,296 C390,278 330,320 250,298 C180,280 100,318 40,300 C26,296 12,302 0,298 Z" fill="#5e1a2c" opacity=".85"/>
+  <g stroke="#8f3a4c" fill="none" opacity=".35">
+    <path d="M120,120 q20,40 -10,80" stroke-width="2.5"/>
+    <path d="M300,110 q-30,50 10,90" stroke-width="2"/>
+    <path d="M480,130 q30,40 -10,80" stroke-width="3"/>
+  </g>
+  <ellipse cx="320" cy="330" rx="340" ry="46" fill="#c9a2a8" opacity=".18"/>
+  <text x="320" y="196" text-anchor="middle" font-size="20" letter-spacing="6" fill="#e8c9cf" opacity=".75">脐 带</text>
+</svg>
