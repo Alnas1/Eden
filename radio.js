@@ -265,12 +265,13 @@ function stopTune() { tuneStartX = null; }
 
 /* ---------- 滚动自动收起（只收不展，图钉忽略）。v13：监听 #content-scroll 而不是 window ---------- */
 var lastScrollY = 0, downScroll = 0;
+var stageMode = false;   /* v15：切片场景模式常驻展开，滚动不收 */
 function onScroll() {
   if (!scroller) return;
   var currentY = scroller.scrollTop, delta = currentY - lastScrollY;
   lastScrollY = currentY;
   /* 已收起/固定/搜寻/过渡中：不累计——收起状态下累积的位移会在下次展开时立刻把它又收回去 */
-  if (pinned || hunting || focusing || collapsed || performance.now() < scrollGuardUntil) { downScroll = 0; return; }
+  if (pinned || hunting || focusing || collapsed || stageMode || performance.now() < scrollGuardUntil) { downScroll = 0; return; }
   if (delta > 0) {
     downScroll += delta;
     if (downScroll > SCROLL_COLLAPSE) { setCollapsed(true); downScroll = 0; }
@@ -437,6 +438,14 @@ global.EdenRadio = {
       if (els.bg) els.bg.src = photo;
       resizeCanvas();
     }
+  },
+  /* v15：切片场景模式——#radio 借给 #slice-stage 展示 2D 场景；滚动不收，进入时展开 */
+  setStageMode: function (on, expand) {
+    stageMode = !!on;
+    if (!banner) return;
+    banner.classList.toggle('stage-on', stageMode);
+    if (stageMode && expand && collapsed) setCollapsed(false);
+    if (!stageMode) resizeCanvas();
   },
   setTarget: function (id) {
     if (id === target) return;
