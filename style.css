@@ -9,7 +9,6 @@
   --dim: #70748a;
   --line: #c3c7da;
   --accent: #5f67e0;
-  --pinh: 0px; /* 收起横幅的高度，滚动时由 JS 设置 */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -25,38 +24,40 @@ body {
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   -webkit-tap-highlight-color: transparent;
   transition: background-color .5s ease;
+  overflow: hidden;   /* v13：正文改成 #content-scroll 内部滚动，body 不再滚 */
 }
 
 #app {
   max-width: 560px;
   margin: 0 auto;
-  min-height: 100dvh;
+  height: 100dvh;
   background: var(--shell);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   box-shadow: 0 0 40px rgba(40, 44, 80, .14);
   transition: background-color .5s ease;
 }
 @media (min-width: 600px) {
-  #app { border-radius: 26px; margin: 14px auto; min-height: calc(100dvh - 28px); }
+  #app { border-radius: 26px; margin: 14px auto; height: calc(100dvh - 28px); }
 }
 
-/* 状态大卡：只剩视野图片+标题，两行状态字已删 */
-.status-card {
-  background: var(--card);
-  border-radius: 18px;
-  padding: 16px 20px 14px;
-  margin: calc(10px + env(safe-area-inset-top)) 14px 10px;
-  transition: background-color .5s ease;
+/* v13：收音机之外的整块内容独立滚动，收音机展开收起只改变它的可用高度 */
+#content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
-/* 外部视野 = 图片区域（space.svg / gray.svg 是占位图，以后直接换文件） */
-.viewport { padding: 0; }
-.viewport img { width: 100%; height: 132px; object-fit: cover; border-radius: 12px; display: block; }
-.status-title { text-align: center; color: #4a4e63; font-size: 19px; font-weight: 600; margin: 12px 0 6px; }
+
+/* v14：原「状态大卡」（视野图片+标题）已删——世界照片改铺到收音机背景上，
+   标题那行世界名本来就在收音机左上角显示，不再重复。 */
 
 /* 页签行：吸顶，横幅出现时贴在横幅下沿；右端常驻编辑页与重开入口 */
 .tabbar {
-  position: sticky; top: var(--pinh); z-index: 5;
+  position: sticky; top: 0; z-index: 5;
   display: flex; justify-content: space-between; align-items: center;
   padding: 6px 14px 2px;
   background: var(--shell);
@@ -67,6 +68,7 @@ body {
   background: none; border: none; cursor: pointer;
   font-family: inherit; font-size: 15px; color: var(--dim);
   padding: 8px 10px; border-radius: 8px;
+  flex: 0 0 auto; white-space: nowrap;   /* v13：320 宽时不许把「地图」挤成两行 */
 }
 .tab.active { color: var(--text); font-weight: 700; }
 .tabtools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
@@ -74,8 +76,16 @@ body {
   background: none; border: none; cursor: pointer; text-decoration: none;
   font-family: inherit; font-size: 14px; color: var(--dim);
   padding: 8px 8px; border-radius: 8px;
+  flex: 0 0 auto; white-space: nowrap;
 }
 .tbtn:active { background: var(--chip-press); }
+
+/* v13：窄屏把页签行收紧，320 也不换行、不横向溢出 */
+@media (max-width: 380px) {
+  .tabbar { padding: 6px 8px 2px; }
+  .tab { font-size: 13.5px; padding: 8px 6px; }
+  .tbtn { font-size: 13px; padding: 8px 5px; }
+}
 
 /* 输出方式设置：导航栏最右侧按钮下面的下拉小面板 */
 #fxpanel {
@@ -250,54 +260,97 @@ body.locked { overflow: hidden; }
 .endcard { text-align: center; margin-top: 26px; color: var(--dim); font-size: 15px; line-height: 2; }
 .endcard b { color: var(--text); font-size: 17px; }
 
-/* ===== v11 悬浮收音机（按外部原型 V3 移植：通栏横幅 / 满幅声波 / 原生滑杆） ===== */
+
+/* ===== v13 收音机：与正文上下分屏（不再用 fixed 浮层压在正文上） =====
+   #app 是纵向 flex：#radio 自己占高度，#content-scroll 吃掉剩下的高度并独立滚动。
+   展开 clamp(220,36dvh,360)、收起 72（另加 safe-area）；拖动只改 #radio 的 height。 */
 :root {
   --radio-green: #6ee7b7; --radio-amber: #fbbf24; --radio-red: #f87171;
   --radio-txt: #e6ebf5; --radio-dim: #7f889c; --radio-line: rgba(255, 255, 255, 0.1);
-  --radio-mini-h: 96px; --radio-full-h: 46dvh;
-  --pinh: calc(var(--radio-mini-h) + env(safe-area-inset-top));
+  --radio-mini-h: 72px;
+  --radio-full-h: clamp(220px, 36dvh, 360px);
 }
 #radio {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
-  height: var(--radio-full-h); min-height: 250px; max-height: 460px;
+  position: relative; flex: 0 0 auto; z-index: 3;
+  height: calc(var(--radio-full-h) + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  display: flex; flex-direction: column;
   background: radial-gradient(circle at 50% 35%, #161d2c 0%, #07090e 82%);
   border-bottom: 1px solid var(--radio-line);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .22);
   overflow: hidden; isolation: isolate; touch-action: pan-y;
   color: var(--radio-txt); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  transition: height .3s cubic-bezier(.22, 1, .36, 1), min-height .3s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
+  transition: height .3s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
 }
-#radio.collapsed { height: var(--radio-mini-h); min-height: var(--radio-mini-h); box-shadow: 0 8px 24px rgba(0, 0, 0, .34); }
+#radio.collapsed { height: calc(var(--radio-mini-h) + env(safe-area-inset-top)); box-shadow: 0 6px 18px rgba(0, 0, 0, .26); }
 #radio.dragging { transition: none !important; }
 #radio.hunt #rdtoggle { opacity: .25; pointer-events: none; }   /* 搜寻伊甸期间不许收起 */
-#rdscope { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
-.rd-rec {
-  position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; z-index: 5;
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px;
-  background: rgba(7, 9, 14, .68); border: 1px solid rgba(255, 255, 255, .12);
-  font: 11px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .06em; color: #d1d7e6;
-  backdrop-filter: blur(8px);
+/* v14：世界照片铺满整块收音机（收起/展开都在），上面压一层暗罩保证字看得清 */
+.rd-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center; z-index: 0; pointer-events: none;
+  transform: scale(1.02);                 /* 盖掉 cover 的边缘 */
+  transition: opacity .25s ease, filter .12s linear;
 }
-.rd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--radio-red); box-shadow: 0 0 8px var(--radio-red); animation: rdpulse 1.3s infinite; }
-@keyframes rdpulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
-.rd-rec .rd-sep { width: 1px; height: 12px; background: rgba(255, 255, 255, .18); }
-.rd-rec .rd-pod { color: var(--radio-dim); font-weight: 400; }
-.rd-rec .rd-pod b { color: #aab4c8; font-weight: 600; }
+.rd-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 8, 13, .52) 0%, rgba(6, 8, 13, .74) 55%, rgba(6, 8, 13, .9) 100%);
+  transition: opacity .25s ease;
+}
 
-.rd-topright {
-  position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 12px; z-index: 8;
-  display: flex; align-items: center; gap: 5px; padding: 3px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .12); background: rgba(7, 9, 14, .82);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .2); backdrop-filter: blur(10px);
+/* v14：对焦小游戏暂时「夺舍」收音机——世界照片退场，热气球占中，按住任意处拧清晰 */
+#radio.focusing {
+  height: calc(var(--radio-full-h) + env(safe-area-inset-top)) !important;
+  cursor: pointer; touch-action: none;
 }
-.rd-freqpill {
-  padding: 5px 9px; border-radius: 999px; background: rgba(7, 9, 14, .72);
-  border: 1px solid rgba(110, 231, 183, .35); color: var(--radio-green);
-  font: 600 11px/1 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums;
-  letter-spacing: .025em; white-space: nowrap;
+#radio.focusing .rd-bg, #radio.focusing .rd-shade, #radio.focusing #rdscope,
+#radio.focusing .rd-bar, #radio.focusing .rd-stationline,
+#radio.focusing .rd-wavezone, #radio.focusing .rd-tuner, #radio.focusing #rdtoggle {
+  opacity: 0; pointer-events: none;
 }
-.rd-freqpill.locked { border-color: var(--radio-amber); color: var(--radio-amber); }
+#radio .focuspad {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 8; display: none; width: min(62vw, 240px); margin: 0; text-align: center;
+}
+#radio.focusing .focuspad { display: block; }
+#radio .fballoon {
+  display: block; width: auto; max-width: 100%;
+  max-height: calc(var(--radio-full-h) - 44px);
+  border-radius: 10px; pointer-events: none;
+}
+#rdscope { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 2; }
+
+/* 顶部信息行：左=当前世界名，右=频率+信号（同一个读数块）+静音+固定。展开/收起共用这一行，不重新排列 */
+.rd-bar {
+  position: relative; z-index: 4; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  height: 42px; padding: 0 12px;
+}
+.rd-world {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .08em; color: #c3cada;
+}
+.rd-world::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--radio-green); box-shadow: 0 0 7px rgba(110, 231, 183, .8);
+  margin-right: 7px; vertical-align: 1px;
+}
+.rd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rd-readout {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(7, 9, 14, .66); backdrop-filter: blur(8px);
+}
+#rdfreqpill {
+  color: var(--radio-green); font: 600 11px/1 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap;
+}
+#rdfreqpill.locked { color: var(--radio-amber); }
+.rd-signal {
+  color: var(--radio-green); font: 600 10.5px/1 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .85;
+}
 .rd-icon {
   width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .035); color: var(--radio-txt);
@@ -308,43 +361,35 @@ body.locked { overflow: hidden; }
 #rdpin[aria-pressed="true"] { color: var(--radio-green); border-color: rgba(110, 231, 183, .7); background: rgba(110, 231, 183, .13); }
 #rdpin[aria-pressed="true"] svg { fill: rgba(110, 231, 183, .2); }
 
+/* 展开态才有：当前电台名/说明 */
 .rd-stationline {
-  position: absolute; top: calc(51px + env(safe-area-inset-top)); left: 13px; right: 13px; z-index: 6;
-  min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 9px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px;
-  background: rgba(5, 8, 14, .78); box-shadow: 0 3px 12px rgba(0, 0, 0, .13);
-  backdrop-filter: blur(9px); font-size: 11px; color: #a8b2c5; pointer-events: none;
-  transition: opacity .18s ease, transform .18s ease;
+  position: relative; z-index: 4; flex: 0 0 auto;
+  margin: 0 12px 6px; min-height: 28px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 9px;
+  background: rgba(5, 8, 14, .74); font-size: 11px; color: #a8b2c5; pointer-events: none;
 }
 .rd-stationline strong { color: var(--radio-txt); font-weight: 600; }
 #rdstation { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rd-signal {
-  flex: 0 0 auto; padding: 3px 7px; border-radius: 999px;
-  border: 1px solid rgba(110, 231, 183, .22); background: rgba(110, 231, 183, .07);
-  color: var(--radio-green); font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-#radio.collapsed .rd-stationline { opacity: 0; visibility: hidden; }
+#radio.collapsed .rd-stationline { display: none; }
 
-.rd-wavezone { position: absolute; top: calc(94px + env(safe-area-inset-top)); left: 0; right: 0; bottom: 52px; z-index: 2; cursor: ew-resize; touch-action: none; }
+/* 声波：展开时吃掉中间所有空间，收起时剩一条窄带 */
+.rd-wavezone {
+  position: relative; z-index: 3; flex: 1 1 auto; min-height: 16px;
+  cursor: ew-resize; touch-action: none;
+}
 #radio.collapsed .rd-wavezone { pointer-events: none; }
 
-.rd-tuner { position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 5; height: 24px; display: flex; align-items: center; transition: opacity .18s ease, transform .18s ease; }
-#radio.collapsed .rd-tuner { opacity: 0; transform: translateY(7px); pointer-events: none; }
+.rd-tuner {
+  position: relative; z-index: 5; flex: 0 0 auto;
+  height: 40px; padding: 0 16px 14px; display: flex; align-items: center;
+}
+#radio.collapsed .rd-tuner { display: none; }
 #rddial { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; touch-action: pan-x; }
 #rddial::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 255, 255, .12), rgba(110, 231, 183, .35), rgba(251, 191, 36, .35)); }
 #rddial::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 21px; height: 21px; margin-top: -8px; border-radius: 50%; background: var(--radio-green); border: 2px solid #07090e; box-shadow: 0 0 10px rgba(110, 231, 183, .6); }
 #rddial::-moz-range-track { height: 5px; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 255, 255, .12), rgba(110, 231, 183, .35), rgba(251, 191, 36, .35)); }
 #rddial::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--radio-green); border: 2px solid #07090e; box-shadow: 0 0 10px rgba(110, 231, 183, .6); }
-
-.rd-mini {
-  position: absolute; left: 13px; right: 13px; bottom: 23px; z-index: 4;
-  display: none; align-items: center; justify-content: space-between; gap: 8px;
-  color: var(--radio-dim); font-size: 10.5px; min-width: 0; pointer-events: none;
-}
-#radio.collapsed .rd-mini { display: flex; }
-#rdministation { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-#rdcabin { flex: 0 0 auto; opacity: .8; white-space: nowrap; }
-.rd-minisig { color: var(--radio-green); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 #rdtoggle {
   position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 12;
@@ -355,23 +400,18 @@ body.locked { overflow: hidden; }
 #rdtoggle:active { cursor: grabbing; }
 #rdtoggle::before { content: ""; width: 19px; height: 2px; border-radius: 2px; background: rgba(226, 232, 240, .58); }
 
-/* 正文只留迷你栏高度，横幅展开不重排正文（原型同款） */
-.status-card { margin-top: calc(var(--pinh) + 12px); }
-
 /* 收音机节目引用块 */
 .radioquote { border-left: 2px solid rgba(110, 148, 120, .55); color: #567a6a; background: rgba(110, 201, 160, .07); border-radius: 0 8px 8px 0; padding: 4px 12px; }
 
 @media (max-width: 380px) {
-  :root { --radio-mini-h: 94px; }
-  .rd-rec { left: 8px; padding: 4px 6px; gap: 5px; font-size: 10px; }
-  .rd-topright { right: 8px; gap: 4px; padding: 2px; }
-  .rd-freqpill { padding: 5px 7px; font-size: 10px; }
+  .rd-bar { height: 40px; padding: 0 9px; gap: 6px; }
+  .rd-world { font-size: 11.5px; }
+  .rd-readout { padding: 4px 7px; gap: 5px; }
+  #rdfreqpill { font-size: 10px; }
+  .rd-signal { font-size: 10px; }
   .rd-icon { width: 26px; height: 26px; flex-basis: 26px; }
-  .rd-stationline { left: 9px; right: 9px; padding: 5px 7px; gap: 6px; font-size: 10px; }
-  .rd-signal { padding: 3px 5px; }
-  .rd-wavezone { top: calc(91px + env(safe-area-inset-top)); bottom: 48px; }
+  .rd-stationline { margin: 0 9px 5px; padding: 4px 7px; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rd-dot { animation: none; }
   #radio { transition-duration: .01ms !important; }
 }
