@@ -23,6 +23,8 @@
           <span id="rdfreqpill">91.5 MHz</span>
           <span class="rd-signal" id="rdsignal" title="信号强度">12%</span>
         </span>
+        <!-- v15：切片世界的场景/收音机模式切换（只在切片世界显示） -->
+        <button class="rd-icon" id="rdmode" type="button" aria-label="切换场景与收音机" title="场景 ⇄ 收音机" hidden>◉</button>
         <button class="rd-icon" id="rdmute" type="button" aria-pressed="false" aria-label="静音切换">♪</button>
         <button class="rd-icon" id="rdpin" type="button" aria-pressed="false" aria-label="固定横幅" title="固定横幅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5-4 1-4 5-1 4-2-2-4 4-1-1 4-4-2-2 4-1 5-4z"></path></svg></button>
       </span>
@@ -32,6 +34,8 @@
     <div class="rd-tuner">
       <input id="rddial" type="range" min="880" max="1080" step="1" value="915" aria-label="收音机频率">
     </div>
+    <!-- v15：切片世界的固定镜头 2D 场景（SVG 由 slice.js 注入），与收音机共用互动区 -->
+    <div id="slice-stage" aria-label="切片世界场景"></div>
     <button id="rdtoggle" type="button" aria-label="拖动展开或收起收音机" aria-expanded="false"></button>
   </div>
 
@@ -74,7 +78,7 @@
 <div id="ask" hidden>
   <div class="cu">
     <div class="cu-k">伊甸 · 复诵</div>
-    <h2>请向我复诵您的<br>姓名、性别、年龄。</h2>
+    <h2>请向我复诵你的<br>姓名、性别、年龄。</h2>
     <p class="cu-note">——其中只有年龄要求是数字，它会进入之后的折算。</p>
     <input id="aname" maxlength="12" placeholder="姓名（留空 = 填编号）" autocomplete="off">
     <input id="asex" maxlength="6" placeholder="性别" autocomplete="off">
@@ -84,8 +88,12 @@
   </div>
 </div>
 
+<!-- v15：剪开墙壁转场黑幕（node.fade） -->
+<div id="cutfade" aria-hidden="true"></div>
+
 <script src="data.js"></script>
 <script src="radio.js"></script>
+<script src="slice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
