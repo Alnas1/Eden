@@ -1,7 +1,11 @@
-/* EDEN 收音机（v13）——从浮层改成与正文上下分屏：
-   #radio 是 #app 的第一个子元素，自己占高度；#content-scroll 吃掉剩下的高度并独立滚动，
-   展开/收起只改变正文可用高度，不再盖住正文。
-   顶部一行：世界名（左）+ 频率/信号读数块 + 静音 + 固定（右）；展开另有台名行、声波、滑杆。
+/* EDEN 收音机（v16）——与正文上下分屏：
+   #radio 是 #app 的第一个子元素，自己占高度；#content-scroll 吃掉剩下的高度并独立滚动。
+   v16 改动：
+   1) 删掉底部频率滑杆（.rd-tuner），调频只靠声波区左右拖动；
+   2) 修锁定黄色卡住：锁定过期统一走 clearLock()，锁定期间不画黄波、台名行不用内联色，
+      离开锁定态必然回到当前世界主题色；
+   3) 展开/收起不再补偿滚动位置——固定的是文档滚动位置本身，横幅收起可以吃掉一部分可见文字，
+      再次展开也不跳回原处（阅读位置由 app.js 的 tabScroll 负责跨页签保存）。
    结构在 index.html，样式在 style.css（选择器以 #radio/.rd- 开头），本文件只管状态机与交互。
    对外 API（app.js 调用，勿改签名）：
      EdenRadio.init(hook)  hook={stations,seen,seenTarget,freq,pinned,muted,collapsed,audio,onLock,onTuneDone}
@@ -17,9 +21,9 @@
 'use strict';
 
 var BAND_MIN = 88, BAND_MAX = 108;
-var LOCK_ON = 0.88;          /* 原型：信号 > 0.88 起算锁定 */
-var LOCK_MS = 500;           /* 原型：须连续保持 500ms，掉信号按半速衰减 */
-var LOCK_WINDOW = 2.2;       /* 原型：sig = 1 - dist/2.2 */
+var LOCK_ON = 0.88;          /* 信号 > 0.88 起算锁定 */
+var LOCK_MS = 500;           /* 须连续保持 500ms，掉信号按半速衰减 */
+var LOCK_WINDOW = 2.2;       /* sig = 1 - dist/2.2 */
 var SCROLL_COLLAPSE = 30;    /* 累计下滑 30px 自动收起 */
 var DRAG_SNAP = 42;          /* 把手拖动方向阈值 */
 var LOCK_SHOW_MS = 1600;     /* 目标台锁定后"已锁定"展示多久再收起 */
@@ -47,7 +51,7 @@ function miniH() {
 function fullH() { return clamp(window.innerHeight * 0.36, 220, 360) + safeTop(); }
 function haptic(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 
-/* ---------- 电台与信号（原型 getStations / computeSignal） ---------- */
+/* ---------- 电台与信号 ---------- */
 function getStations() {
   var list = [], i;
   if (hunting) {
@@ -74,12 +78,17 @@ function computeSignal() {
    这段时间里的滚动不算"玩家在往下翻"，否则刚展开就又被自动收起。 */
 var scrollGuardUntil = 0;
 
-/* ---------- 展开 / 收起 ---------- */
+/* ---------- 展开 / 收起 ----------
+   v16：不做滚动补偿。keepTop 只在一种情况下还原——收起时内容被夹到顶（scrollTop 被浏览器
+   强行归零），展开恢复高度后把玩家的位置还给他。其余情况一律不动滚动位置：
+   横幅收起可以吃掉一部分当前可见文字，正文不许跟着跳动。 */
 var transTimer = 0;
 function setCollapsed(next) {
   if (hunting && next) return;                  /* 搜寻伊甸期间不许收起 */
   if (focusing && next) return;                 /* 对焦小游戏夺舍期间不许收起 */
   var keepTop = scroller ? scroller.scrollTop : 0;
+  var wasPinnedBottom = scroller && keepTop <= 1 && !collapsed &&
+    scroller.scrollHeight - scroller.clientHeight > 40;   /* 收起前贴着顶部且内容够长：夹零属于被动归零 */
   collapsed = Boolean(next);
   downScroll = 0;
   scrollGuardUntil = performance.now() + TRANS_MS + 150;
@@ -87,24 +96,23 @@ function setCollapsed(next) {
   banner.style.height = '';
   banner.classList.remove('dragging');
   if (els.toggle) els.toggle.setAttribute('aria-expanded', String(!collapsed));
-  /* 高度是 0.3s 过渡：动画走完再同步画布，并把阅读位置还回原处 */
   clearTimeout(transTimer);
   transTimer = setTimeout(function () {
     resizeCanvas();
-    if (scroller) {
-      if (Math.abs(scroller.scrollTop - keepTop) > 1) {
-        scroller.scrollTop = keepTop;
-        lastScrollY = scroller.scrollTop;
-      }
-      downScroll = 0;
+    if (scroller && wasPinnedBottom && Math.abs(scroller.scrollTop - keepTop) > 1) {
+      scroller.scrollTop = keepTop;             /* 只还原"被夹零"的那一种 */
     }
+    lastScrollY = scroller ? scroller.scrollTop : 0;
+    downScroll = 0;
   }, TRANS_MS);
 }
 
 /* ---------- 文案与读数 ---------- */
 function updateFreq(value) {
   freq = clamp(value, BAND_MIN, BAND_MAX);
-  els.dial.value = String(Math.round(freq * 10));
+  /* v16：锁定过期统一在这里清除（原来这里只清 locked 不清 lockedLabel，主循环又清一遍，
+     两条路径不同步导致黄态残留）。主循环 render() 里也有同一条兜底。 */
+  if (locked && !hunting && performance.now() > lockedUntil) clearLock();
   els.freqPill.textContent = freq.toFixed(1) + ' MHz';
 
   var n = computeSignal();
@@ -114,11 +122,10 @@ function updateFreq(value) {
 
   if (locked) {
     els.freqPill.classList.add('locked');
-    els.station.innerHTML = '<strong style="color:var(--radio-amber)">' + lockedLabel + '</strong>';
+    els.station.innerHTML = '<strong class="lk">' + lockedLabel + '</strong>';
   } else if (n.station && n.sig > 0.72) {
     els.freqPill.classList.toggle('locked', hunting);
-    els.station.innerHTML = '<strong style="color:' + (hunting ? 'var(--radio-amber)' : 'var(--radio-green)') + '">' +
-      n.station.name + '</strong> · ' + (n.station.tag || '');
+    els.station.innerHTML = '<strong>' + n.station.name + '</strong> · ' + (n.station.tag || '');
   } else {
     els.freqPill.classList.remove('locked');
     els.station.innerHTML = hunting
@@ -132,7 +139,7 @@ function targetFreq() {
   return '104.8';
 }
 
-/* ---------- 音频（原型 initAudio / 噪声+载波数值原样） ---------- */
+/* ---------- 音频（噪声+载波） ---------- */
 function ensureAudio() {
   if (!hookFn || !hookFn.audio) return;
   var actx = hookFn.audio();
@@ -196,7 +203,7 @@ function doLock(st) {
   }
 }
 function clearLock() {
-  locked = null; lockedLabel = '';
+  locked = null; lockedLabel = ''; lockedUntil = 0;
   updateFreq(freq);
 }
 
@@ -247,7 +254,7 @@ function onHandleClick(ev) {
   setCollapsed(!collapsed);
 }
 
-/* ---------- 声波区左右拖动调频 ---------- */
+/* ---------- 声波区左右拖动调频（v16：唯一的调频入口） ---------- */
 var tuneStartX = null, tuneStartFreq = freq;
 function onZoneDown(ev) {
   if (focusing) return;
@@ -263,7 +270,7 @@ function onZoneMove(ev) {
 }
 function stopTune() { tuneStartX = null; }
 
-/* ---------- 滚动自动收起（只收不展，图钉忽略）。v13：监听 #content-scroll 而不是 window ---------- */
+/* ---------- 滚动自动收起（只收不展，图钉忽略）。监听 #content-scroll ---------- */
 var lastScrollY = 0, downScroll = 0;
 var stageMode = false;   /* v15：切片场景模式常驻展开，滚动不收 */
 function onScroll() {
@@ -311,6 +318,8 @@ function drawWave(now) {
   var isMini = collapsed;
   var amp = Math.min(isMini ? 7 : 25, room * 0.42) * (0.25 + lastSig * 0.85);
   var noiseAmount = (1 - lastSig) * Math.min(isMini ? 3 : 9, room * 0.18);
+  /* v16：黄只允许出现在真锁定（locked）或搜寻强信号（hunting）里；
+     clearLock 之后 locked=null，下一帧必回绿色，不会再卡住 */
   var waveColor = locked ? '#fbbf24' : (hunting && lastSig > 0.7 ? '#fbbf24' : '#6ee7b7');
   ctx.strokeStyle = waveColor;
   ctx.lineWidth = isMini ? 1.4 : 2.1;
@@ -328,7 +337,7 @@ function drawWave(now) {
 var lastFrame = 0;
 function render(now) {
   var dt = Math.min(now - lastFrame, 80); lastFrame = now;
-  if (locked && now > lockedUntil) clearLock();
+  if (locked && now > lockedUntil) { clearLock(); updateFreq(freq); }  /* 过期清除后强制刷一次文案，勿依赖 lastSig 阈值 */
   var n = computeSignal();
   if (!locked && Math.abs(n.sig - lastSig) > 0.004) updateFreq(freq);   /* 信号条随锁定/台集变化刷新 */
   else lastSig = locked ? 1 : n.sig;
@@ -343,7 +352,7 @@ function init(hook) {
   banner = document.getElementById('radio');
   if (!banner) return;
   var IDS = { scope: 'rdscope', world: 'rdworld', freqPill: 'rdfreqpill', signal: 'rdsignal', bg: 'rdbg',
-    mute: 'rdmute', pin: 'rdpin', station: 'rdstation', dial: 'rddial', toggle: 'rdtoggle' };
+    mute: 'rdmute', pin: 'rdpin', station: 'rdstation', toggle: 'rdtoggle' };
   Object.keys(IDS).forEach(function (k) { els[k] = document.getElementById(IDS[k]); });
   els.zone = banner.querySelector('.rd-wavezone');
   ctx = els.scope.getContext('2d');
@@ -375,7 +384,7 @@ function init(hook) {
   banner.addEventListener('pointermove', onZoneMove);
   banner.addEventListener('pointerup', stopTune);
   banner.addEventListener('pointercancel', stopTune);
-  els.dial.addEventListener('input', function (ev) { ensureAudio(); updateFreq(Number(ev.target.value) / 10); });
+
   els.mute.addEventListener('click', function (ev) {
     ev.stopPropagation();
     muted = !muted;
@@ -418,7 +427,14 @@ function init(hook) {
 
 global.EdenRadio = {
   init: init,
-  setStations: function (list) { stations = (list || []).slice(); updateFreq(freq); },
+  setStations: function (list) {
+    var same = list && list.length === stations.length;
+    if (same) for (var i = 0; i < list.length; i++) if (list[i] !== stations[i]) { same = false; break; }
+    stations = (list || []).slice();
+    /* v16：换世界先清掉旧世界的锁定残留，再刷读数——同列表重复调用不折腾 */
+    if (!same) { locked = null; lockedLabel = ''; lockedUntil = 0; lockHoldMs = 0; }
+    updateFreq(freq);
+  },
   setWorld: function (name) { if (els.world) els.world.textContent = name || ''; },
   /* v14：世界照片铺满收音机；对焦夺舍期间不改它（夺舍结束再补上） */
   setPhoto: function (src) {
@@ -452,7 +468,7 @@ global.EdenRadio = {
     target = id || null;
     hunting = !!id;
     if (id) {
-      locked = null; lockHoldMs = 0;
+      locked = null; lockedLabel = ''; lockHoldMs = 0;
       banner.classList.add('hunt');
       setCollapsed(false);                      /* 搜寻态：强制展开 */
     } else {
@@ -462,6 +478,8 @@ global.EdenRadio = {
   },
   isSeen: function (id) { return id === targetIdLast ? seenTarget : !!seen[id]; },
   markSeen: function (id) { seen[id] = 1; },
+  /* v16：app 换世界/换节点后补刷一次读数与波形（清掉跨世界的锁定残留显示） */
+  refresh: function () { if (ready) updateFreq(freq); },
   saveTo: function (state) {
     state.radio = { freq: +freq.toFixed(1), seen: seen, pinned: !!pinned, muted: !!muted, collapsed: !!collapsed, targetSeen: targetIdLast };
     if (seenTarget) state.seenTarget = 1;
