@@ -11,7 +11,8 @@
 </head>
 <body>
 <div id="app">
-  <!-- v13 收音机：从浮层改成与正文上下分屏——它是 #app 第一个子元素，#content-scroll 占剩下的高度 -->
+  <!-- v16 收音机：与正文上下分屏——它是 #app 第一个子元素，#content-scroll 占剩下的高度。
+       v16 起删掉了底部频率滑杆（.rd-tuner），调频只靠声波区左右拖动。 -->
   <div id="radio" class="collapsed" aria-label="收音机互动面板">
     <img class="rd-bg" id="rdbg" src="space.svg" alt="" draggable="false">
     <div class="rd-shade" aria-hidden="true"></div>
@@ -31,9 +32,6 @@
     </div>
     <div class="rd-stationline" aria-live="polite"><span id="rdstation"><strong>干扰噪声</strong> · 左右滑动调频</span></div>
     <div class="rd-wavezone" aria-label="在声波区域左右拖动调频"></div>
-    <div class="rd-tuner">
-      <input id="rddial" type="range" min="880" max="1080" step="1" value="915" aria-label="收音机频率">
-    </div>
     <!-- v15：切片世界的固定镜头 2D 场景（SVG 由 slice.js 注入），与收音机共用互动区 -->
     <div id="slice-stage" aria-label="切片世界场景"></div>
     <button id="rdtoggle" type="button" aria-label="拖动展开或收起收音机" aria-expanded="false"></button>
