@@ -3,107 +3,371 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDEN · 剧情编辑页</title>
+<meta name="color-scheme" content="light">
+<title>EDEN · 内容工作台 V4</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #e8eaf2; color: #1c1e26; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; padding: 18px; max-width: 900px; margin: 0 auto; }
-  h1 { font-size: 20px; margin-bottom: 4px; }
-  .hint { font-size: 13px; color: #70748a; margin-bottom: 14px; line-height: 1.7; }
-  .cols { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
-  .col { background: #f4f5fb; border-radius: 14px; padding: 14px; }
-  #nodelist { width: 250px; max-height: 60vh; overflow-y: auto; }
-  #editor { flex: 1; min-width: 300px; }
-  .nrow { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; margin-bottom: 4px; background: #e6e9f3; }
-  .nrow.sel { outline: 2px solid #5f67e0; }
-  .nrow .tag { float: right; font-size: 11px; color: #70748a; }
-  label { display: block; font-size: 13px; color: #70748a; margin: 10px 0 3px; }
-  input, textarea, select { width: 100%; font: inherit; font-size: 14px; padding: 8px; border: 1px solid #c3c7da; border-radius: 8px; background: #fff; }
-  textarea { min-height: 70px; }
-  button { font: inherit; font-size: 14px; border: none; border-radius: 8px; padding: 8px 14px; background: #5f67e0; color: #fff; cursor: pointer; margin: 4px 6px 0 0; }
-  button.gray { background: #c3c7da; color: #1c1e26; }
-  button.red { background: #b4432e; }
-  .btnrow { margin-top: 12px; }
-  #exportbox { margin-top: 16px; }
-  #status { font-size: 13px; color: #1f9d5b; min-height: 18px; margin-top: 8px; }
+  :root {
+    --accent: #4b7d72;
+    --accent-dark: #355f56;
+    --accent-soft: #e7f0ed;
+    --page: #f3f5f4;
+    --surface: #ffffff;
+    --surface-soft: #f8faf9;
+    --ink: #26312e;
+    --muted: #77827e;
+    --line: #e1e8e4;
+    --danger: #b64e4e;
+    --shadow: 0 8px 28px rgba(32, 55, 47, .055);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--page); color: var(--ink); }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 28%, transparent); outline-offset: 1px; }
+  .topbar { min-height: 76px; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--accent); font-family: Georgia, serif; font-size: 23px; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: .08em; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .top-link { color: var(--muted); text-decoration: none; font-size: 13px; padding: 9px 12px; border-radius: 9px; }
+  .top-link:hover { background: var(--surface-soft); color: var(--accent-dark); }
+  .app-shell { width: min(1500px, 100%); margin: 0 auto; padding: 22px; display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 20px; }
+  .sidebar { align-self: start; position: sticky; top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; box-shadow: var(--shadow); }
+  .side-caption { margin: 8px 10px 9px; font-size: 11px; color: var(--muted); letter-spacing: .12em; }
+  .nav-button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px 12px; margin: 3px 0; border: 0; border-radius: 11px; background: transparent; color: #59645f; text-align: left; font-size: 14px; }
+  .nav-button .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+  .nav-button:hover { background: var(--surface-soft); }
+  .nav-button.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+  .sidebar-note { margin: 16px 7px 5px; padding: 12px; border-radius: 12px; background: var(--surface-soft); color: var(--muted); font-size: 11px; line-height: 1.7; }
+  .main { min-width: 0; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-head { margin: 2px 0 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .page-head h2 { margin: 0; font-size: 23px; letter-spacing: -.02em; }
+  .page-head p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 17px; padding: 18px; box-shadow: var(--shadow); }
+  .story-layout { display: grid; grid-template-columns: minmax(230px, 290px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .node-tools { display: grid; gap: 9px; }
+  .node-tools .field { margin: 0; }
+  .node-tools .button { width: 100%; }
+  .node-count { color: var(--muted); font-size: 11px; }
+  .node-list { margin-top: 12px; max-height: calc(100vh - 310px); min-height: 220px; overflow: auto; padding-right: 3px; }
+  .node-group-title { margin: 15px 7px 7px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .node-row { display: block; width: 100%; margin: 3px 0; padding: 10px 11px; border: 1px solid transparent; border-radius: 11px; background: transparent; text-align: left; color: var(--ink); }
+  .node-row:hover { background: var(--surface-soft); }
+  .node-row.selected { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); }
+  .node-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .node-id { font-size: 12px; font-weight: 800; color: var(--accent-dark); }
+  .node-origin { color: var(--muted); font-size: 10px; }
+  .node-preview { display: block; margin-top: 4px; color: #68736e; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .editor-empty { min-height: 380px; display: grid; place-items: center; text-align: center; color: var(--muted); }
+  .empty-symbol { width: 58px; height: 58px; margin: 0 auto 13px; display: grid; place-items: center; border-radius: 19px; background: var(--accent-soft); color: var(--accent); font-size: 25px; }
+  .empty-title { color: var(--ink); font-weight: 700; margin-bottom: 6px; }
+  .form-section + .form-section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+  .section-title h3 { margin: 0; font-size: 15px; }
+  .section-title p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .field { display: block; min-width: 0; margin: 0 0 13px; }
+  .field > span { display: block; margin: 0 0 6px; color: #65716b; font-size: 12px; font-weight: 650; }
+  .field small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.5; font-weight: 400; }
+  input, textarea, select { width: 100%; min-width: 0; padding: 10px 11px; color: var(--ink); background: #fff; border: 1px solid #dce4df; border-radius: 10px; font-size: 13px; }
+  input[readonly] { background: #f3f6f4; color: var(--muted); }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.7; }
+  textarea.large-text { min-height: 210px; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 9px 13px; border: 1px solid transparent; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+  .button:hover { background: var(--accent-dark); }
+  .button.secondary { background: var(--surface-soft); border-color: var(--line); color: #52605a; }
+  .button.secondary:hover { background: var(--accent-soft); color: var(--accent-dark); }
+  .button.danger { background: #fff4f2; border-color: #f1d8d2; color: var(--danger); }
+  .button.danger:hover { background: #ffe9e5; }
+  .button.small { min-height: 30px; padding: 6px 9px; font-size: 11px; }
+  .button:disabled { opacity: .45; cursor: not-allowed; }
+  .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .choice-list { display: grid; gap: 10px; }
+  .choice-card { padding: 12px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 13px; }
+  .choice-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .choice-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(190px, 1fr); gap: 9px; }
+  .choice-card textarea { min-height: 62px; }
+  .choice-card details { margin-top: 8px; color: var(--muted); font-size: 11px; }
+  .choice-card summary { cursor: pointer; }
+  .choice-need { margin-top: 8px; }
+  details.advanced { padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft); }
+  details.advanced > summary { color: var(--accent-dark); font-size: 13px; font-weight: 750; cursor: pointer; }
+  details.advanced .advanced-body { padding-top: 13px; }
+  .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+  .entry-list { display: grid; gap: 10px; }
+  .entry-card { display: grid; grid-template-columns: minmax(120px, 1fr) 78px minmax(160px, 1.3fr) auto; gap: 9px; align-items: start; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+  .entry-card input, .entry-card textarea { background: #fff; }
+  .entry-card textarea { min-height: 42px; }
+  .entry-card .entry-name { min-width: 0; }
+  .entry-badge { display: inline-block; margin: 0 0 5px; color: var(--muted); font-size: 10px; }
+  .world-list { display: grid; gap: 14px; }
+  .world-card { padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+  .world-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px; }
+  .world-head h3 { margin: 0; font-size: 15px; }
+  .world-sub { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .world-phase-list, .world-theme-list { display: grid; gap: 7px; }
+  .mini-row { display: grid; grid-template-columns: minmax(90px, 1fr) 100px 100px auto; align-items: center; gap: 7px; }
+  .mini-row.theme-row { grid-template-columns: minmax(110px, .8fr) minmax(150px, 1.2fr) auto; }
+  .subhead { margin: 13px 0 8px; display: flex; align-items: center; justify-content: space-between; color: #65716b; font-size: 11px; font-weight: 750; }
+  .hint-box { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-dark); font-size: 12px; line-height: 1.65; }
+  .export-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; }
+  .export-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .danger-zone { border-color: #f0d8d4; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .theme-swatch { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); text-align: left; }
+  .theme-swatch:hover { border-color: var(--accent); }
+  .theme-swatch.selected { border: 2px solid var(--accent); background: var(--accent-soft); padding: 9px; }
+  .swatch-dot { width: 29px; height: 29px; flex: 0 0 29px; border-radius: 10px; }
+  .theme-name { display: block; font-size: 12px; font-weight: 750; }
+  .theme-hex { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+  .custom-color-line { max-width: 440px; display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 13px; align-items: center; }
+  input[type="color"] { width: 56px; height: 45px; padding: 4px; cursor: pointer; }
+  .content-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: end; margin: 0 0 9px; }
+  .writing-help { margin: 8px 0 13px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--muted); font-size: 11px; line-height: 1.75; }
+  .writing-help b { color: var(--ink); }
+  .format-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .format-tools .button { min-height: 32px; }
+  .text-preview { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); color: var(--ink); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .text-preview > div + div { margin-top: 3px; }
+  .text-preview .preview-gray { color: #8a9290; }
+  .text-preview code { padding: 1px 4px; border-radius: 4px; background: rgba(127,127,127,.14); font-size: .92em; }
+  .collection-tools, .world-tools { display: grid; grid-template-columns: minmax(180px,1fr) minmax(130px,180px) auto; gap: 9px; align-items: end; margin: 0 0 13px; }
+  .collection-tools .field, .world-tools .field { margin: 0; }
+  .tool-count { align-self: center; color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .world-card.collapsed .world-body { display: none; }
+  .world-card { min-width: 0; }
+  .world-card-head-actions { display: flex; align-items: center; gap: 7px; }
+  .world-body { min-width: 0; }
+  .entry-card.filtered-out, .world-card.filtered-out { display: none !important; }
+  .filter-empty { padding: 15px 12px; border: 1px dashed var(--line); border-radius: 11px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+  .entry-card { min-width: 0; }
+  .entry-card .entry-desc, .entry-card .entry-name { min-width: 0; }
+  .world-toolbar-note { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+  #status { position: fixed; z-index: 20; left: 50%; bottom: 20px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; max-width: calc(100vw - 32px); padding: 11px 16px; border-radius: 12px; background: #263b34; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.18); font-size: 12px; transition: opacity .2s, transform .2s; }
+  #status.show { opacity: 1; transform: translate(-50%, 0); }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+  @media (max-width: 980px) {
+    .app-shell { grid-template-columns: 1fr; padding: 14px; gap: 13px; }
+    .sidebar { position: static; display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
+    .side-caption, .sidebar-note { display: none; }
+    .nav-button { width: auto; flex: 0 0 auto; padding: 10px 12px; }
+    .node-list { max-height: 360px; }
+  }
+  @media (max-width: 700px) {
+    .topbar { padding: 11px 13px; flex-wrap: wrap; gap: 8px; }
+    .brand { gap: 9px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 12px; }
+    .brand h1 { font-size: 16px; }
+    .top-actions { margin-left: auto; }
+    .top-link { padding: 7px 8px; font-size: 12px; }
+    .app-shell { padding: 9px; gap: 10px; }
+    .sidebar { position: sticky; top: 0; z-index: 10; border-radius: 13px; padding: 6px; margin: 0 -1px; }
+    .nav-button { padding: 9px 10px; font-size: 12px; gap: 6px; }
+    .nav-button .nav-icon { width: auto; font-size: 15px; }
+    .story-layout, .cards-grid, .export-grid { grid-template-columns: minmax(0,1fr); }
+    .story-layout { gap: 10px; }
+    .field-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+    .choice-grid { grid-template-columns: minmax(0,1fr); }
+    .node-list { max-height: 240px; min-height: 90px; }
+    .node-tools { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .node-tools .field:first-child { grid-column: 1 / -1; }
+    .node-tools .button { width: auto; }
+    .entry-card { grid-template-columns: minmax(0,1fr) 70px; gap: 8px; }
+    .entry-card .entry-name { grid-column: 1 / -1; }
+    .entry-card .entry-desc { grid-column: 1 / -1; }
+    .entry-card .entry-delete { grid-column: 1 / -1; justify-self: end; }
+    .entry-card .field { margin-bottom: 2px; }
+    .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mini-row, .mini-row.theme-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+    .mini-row .phase-name, .mini-row .theme-key { grid-column: 1 / -1; }
+    .page-head { align-items: flex-start; flex-wrap: wrap; }
+    .page-head h2 { font-size: 20px; }
+    .page-head > .button { width: 100%; }
+    .panel { padding: 12px; border-radius: 14px; }
+    .world-head { align-items: flex-start; flex-wrap: wrap; }
+    .world-head > div:first-child { width: 100%; }
+    .world-head .world-name { flex: 1 1 100%; max-width: none !important; }
+    .world-card-head-actions { margin-left: auto; }
+    .collection-tools, .world-tools { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .collection-tools .field:first-child, .world-tools .field:first-child { grid-column: 1 / -1; }
+    .tool-count { grid-column: 1 / -1; }
+    .content-tools { grid-template-columns: minmax(0,1fr); }
+    .content-tools .button { justify-self: start; }
+    .button-row .button { flex: 1 1 auto; }
+    textarea.large-text { min-height: 190px; }
+    #status { bottom: 12px; width: calc(100vw - 24px); text-align: center; }
+  }
+  @media (max-width: 380px) {
+    .nav-button { padding: 8px 9px; }
+    .nav-button .nav-icon { display: none; }
+    .theme-grid { grid-template-columns: minmax(0,1fr); }
+    .collection-tools, .world-tools { grid-template-columns: minmax(0,1fr); }
+    .collection-tools .field:first-child, .world-tools .field:first-child, .tool-count { grid-column: auto; }
+    .node-tools { grid-template-columns: minmax(0,1fr); }
+    .node-tools .field:first-child { grid-column: auto; }
+  }
 </style>
 </head>
 <body>
-<h1>EDEN · 剧情编辑页</h1>
-<p style="margin:-6px 0 10px"><a href="index.html" style="color:#1f9d5b;text-decoration:none">◂ 返回游戏</a></p>
-<div class="hint">
-  在这里改剧情、加节点，<b>不用写代码</b>。<br>
-  改动只保存在<b>这台设备的浏览器</b>里（草稿本）；要变成手机上的正式版，请点「导出全部」，把 JSON 文本发给 AI 合并进 data.js 推仓库（出版印刷）。<br>
-  选项写法：一行一个，<b>选项文字→目标节点id</b>（箭头用 → ）。<br>
-  除了改文字，下方还能编辑<b>世界（切片）表</b>：每个世界的配图、配色、流速、相位——不用写代码。
-</div>
-
-<div class="cols">
-  <div id="nodelist" class="col"></div>
-  <div id="editor" class="col">
-    <label>节点 id（唯一，改不了就新建）</label>
-    <input id="f_id" readonly>
-    <label>说话人（大标题，可留空）</label>
-    <input id="f_speaker">
-    <label>正文（一行一段）</label>
-    <textarea id="f_text" rows="7"></textarea>
-    <label>选项（一行一个：文字→目标id；有门槛加"←身份=摆渡人"；留空=用下面的"继续"）</label>
-    <textarea id="f_choices" rows="4"></textarea>
-    <label>无选项时接到的节点 id（可留空）</label>
-    <input id="f_next">
-    <label>进入本节点时：剩余天数（留空=不变）</label>
-    <input id="f_days" placeholder="例如 32">
-    <label>舱室状态（留空=不变）</label>
-    <input id="f_status" placeholder="例如 正常运行">
-    <label>获得物品（逗号分隔，需在下面物品表里有）</label>
-    <input id="f_gain">
-    <label>收入箱子的收藏品（逗号分隔，需在下面收藏品表里有）</label>
-    <input id="f_unlock">
-    <div class="btnrow">
-      <button id="btn_save">保存这个节点</button>
-      <button id="btn_new" class="gray">新建节点</button>
-      <button id="btn_del" class="red">删除（仅自建节点）</button>
-    </div>
-
-    <h1 style="margin-top:22px">剧情机制（可全留空 = 普通文本节点）</h1>
-    <label>进入切片（填世界名，如 灰世界；进入瞬间掷流速/相位）</label>
-    <input id="f_enter">
-    <label>切出画面（回舰内等填世界名；进入=空）</label>
-    <input id="f_world">
-    <label>主观停留天数（结算时按流速折算扣余额）</label>
-    <input id="f_stay" placeholder="例如 9">
-    <label>章节结尾（随便填个记号=本节点是章末，接新章时清空）</label>
-    <input id="f_end" placeholder="例如 end 或 第三章 · 完">
-    <label>写入旗标（逗号分隔：名字=值；身份旗标叫 身份）</label>
-    <input id="f_flags" placeholder="例如 见周工=1">
-    <label>相位路由（本节点隐藏，按当前相位跳转：相位:节点id;…，可用 default 兜底）</label>
-    <input id="f_dispatch" placeholder="例如 起始:c5a;繁荣:c5b;衰败:c5c;default:c5b">
-
-    <h1 style="margin-top:22px">物品表</h1>
-    <textarea id="f_items" rows="5" placeholder="一行一个：名字|图标|描述&#10;剩余时间协议|📜|全文74页，有效部分4行。"></textarea>
-    <h1 style="margin-top:16px">收藏品表（获得后自动进游戏里的「箱子」页）</h1>
-    <textarea id="f_collect" rows="5" placeholder="一行一个：名字|图标|描述"></textarea>
-    <div class="btnrow"><button id="btn_save_tables" class="gray">保存物品/收藏表</button></div>
-
-    <h1 style="margin-top:22px">世界表（每个切片的图片和配色）</h1>
-    <textarea id="f_worlds" rows="6" placeholder="一行一个世界：名字|图片文件|图标题|流速区间|相位天数|配色&#10;灰世界|gray.svg|灰世界 · 现场影像|1.1-1.6|起始:6-14;繁荣:30-80|--bg:#d3d2ba;--text:#26251a"></textarea>
-    <div class="hint" style="margin-top:6px">
-      六段用 | 隔开，<b>留空的那段就用游戏里的原值</b>。流速写「下限-上限」（伊甸号=1）；相位写「名字:最少天-最多天」，多个用分号；配色写「--变量:颜色」，多个用分号（改图只填第2段即可）。<br>
-      图片要先发给 AI 放进仓库才能显示；也可以先用已有的 space.svg / gray.svg 换着玩。
-    </div>
-    <div class="btnrow"><button id="btn_save_worlds" class="gray">保存世界表</button></div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">E</div>
+    <div><h1>EDEN 内容工作台</h1><p>把故事、世界和素材整理在一起</p></div>
   </div>
-</div>
+  <div class="top-actions"><a class="top-link" href="index.html">↗ 返回游戏</a></div>
+</header>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="工作台导航">
+    <div class="side-caption">创作空间</div>
+    <button class="nav-button active" data-page="story"><span class="nav-icon">▤</span>剧情管理</button>
+    <button class="nav-button" data-page="worlds"><span class="nav-icon">◎</span>世界管理</button>
+    <button class="nav-button" data-page="items"><span class="nav-icon">◇</span>物品与收藏</button>
+    <button class="nav-button" data-page="transfer"><span class="nav-icon">⇄</span>草稿与出版</button>
+    <button class="nav-button" data-page="settings"><span class="nav-icon">⚙</span>工作台设置</button>
+    <div class="sidebar-note">这里的改动先保存在当前浏览器。要更新正式游戏，请到「草稿与出版」导出，再把内容交给 AI 合并。</div>
+  </aside>
 
-<div id="exportbox" class="col" style="margin-top:16px">
-  <button id="btn_export">导出全部</button>
-  <button id="btn_copy" class="gray">复制到剪贴板</button>
-  <button id="btn_import" class="gray">导入（读下面文本框）</button>
-  <button id="btn_clear" class="red">清掉本机全部改动</button>
-  <label>导出结果（把这段发给 AI）／导入时把 JSON 粘贴到这里：</label>
-  <textarea id="f_export" rows="6"></textarea>
-  <div id="status"></div>
-</div>
+  <main class="main">
+    <section class="page active" id="page-story">
+      <div class="page-head"><div><h2>剧情管理</h2><p>按故事段落找内容。选择一个节点，就能编辑它的正文和玩家选项。</p></div></div>
+      <div class="story-layout">
+        <aside class="panel">
+          <div class="node-tools">
+            <label class="field"><span>搜索剧情</span><input id="node-search" type="search" placeholder="搜节点编号、人物或正文"></label>
+            <label class="field"><span>显示哪一部分</span><select id="node-group"><option value="all">全部剧情</option></select></label>
+            <button class="button" id="btn-new">＋ 新建剧情</button>
+            <div class="node-count" id="node-count">正在读取剧情…</div>
+          </div>
+          <div class="node-list" id="node-list"></div>
+        </aside>
+        <section class="panel" id="story-editor-panel">
+          <div class="editor-empty" id="editor-empty"><div><div class="empty-symbol">✎</div><div class="empty-title">先从左边选一段剧情</div><div>也可以点击「新建剧情」，从空白开始写。</div></div></div>
+          <div id="node-form" class="hidden">
+            <div class="section-title"><div><h3>剧情内容</h3><p>先写玩家会看到的故事。</p></div><span class="muted" id="node-origin-label"></span></div>
+            <label class="field"><span>内部编号</span><input id="f_id" readonly></label>
+            <div class="field-grid">
+              <label class="field"><span>人物 / 旁白名称</span><input id="f_speaker" placeholder="例如：伊甸号"></label>
+              <label class="field"><span>进入时剩余天数（不改就留空）</span><input id="f_days" type="number" step="any" placeholder="例如：32"></label>
+            </div>
+            <div class="content-tools">
+              <label class="field"><span>故事正文</span><small>一行写一段。可以直接写，也可以用下方按钮添加格式。</small></label>
+              <button class="button secondary" type="button" id="btn-gray-text">＋ 灰色旁白</button>
+            </div>
+            <div class="format-tools" aria-label="正文格式工具">
+              <button class="button secondary small" type="button" id="btn-md-bold" title="加粗选中文字">B 粗体</button>
+              <button class="button secondary small" type="button" id="btn-md-italic" title="强调选中文字">I 斜体</button>
+              <button class="button secondary small" type="button" id="btn-md-strike" title="给选中文字加删除线">S 删除线</button>
+              <button class="button secondary small" type="button" id="btn-md-code" title="将选中文字设为等宽文字">` 代码</button>
+            </div>
+            <textarea id="f_text" class="large-text" rows="8" placeholder="例如：
+舱门缓缓打开。
+> 走廊尽头传来一阵很轻的回声。
+伊甸号说：**欢迎回来。**"></textarea>
+            <div class="writing-help"><b>文字格式小抄（不需要背，选中文字后点上面的按钮也可以）</b><br>
+              灰色旁白：一段开头加 <code>&gt; </code>，例如 <code>&gt; 走廊尽头传来回声。</code>。<br>
+              粗体：<code>**重要文字**</code>　斜体：<code>*轻声强调*</code><br>
+              删除线：<code>~~划掉的内容~~</code>　等宽文字：<code>`编号-07`</code><br>
+              <span class="muted">每一行仍是一段文字。暂时支持以上四种行内格式和灰色旁白；链接、表格、图片、标题等复杂 Markdown 暂不支持。以前的 <code>*灰：</code> 灰字写法仍然有效。</span></div>
+            <div class="muted" style="font-size:11px">游戏效果预览</div><div id="text-preview" class="text-preview">输入正文后，这里会显示普通文字、灰色旁白和格式效果。</div>
+            <div class="form-section">
+              <div class="section-title"><div><h3>玩家可以怎么选择</h3><p>左边写选项文字，右边选择这句话会带玩家去哪里。</p></div><button class="button secondary small" id="btn-add-choice">＋ 添加选项</button></div>
+              <div class="choice-list" id="choice-list"></div>
+              <label class="field" style="margin-top:14px"><span>没有选项时，故事接着去哪里</span><select id="f_next"><option value="">不自动跳转</option></select><small>留空表示这段剧情结束后不自动进入下一段。</small></label>
+            </div>
+            <div class="form-section">
+              <div class="section-title"><div><h3>游戏里的变化</h3><p>不涉及复杂机制的常用设置。</p></div></div>
+              <div class="field-grid">
+                <label class="field"><span>舱室状态</span><input id="f_status" placeholder="例如：正常运行"></label>
+                <label class="field"><span>获得物品</span><textarea id="f_gain" rows="2" placeholder="一行一个物品名称"></textarea></label>
+                <label class="field"><span>收入收藏箱</span><textarea id="f_unlock" rows="2" placeholder="一行一个收藏品名称"></textarea></label>
+              </div>
+            </div>
+            <div class="form-section">
+              <details class="advanced">
+                <summary>高级设置（不确定就先不要改）</summary>
+                <div class="advanced-body">
+                  <div class="field-grid">
+                    <label class="field"><span>进入哪个切片世界</span><input id="f_enter" placeholder="例如：脐带"></label>
+                    <label class="field"><span>切换到哪个世界画面</span><input id="f_world" placeholder="例如：舰内"></label>
+                    <label class="field"><span>在切片里停留几天</span><input id="f_stay" type="number" step="any" placeholder="例如：9"></label>
+                    <label class="field"><span>章节结束标记</span><input id="f_end" placeholder="例如：第二章 · 完"></label>
+                  </div>
+                  <label class="field"><span>记录一个剧情条件</span><textarea id="f_flags" rows="2" placeholder="一行一个，格式：条件名称=值"></textarea></label>
+                  <label class="field"><span>按世界阶段决定接下来的剧情</span><textarea id="f_dispatch" rows="3" placeholder="一行一个，格式：阶段名称:节点编号&#10;例如：起始:n2a"></textarea></label>
+                  <p class="muted" style="font-size:11px;line-height:1.6">这里保留了原编辑器的机制字段。其他暂未开放编辑的特殊剧情设置会继续保留，不会因为改正文而被清掉。</p>
+                </div>
+              </details>
+            </div>
+            <div class="button-row">
+              <button class="button" id="btn-save">保存这段剧情</button>
+              <button class="button secondary" id="btn-new-inline">新建另一段</button>
+              <button class="button danger" id="btn-delete">删除自建剧情</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
 
+    <section class="page" id="page-worlds">
+      <div class="page-head"><div><h2>世界管理</h2><p>管理切片世界的名称、图片、时间流速和世界阶段。</p></div><button class="button" id="btn-add-world">＋ 添加世界</button></div>
+      <div class="hint-box" style="margin-bottom:14px">世界图片需要先放进游戏文件夹并随项目一起发布。图片名称请填写文件名，例如 <b>gray.svg</b>。这里的编辑只会保存到本机草稿。</div>
+      <div class="world-tools">
+        <label class="field"><span>查找世界</span><input id="world-search" type="search" placeholder="搜世界名称、图片名或标题"></label>
+        <label class="field"><span>显示范围</span><select id="world-filter"><option value="all">全部世界</option><option value="base">游戏原有</option><option value="custom">本机新增</option></select></label>
+        <div class="tool-count" id="world-count">共 0 个世界</div>
+      </div>
+      <p class="world-toolbar-note">世界多起来时可以搜索，也可以把暂时不用的世界收起来。展开单个世界后再修改内容。</p>
+      <div class="world-list" id="world-list"></div>
+      <div class="button-row"><button class="button" id="btn-save-worlds">保存世界设置</button></div>
+    </section>
+
+    <section class="page" id="page-items">
+      <div class="page-head"><div><h2>物品与收藏</h2><p>编辑玩家拿到的物品，以及会放进收藏箱的内容。</p></div><button class="button" id="btn-save-items">保存物品与收藏</button></div>
+      <div class="cards-grid">
+        <section class="panel">
+          <div class="section-title"><div><h3>随身物品</h3><p>游戏中可以获得或使用的物品。</p></div><button class="button secondary small" id="btn-add-item">＋ 添加</button></div>
+          <div class="collection-tools"><label class="field"><span>搜索物品</span><input id="items-search" type="search" placeholder="搜名称或说明"></label><label class="field"><span>显示范围</span><select id="items-filter"><option value="all">全部</option><option value="base">游戏原有</option><option value="custom">本机新增</option></select></label><div class="tool-count" id="items-count">共 0 项</div></div>
+          <div class="entry-list" id="items-list"></div>
+        </section>
+        <section class="panel">
+          <div class="section-title"><div><h3>收藏箱</h3><p>获得后会收进游戏里的收藏箱。</p></div><button class="button secondary small" id="btn-add-collect">＋ 添加</button></div>
+          <div class="collection-tools"><label class="field"><span>搜索收藏品</span><input id="collect-search" type="search" placeholder="搜名称或说明"></label><label class="field"><span>显示范围</span><select id="collect-filter"><option value="all">全部</option><option value="base">游戏原有</option><option value="custom">本机新增</option></select></label><div class="tool-count" id="collect-count">共 0 项</div></div>
+          <div class="entry-list" id="collect-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="page-transfer">
+      <div class="page-head"><div><h2>草稿与出版</h2><p>把本机编辑的内容带回正式游戏，或导入之前保存的草稿。</p></div></div>
+      <div class="hint-box" style="margin-bottom:15px"><b>记住：</b>点击保存只会保存到当前浏览器，不会自动更新线上游戏。要出版，请先导出下面的内容，再把整段 JSON 交给 AI 合并进正式项目。</div>
+      <div class="export-grid">
+        <section class="panel"><div class="section-title"><div><h3>导出草稿</h3><p>把目前本机保存的所有改动打包。</p></div></div><div class="export-actions"><button class="button" id="btn-export">生成导出内容</button><button class="button secondary" id="btn-copy">复制全部内容</button></div><label class="field"><span>导出结果</span><textarea id="f-export" rows="18" placeholder="点击「生成导出内容」后，这里会出现 JSON 文本。"></textarea></label></section>
+        <section class="panel"><div class="section-title"><div><h3>导入旧草稿</h3><p>粘贴之前导出的 JSON，合并到这台设备。</p></div></div><label class="field"><span>要导入的内容</span><textarea id="f-import" rows="18" placeholder="把之前导出的 JSON 粘贴到这里。"></textarea></label><button class="button secondary" id="btn-import">导入并合并</button></section>
+      </div>
+      <section class="panel danger-zone" style="margin-top:15px"><div class="section-title"><div><h3>清除本机草稿</h3><p>只清除这台设备浏览器里的 EDEN 编辑内容，不会删除正式游戏。</p></div><button class="button danger" id="btn-clear">清除本机改动</button></div></section>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="page-head"><div><h2>工作台设置</h2><p>挑一个你看着舒服的颜色。只改变编辑器外观，不会改变游戏里的世界配色。</p></div></div>
+      <section class="panel">
+        <div class="section-title"><div><h3>选择主题色</h3><p>点击一个颜色，整个工作台的按钮、选中状态和强调色都会跟着变化。</p></div></div>
+        <div class="theme-grid" id="theme-grid"></div>
+        <div class="form-section" style="margin-top:20px">
+          <div class="section-title"><div><h3>自定义颜色</h3><p>也可以自己挑一个喜欢的颜色。</p></div></div>
+          <div class="custom-color-line"><input id="custom-accent" type="color" value="#4b7d72" aria-label="选择自定义主题色"><div><b style="font-size:13px">自己的主题色</b><div class="muted" id="custom-accent-label" style="font-size:11px;margin-top:4px">#4B7D72</div></div></div>
+        </div>
+        <div class="button-row"><button class="button secondary" id="btn-theme-reset">恢复默认颜色</button></div>
+      </section>
+      <p class="muted" style="font-size:11px;margin:13px 3px">主题色保存在当前浏览器。换设备或清理浏览器数据后，需要重新选择。</p>
+    </section>
+  </main>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="dev.js"></script>
 </body>
