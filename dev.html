@@ -116,6 +116,16 @@
   .hint-box { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-dark); font-size: 12px; line-height: 1.65; }
   .export-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; }
   .export-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .preflight-card { margin-bottom: 15px; }
+  .preflight-results { margin-top: 13px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--muted); font-size: 12px; line-height: 1.65; }
+  .preflight-results b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 13px; }
+  .preflight-results p { margin: 0; }
+  .preflight-results ul { margin: 9px 0 0; padding-left: 20px; max-height: 240px; overflow: auto; }
+  .preflight-results li + li { margin-top: 4px; }
+  .preflight-results.has-errors { border-color: #efcfc9; background: #fff7f5; }
+  .preflight-results.has-errors b { color: var(--danger); }
+  .preflight-results.is-ok { border-color: #cfe4da; background: #f4fbf7; }
+  .preflight-results.is-ok b { color: var(--accent-dark); }
   .danger-zone { border-color: #f0d8d4; }
   .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .theme-swatch { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); text-align: left; }
@@ -345,8 +355,12 @@
     <section class="page" id="page-transfer">
       <div class="page-head"><div><h2>草稿与出版</h2><p>把本机编辑的内容带回正式游戏，或导入之前保存的草稿。</p></div></div>
       <div class="hint-box" style="margin-bottom:15px"><b>记住：</b>点击保存只会保存到当前浏览器，不会自动更新线上游戏。要出版，请先导出下面的内容，再把整段 JSON 交给 AI 合并进正式项目。</div>
+      <section class="panel preflight-card">
+        <div class="section-title"><div><h3>发布前检查</h3><p>自动找出断链、坏占位符、不存在的世界和走不到的剧情。</p></div><button class="button secondary" id="btn-preflight">立即检查</button></div>
+        <div class="preflight-results" id="preflight-results">还没有检查。点击「立即检查」查看结果。</div>
+      </section>
       <div class="export-grid">
-        <section class="panel"><div class="section-title"><div><h3>导出草稿</h3><p>把目前本机保存的所有改动打包。</p></div></div><div class="export-actions"><button class="button" id="btn-export">生成导出内容</button><button class="button secondary" id="btn-copy">复制全部内容</button></div><label class="field"><span>导出结果</span><textarea id="f-export" rows="18" placeholder="点击「生成导出内容」后，这里会出现 JSON 文本。"></textarea></label></section>
+        <section class="panel"><div class="section-title"><div><h3>导出草稿</h3><p>把目前本机保存的所有改动打包。浏览器还会自动保留上一版草稿。</p></div></div><div class="export-actions"><button class="button" id="btn-export">生成导出内容</button><button class="button secondary" id="btn-copy">复制全部内容</button><button class="button secondary" id="btn-download">下载 JSON</button></div><label class="field"><span>导出结果</span><textarea id="f-export" rows="18" placeholder="点击「生成导出内容」后，这里会出现 JSON 文本。"></textarea></label></section>
         <section class="panel"><div class="section-title"><div><h3>导入旧草稿</h3><p>粘贴之前导出的 JSON，合并到这台设备。</p></div></div><label class="field"><span>要导入的内容</span><textarea id="f-import" rows="18" placeholder="把之前导出的 JSON 粘贴到这里。"></textarea></label><button class="button secondary" id="btn-import">导入并合并</button></section>
       </div>
       <section class="panel danger-zone" style="margin-top:15px"><div class="section-title"><div><h3>清除本机草稿</h3><p>只清除这台设备浏览器里的 EDEN 编辑内容，不会删除正式游戏。</p></div><button class="button danger" id="btn-clear">清除本机改动</button></div></section>

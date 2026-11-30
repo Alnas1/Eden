@@ -4,6 +4,7 @@
   'use strict';
 
   var CUSTOM_KEY = 'eden-content-v1';
+  var CUSTOM_BACKUP_KEY = 'eden-content-backup-v1';
   var THEME_KEY = 'eden-editor-theme-v1';
   var BASE = window.EDEN_DATA || { nodes: {}, items: {}, collect: {}, worlds: {} };
   var custom = loadCustom();
@@ -17,19 +18,32 @@
   }
 
   function loadCustom() {
-    var value = {};
-    try { value = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}') || {}; } catch (e) { value = {}; }
-    if (!value || typeof value !== 'object' || Array.isArray(value)) value = {};
-    value.nodes = value.nodes && typeof value.nodes === 'object' ? value.nodes : {};
-    value.items = value.items && typeof value.items === 'object' ? value.items : {};
-    value.collect = value.collect && typeof value.collect === 'object' ? value.collect : {};
-    value.worlds = value.worlds && typeof value.worlds === 'object' ? value.worlds : {};
-    return value;
+    var keys = [CUSTOM_KEY, CUSTOM_BACKUP_KEY];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var value = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+        value.nodes = value.nodes && typeof value.nodes === 'object' && !Array.isArray(value.nodes) ? value.nodes : {};
+        value.items = value.items && typeof value.items === 'object' && !Array.isArray(value.items) ? value.items : {};
+        value.collect = value.collect && typeof value.collect === 'object' && !Array.isArray(value.collect) ? value.collect : {};
+        value.worlds = value.worlds && typeof value.worlds === 'object' && !Array.isArray(value.worlds) ? value.worlds : {};
+        return value;
+      } catch (e) { /* 尝试下一份备份 */ }
+    }
+    return { nodes: {}, items: {}, collect: {}, worlds: {} };
   }
 
   function persist() {
     try {
-      localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom));
+      var serialized = JSON.stringify(custom);
+      var previous = localStorage.getItem(CUSTOM_KEY);
+      if (previous) {
+        try {
+          var parsed = JSON.parse(previous);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) localStorage.setItem(CUSTOM_BACKUP_KEY, previous);
+        } catch (e) { /* 损坏的上一版不值得备份 */ }
+      }
+      localStorage.setItem(CUSTOM_KEY, serialized);
       return true;
     } catch (e) {
       say('保存失败：浏览器可能没有足够的储存空间。请先导出草稿备份。', true);
@@ -729,35 +743,225 @@
     say('世界设定已保存到本机草稿。');
   }
 
+  function mergedNodeMap() {
+    var nodes = clone(BASE.nodes || {});
+    Object.keys(custom.nodes || {}).forEach(function (id) {
+      nodes[id] = clone(custom.nodes[id]);
+    });
+    return nodes;
+  }
+
+  function validateGameData() {
+    var nodes = mergedNodeMap();
+    var worlds = mergeMaps(BASE.worlds || {}, custom.worlds || {});
+    var items = mergeMaps(BASE.items || {}, custom.items || {});
+    var collect = mergeMaps(BASE.collect || {}, custom.collect || {});
+    var errors = [], warnings = [];
+    var allowedPlaceholders = {
+      '名字': 1, '性别': 1, '年限': 1, '余额': 1,
+      '停留': 1, '扣减': 1, '相位': 1, 'cookie': 1
+    };
+    function array(value) { return Array.isArray(value) ? value : []; }
+    function hasTarget(id) { return !!id && !!nodes[id]; }
+    function addError(message) { errors.push(message); }
+    function addWarning(message) { warnings.push(message); }
+    function checkTarget(id, field, source) {
+      if (id && !hasTarget(id)) addError(source + ' 的 ' + field + ' 指向了不存在的剧情「' + id + '」');
+    }
+    function checkPlaceholders(value, source) {
+      var text = String(value == null ? '' : value);
+      var match, pattern = /\{([^{}]+)\}/g;
+      while ((match = pattern.exec(text))) {
+        if (!allowedPlaceholders[match[1]]) addWarning(source + ' 含有未登记的占位符 {' + match[1] + '}');
+      }
+    }
+    function checkNodeText(node, source) {
+      if (node.text !== undefined && !Array.isArray(node.text)) addError(source + ' 的正文必须是逐行文本');
+      array(node.text).forEach(function (line) { checkPlaceholders(line, source); });
+      checkPlaceholders(node.speaker || '', source + ' 的说话人');
+      array(node.choices).forEach(function (choice, index) { checkPlaceholders(choice && choice.t || '', source + ' 的选项 ' + (index + 1)); });
+    }
+
+    Object.keys(nodes).forEach(function (id) {
+      var node = nodes[id], source = '剧情「' + id + '」';
+      if (!node || typeof node !== 'object' || Array.isArray(node)) {
+        addError(source + ' 不是可用的剧情对象');
+        return;
+      }
+      checkNodeText(node, source);
+      checkTarget(node.next, 'next', source);
+      checkTarget(node.ask && node.next, '复诵后的 next', source);
+      if (node.choices !== undefined && !Array.isArray(node.choices)) addError(source + ' 的 choices 必须是列表');
+      array(node.choices).forEach(function (choice, index) {
+        if (!choice || !choice.t) addError(source + ' 第 ' + (index + 1) + ' 个选项缺少文字');
+        checkTarget(choice && choice.to, '第 ' + (index + 1) + ' 个选项', source);
+      });
+      if (node.dispatch && (!node.to || typeof node.to !== 'object' || Array.isArray(node.to))) {
+        addError(source + ' 使用了阶段分流，但没有填写阶段去向');
+      } else if (node.dispatch) {
+        Object.keys(node.to).forEach(function (phase) { checkTarget(node.to[phase], '阶段「' + phase + '」', source); });
+      }
+      if (node.focus) {
+        checkTarget(node.focus.ok, 'focus.ok', source);
+        checkTarget(node.focus.no, 'focus.no', source);
+      }
+      if (node.tune) {
+        checkTarget(node.tune.ok, 'tune.ok', source);
+        var stationExists = Object.keys(worlds).some(function (worldName) {
+          return array(worlds[worldName] && worlds[worldName].radio).some(function (station) { return station && station.id === node.tune.station; });
+        });
+        if (node.tune.station && !stationExists) addError(source + ' 要搜寻的电台「' + node.tune.station + '」不存在');
+      }
+      if (node.enter && !worlds[node.enter]) addError(source + ' 要进入的世界「' + node.enter + '」不存在');
+      if (node.world && !worlds[node.world]) addError(source + ' 要切换到的世界「' + node.world + '」不存在');
+      array(node.gain).forEach(function (name) {
+        if (!items[name]) addWarning(source + ' 获得的物品「' + name + '」还没有说明');
+      });
+      array(node.unlock).forEach(function (name) {
+        if (!collect[name] && !items[name]) addWarning(source + ' 解锁的收藏品「' + name + '」还没有说明');
+      });
+    });
+
+    Object.keys(worlds).forEach(function (worldName) {
+      var world = worlds[worldName];
+      if (!world || typeof world !== 'object' || Array.isArray(world)) {
+        addError('世界「' + worldName + '」不是可用的世界对象');
+        return;
+      }
+      array(world.radio).forEach(function (station) {
+        if (!station || typeof station !== 'object' || Array.isArray(station)) {
+          addError('世界「' + worldName + '」中有一个电台格式不正确');
+          return;
+        }
+        array(station.text).forEach(function (line) { checkPlaceholders(line, '世界「' + worldName + '」的电台「' + station.name + '」'); });
+        array(station.unlock).forEach(function (name) {
+          if (!collect[name] && !items[name]) addWarning('世界「' + worldName + '」的电台奖励「' + name + '」还没有说明');
+        });
+      });
+    });
+
+    var start = custom.start || BASE.start;
+    if (!nodes[start]) addError('故事起点「' + start + '」不存在');
+    var legacyStart = custom.legacyStart || BASE.legacyStart;
+    if (legacyStart && !nodes[legacyStart]) addError('旧存档入口「' + legacyStart + '」不存在');
+    var reached = {}, queue = [];
+    if (nodes[start]) queue.push(start);
+    if (legacyStart && nodes[legacyStart]) queue.push(legacyStart);
+    function addNext(id) { if (id && nodes[id] && !reached[id]) queue.push(id); }
+    while (queue.length) {
+      var id = queue.shift();
+      if (reached[id]) continue;
+      reached[id] = 1;
+      var node = nodes[id] || {};
+      addNext(node.next);
+      array(node.choices).forEach(function (choice) { addNext(choice && choice.to); });
+      if (node.to && typeof node.to === 'object' && !Array.isArray(node.to)) {
+        Object.keys(node.to).forEach(function (phase) { addNext(node.to[phase]); });
+      }
+      if (node.focus) { addNext(node.focus.ok); addNext(node.focus.no); }
+      if (node.tune) addNext(node.tune.ok);
+    }
+    Object.keys(nodes).forEach(function (id) {
+      if (!reached[id]) addWarning('剧情「' + id + '」从起点走不到');
+    });
+
+    return {
+      errors: errors,
+      warnings: warnings,
+      total: Object.keys(nodes).length,
+      reachable: Object.keys(reached).length,
+      overrides: Object.keys(custom.nodes || {}).length
+    };
+  }
+
+  function renderPreflight(report) {
+    var box = $('preflight-results');
+    if (!box) return report;
+    box.innerHTML = '';
+    box.className = 'preflight-results ' + (report.errors.length ? 'has-errors' : 'is-ok');
+    var title = document.createElement('b');
+    title.textContent = report.errors.length ? '发现 ' + report.errors.length + ' 个问题，暂不建议出版' : '可以出版';
+    box.appendChild(title);
+    var summary = document.createElement('p');
+    summary.textContent = '共 ' + report.total + ' 个剧情，' + report.reachable + ' 个从起点可达；本机草稿覆盖 ' + report.overrides + ' 个剧情。' +
+      (report.warnings.length ? '另有 ' + report.warnings.length + ' 条提醒。' : '');
+    box.appendChild(summary);
+    var problems = report.errors.concat(report.warnings).slice(0, 60);
+    if (problems.length) {
+      var list = document.createElement('ul');
+      problems.forEach(function (message) {
+        var item = document.createElement('li');
+        item.textContent = message;
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+    }
+  }
+
+  function runPreflight(quiet) {
+    var report = validateGameData();
+    renderPreflight(report);
+    if (!quiet) say(report.errors.length ? '检查完成：有 ' + report.errors.length + ' 个问题需要先处理。' : '检查通过，没有发现断链或坏引用。');
+    return report;
+  }
+
   function exportAll() {
+    runPreflight(true);
     $('f-export').value = JSON.stringify(custom, null, 2);
-    say('已生成导出内容。把右侧文本完整复制给 AI，就能合并到正式版。');
+    say('已生成导出内容。请先看上方检查结果，再下载或复制给 AI。');
+  }
+
+  function downloadDraft() {
+    exportAll();
+    var blob = new Blob([$('f-export').value], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    var now = new Date();
+    link.href = url;
+    link.download = 'eden-draft-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') +
+      String(now.getDate()).padStart(2, '0') + '.json';
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function mergeDraft(imported) {
+    var next = clone(custom);
+    ['nodes', 'items', 'collect'].forEach(function (key) {
+      if (imported[key] && typeof imported[key] === 'object' && !Array.isArray(imported[key])) {
+        next[key] = next[key] || {};
+        Object.keys(imported[key]).forEach(function (name) { next[key][name] = clone(imported[key][name]); });
+      }
+    });
+    if (imported.worlds && typeof imported.worlds === 'object' && !Array.isArray(imported.worlds)) {
+      next.worlds = next.worlds || {};
+      Object.keys(imported.worlds).forEach(function (name) {
+        next.worlds[name] = Object.assign({}, next.worlds[name] || {}, clone(imported.worlds[name]));
+      });
+    }
+    Object.keys(imported).forEach(function (key) {
+      if (['nodes', 'items', 'collect', 'worlds'].indexOf(key) < 0) next[key] = clone(imported[key]);
+    });
+    return next;
   }
 
   function importAll() {
     try {
       var imported = JSON.parse($('f-import').value);
       if (!imported || typeof imported !== 'object' || Array.isArray(imported)) throw new Error('not object');
-      ['nodes', 'items', 'collect'].forEach(function (key) {
-        if (imported[key] && typeof imported[key] === 'object') {
-          custom[key] = custom[key] || {};
-          Object.keys(imported[key]).forEach(function (name) { custom[key][name] = clone(imported[key][name]); });
-        }
-      });
-      if (imported.worlds && typeof imported.worlds === 'object') {
-        custom.worlds = custom.worlds || {};
-        Object.keys(imported.worlds).forEach(function (name) {
-          custom.worlds[name] = Object.assign({}, custom.worlds[name] || {}, clone(imported.worlds[name]));
-        });
+      var before = clone(custom);
+      custom = mergeDraft(imported);
+      var report = validateGameData();
+      renderPreflight(report);
+      if (report.errors.length && !window.confirm('导入后检查发现 ' + report.errors.length + ' 个问题。仍然导入吗？导入后可在「草稿与出版」里继续检查。')) {
+        custom = before;
+        say('已取消导入，本机草稿没有变化。', true);
+        return;
       }
-      Object.keys(imported).forEach(function (key) {
-        if (['nodes', 'items', 'collect', 'worlds'].indexOf(key) < 0) custom[key] = clone(imported[key]);
-      });
-      if (!persist()) return;
+      if (!persist()) { custom = before; return; }
       renderGroupOptions(); renderNodeList(); renderEntries(); renderWorlds();
       if (currentId && nodeOf(currentId)) selectNode(currentId);
       else if (allIds().length) selectNode(allIds()[0]);
-      say('导入成功：内容已合并进本机草稿。');
+      say('导入成功：内容已合并，并完成了发布前检查。');
     } catch (e) {
       say('导入失败：请检查粘贴的内容是不是完整、正确的 JSON。', true);
     }
@@ -766,6 +970,7 @@
   function clearAll() {
     if (!window.confirm('确定清除这台设备上的全部 EDEN 内容草稿吗？正式游戏不会受影响。建议先导出备份。')) return;
     localStorage.removeItem(CUSTOM_KEY);
+    localStorage.removeItem(CUSTOM_BACKUP_KEY);
     window.location.reload();
   }
 
@@ -871,6 +1076,8 @@
     $('btn-add-world').addEventListener('click', addWorld);
     $('btn-save-worlds').addEventListener('click', saveWorlds);
     $('btn-export').addEventListener('click', exportAll);
+    $('btn-download').addEventListener('click', downloadDraft);
+    $('btn-preflight').addEventListener('click', function () { runPreflight(false); });
     $('btn-copy').addEventListener('click', function () {
       exportAll();
       var text = $('f-export').value;
@@ -893,6 +1100,7 @@
     renderNodeList();
     renderEntries();
     renderWorlds();
+    runPreflight(true);
     initTheme();
     wireEvents();
     var ids = allIds();

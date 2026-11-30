@@ -43,6 +43,11 @@ var photo = 'space.svg', focusing = false;
 var actxRef = null, noiseGain = null, carrier = null, carrierGain = null;
 
 function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function escapeHTML(value) {
+  return String(value == null ? '' : value).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
 function safeTop() { return banner ? (parseFloat(getComputedStyle(banner).paddingTop) || 0) : 0; }
 function miniH() {
   var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radio-mini-h'));
@@ -96,6 +101,7 @@ function setCollapsed(next) {
   banner.style.height = '';
   banner.classList.remove('dragging');
   if (els.toggle) els.toggle.setAttribute('aria-expanded', String(!collapsed));
+  syncZoneAccessibility();
   clearTimeout(transTimer);
   transTimer = setTimeout(function () {
     resizeCanvas();
@@ -114,6 +120,7 @@ function updateFreq(value) {
      两条路径不同步导致黄态残留）。主循环 render() 里也有同一条兜底。 */
   if (locked && !hunting && performance.now() > lockedUntil) clearLock();
   els.freqPill.textContent = freq.toFixed(1) + ' MHz';
+  if (els.zone) els.zone.setAttribute('aria-valuenow', freq.toFixed(1));
 
   var n = computeSignal();
   lastSig = n.sig;
@@ -122,10 +129,10 @@ function updateFreq(value) {
 
   if (locked) {
     els.freqPill.classList.add('locked');
-    els.station.innerHTML = '<strong class="lk">' + lockedLabel + '</strong>';
+    els.station.innerHTML = '<strong class="lk">' + escapeHTML(lockedLabel) + '</strong>';
   } else if (n.station && n.sig > 0.72) {
     els.freqPill.classList.toggle('locked', hunting);
-    els.station.innerHTML = '<strong>' + n.station.name + '</strong> · ' + (n.station.tag || '');
+    els.station.innerHTML = '<strong>' + escapeHTML(n.station.name) + '</strong> · ' + escapeHTML(n.station.tag || '');
   } else {
     els.freqPill.classList.remove('locked');
     els.station.innerHTML = hunting
@@ -137,6 +144,10 @@ function updateFreq(value) {
 function targetFreq() {
   for (var i = 0; i < stations.length; i++) if (stations[i].id === (target || targetIdLast)) return stations[i].f.toFixed(1);
   return '104.8';
+}
+
+function syncZoneAccessibility() {
+  if (els.zone) els.zone.tabIndex = (!collapsed && !focusing && !stageMode) ? 0 : -1;
 }
 
 /* ---------- 音频（噪声+载波） ---------- */
@@ -269,6 +280,19 @@ function onZoneMove(ev) {
   updateFreq(tuneStartFreq + (ev.clientX - tuneStartX) * 0.08);
 }
 function stopTune() { tuneStartX = null; }
+function onZoneKey(ev) {
+  var delta = 0;
+  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') delta = -0.1;
+  else if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') delta = 0.1;
+  else if (ev.key === 'PageDown') delta = -1;
+  else if (ev.key === 'PageUp') delta = 1;
+  else if (ev.key === 'Home') delta = BAND_MIN - freq;
+  else if (ev.key === 'End') delta = BAND_MAX - freq;
+  else return;
+  ev.preventDefault();
+  ensureAudio();
+  updateFreq(freq + delta);
+}
 
 /* ---------- 滚动自动收起（只收不展，图钉忽略）。监听 #content-scroll ---------- */
 var lastScrollY = 0, downScroll = 0;
@@ -335,6 +359,7 @@ function drawWave(now) {
 
 /* ---------- 主循环 ---------- */
 var lastFrame = 0;
+var renderFrame = 0;
 function render(now) {
   var dt = Math.min(now - lastFrame, 80); lastFrame = now;
   if (locked && now > lockedUntil) { clearLock(); updateFreq(freq); }  /* 过期清除后强制刷一次文案，勿依赖 lastSig 阈值 */
@@ -343,7 +368,7 @@ function render(now) {
   else lastSig = locked ? 1 : n.sig;
   if (!locked) attemptLock(dt);
   drawWave(now);
-  requestAnimationFrame(render);
+  if (!document.hidden) renderFrame = requestAnimationFrame(render);
 }
 
 /* ---------- 启动 ---------- */
@@ -384,6 +409,7 @@ function init(hook) {
   banner.addEventListener('pointermove', onZoneMove);
   banner.addEventListener('pointerup', stopTune);
   banner.addEventListener('pointercancel', stopTune);
+  if (els.zone) els.zone.addEventListener('keydown', onZoneKey);
 
   els.mute.addEventListener('click', function (ev) {
     ev.stopPropagation();
@@ -415,6 +441,11 @@ function init(hook) {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && noiseGain && actxRef) { noiseGain.gain.setTargetAtTime(0, actxRef.currentTime, 0.05); carrierGain.gain.setTargetAtTime(0, actxRef.currentTime, 0.05); }
     else applyAudio();
+    if (!document.hidden) {
+      cancelAnimationFrame(renderFrame);
+      lastFrame = performance.now();
+      renderFrame = requestAnimationFrame(render);
+    }
   });
 
   /* 首次手势解锁音频 */
@@ -422,7 +453,7 @@ function init(hook) {
   window.addEventListener('pointerdown', unlockArm, true);
 
   ready = true;
-  requestAnimationFrame(render);
+  renderFrame = requestAnimationFrame(render);
 }
 
 global.EdenRadio = {
@@ -454,6 +485,7 @@ global.EdenRadio = {
       if (els.bg) els.bg.src = photo;
       resizeCanvas();
     }
+    syncZoneAccessibility();
   },
   /* v15：切片场景模式——#radio 借给 #slice-stage 展示 2D 场景；滚动不收，进入时展开 */
   setStageMode: function (on, expand) {
@@ -462,6 +494,7 @@ global.EdenRadio = {
     banner.classList.toggle('stage-on', stageMode);
     if (stageMode && expand && collapsed) setCollapsed(false);
     if (!stageMode) resizeCanvas();
+    syncZoneAccessibility();
   },
   setTarget: function (id) {
     if (id === target) return;

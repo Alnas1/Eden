@@ -19,6 +19,7 @@ var npcs = [], roseDeco = [], bubbles = [];
 var timers = [], bubbleTimer = null, pushTimer = null, roseTimer = null;
 var walking = false;
 var lastWorld = null;
+var reducedMotion = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* --- SVG 小工具 --- */
 var NS = 'http://www.w3.org/2000/svg';
@@ -394,15 +395,18 @@ function buildScene(area) {
   hotspotLayer(gHot, A, st);
   curArea = area;
   /* NPC 走动主循环 */
-  var tick = setInterval(function () { if (sceneSVG) tickNpcs(gBubble, A); }, 50);
+  var tick = setInterval(function () { if (sceneSVG) tickNpcs(gBubble, A); }, reducedMotion ? 180 : 50);
   timers.push(tick);
   schedulePush(A);
 }
 
 function setMode(mode, expand) {
   var st = H.state();
+  var changed = st.scene.mode !== mode;
   st.scene.mode = mode;
-  H.save();
+  if (changed) H.save();
+  if (mode === 'scene' && isSliceWorld(st.world) && !sceneSVG) buildScene(st.world);
+  if (mode !== 'scene' && sceneSVG) pauseScene();
   if (modeBtn) modeBtn.textContent = mode === 'scene' ? '♫' : '◉';
   if (global.EdenRadio && EdenRadio.isReady()) EdenRadio.setStageMode(mode === 'scene', !!expand);
 }
@@ -415,10 +419,14 @@ function teardownTimers() {
   if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
 }
 
-function teardown() {
+function pauseScene() {
   teardownTimers();
-  sceneSVG = null; curArea = null; npcs = []; roseDeco = []; pmark = null;
+  sceneSVG = null; curArea = null; npcs = []; roseDeco = []; pmark = null; playerG = null;
   if (stageEl) stageEl.innerHTML = '';
+}
+
+function teardown() {
+  pauseScene();
   if (modeBtn) modeBtn.hidden = true;
   if (global.EdenRadio && EdenRadio.isReady()) EdenRadio.setStageMode(false);
 }
@@ -434,9 +442,12 @@ function sync() {
     modeBtn.onclick = function () { setMode(st.scene.mode === 'scene' ? 'radio' : 'scene', true); };
   }
   var entering = lastWorld !== w;
-  if (curArea !== w || !sceneSVG) buildScene(w);
-  else schedulePush(D.areas[w]);
-  setMode(st.scene.mode || 'scene', entering);
+  var mode = st.scene.mode || 'scene';
+  if (mode === 'scene') {
+    if (curArea !== w || !sceneSVG) buildScene(w);
+    else schedulePush(D.areas[w]);
+  }
+  setMode(mode, entering);
   lastWorld = w;
 }
 
@@ -517,6 +528,12 @@ global.EdenSlice = {
     stageEl = document.getElementById('slice-stage');
     modeBtn = document.getElementById('rdmode');
     if (!D || !stageEl) return;
+    document.addEventListener('visibilitychange', function () {
+      if (!ready) return;
+      var st = H.state();
+      if (document.hidden && st.scene.mode === 'scene' && sceneSVG) pauseScene();
+      else if (!document.hidden && isSliceWorld(st.world) && st.scene.mode === 'scene') sync();
+    });
     ready = true;
   },
   isReady: function () { return ready; },

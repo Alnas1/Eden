@@ -19,9 +19,22 @@
   'use strict';
 
   var SAVE_KEY = 'eden-save-v5';
+  var SAVE_BACKUP_KEY = 'eden-save-backup-v1';
+  var SAVE_VERSION = 1;
   var CUSTOM_KEY = 'eden-content-v1';
   var FX_KEY = 'eden-fx-v1';
   var AVG_LIFE = 120;
+
+  var toastTimer = 0;
+  function showToast(message, isError) {
+    var box = document.getElementById('save-toast');
+    if (!box) return;
+    box.textContent = message;
+    box.classList.toggle('error', !!isError);
+    box.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.remove('show'); }, isError ? 5200 : 3200);
+  }
 
   /* 输出方式（打字效果）：独立于存档，重开游戏保留。默认 逐行·中速 */
   var fx = { mode: 'line', speed: 'mid' };
@@ -110,28 +123,77 @@
     return foods[Math.floor(Math.random() * foods.length)] + Math.floor(100 + Math.random() * 900);
   }
 
-  function loadState() {
-    var s = null;
-    try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { s = null; }
-    if (!s || !s.node || !D.nodes[s.node]) {
-      s = {
-        pod: String(Math.floor(Math.random() * 1000)).padStart(3, '0'),
-        day: 0, years: 0, quiz: 0, node: D.start, feed: [], items: [], collect: [], box: [],
-        flags: {}, status: '正常运行', tab: 'log',
-        char: null, slice: null, world: '舰内',
-        cookie: null, scene: { anchor: 'entry', hold: null, sit: false, mode: 'scene' }, scenelog: []
-      };
-      applyNode(D.nodes[D.start], s);
-      s.feed = [D.start];
-    }
-    if (!s.box) s.box = [];                       /* v5 老档迁移 */
-    if (!s.radioLogs) s.radioLogs = [];           /* v10 收音机收听记录 */
-    if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
-    if (s.cookie === undefined) s.cookie = null;  /* v15 聊天室临时身份 */
-    if (!s.scene) s.scene = { anchor: 'entry', hold: null, sit: false, mode: 'scene' };
-    if (!s.scenelog) s.scenelog = [];             /* v15 场景事件日志 */
-    if (s.tab === 'album') s.tab = 'box';
+  function newState() {
+    var s = {
+      v: SAVE_VERSION,
+      pod: String(Math.floor(Math.random() * 1000)).padStart(3, '0'),
+      day: 0, years: 0, quiz: 0, node: D.start, feed: [], items: [], collect: [], box: [],
+      flags: {}, status: '正常运行', tab: 'log',
+      char: null, slice: null, world: '舰内',
+      cookie: null, scene: { anchor: 'entry', hold: null, sit: false, mode: 'scene' }, scenelog: []
+    };
+    applyNode(D.nodes[D.start], s);
+    s.feed = [D.start];
     return s;
+  }
+
+  function validArray(value) { return Array.isArray(value); }
+  function validObject(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /* 老档迁移和新档共用同一条整理路径。无法确认当前剧情节点的数据不会被静默覆盖，
+     而是由 loadState 尝试上一版备份。 */
+  function normalizeState(raw) {
+    if (!validObject(raw) || !raw.node || !D.nodes[raw.node]) return null;
+    var s = raw;
+    s.v = SAVE_VERSION;
+    ['feed', 'items', 'collect', 'box', 'radioLogs', 'scenelog'].forEach(function (key) {
+      if (!validArray(s[key])) s[key] = [];
+    });
+    if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
+    if (!validObject(s.flags)) s.flags = {};
+    if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
+    if (typeof s.pod !== 'string') s.pod = String(s.pod || '000').padStart(3, '0');
+    if (typeof s.status !== 'string') s.status = '正常运行';
+    if (s.cookie === undefined) s.cookie = null;
+    if (validObject(s.char)) {
+      s.char.name = String(s.char.name || '');
+      s.char.sex = String(s.char.sex || '');
+    } else {
+      s.char = null;
+    }
+    if (s.slice !== null && !validObject(s.slice)) s.slice = null;
+    if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
+    if (!validObject(s.scene)) s.scene = {};
+    if (!s.scene.anchor || typeof s.scene.anchor !== 'string') s.scene.anchor = 'entry';
+    if (!('hold' in s.scene)) s.scene.hold = null;
+    s.scene.sit = !!s.scene.sit;
+    if (s.scene.mode !== 'radio' && s.scene.mode !== 'scene') s.scene.mode = 'scene';
+    if (['log', 'hour', 'bag', 'box', 'map'].indexOf(s.tab) < 0) s.tab = 'log';
+    if (s.tab === 'album') s.tab = 'box';
+    if (s.tab === 'map') s.tab = 'log';
+    if (s.radio !== undefined && !validObject(s.radio)) delete s.radio;
+    return s;
+  }
+
+  function readStoredState(key) {
+    try {
+      return normalizeState(JSON.parse(localStorage.getItem(key) || 'null'));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function loadState() {
+    var s = readStoredState(SAVE_KEY);
+    if (s) return s;
+    s = readStoredState(SAVE_BACKUP_KEY);
+    if (s) {
+      showToast('主存档无法读取，已恢复上一版自动备份。', true);
+      return s;
+    }
+    return newState();
   }
 
   function applyNode(node, s) {
@@ -167,7 +229,14 @@
   var state = loadState();
   function save() {
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.saveTo(state);
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    state.v = SAVE_VERSION;
+    try {
+      var previous = localStorage.getItem(SAVE_KEY);
+      if (previous && readStoredState(SAVE_KEY)) localStorage.setItem(SAVE_BACKUP_KEY, previous);
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('存档没有写进浏览器。请立刻在「沙漏」页导出存档备份。', true);
+    }
   }
   save();
 
@@ -634,14 +703,105 @@
   function renderHour() {
     $view.appendChild(el('div', 'countdown', state.day > 0 ? state.day + ' 天' : '— —'));
     $view.appendChild(el('div', 'countdown-label', '剩余有效时间 · 舱号 EDEN/' + state.pod));
+    var playerName = state.char ? esc(state.char.name) : '你';
     $view.appendChild(el('div', 'quote',
       '甲方：伊甸联合体<br>乙方：{名字}<br>标的：全部剩余生命时间<br>' +
       '余额已冻结，不可充值，不可转让，不可退货。<br>处置预案：已预扣。'
-      .replace(/\{名字\}/g, state.char ? state.char.name : '你')));
+      .replace(/\{名字\}/g, playerName)));
     if (state.flags['怀疑伊甸']) {
       $view.appendChild(el('div', 'note', '你开始留意这只 AI 的每一句「已排除故障」。'));
     }
     $view.appendChild(el('div', 'note', '天数只在剧情推进时变化——这一版先讲故事，不跑真实时间。'));
+    if (state.slice && state.slice.spent > 0) {
+      var receipt = el('div', 'time-receipt');
+      receipt.appendChild(el('h3', null, '手表 · 时间回执'));
+      var receiptRow = el('div', 'receipt-row');
+      receiptRow.appendChild(el('span', null, '主观停留 ' + state.slice.spent + ' 天'));
+      receiptRow.appendChild(el('span', null, '账户扣除 ' + (state.slice.charged || 0) + ' 天'));
+      receipt.appendChild(receiptRow);
+      $view.appendChild(receipt);
+    }
+
+    var saveBox = el('div', 'save-box');
+    saveBox.appendChild(el('h3', null, '存档管理'));
+    saveBox.appendChild(el('p', 'desc', '浏览器会自动保留上一版备份。换手机、清理浏览器或重装前，请先导出一份存档文件。'));
+    var saveActions = el('div', 'save-actions');
+    var exportButton = el('button', 'btn plain', '导出存档');
+    exportButton.onclick = exportSave;
+    var importButton = el('button', 'btn plain', '导入存档');
+    importButton.onclick = chooseSaveFile;
+    saveActions.appendChild(exportButton);
+    saveActions.appendChild(importButton);
+    saveBox.appendChild(saveActions);
+    $view.appendChild(saveBox);
+  }
+
+  function downloadText(filename, text) {
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function saveFilename() {
+    var d = new Date();
+    function n(v) { return String(v).padStart(2, '0'); }
+    return 'eden-save-' + d.getFullYear() + n(d.getMonth() + 1) + n(d.getDate()) +
+      '-' + n(d.getHours()) + n(d.getMinutes()) + '.json';
+  }
+
+  function exportSave() {
+    save();
+    downloadText(saveFilename(), JSON.stringify({
+      format: 'eden-save',
+      version: SAVE_VERSION,
+      exportedAt: new Date().toISOString(),
+      state: state
+    }, null, 2));
+    showToast('存档文件已导出。请保存到网盘或聊天文件中。');
+  }
+
+  function restoreImportedSave(raw) {
+    var candidate = normalizeState(raw && raw.format === 'eden-save' ? raw.state : raw);
+    if (!candidate) {
+      showToast('这个文件不是可用的 Eden 存档，或存档引用的剧情已经不存在。', true);
+      return;
+    }
+    if (!confirm('导入会用这份存档覆盖当前进度。浏览器仍会保留覆盖前的上一版备份，继续吗？')) return;
+    try {
+      var previous = localStorage.getItem(SAVE_KEY);
+      if (previous && readStoredState(SAVE_KEY)) localStorage.setItem(SAVE_BACKUP_KEY, previous);
+      localStorage.setItem(SAVE_KEY, JSON.stringify(candidate));
+      location.reload();
+    } catch (e) {
+      showToast('存档无法写入浏览器，请检查浏览器存储空间。', true);
+    }
+  }
+
+  function chooseSaveFile() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          restoreImportedSave(JSON.parse(String(reader.result || '')));
+        } catch (e) {
+          showToast('存档文件内容损坏，没有覆盖当前进度。', true);
+        }
+      };
+      reader.onerror = function () { showToast('无法读取这个存档文件。', true); };
+      reader.readAsText(file, 'utf-8');
+    };
+    input.click();
   }
 
   /* 背包：还带在身上、可能用得上的东西；每一行可以移入箱子 */
@@ -650,7 +810,7 @@
     state.items.forEach(function (name, i) {
       var it = D.items[name] || { icon: '📦', desc: '' };
       var r = el('div', 'row');
-      r.appendChild(el('b', null, it.icon + ' ' + esc(sub(name))));
+      r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(name))));
       if (it.desc) r.appendChild(el('div', 'desc', esc(sub(it.desc))));
       var mv = el('button', 'movebtn', '移入箱子');
       mv.onclick = function () {
@@ -672,7 +832,7 @@
     got.forEach(function (name) {
       var c = (D.collect && D.collect[name]) || (D.items && D.items[name]) || { icon: '📦', desc: '' };
       var r = el('div', 'row');
-      r.appendChild(el('b', null, (c.icon || '📦') + ' ' + esc(sub(name))));
+      r.appendChild(el('b', null, esc(c.icon || '📦') + ' ' + esc(sub(name))));
       if (c.desc) r.appendChild(el('div', 'desc', esc(sub(c.desc))));
       $view.appendChild(r);
     });
@@ -765,6 +925,9 @@
   function radioLock(st, firstTime) {
     if (!st || !firstTime || !st.text || !st.text.length) return;
     var rec = { id: st.id, name: st.name, lines: st.text.slice() };
+    if (!Array.isArray(state.radioLogs)) state.radioLogs = [];
+    if (!state.flags || typeof state.flags !== 'object') state.flags = {};
+    if (!Array.isArray(state.collect)) state.collect = [];
     state.radioLogs.push(rec);
     if (st.flag) state.flags[st.flag] = 1;
     if (typeof st.add === 'number') state.day = Math.max(0, state.day + st.add);
@@ -790,6 +953,7 @@
   function sceneBlock(rec) { return blockNode({ speaker: rec.sp, text: rec.lines }, false); }
   function appendLog(speaker, lines) {
     var rec = { sp: speaker || '系统', lines: (lines || []).slice() };
+    if (!Array.isArray(state.scenelog)) state.scenelog = [];
     state.scenelog.push(rec);
     if (state.scenelog.length > 60) state.scenelog.shift();
     save();

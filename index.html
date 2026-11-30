@@ -31,7 +31,8 @@
       </span>
     </div>
     <div class="rd-stationline" aria-live="polite"><span id="rdstation"><strong>干扰噪声</strong> · 左右滑动调频</span></div>
-    <div class="rd-wavezone" aria-label="在声波区域左右拖动调频"></div>
+    <div class="rd-wavezone" role="slider" tabindex="0" aria-label="在声波区域左右拖动调频，也可以用左右方向键微调"
+         aria-valuemin="88" aria-valuemax="108" aria-valuenow="91.5"></div>
     <!-- v15：切片世界的固定镜头 2D 场景（SVG 由 slice.js 注入），与收音机共用互动区 -->
     <div id="slice-stage" aria-label="切片世界场景"></div>
     <button id="rdtoggle" type="button" aria-label="拖动展开或收起收音机" aria-expanded="false"></button>
@@ -88,6 +89,7 @@
 
 <!-- v15：剪开墙壁转场黑幕（node.fade） -->
 <div id="cutfade" aria-hidden="true"></div>
+<div id="save-toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
 <script src="radio.js"></script>
