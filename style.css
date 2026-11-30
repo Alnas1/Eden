@@ -269,6 +269,8 @@ body.locked { overflow: hidden; }
   --radio-txt: #e6ebf5; --radio-dim: #7f889c; --radio-line: rgba(255, 255, 255, 0.1);
   --radio-mini-h: 72px;
   --radio-full-h: clamp(220px, 36dvh, 360px);
+  /* v16：世界主题色（app.js applyTheme 覆盖），默认=舰内紫 */
+  --radio-accent: #5f67e0; --radio-glow: 95, 103, 224; --radio-world-color: #f4f5fb;
 }
 #radio {
   position: relative; flex: 0 0 auto; z-index: 3;
@@ -306,7 +308,7 @@ body.locked { overflow: hidden; }
 }
 #radio.focusing .rd-bg, #radio.focusing .rd-shade, #radio.focusing #rdscope,
 #radio.focusing .rd-bar, #radio.focusing .rd-stationline,
-#radio.focusing .rd-wavezone, #radio.focusing .rd-tuner, #radio.focusing #rdtoggle {
+#radio.focusing .rd-wavezone, #radio.focusing #rdtoggle {
   opacity: 0; pointer-events: none;
 }
 #radio .focuspad {
@@ -380,16 +382,7 @@ body.locked { overflow: hidden; }
 }
 #radio.collapsed .rd-wavezone { pointer-events: none; }
 
-.rd-tuner {
-  position: relative; z-index: 5; flex: 0 0 auto;
-  height: 40px; padding: 0 16px 14px; display: flex; align-items: center;
-}
-#radio.collapsed .rd-tuner { display: none; }
-#rddial { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; touch-action: pan-x; }
-#rddial::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 255, 255, .12), rgba(110, 231, 183, .35), rgba(251, 191, 36, .35)); }
-#rddial::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 21px; height: 21px; margin-top: -8px; border-radius: 50%; background: var(--radio-green); border: 2px solid #07090e; box-shadow: 0 0 10px rgba(110, 231, 183, .6); }
-#rddial::-moz-range-track { height: 5px; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 255, 255, .12), rgba(110, 231, 183, .35), rgba(251, 191, 36, .35)); }
-#rddial::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--radio-green); border: 2px solid #07090e; box-shadow: 0 0 10px rgba(110, 231, 183, .6); }
+/* v16：频率滑杆（.rd-tuner / #rddial）已删——调频只靠声波区左右拖动 */
 
 #rdtoggle {
   position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 12;
@@ -423,7 +416,6 @@ body.locked { overflow: hidden; }
 #radio.stage-on #rdscope,
 #radio.stage-on .rd-stationline,
 #radio.stage-on .rd-wavezone,
-#radio.stage-on .rd-tuner,
 #radio.stage-on .rd-readout { display: none; }
 #radio.stage-on .rd-bar {
   z-index: 8;
@@ -466,3 +458,32 @@ body.locked { overflow: hidden; }
   transition: opacity .45s ease;
 }
 #cutfade.on { opacity: 1; }
+
+/* ===== v16 收音机主题色 + 减装饰 =====
+   世界主题走 --radio-accent / --radio-glow（app.js applyTheme 按 worlds[名].theme 写入），
+   展开态读数、信号、锁定强调、横幅背景全部跟世界变；黄只保留给"已锁定"。 */
+#radio, #radio .rd-bg, #radio .rd-shade { transition: background-color .45s ease, filter .45s ease; }
+#radio { background: radial-gradient(circle at 50% 35%, rgba(var(--radio-glow), .28) 0%, #07090e 82%); }
+#radio.collapsed { background-color: var(--radio-world-color, var(--shell)); }
+#radio.collapsed .rd-bg { opacity: .96; }
+.rd-world::before { background: var(--radio-accent, var(--radio-green)); box-shadow: 0 0 7px rgba(var(--radio-glow), .8); }
+#rdfreqpill { color: var(--radio-accent, var(--radio-green)); }
+#rdfreqpill.locked { color: var(--radio-amber); }
+.rd-signal { color: var(--radio-accent, var(--radio-green)); }
+#rdpin[aria-pressed="true"] { color: var(--radio-accent, var(--radio-green)); border-color: rgba(var(--radio-glow), .7); background: rgba(var(--radio-glow), .13); }
+#rdpin[aria-pressed="true"] svg { fill: rgba(var(--radio-glow), .2); }
+.rd-stationline strong { color: var(--radio-accent, var(--radio-txt)); }
+.rd-stationline strong.lk { color: var(--radio-amber); }   /* 锁定态保持黄，不被主题色覆盖 */
+#radio.hunt #rdfreqpill { color: var(--radio-amber); }
+.pb { background: var(--radio-world-color, var(--shell)); }
+.pb-bar { background: color-mix(in srgb, var(--radio-world-color, var(--shell)) 88%, transparent); }
+
+/* v16 减装饰：页签行去掉分隔线，辅助按钮更弱，卡片行去硬边框感 */
+.tabbar { border-bottom: none; }
+.tab { color: var(--dim); opacity: .85; }
+.tab.active { opacity: 1; }
+.tbtn { opacity: .6; }
+.tbtn:active, .tbtn:hover { opacity: 1; }
+.row { background: var(--chip); border-radius: 14px; }
+.movebtn { border-color: transparent; background: rgba(127, 127, 127, .1); }
+#fxpanel { border-color: var(--chip); box-shadow: 0 10px 30px rgba(40, 44, 80, .14); }
