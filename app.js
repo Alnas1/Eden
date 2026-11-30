@@ -202,11 +202,10 @@
 
   var TABS = [
     { id: 'log', label: 'log' },
-    { id: 'map', label: '地图' },
     { id: 'hour', label: '沙漏' },
     { id: 'bag', label: '背包' },
     { id: 'box', label: '箱子' }
-  ];
+  ];   /* v16：地图页签入口已撤（与场景互动重叠）；renderMap/底层场景系统保留，剧情不受影响 */
 
   function renderTabs() {
     var tools = $tabs.querySelector('.tabtools');
@@ -215,7 +214,11 @@
       var b = document.createElement('button');
       b.className = 'tab' + (state.tab === t.id ? ' active' : '');
       b.textContent = t.label;
-      b.onclick = function () { state.tab = t.id; save(); render(); };
+      b.onclick = function () {
+        /* v16：切页签前记下 log 当前阅读位置（打字跟随产生的临时位置不记，其余页签由 render() 统一记录） */
+        if (state.tab === 'log') noteLogPos();
+        state.tab = t.id; save(); render();
+      };
       $tabs.insertBefore(b, tools);
     });
   }
@@ -231,10 +234,12 @@
     var box = el('div', 'block' + (enter ? ' enter' : ''));
     if (node.speaker) box.appendChild(el('h2', null, esc(sub(node.speaker))));
     (node.text || []).forEach(function (p) {
-      var grey = /^\*灰：/.test(p);
-      if (grey) p = p.slice(3);
+      p = String(p);
+      var grey = /^\*灰：/.test(p) || /^\s*>/.test(p);
+      if (/^\*灰：/.test(p)) p = p.slice(3);
+      else if (/^\s*>/.test(p)) p = p.replace(/^\s*>\s?/, '');
       var isSys = grey || /^[【—（哔滴]|摘要/.test(p);
-      box.appendChild(el('p', isSys ? 'sys' : null, esc(sub(p))));
+      box.appendChild(el('p', isSys ? 'sys' : null, formatInline(sub(p))));
     });
     (node.gain || []).forEach(function (i) {
       box.appendChild(el('div', 'gain', '获得 <b>' + esc(sub(i)) + '</b>'));
@@ -242,16 +247,40 @@
     return box;
   }
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
+  /* 只支持安全、常用的行内 Markdown：粗体、斜体、删除线、行内代码。
+     先转义普通文字，再插入固定标签；剧情文本不会被当成 HTML 执行。 */
+  function formatInline(value) {
+    var source = String(value == null ? '' : value);
+    var token = /(\*\*[^*\n]+?\*\*|~~[^~\n]+?~~|`[^`\n]+?`|\*[^*\n]+?\*)/g;
+    var out = '', last = 0, match;
+    while ((match = token.exec(source))) {
+      out += esc(source.slice(last, match.index));
+      var part = match[0];
+      if (part.slice(0, 2) === '**') {
+        out += '<strong>' + esc(part.slice(2, -2)) + '</strong>';
+      } else if (part.slice(0, 2) === '~~') {
+        out += '<del>' + esc(part.slice(2, -2)) + '</del>';
+      } else if (part.charAt(0) === '`') {
+        out += '<code style="padding:0 3px;border-radius:3px;background:rgba(127,127,127,.16);font-size:.92em">' + esc(part.slice(1, -1)) + '</code>';
+      } else {
+        out += '<em>' + esc(part.slice(1, -1)) + '</em>';
+      }
+      last = match.index + part.length;
+    }
+    out += esc(source.slice(last));
+    return out;
   }
 
+  function esc(s) {
+    return String(s).replace(/[&<>\"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c];
+    });
+  }
   /* ===== 打字效果：新剧情段按设置逐行/逐字出现，点屏幕立刻出完 =====
    * 隐藏段照常占位（.th），所以打字过程中页面高度不变、不跳动。
    * 打完才回调（那时才出选项按钮/复诵弹窗）。 */
   var typing = null;
+  var RESERVE_PX = 76;   /* v16：打字跟随预留的高度 ≈ 一个选项按钮 + 间距 */
 
   function typeBlock(box, done) {
     if (typing) typing.finish();
@@ -270,13 +299,36 @@
       if (typing && typing.box === box) typing = null;
       units.forEach(function (u) {
         u.style.visibility = '';
-        var tv = u.querySelector('.tv'), th = u.querySelector('.th');
-        if (tv && th) { tv.textContent = tv.textContent + th.textContent; u.removeChild(th); }
+        if (u.__edenRichHTML !== undefined) {
+          u.innerHTML = u.__edenRichHTML;
+          delete u.__edenRichHTML;
+        } else {
+          var tv = u.querySelector('.tv'), th = u.querySelector('.th');
+          if (tv && th) { tv.textContent = tv.textContent + th.textContent; u.removeChild(th); }
+        }
       });
       done();
     }
     function skip() { finish(); }
-    function look(u) { try { u.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
+    /* v16：打字跟随——把当前输出行底边锚定在「视口底部 - 一个选项按钮高度」处。
+       只有行底越出锚线才滚，每帧最多一次平滑滚动（rAF 合并），不再逐字跳。 */
+    var lookRaf = 0;
+    function look(u) {
+      if (lookRaf) return;
+      lookRaf = requestAnimationFrame(function () {
+        lookRaf = 0;
+        var sc = docScroll();
+        if (!sc || !u.parentNode) return;
+        var anchor = sc.clientHeight - RESERVE_PX;
+        var r = u.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+        var bottomRel = r.bottom - sr.top;
+        if (bottomRel > anchor || r.top - sr.top < 0) {
+          var top = sc.scrollTop + bottomRel - anchor;
+          try { sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+          catch (e) { sc.scrollTop = Math.max(0, top); }
+        }
+      });
+    }
 
     function nextUnit() {
       if (dead || i >= units.length) { finish(); return; }
@@ -292,6 +344,8 @@
 
     function typeChars(u, cb) {
       var full = u.textContent;
+      /* 逐字播放期间暂时显示纯文字，结束/跳过时恢复原始格式。 */
+      u.__edenRichHTML = u.innerHTML;
       u.innerHTML = '<span class="tv"></span><span class="th">' + esc(full) + '</span>';
       var tv = u.firstChild, th = u.lastChild;
       var n = 0, per = CHAR_MS[fx.speed] || 30;
@@ -300,6 +354,7 @@
         n++;
         tv.textContent = full.slice(0, n);
         th.textContent = full.slice(n);
+        look(u);
         if (n === 1) u.style.visibility = 'visible';
         if (n < full.length) timer = setTimeout(step, per);
         else { th.textContent = ''; timer = setTimeout(cb, 60); }
@@ -315,6 +370,9 @@
   var feedEl = null;
   var tailEl = null;
   var focusHolder = null;
+  /* v16：打字进行中先别把阅读位置写进 tabScroll——跟随滚动是临时的，
+     否则中途切走会把"半截位置"存成阅读进度。 */
+  function noteLogPos() { if (!typing) tabScroll.log = docScroll().scrollTop; }
   /* 对焦小游戏挂到 window 上的监听/计时器统一回收：
    * 每次进节点都会重画 focuspad，若不摘旧监听会一直累积。 */
   var focusPadCleanup = null;
@@ -355,7 +413,7 @@
       } else if (cur && cur.choices && cur.choices.length) {
         var shown = cur.choices.filter(function (c) { return needOk(c.need); });
         shown.forEach(function (c) {
-          var b = el('button', 'btn', esc(sub(c.t)));
+          var b = el('button', 'btn', formatInline(sub(c.t)));
           b.onclick = function () { go(c.to); };
           tailEl.appendChild(b);
         });
@@ -452,7 +510,12 @@
   function radioBlock(rec) {
     var box = el('div', 'block');
     box.appendChild(el('h2', null, esc('📻 ' + rec.name)));
-    (rec.lines || []).forEach(function (p) { box.appendChild(el('p', 'sys radioquote', esc(sub(p)))); });
+    (rec.lines || []).forEach(function (p) {
+      p = String(p);
+      if (/^\*灰：/.test(p)) p = p.slice(3);
+      else if (/^\s*>/.test(p)) p = p.replace(/^\s*>\s?/, '');
+      box.appendChild(el('p', 'sys radioquote', formatInline(sub(p))));
+    });
     return box;
   }
 
@@ -461,6 +524,8 @@
     tailEl = null;
     feedEl = el('div');
     $view.appendChild(feedEl);
+    /* v16：历史段一律不淡入（enter=false），只有 proceed/appendLog 新追加的那一段有动画。
+       回 log 页时整屏重排但位置直接落回 tabScroll.log，不会看到从顶滚下来的过程。 */
     state.feed.forEach(function (id) {
       var n = D.nodes[id];
       if (n) feedEl.appendChild(blockNode(n, false));
@@ -504,6 +569,7 @@
     if (node.focus) { state.quiz = 10 + Math.floor(Math.random() * 90); }
     state.feed.push(state.node);
     var wasLog = state.tab === 'log';
+    tabScroll.log = tabScroll.log || 0;
     state.tab = 'log';
     save();
 
@@ -518,7 +584,16 @@
     function settle() {
       renderTail();
       var sc = docScroll();
-      sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+      if (wasLog) {
+        /* v16：直接落到底部（instant），不要 smooth 长距离滚动动画。
+           打字跟随已经把视口停在输出行附近，这里只是补齐选项按钮露出来的一点高度。 */
+        sc.scrollTop = Math.max(0, sc.scrollHeight - sc.clientHeight);
+        tabScroll.log = sc.scrollTop;
+      } else {
+        /* v16：从别的页签点选项回 log——新段落照常追加进 feed（数据不丢、不重播），
+           但阅读位置保持离开时的样子；玩家自己往下翻就能看到新内容。 */
+        sc.scrollTop = tabScroll.log || 0;
+      }
       if (node.ask) openAsk();
     }
     function typeIn() {
@@ -624,19 +699,39 @@
     appliedVars.forEach(function (k) { document.documentElement.style.removeProperty(k); });
     appliedVars = Object.keys(th);
     appliedVars.forEach(function (k) { document.documentElement.style.setProperty(k, th[k]); });
+    /* v16：收音机主题色改走 CSS 变量（--radio-accent/--radio-glow），换世界时
+       展开态/收起态/读数区/信号强调/横幅背景全部跟着变，不再只靠正文换肤。 */
+    var accent = th['--accent'] || '#5f67e0';
+    var shell = th['--shell'] || '#f4f5fb';
+    document.documentElement.style.setProperty('--radio-world-color', shell);
+    document.documentElement.style.setProperty('--radio-accent', accent);
+    document.documentElement.style.setProperty('--radio-glow', hexGlow(accent));
     var img = w.img || 'space.svg';
-    /* v14：世界照片直接铺到收音机上（原来那张视野卡片已删） */
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setPhoto(img);
-    /* v13：收音机左端世界名跟着当前世界走（别再往舱号上写死） */
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setWorld(state.world || '');
   }
+  /* #rrggbb -> "r,g,b"（供 rgba(var(--radio-glow), .x) 用）；非 hex 退回主题紫 */
+  function hexGlow(c) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim());
+    if (!m) return '95,103,224';
+    var n = parseInt(m[1], 16);
+    return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+  }
 
+  var tabScroll = { log: 0, hour: 0, bag: 0, box: 0 };
+  var lastRenderedTab = state.tab;
   function render() {
+    var scrollerNow = docScroll();
+    if (lastRenderedTab === 'log') noteLogPos();
+    else if (lastRenderedTab) tabScroll[lastRenderedTab] = scrollerNow.scrollTop;
     renderHead();
     if (state.tab === 'log') {
       rebuildFeed();
+      /* v16：先落位再让浏览器画下一帧——scrollTop 必须在内容重排后、绘制前设置，
+         否则手机上会闪一下"从顶部滚回阅读位置"。 */
       var sc = docScroll();
-      sc.scrollTop = sc.scrollHeight;
+      sc.scrollTop = tabScroll.log || 0;
+      requestAnimationFrame(function () { sc.scrollTop = tabScroll.log || 0; });
     } else {
       feedEl = null; tailEl = null;
       $view.innerHTML = '';
@@ -644,8 +739,9 @@
       else if (state.tab === 'hour') renderHour();
       else if (state.tab === 'bag') renderBag();
       else if (state.tab === 'box') renderBox();
-      docScroll().scrollTop = 0;
+      docScroll().scrollTop = tabScroll[state.tab] || 0;
     }
+    lastRenderedTab = state.tab;
   }
 
   /* ===== v10 悬浮收音机：常驻顶部，开场调频 + 每世界藏台 ===== */
@@ -661,6 +757,9 @@
     if (tgt) list.sort(function (a, b) { return (b.id === tgt) - (a.id === tgt); });
     EdenRadio.setStations(list);
     EdenRadio.setTarget(tgt);
+    /* v16：换世界/换节点后强制刷一次读数与波形颜色——radio 内部缓存的 lastSig
+       在新世界电台集下可能不变，不补这一下就会残留上一个世界的锁定黄态。 */
+    if (EdenRadio.refresh) EdenRadio.refresh();
   }
   /* 首次锁定某台：节目文字落进 log，附赠 flag/天数/收藏品；重复锁定只算回味 */
   function radioLock(st, firstTime) {
@@ -698,8 +797,6 @@
       var blk = blockNode({ speaker: rec.sp, text: rec.lines }, true);
       feedEl.appendChild(blk);
       typeBlock(blk, function () { renderTail(); });
-      var sc = docScroll();
-      sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
     }
   }
 
