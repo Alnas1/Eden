@@ -342,6 +342,7 @@ function walkPlayer(key, cb) {
     else {
       walking = false;
       st.scene.anchor = key;
+      if (st.slice && dist > 0) st.slice.steps = (st.slice.steps || 0) + Math.max(1, Math.round(dist / 10));
       H.save();
       moveMapMark(mTo[0], mTo[1]);
       if (cb) cb();

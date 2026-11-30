@@ -206,7 +206,7 @@ body.locked { overflow: hidden; }
 /* 剧情块：只有新追加的一段带淡入，重画历史段不闪 */
 .block { margin-bottom: 18px; }
 .block.enter { animation: fadein .35s ease; }
-@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 .block h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
 .block p { font-size: 16.5px; line-height: 1.75; margin-bottom: 6px; }
 .block .sys { color: var(--dim); }
@@ -215,6 +215,8 @@ body.locked { overflow: hidden; }
 
 /* 选项按钮 = 手写体 */
 .choice-list { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.choice-list.tail-enter { animation: tailin .18s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tailin { from { opacity: 0; } to { opacity: 1; } }
 .btn {
   font-family: "KaiTi", "STKaiti", "楷体", "FZKai-Z03S", serif;
   background: var(--chip);
@@ -249,6 +251,50 @@ body.locked { overflow: hidden; }
   font-size: 40px; text-align: center; font-weight: 700;
   letter-spacing: 2px; margin: 22px 0 6px; color: var(--accent);
 }
+.hourglass-wrap { display: flex; justify-content: center; padding: 20px 0 2px; }
+.hourglass {
+  position: relative; width: 70px; height: 106px;
+  display: flex; flex-direction: column; align-items: center;
+  transform-style: preserve-3d; transform-origin: center;
+  filter: drop-shadow(0 8px 12px rgba(80, 58, 52, .12));
+}
+.hourglass.flipping { animation: hourglassflip .72s cubic-bezier(.45, .05, .2, 1) both; }
+.hg-cap {
+  width: 62px; height: 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 64%, var(--line));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset;
+}
+.hg-bulb {
+  position: relative; width: 54px; height: 40px; overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.hg-bulb.top { clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%); }
+.hg-bulb.bottom { clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); }
+.hg-neck { width: 8px; height: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.hg-sand { position: absolute; left: 0; right: 0; background: var(--accent); opacity: .72; }
+.hg-sand.top {
+  top: 0; height: 34px; transform-origin: top;
+  clip-path: polygon(18% 0, 82% 0, 52% 100%, 48% 100%);
+  animation: sanddrain 4.8s linear infinite;
+}
+.hg-sand.bottom {
+  bottom: 0; height: 28px; transform-origin: bottom;
+  clip-path: polygon(48% 0, 52% 0, 92% 100%, 8% 100%);
+  animation: sandfill 4.8s linear infinite;
+}
+@keyframes sanddrain {
+  0%, 12% { transform: scaleY(1); opacity: .72; }
+  78%, 100% { transform: scaleY(.06); opacity: .32; }
+}
+@keyframes sandfill {
+  0%, 12% { transform: scaleY(.05); opacity: .3; }
+  78%, 100% { transform: scaleY(1); opacity: .72; }
+}
+@keyframes hourglassflip {
+  0% { transform: rotateX(0) scale(1); }
+  48% { transform: rotateX(90deg) scale(.92); }
+  100% { transform: rotateX(180deg) scale(1); }
+}
 .countdown-label { text-align: center; color: var(--dim); font-size: 14px; margin-bottom: 22px; }
 .quote {
   margin: 12px 0; padding: 14px 16px;
@@ -268,6 +314,28 @@ body.locked { overflow: hidden; }
 .save-box .desc { font-size: 13px; color: var(--dim); line-height: 1.65; }
 .save-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 13px; }
 .save-actions .btn { flex: 1 1 140px; padding: 11px 14px; font-size: 15px; }
+.time-seal {
+  margin-top: 18px; padding: 16px;
+  background: var(--chip); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.time-seal h3 { font-size: 15px; }
+.time-seal .desc { color: var(--dim); font-size: 13px; line-height: 1.65; }
+.time-seal .btn { width: 100%; }
+.time-seal .btn:disabled { opacity: .48; cursor: not-allowed; }
+.save-code-box { display: flex; flex-direction: column; gap: 8px; margin-top: 3px; }
+.save-code-box label { color: var(--dim); font-size: 12px; }
+.save-code {
+  width: 100%; min-height: 74px; resize: vertical;
+  padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: color-mix(in srgb, var(--shell) 88%, transparent);
+  color: var(--text); font: 11px/1.55 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.restore-code { border-top: 1px solid var(--line); padding-top: 10px; }
+.restore-code summary { cursor: pointer; color: var(--dim); font-size: 13px; margin-bottom: 9px; }
+.restore-code .save-code { min-height: 86px; background: var(--shell); }
+.restore-code .btn { margin-top: 8px; }
 .time-receipt {
   margin-top: 18px; padding: 14px 16px;
   background: rgba(127, 127, 127, .08); border-radius: 12px;
@@ -439,7 +507,8 @@ body.locked { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   #radio { transition-duration: .01ms !important; }
-  .block.enter, .hs-ring, .sp-cut, .pmpulse { animation: none !important; }
+  .block.enter, .choice-list.tail-enter, .hs-ring, .sp-cut, .pmpulse { animation: none !important; }
+  .hourglass, .hg-sand { animation: none !important; }
 }
 
 /* ===== v15 切片场景（聊天室世界）===== */

@@ -36,6 +36,7 @@ var freq = 91.5, collapsed = true, pinned = false, muted = false;
 var hunting = false, target = null, locked = null, lockedLabel = '', lockedUntil = 0;
 var lockHoldMs = 0, ready = false;
 var lastSig = 0.08;
+var themeAccent = '#6ee7b7';
 /* v14：世界照片 + 对焦夺舍态 */
 var photo = 'space.svg', focusing = false;
 
@@ -148,6 +149,11 @@ function targetFreq() {
 
 function syncZoneAccessibility() {
   if (els.zone) els.zone.tabIndex = (!collapsed && !focusing && !stageMode) ? 0 : -1;
+}
+
+function syncThemeAccent() {
+  var value = getComputedStyle(document.documentElement).getPropertyValue('--radio-accent').trim();
+  themeAccent = value || '#6ee7b7';
 }
 
 /* ---------- 音频（噪声+载波） ---------- */
@@ -342,9 +348,8 @@ function drawWave(now) {
   var isMini = collapsed;
   var amp = Math.min(isMini ? 7 : 25, room * 0.42) * (0.25 + lastSig * 0.85);
   var noiseAmount = (1 - lastSig) * Math.min(isMini ? 3 : 9, room * 0.18);
-  /* v16：黄只允许出现在真锁定（locked）或搜寻强信号（hunting）里；
-     clearLock 之后 locked=null，下一帧必回绿色，不会再卡住 */
-  var waveColor = locked ? '#fbbf24' : (hunting && lastSig > 0.7 ? '#fbbf24' : '#6ee7b7');
+  /* 正常声波跟随当前世界主题色；琥珀色只留给真锁定和搜寻强信号。 */
+  var waveColor = locked ? '#fbbf24' : (hunting && lastSig > 0.7 ? '#fbbf24' : themeAccent);
   ctx.strokeStyle = waveColor;
   ctx.lineWidth = isMini ? 1.4 : 2.1;
   ctx.beginPath();
@@ -395,6 +400,7 @@ function init(hook) {
   els.mute.textContent = muted ? '×' : '♪';
 
   setCollapsed(hookFn.collapsed !== false);   /* 新档开局直接是调频页，不出现小条 */
+  syncThemeAccent();
   if (els.bg) els.bg.src = photo;
   resizeCanvas();
   updateFreq(freq);
@@ -466,7 +472,10 @@ global.EdenRadio = {
     if (!same) { locked = null; lockedLabel = ''; lockedUntil = 0; lockHoldMs = 0; }
     updateFreq(freq);
   },
-  setWorld: function (name) { if (els.world) els.world.textContent = name || ''; },
+  setWorld: function (name) {
+    if (els.world) els.world.textContent = name || '';
+    syncThemeAccent();
+  },
   /* v14：世界照片铺满收音机；对焦夺舍期间不改它（夺舍结束再补上） */
   setPhoto: function (src) {
     photo = src || 'space.svg';
@@ -512,7 +521,11 @@ global.EdenRadio = {
   isSeen: function (id) { return id === targetIdLast ? seenTarget : !!seen[id]; },
   markSeen: function (id) { seen[id] = 1; },
   /* v16：app 换世界/换节点后补刷一次读数与波形（清掉跨世界的锁定残留显示） */
-  refresh: function () { if (ready) updateFreq(freq); },
+  refresh: function () {
+    if (!ready) return;
+    syncThemeAccent();
+    updateFreq(freq);
+  },
   saveTo: function (state) {
     state.radio = { freq: +freq.toFixed(1), seen: seen, pinned: !!pinned, muted: !!muted, collapsed: !!collapsed, targetSeen: targetIdLast };
     if (seenTarget) state.seenTarget = 1;

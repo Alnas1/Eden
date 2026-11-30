@@ -20,10 +20,12 @@
 
   var SAVE_KEY = 'eden-save-v5';
   var SAVE_BACKUP_KEY = 'eden-save-backup-v1';
+  var CHECKPOINT_KEY = 'eden-checkpoint-v1';
   var SAVE_VERSION = 1;
   var CUSTOM_KEY = 'eden-content-v1';
   var FX_KEY = 'eden-fx-v1';
   var AVG_LIFE = 120;
+  var lastCheckpointPayload = null;
 
   var toastTimer = 0;
   function showToast(message, isError) {
@@ -151,6 +153,9 @@
     ['feed', 'items', 'collect', 'box', 'radioLogs', 'scenelog'].forEach(function (key) {
       if (!validArray(s[key])) s[key] = [];
     });
+    ['items', 'collect', 'box'].forEach(function (key) {
+      s[key] = s[key].filter(function (name) { return name !== '手表型探测器'; });
+    });
     if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
     if (!validObject(s.flags)) s.flags = {};
     if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
@@ -164,6 +169,12 @@
       s.char = null;
     }
     if (s.slice !== null && !validObject(s.slice)) s.slice = null;
+    if (s.slice) {
+      s.slice.steps = Math.max(0, Number(s.slice.steps) || 0);
+      s.slice.spent = Math.max(0, Number(s.slice.spent) || 0);
+      s.slice.charged = Math.max(0, Number(s.slice.charged) || 0);
+    }
+    if (s.returnPoint && (!validObject(s.returnPoint) || !s.returnPoint.node || !D.nodes[s.returnPoint.node])) delete s.returnPoint;
     if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
     if (!validObject(s.scene)) s.scene = {};
     if (!s.scene.anchor || typeof s.scene.anchor !== 'string') s.scene.anchor = 'entry';
@@ -235,7 +246,7 @@
       if (previous && readStoredState(SAVE_KEY)) localStorage.setItem(SAVE_BACKUP_KEY, previous);
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (e) {
-      showToast('存档没有写进浏览器。请立刻在「沙漏」页导出存档备份。', true);
+      showToast('存档没有写进浏览器。请在沙漏页封存当前进度，或复制存档码。', true);
     }
   }
   save();
@@ -346,10 +357,31 @@
     });
   }
   /* ===== 打字效果：新剧情段按设置逐行/逐字出现，点屏幕立刻出完 =====
-   * 隐藏段照常占位（.th），所以打字过程中页面高度不变、不跳动。
-   * 打完才回调（那时才出选项按钮/复诵弹窗）。 */
+   * 隐藏段照常占位（.th），所以整段高度从开始就是固定的。
+   * v18：整段只在出现前定位一次，字在固定阅读带里原位出现；段内不再跟随滚动。 */
   var typing = null;
-  var RESERVE_PX = 76;   /* v16：打字跟随预留的高度 ≈ 一个选项按钮 + 间距 */
+  var READING_TOP_PX = 24;
+  var READING_BOTTOM_PX = 76;
+
+  function holdReadingStart(box) {
+    var sc = docScroll();
+    if (!sc || !box.parentNode) return;
+    var r = box.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+    var topRel = r.top - sr.top;
+    var bottomRel = r.bottom - sr.top;
+    var available = sc.clientHeight - READING_TOP_PX - READING_BOTTOM_PX;
+    var target = sc.scrollTop;
+
+    if (r.height <= available) {
+      if (bottomRel > sc.clientHeight - READING_BOTTOM_PX) {
+        target += bottomRel - (sc.clientHeight - READING_BOTTOM_PX);
+      }
+      if (topRel < READING_TOP_PX) target += topRel - READING_TOP_PX;
+    } else if (topRel < READING_TOP_PX || bottomRel > sc.clientHeight - READING_BOTTOM_PX) {
+      target += topRel - READING_TOP_PX;
+    }
+    sc.scrollTop = Math.max(0, Math.min(target, sc.scrollHeight - sc.clientHeight));
+  }
 
   function typeBlock(box, done) {
     if (typing) typing.finish();
@@ -359,6 +391,7 @@
     var i = 0, timer = null, dead = false;
 
     units.forEach(function (u) { u.style.visibility = 'hidden'; });
+    holdReadingStart(box);
 
     function finish() {
       if (dead) return;
@@ -379,30 +412,10 @@
       done();
     }
     function skip() { finish(); }
-    /* v16：打字跟随——把当前输出行底边锚定在「视口底部 - 一个选项按钮高度」处。
-       只有行底越出锚线才滚，每帧最多一次平滑滚动（rAF 合并），不再逐字跳。 */
-    var lookRaf = 0;
-    function look(u) {
-      if (lookRaf) return;
-      lookRaf = requestAnimationFrame(function () {
-        lookRaf = 0;
-        var sc = docScroll();
-        if (!sc || !u.parentNode) return;
-        var anchor = sc.clientHeight - RESERVE_PX;
-        var r = u.getBoundingClientRect(), sr = sc.getBoundingClientRect();
-        var bottomRel = r.bottom - sr.top;
-        if (bottomRel > anchor || r.top - sr.top < 0) {
-          var top = sc.scrollTop + bottomRel - anchor;
-          try { sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
-          catch (e) { sc.scrollTop = Math.max(0, top); }
-        }
-      });
-    }
 
     function nextUnit() {
       if (dead || i >= units.length) { finish(); return; }
       var u = units[i++];
-      look(u);
       if (fx.mode === 'char' && u.tagName === 'P' && u.textContent) {
         typeChars(u, function () { timer = setTimeout(nextUnit, UNIT_GAP[fx.speed] || 160); });
       } else {
@@ -423,7 +436,6 @@
         n++;
         tv.textContent = full.slice(0, n);
         th.textContent = full.slice(n);
-        look(u);
         if (n === 1) u.style.visibility = 'visible';
         if (n < full.length) timer = setTimeout(step, per);
         else { th.textContent = ''; timer = setTimeout(cb, 60); }
@@ -446,9 +458,10 @@
    * 每次进节点都会重画 focuspad，若不摘旧监听会一直累积。 */
   var focusPadCleanup = null;
 
-  function renderTail() {
+  function renderTail(animate) {
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
     tailEl = el('div', 'choice-list');
+    if (animate) tailEl.classList.add('tail-enter');
     var cur = D.nodes[state.node];
 
     if (cur && cur.tune) {
@@ -601,7 +614,7 @@
     });
     (state.radioLogs || []).forEach(function (r) { feedEl.appendChild(radioBlock(r)); });
     (state.scenelog || []).forEach(function (r) { feedEl.appendChild(sceneBlock(r)); });
-    renderTail();
+    renderTail(false);
   }
 
   /* 相位路由：dispatch 节点本身不上屏，按当前切片相位落到对应分支 */
@@ -651,7 +664,7 @@
 
     /* 剧情真正落屏（打完字）之后，才放尾部按钮和复诵弹窗 */
     function settle() {
-      renderTail();
+      renderTail(true);
       var sc = docScroll();
       if (wasLog) {
         /* v16：直接落到底部（instant），不要 smooth 长距离滚动动画。
@@ -701,6 +714,18 @@
   }
 
   function renderHour() {
+    var hourglass = el('div', 'hourglass');
+    hourglass.id = 'hourglass';
+    hourglass.setAttribute('aria-hidden', 'true');
+    hourglass.innerHTML =
+      '<span class="hg-cap top"></span>' +
+      '<span class="hg-bulb top"><i class="hg-sand top"></i></span>' +
+      '<span class="hg-neck"></span>' +
+      '<span class="hg-bulb bottom"><i class="hg-sand bottom"></i></span>' +
+      '<span class="hg-cap bottom"></span>';
+    var hourglassWrap = el('div', 'hourglass-wrap');
+    hourglassWrap.appendChild(hourglass);
+    $view.appendChild(hourglassWrap);
     $view.appendChild(el('div', 'countdown', state.day > 0 ? state.day + ' 天' : '— —'));
     $view.appendChild(el('div', 'countdown-label', '剩余有效时间 · 舱号 EDEN/' + state.pod));
     var playerName = state.char ? esc(state.char.name) : '你';
@@ -714,65 +739,62 @@
     $view.appendChild(el('div', 'note', '天数只在剧情推进时变化——这一版先讲故事，不跑真实时间。'));
     if (state.slice && state.slice.spent > 0) {
       var receipt = el('div', 'time-receipt');
-      receipt.appendChild(el('h3', null, '手表 · 时间回执'));
+      receipt.appendChild(el('h3', null, '沙漏 · 时间回执'));
       var receiptRow = el('div', 'receipt-row');
       receiptRow.appendChild(el('span', null, '主观停留 ' + state.slice.spent + ' 天'));
       receiptRow.appendChild(el('span', null, '账户扣除 ' + (state.slice.charged || 0) + ' 天'));
       receipt.appendChild(receiptRow);
+      var stepRow = el('div', 'receipt-row');
+      stepRow.appendChild(el('span', null, '本切片行走'));
+      stepRow.appendChild(el('span', null, (state.slice.steps || 0) + ' 步'));
+      receipt.appendChild(stepRow);
       $view.appendChild(receipt);
     }
 
-    var saveBox = el('div', 'save-box');
-    saveBox.appendChild(el('h3', null, '存档管理'));
-    saveBox.appendChild(el('p', 'desc', '浏览器会自动保留上一版备份。换手机、清理浏览器或重装前，请先导出一份存档文件。'));
-    var saveActions = el('div', 'save-actions');
-    var exportButton = el('button', 'btn plain', '导出存档');
-    exportButton.onclick = exportSave;
-    var importButton = el('button', 'btn plain', '导入存档');
-    importButton.onclick = chooseSaveFile;
-    saveActions.appendChild(exportButton);
-    saveActions.appendChild(importButton);
-    saveBox.appendChild(saveActions);
-    $view.appendChild(saveBox);
+    renderTimeSeal();
   }
 
-  function downloadText(filename, text) {
-    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  function checkpointCost() {
+    var steps = state.slice ? Math.max(0, Number(state.slice.steps) || 0) : 0;
+    return 1 + Math.min(9, Math.floor(steps / 120));
   }
 
-  function saveFilename() {
-    var d = new Date();
-    function n(v) { return String(v).padStart(2, '0'); }
-    return 'eden-save-' + d.getFullYear() + n(d.getMonth() + 1) + n(d.getDate()) +
-      '-' + n(d.getHours()) + n(d.getMinutes()) + '.json';
-  }
-
-  function exportSave() {
-    save();
-    downloadText(saveFilename(), JSON.stringify({
-      format: 'eden-save',
-      version: SAVE_VERSION,
-      exportedAt: new Date().toISOString(),
-      state: state
-    }, null, 2));
-    showToast('存档文件已导出。请保存到网盘或聊天文件中。');
-  }
-
-  function restoreImportedSave(raw) {
-    var candidate = normalizeState(raw && raw.format === 'eden-save' ? raw.state : raw);
-    if (!candidate) {
-      showToast('这个文件不是可用的 Eden 存档，或存档引用的剧情已经不存在。', true);
-      return;
+  function encodeSaveCode(payload) {
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var binary = '';
+    for (var i = 0; i < bytes.length; i += 8192) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
     }
-    if (!confirm('导入会用这份存档覆盖当前进度。浏览器仍会保留覆盖前的上一版备份，继续吗？')) return;
+    return 'EDEN1.' + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeSaveCode(value) {
+    var code = String(value || '').trim();
+    if (code.indexOf('EDEN1.') !== 0) throw new Error('bad prefix');
+    var base64 = code.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) base64 += '=';
+    var binary = atob(base64);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function readCheckpoint() {
+    try {
+      var payload = lastCheckpointPayload;
+      if (!payload || payload.format !== 'eden-checkpoint') payload = JSON.parse(localStorage.getItem(CHECKPOINT_KEY) || 'null');
+      if (!payload || payload.format !== 'eden-checkpoint') return null;
+      payload.state = normalizeState(payload.state);
+      return payload.state ? payload : null;
+    } catch (e) {
+      var fallback = lastCheckpointPayload;
+      if (!fallback) return null;
+      fallback.state = normalizeState(fallback.state);
+      return fallback.state ? fallback : null;
+    }
+  }
+
+  function writeActiveSave(candidate) {
     try {
       var previous = localStorage.getItem(SAVE_KEY);
       if (previous && readStoredState(SAVE_KEY)) localStorage.setItem(SAVE_BACKUP_KEY, previous);
@@ -783,25 +805,172 @@
     }
   }
 
-  function chooseSaveFile() {
-    var input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json,application/json';
-    input.onchange = function () {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          restoreImportedSave(JSON.parse(String(reader.result || '')));
-        } catch (e) {
-          showToast('存档文件内容损坏，没有覆盖当前进度。', true);
-        }
-      };
-      reader.onerror = function () { showToast('无法读取这个存档文件。', true); };
-      reader.readAsText(file, 'utf-8');
+  function copyText(text, success) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast(success || '存档码已复制。');
+      }, function () {
+        showToast('自动复制失败，请长按选择存档码。', true);
+      });
+    } else {
+      showToast('请长按选择存档码后复制。', true);
+    }
+  }
+
+  function makeCheckpoint() {
+    var cost = checkpointCost();
+    if (state.day < cost) {
+      showToast('剩余天数不足，无法封存。', true);
+      return;
+    }
+    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.saveTo(state);
+    var snapshot = JSON.parse(JSON.stringify(state));
+    snapshot.day -= cost;
+    snapshot.v = SAVE_VERSION;
+    var payload = {
+      format: 'eden-checkpoint',
+      version: SAVE_VERSION,
+      savedAt: new Date().toISOString(),
+      cost: cost,
+      steps: state.slice ? (state.slice.steps || 0) : 0,
+      state: snapshot
     };
-    input.click();
+    var stored = false;
+    try {
+      localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(payload));
+      stored = true;
+    } catch (e) {
+      lastCheckpointPayload = payload;
+    }
+    lastCheckpointPayload = payload;
+    state.day -= cost;
+    save();
+    render();
+    showToast(stored ? '时间已封存，消耗 ' + cost + ' 天。' : '已生成存档码，但本机存储失败，请立刻复制。', !stored);
+  }
+
+  function loadCheckpoint() {
+    var payload = readCheckpoint();
+    if (!payload) {
+      showToast('没有找到可读取的时间封存。', true);
+      return;
+    }
+    if (!confirm('读取这份时间封存？当前进度会被覆盖。')) return;
+    writeActiveSave(payload.state);
+  }
+
+  function restoreSaveCode(value) {
+    try {
+      var payload = decodeSaveCode(value);
+      if (!payload || payload.format !== 'eden-checkpoint') throw new Error('bad format');
+      var candidate = normalizeState(payload.state);
+      if (!candidate) throw new Error('bad state');
+      if (!confirm('读取这个存档码？当前进度会被覆盖。')) return;
+      writeActiveSave(candidate);
+    } catch (e) {
+      showToast('存档码不完整或已损坏。', true);
+    }
+  }
+
+  function renderTimeSeal() {
+    var box = el('div', 'time-seal');
+    box.appendChild(el('h3', null, '时间封存'));
+    var steps = state.slice ? Math.max(0, Number(state.slice.steps) || 0) : 0;
+    var cost = checkpointCost();
+    box.appendChild(el('p', 'desc',
+      state.slice
+        ? '本切片已行走 ' + steps + ' 步。步数越多，封存需要支付的时间越多。'
+        : '当前不在切片中。封存需要支付 1 天。'));
+
+    var sealButton = el('button', 'btn plain', '封存当前进度 · 消耗 ' + cost + ' 天');
+    sealButton.disabled = state.day < cost;
+    if (sealButton.disabled) sealButton.textContent = '天数不足 · 需要 ' + cost + ' 天';
+    sealButton.onclick = makeCheckpoint;
+    box.appendChild(sealButton);
+
+    var saved = readCheckpoint();
+    if (saved) {
+      var savedAt = new Date(saved.savedAt);
+      var savedLabel = isNaN(savedAt.getTime()) ? '本地时间封存' : savedAt.toLocaleString('zh-CN', { hour12: false });
+      box.appendChild(el('p', 'desc', '已封存：' + savedLabel + ' · 花费 ' + (saved.cost || 1) + ' 天'));
+      var loadButton = el('button', 'btn plain', '读取这份时间封存');
+      loadButton.onclick = loadCheckpoint;
+      box.appendChild(loadButton);
+
+      var code = encodeSaveCode(saved);
+      var codeBox = el('div', 'save-code-box');
+      codeBox.appendChild(el('label', null, '跨设备存档码'));
+      var codeField = el('textarea', 'save-code');
+      codeField.readOnly = true;
+      codeField.value = code;
+      codeBox.appendChild(codeField);
+      var copyButton = el('button', 'btn plain', '复制存档码');
+      copyButton.onclick = function () { copyText(code, '存档码已复制，可以存到便签里。'); };
+      codeBox.appendChild(copyButton);
+      box.appendChild(codeBox);
+    }
+
+    var restore = el('details', 'restore-code');
+    restore.appendChild(el('summary', null, '用存档码恢复'));
+    var input = el('textarea', 'save-code');
+    input.placeholder = '在这里粘贴以 EDEN1. 开头的存档码';
+    restore.appendChild(input);
+    var restoreButton = el('button', 'btn plain', '读取存档码');
+    restoreButton.onclick = function () { restoreSaveCode(input.value); };
+    restore.appendChild(restoreButton);
+    box.appendChild(restore);
+
+    if (state.slice && state.world !== '舰内') {
+      var returnButton = el('button', 'btn plain', '回到伊甸');
+      returnButton.onclick = function () { returnToShip(returnButton); };
+      box.appendChild(returnButton);
+    } else if (state.returnPoint && state.returnPoint.node && D.nodes[state.returnPoint.node]) {
+      var resumeButton = el('button', 'btn plain', '返回' + state.returnPoint.world);
+      resumeButton.onclick = resumeSlice;
+      box.appendChild(resumeButton);
+    }
+    $view.appendChild(box);
+  }
+
+  function returnToShip(button) {
+    if (!state.slice) return;
+    var hourglass = document.getElementById('hourglass');
+    if (button) button.disabled = true;
+    function leaveSlice() {
+      state.returnPoint = {
+        node: state.node,
+        world: state.world,
+        slice: JSON.parse(JSON.stringify(state.slice)),
+        scene: JSON.parse(JSON.stringify(state.scene))
+      };
+      state.world = '舰内';
+      state.slice = null;
+      state.scene = { anchor: 'entry', hold: null, sit: false, mode: 'scene' };
+      go(D.returnStart || state.node);
+    }
+    if (hourglass) {
+      hourglass.classList.add('flipping');
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(leaveSlice, reduceMotion ? 0 : 720);
+    } else {
+      leaveSlice();
+    }
+  }
+
+  function resumeSlice() {
+    var point = state.returnPoint;
+    if (!point || !D.nodes[point.node] || !point.slice || !D.worlds[point.world]) {
+      showToast('刚才的切片进度已经无法恢复。', true);
+      return;
+    }
+    state.node = point.node;
+    state.world = point.world;
+    state.slice = point.slice;
+    state.scene = point.scene || { anchor: 'entry', hold: null, sit: false, mode: 'scene' };
+    state.returnPoint = null;
+    state.tab = 'log';
+    save();
+    render();
   }
 
   /* 背包：还带在身上、可能用得上的东西；每一行可以移入箱子 */
@@ -839,8 +1008,10 @@
   }
 
   function reset() {
-    if (!confirm('重新开始？这会清掉本机的存档（开场档案、背包、箱子、天数都归零，舱号会换一个新的）。')) return;
+    if (!confirm('重新开始？这会清掉本机进度、自动备份和时间封存，舱号会换一个新的。')) return;
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(SAVE_BACKUP_KEY);
+    localStorage.removeItem(CHECKPOINT_KEY);
     location.reload();
   }
 
@@ -936,7 +1107,7 @@
     if (state.tab === 'log' && feedEl && feedEl.parentNode === $view) {
       var blk = radioBlock(rec);
       feedEl.appendChild(blk);
-      typeBlock(blk, function () { renderTail(); });
+      typeBlock(blk, function () { renderTail(true); });
     }
   }
   function radioTuneDone() {
@@ -960,7 +1131,7 @@
     if (state.tab === 'log' && feedEl && feedEl.parentNode === $view) {
       var blk = blockNode({ speaker: rec.sp, text: rec.lines }, true);
       feedEl.appendChild(blk);
-      typeBlock(blk, function () { renderTail(); });
+      typeBlock(blk, function () { renderTail(true); });
     }
   }
 

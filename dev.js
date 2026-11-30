@@ -844,9 +844,12 @@
     if (!nodes[start]) addError('故事起点「' + start + '」不存在');
     var legacyStart = custom.legacyStart || BASE.legacyStart;
     if (legacyStart && !nodes[legacyStart]) addError('旧存档入口「' + legacyStart + '」不存在');
+    var returnStart = custom.returnStart || BASE.returnStart;
+    if (returnStart && !nodes[returnStart]) addError('返回伊甸入口「' + returnStart + '」不存在');
     var reached = {}, queue = [];
     if (nodes[start]) queue.push(start);
     if (legacyStart && nodes[legacyStart]) queue.push(legacyStart);
+    if (returnStart && nodes[returnStart]) queue.push(returnStart);
     function addNext(id) { if (id && nodes[id] && !reached[id]) queue.push(id); }
     while (queue.length) {
       var id = queue.shift();
