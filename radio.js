@@ -97,6 +97,7 @@ function setCollapsed(next) {
     scroller.scrollHeight - scroller.clientHeight > 40;   /* 收起前贴着顶部且内容够长：夹零属于被动归零 */
   collapsed = Boolean(next);
   downScroll = 0;
+  if (collapsed) banner.classList.remove('photo');   /* v23：收起=收音机本体，"只看图"随之退出 */
   scrollGuardUntil = performance.now() + TRANS_MS + 150;
   banner.classList.toggle('collapsed', collapsed);
   banner.style.height = '';
@@ -272,20 +273,30 @@ function onHandleClick(ev) {
 }
 
 /* ---------- 声波区左右拖动调频（v16：唯一的调频入口） ---------- */
-var tuneStartX = null, tuneStartFreq = freq;
+var tuneStartX = null, tuneStartFreq = freq, tuneMoved = false;
 function onZoneDown(ev) {
   if (focusing) return;
   if (!ev.target.closest || !ev.target.closest('.rd-wavezone')) return;
   if (ev.pointerType === 'mouse' && ev.button !== 0) return;
   ensureAudio();
-  tuneStartX = ev.clientX; tuneStartFreq = freq;
+  tuneStartX = ev.clientX; tuneStartFreq = freq; tuneMoved = false;
   if (banner.setPointerCapture) { try { banner.setPointerCapture(ev.pointerId); } catch (e) {} }
 }
 function onZoneMove(ev) {
   if (tuneStartX === null) return;
+  if (Math.abs(ev.clientX - tuneStartX) > 4) tuneMoved = true;
   updateFreq(tuneStartFreq + (ev.clientX - tuneStartX) * 0.08);
 }
 function stopTune() { tuneStartX = null; }
+/* v23：展开态点顶部信息行/电台名一带（非按钮、非声波区）= 切"只看图"干净模式；
+   只看图态里控件全退场，点画面任意处恢复。 */
+function onBannerClick(ev) {
+  if (collapsed || focusing || hunting) return;
+  if (ev.target.closest('button, #rdtoggle')) return;
+  if (ev.target.closest('.rd-wavezone') && !banner.classList.contains('photo')) return;
+  if (tuneMoved) { tuneMoved = false; return; }
+  banner.classList.toggle('photo');
+}
 function onZoneKey(ev) {
   var delta = 0;
   if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') delta = -0.1;
@@ -414,6 +425,7 @@ function init(hook) {
   banner.addEventListener('pointermove', onZoneMove);
   banner.addEventListener('pointerup', stopTune);
   banner.addEventListener('pointercancel', stopTune);
+  banner.addEventListener('click', onBannerClick);   /* v23：只看图开关 */
   if (els.zone) els.zone.addEventListener('keydown', onZoneKey);
 
   els.mute.addEventListener('click', function (ev) {
