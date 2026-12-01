@@ -1,10 +1,10 @@
-/* EDEN 离线缓存 v21
+/* EDEN 离线缓存 v22
  * 规则：网页本体=网络优先、失败回退缓存（改版能及时生效）；
  *       静态资源=先秒开缓存、后台悄悄更新写回（stale-while-revalidate）。
  */
-const V = 'eden-v21';
-const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './slice.js', './data.js', './dev.html', './dev.js',
-              './manifest.webmanifest', './icon.svg', './space.svg', './umbilical.svg', './greenhouse.svg', './th.jpg'];
+const V = 'eden-v22';
+const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './data.js', './dev.html', './dev.js',
+              './manifest.webmanifest', './icon.svg', './space.jpg', './umbilical.jpg', './greenhouse.svg', './th.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
