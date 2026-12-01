@@ -273,7 +273,7 @@ function onHandleClick(ev) {
 }
 
 /* ---------- 声波区左右拖动调频（v16：唯一的调频入口） ---------- */
-var tuneStartX = null, tuneStartFreq = freq, tuneMoved = false;
+var tuneStartX = null, tuneStartFreq = freq, tuneMoved = false, tuneMovedAt = 0;
 function onZoneDown(ev) {
   if (focusing) return;
   if (!ev.target.closest || !ev.target.closest('.rd-wavezone')) return;
@@ -284,17 +284,19 @@ function onZoneDown(ev) {
 }
 function onZoneMove(ev) {
   if (tuneStartX === null) return;
-  if (Math.abs(ev.clientX - tuneStartX) > 4) tuneMoved = true;
+  if (Math.abs(ev.clientX - tuneStartX) > 4) { tuneMoved = true; tuneMovedAt = performance.now(); }
   updateFreq(tuneStartFreq + (ev.clientX - tuneStartX) * 0.08);
 }
 function stopTune() { tuneStartX = null; }
-/* v23：展开态点顶部信息行/电台名一带（非按钮、非声波区）= 切"只看图"干净模式；
+/* v24：展开态点画面任意处（非按钮、非拖拽）= 切"只看图"干净模式——
+   信息行、声波区、照片都算热区；左右拖动调频时 tuneMoved 置位，不误切。
    只看图态里控件全退场，点画面任意处恢复。 */
 function onBannerClick(ev) {
   if (collapsed || focusing || hunting) return;
   if (ev.target.closest('button, #rdtoggle')) return;
-  if (ev.target.closest('.rd-wavezone') && !banner.classList.contains('photo')) return;
-  if (tuneMoved) { tuneMoved = false; return; }
+  var dragged = tuneMoved && performance.now() - tuneMovedAt < 1200;
+  tuneMoved = false;
+  if (dragged) return;
   banner.classList.toggle('photo');
 }
 function onZoneKey(ev) {
