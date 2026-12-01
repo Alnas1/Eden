@@ -228,8 +228,7 @@
       s.scene = { anchor: 'entry', hold: s.scene ? s.scene.hold : null, sit: false, mode: 'scene' };
     }
     if (node.world) s.world = node.world;
-    if ('hold' in node) s.scene.hold = node.hold || null;   /* v15 手持物（白玫瑰） */
-    if (node.sit) s.scene.sit = true;                       /* v15 坐下（等着被挤） */
+    if (node.sit) s.scene.sit = true;                       /* v22：坐下=挂随机"被挤下去"文字事件的开关 */
     if (typeof node.stay === 'number') {
       if (s.slice) {
         var ch = Math.max(1, Math.round(node.stay / s.slice.rate));
@@ -293,7 +292,7 @@
     { id: 'hour', label: '沙漏' },
     { id: 'bag', label: '背包' },
     { id: 'box', label: '箱子' }
-  ];   /* v16：地图页签入口已撤（与场景互动重叠）；renderMap/底层场景系统保留，剧情不受影响 */
+  ];   /* v16：地图页签入口已撤；v22：地图与场景互动系统整体删除，选项制取代 */
 
   function renderTabs() {
     var tools = $tabs.querySelector('.tabtools');
@@ -665,7 +664,6 @@
 
     applyTheme();
     radioSync();
-    sliceSync();
     renderTabs();
     /* 打字期间旧选项先撤掉，防止连点两下跳两节 */
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
@@ -685,6 +683,9 @@
         sc.scrollTop = tabScroll.log || 0;
       }
       if (node.ask) openAsk();
+      /* v22：场景模块删除后，切片交互改为打完字后的纯文字事件 */
+      if (node.chat) nodeChat();
+      if (node.sit) scheduleSitPush(state.node);
     }
     function typeIn() {
       if (node.sfx) playSfx(node.sfx);
@@ -704,21 +705,6 @@
   function idOf(node) {
     var k = Object.keys(D.nodes).filter(function (i) { return D.nodes[i] === node; });
     return k[0];
-  }
-
-  function renderMap() {
-    /* v15：切片世界 → 交给 slice.js 画真正的俯视地图（可点击移动）；舰内保留文字列表 */
-    if (window.EdenSlice && EdenSlice.isReady && EdenSlice.isReady() && EdenSlice.renderMap($view, state)) return;
-    var atShip = !state.world || state.world === '舰内';
-    (D.map || []).forEach(function (m) {
-      var here = atShip ? !!m.here : (m.name === state.world);
-      var r = el('div', 'row' + (m.locked ? ' locked' : '') + (here ? ' here' : ''));
-      r.appendChild(el('b', null, esc(sub(m.name))));
-      r.appendChild(el('div', 'desc', esc(sub(m.desc || ''))));
-      if (here) r.appendChild(el('div', 'desc', '（你在这里）'));
-      $view.appendChild(r);
-    });
-    $view.appendChild(el('div', 'note', '地图随剧情解锁。想加地点，用编辑页改 map 部分。'));
   }
 
   function renderHour() {
@@ -1027,7 +1013,6 @@
     applyTheme();
     renderTabs();
     radioSync();
-    sliceSync();
   }
 
   /* 每个世界一套图片+配色：D.worlds[世界名] = { img, label, theme:{CSS变量} } */
@@ -1045,7 +1030,7 @@
     document.documentElement.style.setProperty('--radio-world-color', shell);
     document.documentElement.style.setProperty('--radio-accent', accent);
     document.documentElement.style.setProperty('--radio-glow', hexGlow(accent));
-    var img = w.img || 'space.svg';
+    var img = w.img || 'space.jpg';
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setPhoto(img);
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setWorld(state.world || '');
   }
@@ -1074,8 +1059,7 @@
     } else {
       feedEl = null; tailEl = null;
       $view.innerHTML = '';
-      if (state.tab === 'map') renderMap();
-      else if (state.tab === 'hour') renderHour();
+      if (state.tab === 'hour') renderHour();
       else if (state.tab === 'bag') renderBag();
       else if (state.tab === 'box') renderBox();
       docScroll().scrollTop = tabScroll[state.tab] || 0;
@@ -1123,11 +1107,8 @@
     if (cur && cur.tune) setTimeout(function () { go(cur.tune.ok); }, 700);
   }
 
-  /* ===== v15 切片场景：黑幕转场 / 场景同步 / 场景事件日志 ===== */
+  /* ===== v15 剪切转场黑幕 / 场景事件日志（v22：切片场景模块已删，事件改纯文字） ===== */
   var fadeEl = document.getElementById('cutfade');
-  function sliceSync() {
-    if (window.EdenSlice && EdenSlice.isReady()) EdenSlice.sync();
-  }
   /* 场景事件（气泡、被挤下长椅…）落进同一条 log 流；重开档在 feed、电台记录之后重建 */
   function sceneBlock(rec) { return blockNode({ speaker: rec.sp, text: rec.lines }, false); }
   function appendLog(speaker, lines) {
@@ -1156,16 +1137,33 @@
     onTuneDone: radioTuneDone
   });
 
-  /* v15：切片场景模块（SVG 场景 + 俯视地图 + 幽灵 NPC），仅切片世界启用 */
-  if (window.EdenSlice) {
-    EdenSlice.init({
-      data: D.slice,
-      state: function () { return state; },
-      save: save,
-      go: go,
-      appendLog: appendLog,
-      sub: sub
-    });
+  /* ===== v22：切片场景删除后的纯文字事件（匿名语录随机掉落 / 长椅随机挤下去） ===== */
+  var sitPushTimer = null;
+  function nodeChat() {
+    var A = (D.slice && D.slice.areas) ? D.slice.areas[state.world] : null;
+    var pool = (A && A.chat) || [];
+    if (!pool.length) { return; }
+    var idx = [];
+    while (idx.length < Math.min(3, pool.length)) {
+      var r = Math.floor(Math.random() * pool.length);
+      if (idx.indexOf(r) < 0) { idx.push(r); }
+    }
+    var lines = idx.map(function (i) { return pool[i]; });
+    lines.push('*灰：泡泡碎了。对方没有再说话。');
+    appendLog('匿名 · 气泡', lines);
+  }
+  function scheduleSitPush(nodeId) {
+    if (sitPushTimer) { clearTimeout(sitPushTimer); sitPushTimer = null; }
+    sitPushTimer = setTimeout(function () {
+      sitPushTimer = null;
+      if (state.node !== nodeId || !state.scene.sit) { return; }
+      state.scene.sit = false;
+      appendLog('长椅', [
+        '一个幽灵挨过来坐下，又挨过来一点。',
+        '你被挤下去了。',
+        '*灰：中间的座位从来坐不久。'
+      ]);
+    }, 8000 + Math.random() * 8000);
   }
 
   document.getElementById('tabreset').onclick = reset;
