@@ -83,7 +83,7 @@
     if (custom.nodes[id] && !BASE.nodes[id]) return '自建剧情';
     if (/^o\d/i.test(id)) return '开场';
     if (/^n\d/i.test(id)) return '第一章';
-    if (/^c\d/i.test(id)) return '旧版灰世界剧情';
+    if (/^c\d/i.test(id)) return '第二章';
     if (/^u/i.test(id)) return '脐带切片';
     if (/^g/i.test(id)) return '温室切片';
     return '其他剧情';
@@ -120,7 +120,7 @@
 
   function renderGroupOptions() {
     var select = $('node-group');
-    var groups = ['开场', '第一章', '旧版灰世界剧情', '脐带切片', '温室切片', '自建剧情', '其他剧情'];
+    var groups = ['开场', '第一章', '第二章', '脐带切片', '温室切片', '自建剧情', '其他剧情'];
     select.innerHTML = '';
     var all = document.createElement('option');
     all.value = 'all'; all.textContent = '全部剧情'; select.appendChild(all);
@@ -146,7 +146,7 @@
       if (!grouped[name]) grouped[name] = [];
       grouped[name].push(id);
     });
-    var order = ['开场', '第一章', '旧版灰世界剧情', '脐带切片', '温室切片', '自建剧情', '其他剧情'];
+    var order = ['开场', '第一章', '第二章', '脐带切片', '温室切片', '自建剧情', '其他剧情'];
     var shown = 0;
     order.forEach(function (name) {
       if (!grouped[name] || !grouped[name].length) return;
@@ -617,7 +617,7 @@
       var input = document.createElement('input'); input.className = className; input.value = value || ''; input.placeholder = placeholder || '';
       label.appendChild(span); label.appendChild(input); infoGrid.appendChild(label);
     }
-    worldField('图片文件名', 'world-img', world.img || '', '例如：gray.svg');
+    worldField('图片文件名', 'world-img', world.img || '', '例如：space.svg');
     worldField('图片上的标题', 'world-label', world.label || '', '例如：脐带 · 现场影像');
     var rate = Array.isArray(world.rate) ? world.rate : [];
     worldField('时间流速下限', 'world-rate-min', rate[0] !== undefined ? rate[0] : '', '例如：1.1');
@@ -842,13 +842,10 @@
 
     var start = custom.start || BASE.start;
     if (!nodes[start]) addError('故事起点「' + start + '」不存在');
-    var legacyStart = custom.legacyStart || BASE.legacyStart;
-    if (legacyStart && !nodes[legacyStart]) addError('旧存档入口「' + legacyStart + '」不存在');
     var returnStart = custom.returnStart || BASE.returnStart;
     if (returnStart && !nodes[returnStart]) addError('返回伊甸入口「' + returnStart + '」不存在');
     var reached = {}, queue = [];
     if (nodes[start]) queue.push(start);
-    if (legacyStart && nodes[legacyStart]) queue.push(legacyStart);
     if (returnStart && nodes[returnStart]) queue.push(returnStart);
     function addNext(id) { if (id && nodes[id] && !reached[id]) queue.push(id); }
     while (queue.length) {
