@@ -38,7 +38,7 @@ var lockHoldMs = 0, ready = false;
 var lastSig = 0.08;
 var themeAccent = '#6ee7b7';
 /* v14：世界照片 + 对焦夺舍态 */
-var photo = 'space.svg', focusing = false;
+var photo = 'space.jpg', focusing = false;
 
 /* 音频（复用 app.js 的 audio() 单例，别开第二个 AudioContext） */
 var actxRef = null, noiseGain = null, carrier = null, carrierGain = null;
@@ -148,7 +148,7 @@ function targetFreq() {
 }
 
 function syncZoneAccessibility() {
-  if (els.zone) els.zone.tabIndex = (!collapsed && !focusing && !stageMode) ? 0 : -1;
+  if (els.zone) els.zone.tabIndex = (!collapsed && !focusing) ? 0 : -1;
 }
 
 function syncThemeAccent() {
@@ -302,13 +302,12 @@ function onZoneKey(ev) {
 
 /* ---------- 滚动自动收起（只收不展，图钉忽略）。监听 #content-scroll ---------- */
 var lastScrollY = 0, downScroll = 0;
-var stageMode = false;   /* v15：切片场景模式常驻展开，滚动不收 */
 function onScroll() {
   if (!scroller) return;
   var currentY = scroller.scrollTop, delta = currentY - lastScrollY;
   lastScrollY = currentY;
   /* 已收起/固定/搜寻/过渡中：不累计——收起状态下累积的位移会在下次展开时立刻把它又收回去 */
-  if (pinned || hunting || focusing || collapsed || stageMode || performance.now() < scrollGuardUntil) { downScroll = 0; return; }
+  if (pinned || hunting || focusing || collapsed || performance.now() < scrollGuardUntil) { downScroll = 0; return; }
   if (delta > 0) {
     downScroll += delta;
     if (downScroll > SCROLL_COLLAPSE) { setCollapsed(true); downScroll = 0; }
@@ -478,7 +477,7 @@ global.EdenRadio = {
   },
   /* v14：世界照片铺满收音机；对焦夺舍期间不改它（夺舍结束再补上） */
   setPhoto: function (src) {
-    photo = src || 'space.svg';
+    photo = src || 'space.jpg';
     if (els.bg && !focusing) els.bg.src = photo;
   },
   /* v14：对焦小游戏暂时夺舍——强制展开、藏控件，热气球由 app.js 挂进来 */
@@ -494,15 +493,6 @@ global.EdenRadio = {
       if (els.bg) els.bg.src = photo;
       resizeCanvas();
     }
-    syncZoneAccessibility();
-  },
-  /* v15：切片场景模式——#radio 借给 #slice-stage 展示 2D 场景；滚动不收，进入时展开 */
-  setStageMode: function (on, expand) {
-    stageMode = !!on;
-    if (!banner) return;
-    banner.classList.toggle('stage-on', stageMode);
-    if (stageMode && expand && collapsed) setCollapsed(false);
-    if (!stageMode) resizeCanvas();
     syncZoneAccessibility();
   },
   setTarget: function (id) {
