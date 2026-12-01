@@ -507,51 +507,11 @@ body.locked { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   #radio { transition-duration: .01ms !important; }
-  .block.enter, .choice-list.tail-enter, .hs-ring, .sp-cut, .pmpulse { animation: none !important; }
+  .block.enter, .choice-list.tail-enter { animation: none !important; }
   .hourglass, .hg-sand { animation: none !important; }
 }
 
-/* ===== v15 切片场景（聊天室世界）===== */
-/* 场景模式：收音机视觉层全部让位，互动区借给 #slice-stage；控件条浮在场景顶部 */
-#radio.stage-on .rd-bg,
-#radio.stage-on .rd-shade,
-#radio.stage-on #rdscope,
-#radio.stage-on .rd-stationline,
-#radio.stage-on .rd-wavezone,
-#radio.stage-on .rd-readout { display: none; }
-#radio.stage-on .rd-bar {
-  z-index: 8;
-  background: linear-gradient(rgba(16, 8, 12, .62), rgba(16, 8, 12, .18) 70%, rgba(16, 8, 12, 0));
-}
-#radio.stage-on .rd-world { color: #f3e9eb; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
-#radio.stage-on .rd-icon { color: #f3e9eb; }
-
-#slice-stage {
-  position: absolute; inset: 0; z-index: 6;
-  display: none; overflow: hidden;
-  background: #1a0c12; border-radius: inherit;
-  user-select: none; -webkit-user-select: none;
-}
-#radio.stage-on #slice-stage { display: block; }
-#radio.stage-on.collapsed #slice-stage { opacity: 0; pointer-events: none; }
-#scene-svg { width: 100%; height: 100%; display: block; }
-#player { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
-
-.hs-hit { cursor: pointer; }
-.hs-ring { animation: hspulse 2.4s ease-in-out infinite; }
-@keyframes hspulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-.sp-cut { animation: cutglow 2.2s ease-in-out infinite; }
-@keyframes cutglow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
-.bubble { cursor: pointer; }
-
-/* 俯视地图（地图页签） */
-.mapwrap {
-  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-  padding: 10px; margin-bottom: 10px;
-}
-.mapwrap svg { width: 100%; height: auto; display: block; border-radius: 8px; }
-.pmpulse { animation: pmpulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes pmpulse { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+/* ===== v22：切片场景模块（2D场景/热点/泡泡/俯视地图）已整体删除，只留剪开转场黑幕 ===== */
 
 /* 剪开墙壁转场黑幕 */
 #cutfade {
