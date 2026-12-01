@@ -147,7 +147,15 @@
   /* 老档迁移和新档共用同一条整理路径。无法确认当前剧情节点的数据不会被静默覆盖，
      而是由 loadState 尝试上一版备份。 */
   function normalizeState(raw) {
-    if (!validObject(raw) || !raw.node || !D.nodes[raw.node]) return null;
+    if (!validObject(raw) || !raw.node || !D.nodes[raw.node]) {
+      /* v21：旧第一切片「灰世界」（c4~c15）已从剧情中删除。旧档若停在那条线上，
+         请回舰内返回点，天数/背包/收藏等其余进度保留；
+         其他无法识别的节点照旧返回 null，由 loadState 回退上一版备份。 */
+      if (!validObject(raw) || typeof raw.node !== 'string' || !/^c\d/i.test(raw.node)) return null;
+      raw.node = D.returnStart || 'return_eden';
+      raw.world = '舰内';
+      raw.slice = null;
+    }
     var s = raw;
     s.v = SAVE_VERSION;
     ['feed', 'items', 'collect', 'box', 'radioLogs', 'scenelog'].forEach(function (key) {
