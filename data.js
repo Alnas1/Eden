@@ -25,7 +25,7 @@ window.EDEN_DATA = {
      img: 顶部图片文件名（换成你自己的图即可）; label: 图片下标题;
      theme: 配色（CSS变量，不写的项自动回到默认值——"舰内"就是默认色） */
   worlds: {
-    "舰内": { rate: [1, 1], phases: { "常态": [30, 30] }, img: "space.svg", label: "太空舱 · 外部视野", theme: {}, radio: [
+    "舰内": { rate: [1, 1], phases: { "常态": [30, 30] }, img: "space.jpg", label: "太空舱 · 外部视野", theme: {}, radio: [
       { id: "weather", f: 91.4, name: "轨道气象台", tag: "例行播报 · 循环播放", flag: "听过气象台", text: [
         "……轨道气象台例行播报：今日太阳风平稳，无耀斑。请珍惜每一次日出。",
         "……重复一遍。请珍惜每一次日出。录音里的人，已经很久没有看过日出了。"
@@ -40,7 +40,7 @@ window.EDEN_DATA = {
        切换区域用 node.world，不走 enter，不重掷流速。cookie:true = 进入时烘焙临时身份。 */
     "脐带": {
       rate: [0.9, 1.4], phases: { "起始": [6, 14], "繁荣": [30, 80], "衰败": [8, 20] },
-      img: "umbilical.svg", label: "脐带 · 现场影像", cookie: true,
+      img: "umbilical.jpg", label: "脐带 · 现场影像", cookie: true,
       theme: {
         "--bg": "#e8d7da", "--shell": "#f5eaec", "--card": "#ecdde0",
         "--chip": "#f0e2e5", "--chip-press": "#e2cdd2",
@@ -311,14 +311,14 @@ window.EDEN_DATA = {
     u1: { speaker: "伊甸", text: [
       "登记完成。这个切片本地称作「聊天室」，你所在的区域是它的主厅：脐带。",
       "「{cookie}」是你在此地的身份，与你的本名无关，也仅在本切片内有效——请放心使用。",
-      "我已将本地上方场景展开。直接点击场景里有光的地点，你的躯体就会走过去；触碰场景里的物件，就能与之交互。",
+      "本地影像已接到你头顶的频道上——这就是你的躯体此刻看见的。想做什么，从下面的选项里选。",
       "我在切片内的权限有限，但频道常开。想回来，或需要任何协助，随时开口。",
       "*灰：【提示：这条走廊是循环的。无论朝哪个方向走，最终都会回到长椅附近。】"
     ], next: "u_idle" },
 
     u_idle: { text: [
       "走廊湿润而温暖。幽灵们来来去去，有人倒苦水，有人大放厥词——反正谁也不认识谁。",
-      "*灰：【可触碰上方场景中的物件，或点击场景里的地点移动。】"
+      "*灰：【想做什么，从下面的选项里选。】"
     ], choices: [
       { t: "坐到中央的长椅上", to: "u_bench" },
       { t: "捡起地上的白玫瑰", to: "u_rose" },
@@ -344,10 +344,9 @@ window.EDEN_DATA = {
       { t: "收回手", to: "u_idle" }
     ]},
 
-    u_chat: { text: [
+    u_chat: { chat: true, text: [
       "你停下来听了一会儿：有人在骂自己的老板，有人说昨晚梦见了海，有人坚持第42号墓碑是他预定的。",
-      "匿名者的话像蒲公英一样在头顶飘来飘去，谁也不负责，谁也追不上。",
-      "*灰：【提示：直接点击幽灵头顶的消息泡泡，可以看到完整的发言。】"
+      "匿名者的话像蒲公英一样在头顶飘来飘去，谁也不负责，谁也追不上。"
     ], choices: [
       { t: "移开视线", to: "u_idle" }
     ]},
@@ -418,7 +417,7 @@ window.EDEN_DATA = {
       { t: "离开", to: "g_idle" }
     ]},
 
-    g_rose: { flags: { 剪过白玫瑰: 1 }, hold: "白玫瑰", text: [
+    g_rose: { flags: { 剪过白玫瑰: 1 }, gain: ["白玫瑰"], text: [
       "你在花田里挑了一朵开得最完熟的，捏住茎。轻轻一剪——「咔」。",
       "它离开植株的瞬间，温室里所有的花一起轻轻晃了一下，像一屋子人同时点头。",
       "园丁的铲子停了半拍，又继续。他没有回头。",
@@ -468,7 +467,8 @@ window.EDEN_DATA = {
 
   items: {
     "剩余时间协议": { icon: "📜", desc: "全文74页，有效部分4行。签署人处是你2049年的一个哈欠。" },
-    "味觉出让凭证": { icon: "🧾", desc: "甲方已签收你的味觉。保质期：永远。" }
+    "味觉出让凭证": { icon: "🧾", desc: "甲方已签收你的味觉。保质期：永远。" },
+    "白玫瑰": { icon: "💮", desc: "它很凉，不重，也没什么用。剪下它的时候，整片花田一起点了一下头。" }
   },
 
   collect: {
@@ -491,7 +491,7 @@ window.EDEN_DATA = {
 
   returnStart: "return_eden",
 
-  /* ===== 聊天室切片配置（slice.js 用）===== */
+  /* ===== 聊天室切片配置（v22：场景模块已删，只剩匿名语录池与点心名）===== */
   slice: {
     foods: [
       "蜂蜜松饼", "草莓塔", "焦糖布丁", "海盐泡芙", "抹茶大福", "芝士蛋糕", "红豆面包",
@@ -500,28 +500,6 @@ window.EDEN_DATA = {
     ],
     areas: {
       "脐带": {
-        art: "umbilical", npcs: 8,
-        anchors: {
-          entry:   { s: [100, 286], m: [160, 268] },
-          bench:   { s: [320, 286], m: [160, 160] },
-          rose1:   { s: [150, 310], m: [112, 100] },
-          rose2:   { s: [240, 320], m: [208, 100] },
-          rose3:   { s: [430, 314], m: [248, 208] },
-          rose4:   { s: [510, 304], m: [112, 208] },
-          rose5:   { s: [360, 326], m: [72, 156] },
-          stroll:  { s: [200, 290], m: [72, 160] },
-          wallcut: { s: [536, 210], m: [296, 160] }
-        },
-        hotspots: [
-          { id: "bench",   anchor: "bench",   node: "u_bench", label: "长椅",  icon: "bench", map: true },
-          { id: "stroll",  anchor: "stroll",  node: "u_loop",  label: "走一圈", icon: "walk",  map: true },
-          { id: "wallcut", anchor: "wallcut", node: "u_wall",  label: "剪开",  icon: "cut",   map: true },
-          { id: "rose1", anchor: "rose1", node: "u_rose", label: "白玫瑰", icon: "rose" },
-          { id: "rose2", anchor: "rose2", node: "u_rose", label: "白玫瑰", icon: "rose" },
-          { id: "rose3", anchor: "rose3", node: "u_rose", label: "白玫瑰", icon: "rose" },
-          { id: "rose4", anchor: "rose4", node: "u_rose", label: "白玫瑰", icon: "rose" },
-          { id: "rose5", anchor: "rose5", node: "u_rose", label: "白玫瑰", icon: "rose" }
-        ],
         chat: [
           "存钱三百年，还是买不起棺材一平米",
           "妈，我在外面过得很好，别担心。骗你的。",
@@ -551,22 +529,6 @@ window.EDEN_DATA = {
           "刻墓碑好贵，攒钱中，计划后年死",
           "刚看到一个新幽灵落地，一脸「我是谁我在哪」",
           "玫瑰是假的，长椅是假的，你也是假的，只有下班是真的"
-        ]
-      },
-      "白玫瑰温室": {
-        art: "greenhouse", npcs: 5,
-        anchors: {
-          entry:    { s: [100, 290], m: [160, 272] },
-          bench:    { s: [160, 290], m: [96, 212] },
-          gardener: { s: [330, 270], m: [160, 150] },
-          rosebush: { s: [470, 285], m: [224, 212] },
-          wallcut:  { s: [536, 205], m: [298, 160] }
-        },
-        hotspots: [
-          { id: "bench",    anchor: "bench",    node: "g_bench",    label: "长椅",  icon: "bench", map: true },
-          { id: "gardener", anchor: "gardener", node: "g_gardener", label: "园丁",  icon: "flower", map: true },
-          { id: "rosebush", anchor: "rosebush", node: "g_rose",     label: "完熟玫瑰", icon: "rose", map: true, doneFlag: "剪过白玫瑰", doneNode: "g_rose_done" },
-          { id: "wallcut",  anchor: "wallcut",  node: "g_wall",     label: "剪开",  icon: "cut",   map: true }
         ]
       }
     }
