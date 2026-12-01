@@ -617,7 +617,7 @@
       var input = document.createElement('input'); input.className = className; input.value = value || ''; input.placeholder = placeholder || '';
       label.appendChild(span); label.appendChild(input); infoGrid.appendChild(label);
     }
-    worldField('图片文件名', 'world-img', world.img || '', '例如：space.svg');
+    worldField('图片文件名', 'world-img', world.img || '', '例如：space.jpg');
     worldField('图片上的标题', 'world-label', world.label || '', '例如：脐带 · 现场影像');
     var rate = Array.isArray(world.rate) ? world.rate : [];
     worldField('时间流速下限', 'world-rate-min', rate[0] !== undefined ? rate[0] : '', '例如：1.1');
