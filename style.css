@@ -188,8 +188,11 @@ body.locked { overflow: hidden; }
 #intro.out .ititle { opacity: 0; transition: opacity .5s ease; }
 .ititle {
   font-family: "KaiTi", "STKaiti", "楷体", serif;
-  font-size: min(30vw, 150px);
+  font-size: min(30vw, 150px);        /* v24：JS 会按字数算好字号覆盖这句；这里是兜底 */
   color: #e8eaf2; letter-spacing: .18em;
+  max-width: 86vw;                    /* v24：长世界名最多两行，绝不裁字 */
+  text-align: center; line-height: 1.24;
+  white-space: normal; overflow-wrap: anywhere;
   opacity: 0;
   transition: opacity 1s ease; /* 只负责淡出（v9：淡1秒） */
 }
@@ -273,15 +276,11 @@ body.locked { overflow: hidden; }
 .hg-neck { position: relative; width: 8px; height: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .hg-sand { position: absolute; left: 0; right: 0; background: var(--accent); opacity: .72; }
 /* v23：沙漏重做——沙量由 JS 按余额天数给静态高度（inline height%），
-   十格刻度=每格十天；只有 flowing（切片世界里真在流逝）才播落沙动画。 */
-.hg-sand.top {
-  top: 0; transform-origin: top;
-  clip-path: polygon(18% 0, 82% 0, 52% 100%, 48% 100%);
-}
-.hg-sand.bottom {
-  bottom: 0; transform-origin: bottom;
-  clip-path: polygon(48% 0, 52% 0, 92% 100%, 8% 100%);
-}
+   十格刻度=每格十天；只有 flowing（切片世界里真在流逝）才播落沙动画。
+   v24：沙子改成贴颈口堆（bottom 锚定），上格沙面随消耗下降；
+        截锥 clip-path 由 JS 按沙面高度算，这里只留兜底形状，不再写死。 */
+.hg-sand.top { bottom: 0; transform-origin: bottom; }
+.hg-sand.bottom { bottom: 0; transform-origin: bottom; }
 .hg-ticks { position: absolute; inset: 0; pointer-events: none; }
 .hg-ticks s { position: absolute; left: 12%; right: 12%; height: 1px; background: rgba(60, 45, 38, .22); }
 .hg-stream {
@@ -302,7 +301,8 @@ body.locked { overflow: hidden; }
 }
 .countdown-label { text-align: center; color: var(--dim); font-size: 14px; margin-bottom: 22px; }
 /* v23：选项留痕（玩家点过的选项）与"上翻看旧记录"提示条 */
-.echo { color: var(--dim); font-size: 14px; margin: 10px 0 2px; padding-left: 2px; }
+/* v24：留痕与正文等大（正文 .block p = 16.5px），颜色用本世界重点色（applyTheme 写入的 --radio-accent） */
+.echo { color: var(--radio-accent, var(--accent)); font-size: 16.5px; margin: 10px 0 2px; padding-left: 2px; }
 .echo::selection { background: transparent; }
 .hist-hint {
   text-align: center; color: var(--dim); font-size: 12.5px;
@@ -395,10 +395,8 @@ body.locked { overflow: hidden; }
   transition: height .3s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
 }
 #radio.collapsed { height: calc(var(--radio-mini-h) + env(safe-area-inset-top)); box-shadow: 0 6px 18px rgba(0, 0, 0, .26); }
-/* v23：收起态=收音机本体——世界照片与暗罩退场，露出机身底色；
-   展开态点顶部信息行可切"只看图"（photo）：控件与暗罩全部退场，只剩画。 */
-#radio.collapsed .rd-bg, #radio.collapsed .rd-shade { opacity: 0; }
-#radio.collapsed .rd-bg { transition: none; }   /* 收起=切收音机形态，照片不留 0.25s 半透明尾巴 */
+/* v24：收起态=世界照片 + 暗罩直显（去掉中心渐变观感；机身渐变只作照片加载前的兜底）。
+   展开态点信息行/画面任意处可切"只看图"（photo）：控件与暗罩全部退场，只剩画。 */
 #radio.photo { cursor: pointer; }
 #radio.photo .rd-shade, #radio.photo #rdscope, #radio.photo .rd-bar,
 #radio.photo .rd-stationline, #radio.photo .rd-wavezone { opacity: 0; pointer-events: none; }
@@ -547,8 +545,8 @@ body.locked { overflow: hidden; }
    展开态读数、信号、锁定强调、横幅背景全部跟世界变；黄只保留给"已锁定"。 */
 #radio, #radio .rd-bg, #radio .rd-shade { transition: background-color .45s ease, filter .45s ease; }
 #radio { background: radial-gradient(circle at 50% 35%, rgba(var(--radio-glow), .28) 0%, #07090e 82%); }
-#radio.collapsed { background-color: var(--radio-world-color, var(--shell)); }
-/* v23：收起态照片退场（旧 .96 半透明规则作废——那正是"白画看不清"的元凶之一） */
+#radio.collapsed { background-color: var(--radio-world-color, var(--shell)); background-image: none; }   /* v24：收起态照片铺满，机身渐变只留兜底色 */
+/* v24：收起态照片+暗罩直显（v23 的 .96 半透明规则已作废——那正是"白画看不清"的元凶之一） */
 .rd-world::before { background: var(--radio-accent, var(--radio-green)); box-shadow: 0 0 7px rgba(var(--radio-glow), .8); }
 #rdfreqpill { color: var(--radio-accent, var(--radio-green)); }
 #rdfreqpill.locked { color: var(--radio-amber); }
