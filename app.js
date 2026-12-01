@@ -60,9 +60,7 @@
     if (custom && custom.items) {
       Object.keys(custom.items).forEach(function (id) { D.items[id] = custom.items[id]; });
     }
-    if (custom && custom.collect) {
-      Object.keys(custom.collect).forEach(function (id) { D.collect[id] = custom.collect[id]; });
-    }
+    /* v23：收藏品系统已删，编辑页遗留的 custom.collect 不再合入 */
     if (custom && custom.map) { D.map = custom.map; }
     // 世界也可被编辑页覆盖：按字段合并（只改图不必重写流速/相位）
     if (custom && custom.worlds) {
@@ -129,7 +127,7 @@
     var s = {
       v: SAVE_VERSION,
       pod: String(Math.floor(Math.random() * 1000)).padStart(3, '0'),
-      day: 0, years: 0, quiz: 0, node: D.start, feed: [], items: [], collect: [], box: [],
+      day: 0, years: 0, quiz: 0, node: D.start, feed: [], items: [],
       flags: {}, status: '正常运行', tab: 'log',
       char: null, slice: null, world: '舰内',
       cookie: null, scene: { anchor: 'entry', hold: null, sit: false, mode: 'scene' }, scenelog: []
@@ -158,12 +156,17 @@
     }
     var s = raw;
     s.v = SAVE_VERSION;
-    ['feed', 'items', 'collect', 'box', 'radioLogs', 'scenelog'].forEach(function (key) {
+    ['feed', 'items', 'radioLogs', 'scenelog'].forEach(function (key) {
       if (!validArray(s[key])) s[key] = [];
     });
-    ['items', 'collect', 'box'].forEach(function (key) {
-      s[key] = s[key].filter(function (name) { return name !== '手表型探测器'; });
-    });
+    /* v23：箱子/收藏品系统删除——旧档里的收藏数据直接丢弃，背包保留 */
+    delete s.collect;
+    delete s.box;
+    s.items = s.items.filter(function (name) { return name !== '手表型探测器'; });
+    /* v23：白玫瑰温室正式更名 /dev/zero，旧档世界名跟着换 */
+    if (s.world === '白玫瑰温室') s.world = '/dev/zero';
+    if (s.slice && s.slice.name === '白玫瑰温室') s.slice.name = '/dev/zero';
+    if (s.returnPoint && s.returnPoint.world === '白玫瑰温室') s.returnPoint.world = '/dev/zero';
     if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
     if (!validObject(s.flags)) s.flags = {};
     if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
@@ -190,9 +193,11 @@
     s.scene.sit = !!s.scene.sit;
     if (s.scene.mode !== 'radio' && s.scene.mode !== 'scene') s.scene.mode = 'scene';
     if (['log', 'hour', 'bag', 'box', 'map'].indexOf(s.tab) < 0) s.tab = 'log';
-    if (s.tab === 'album') s.tab = 'box';
-    if (s.tab === 'map') s.tab = 'log';
+    if (s.tab === 'album' || s.tab === 'box' || s.tab === 'map') s.tab = 'log';   /* v23：箱子页签已删 */
     if (s.radio !== undefined && !validObject(s.radio)) delete s.radio;
+    /* v23：log 清屏游标（进新世界时记录各流长度）；旧档没有=不隐藏 */
+    if (!validObject(s.feedCut)) s.feedCut = { f: 0, r: 0, s: 0 };
+    ['f', 'r', 's'].forEach(function (k) { s.feedCut[k] = Math.max(0, Number(s.feedCut[k]) || 0); });
     return s;
   }
 
@@ -222,7 +227,7 @@
     if (node.status) s.status = node.status;
     if (node.enter && D.worlds && D.worlds[node.enter]) {
       s.slice = newSlice(node.enter); s.world = node.enter;
-      /* v15：进入切片世界时烘焙临时 Cookie（只在没有时生成；重生才重置），并把场景状态归位。
+      /* v15：进入切片世界时烘焙临时 Cookie（只在没有时生成；重生才重置）。
          注意 node.world（区域切换）不走这里，不重掷流速——脐带/温室同属一个切片。 */
       if (D.worlds[node.enter].cookie && !s.cookie) s.cookie = bakeCookie();
       s.scene = { anchor: 'entry', hold: s.scene ? s.scene.hold : null, sit: false, mode: 'scene' };
@@ -240,7 +245,6 @@
       }
     }
     (node.gain || []).forEach(function (i) { if (s.items.indexOf(i) < 0) s.items.push(i); });
-    (node.unlock || []).forEach(function (c) { if (s.collect.indexOf(c) < 0) s.collect.push(c); });
     Object.keys(node.flags || {}).forEach(function (k) { s.flags[k] = node.flags[k]; });
   }
 
@@ -258,14 +262,19 @@
   }
   save();
 
-  /* 文本占位符：??? 舱号；{名字} {性别} {年限} {余额} {停留} {扣减} {相位} {cookie} */
+  /* 文本占位符：??? 舱号；{名字} {性别} {年限} {余额} {停留} {扣减} {相位} {cookie}
+     v23：{余额} 按小数口径显示（一位小数，整数不带尾巴） */
+  function fmtDay(d) {
+    var r = Math.round(d * 10) / 10;
+    return (r % 1 === 0) ? String(r) : r.toFixed(1);
+  }
   function sub(text) {
     var s = String(text).replace(/\?\?\?/g, state.pod);
     s = s.replace(/\{cookie\}/g, state.cookie || '???');
     s = s.replace(/\{名字\}/g, state.char ? state.char.name : '???');
     s = s.replace(/\{性别\}/g, state.char ? state.char.sex : '???');
     s = s.replace(/\{年限\}/g, state.years || '???');
-    s = s.replace(/\{余额\}/g, state.day);
+    s = s.replace(/\{余额\}/g, fmtDay(state.day));
     if (state.slice) {
       s = s.replace(/\{停留\}/g, state.slice.spent);
       s = s.replace(/\{扣减\}/g, state.slice.charged);
@@ -290,9 +299,8 @@
   var TABS = [
     { id: 'log', label: 'log' },
     { id: 'hour', label: '沙漏' },
-    { id: 'bag', label: '背包' },
-    { id: 'box', label: '箱子' }
-  ];   /* v16：地图页签入口已撤；v22：地图与场景互动系统整体删除，选项制取代 */
+    { id: 'bag', label: '背包' }
+  ];   /* v16：地图页签入口已撤；v22：场景互动删除；v23：箱子/收藏品删除，只留背包 */
 
   function renderTabs() {
     var tools = $tabs.querySelector('.tabtools');
@@ -503,7 +511,7 @@
         var shown = cur.choices.filter(function (c) { return needOk(c.need); });
         shown.forEach(function (c) {
           var b = el('button', 'btn', formatInline(sub(c.t)));
-          b.onclick = function () { go(c.to); };
+          b.onclick = function () { go(c.to, c.t); };   /* v23：选项文字随跳转留痕进 log */
           tailEl.appendChild(b);
         });
         if (!shown.length) {
@@ -608,20 +616,59 @@
     return box;
   }
 
-  function rebuildFeed() {
+  function rebuildFeed(noTail) {
     $view.innerHTML = '';
     tailEl = null;
     feedEl = el('div');
     $view.appendChild(feedEl);
     /* v16：历史段一律不淡入（enter=false），只有 proceed/appendLog 新追加的那一段有动画。
        回 log 页时整屏重排但位置直接落回 tabScroll.log，不会看到从顶滚下来的过程。 */
-    state.feed.forEach(function (id) {
+    var cut = feedCutIdx();
+    var hist = [];
+    for (var i = 0; i < state.feed.length; i++) {
+      var id = state.feed[i];
+      if (typeof id === 'string' && id.charAt(0) === '»') {          /* v23：选项留痕 */
+        if (i >= cut.f) hist.push(echoBlock(id.slice(1)));
+        continue;
+      }
       var n = D.nodes[id];
-      if (n) feedEl.appendChild(blockNode(n, false));
-    });
-    (state.radioLogs || []).forEach(function (r) { feedEl.appendChild(radioBlock(r)); });
-    (state.scenelog || []).forEach(function (r) { feedEl.appendChild(sceneBlock(r)); });
-    renderTail(false);
+      if (n) hist.push(blockNode(n, false));
+    }
+    (state.radioLogs || []).forEach(function (r, j) { if (j >= cut.r) hist.push(radioBlock(r)); });
+    (state.scenelog || []).forEach(function (r, j) { if (j >= cut.s) hist.push(sceneBlock(r)); });
+    if (cut.f > 0 || cut.r > 0 || cut.s > 0) {
+      var hint = el('div', 'hist-hint');
+      hint.textContent = '↑ 往上翻，看这个切片之前的事';
+      hint.onclick = revealHistory;
+      feedEl.appendChild(hint);
+    }
+    hist.forEach(function (b) { feedEl.appendChild(b); });
+    if (noTail) { renderTail(true); if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl); }
+    else renderTail(false);
+  }
+
+  /* v23：log 清屏——feedCut={f,r,s} 是"本世界起点"在 feed/radioLogs/scenelog 里的下标；
+     上翻到头（或点提示条）把 cut 归零，历史段整体放出来，不重播动画。 */
+  function feedCutIdx() {
+    var c = state.feedCut;
+    if (!c || typeof c !== 'object') c = { f: 0, r: 0, s: 0 };
+    return { f: Math.max(0, c.f | 0), r: Math.max(0, c.r | 0), s: Math.max(0, c.s | 0) };
+  }
+  function historyHidden() {
+    var c = feedCutIdx();
+    return c.f > 0 || c.r > 0 || c.s > 0;
+  }
+  function revealHistory() {
+    if (!historyHidden()) return;
+    state.feedCut = { f: 0, r: 0, s: 0 };
+    save();
+    var sc = docScroll();
+    var wasTop = sc.scrollTop <= 2;
+    rebuildFeed();
+    if (wasTop) sc.scrollTop = 0;
+  }
+  function echoBlock(text) {
+    return el('p', 'echo', '▶ ' + formatInline(sub(text)));
   }
 
   /* 相位路由：dispatch 节点本身不上屏，按当前切片相位落到对应分支 */
@@ -639,23 +686,35 @@
   /* v13：正文滚动搬进 #content-scroll（收音机与正文上下分屏），body 不再滚 */
   function docScroll() { return document.getElementById('content-scroll') || document.documentElement; }
 
-  function go(id) {
+  function go(id, echo) {
     var node = resolve(id);
     if (!node) { return; }
-    /* v15：node.fade = 剪切转场（剪开墙壁切地图）：黑幕盖住全屏→中途换世界→掀开 */
+    /* v23：echo=玩家点选的选项文字，作为留痕段落进 log（仅当节点确实落屏时） */
     if (node.fade && fadeEl) {
       fadeEl.classList.add('on');
       setTimeout(function () {
-        proceed(id, node);
+        proceed(id, node, echo);
         setTimeout(function () { fadeEl.classList.remove('on'); }, 560);
       }, 500);
-    } else { proceed(id, node); }
+    } else { proceed(id, node, echo); }
   }
 
-  function proceed(id, node) {
+  function proceed(id, node, echo) {
+    var prevWorld = state.world;
     applyNode(node, state);
     state.node = D.nodes[id] && node !== D.nodes[id] ? idOf(node) : id;
     if (node.focus) { state.quiz = 10 + Math.floor(Math.random() * 90); }
+    /* v23：切片世界里每走一步 -0.1 天（暂定口径，以后按世界分规格）；步数同口径 */
+    if (state.slice && state.world !== '舰内' && !node.focus) {
+      state.day = Math.max(0, Math.round((state.day - 0.1) * 10) / 10);
+      state.slice.steps = (state.slice.steps || 0) + 1;
+    }
+    /* v23：log 清屏——进新世界只显本世界的行动，旧段落收进"上翻"里。
+       例外：从"回到伊甸"进舰内不清屏——那是随时翻旧记录的仪表盘式页签，不是切片现场。 */
+    if (state.world !== prevWorld && !(state.world === '舰内' && !state.slice)) {
+      state.feedCut = { f: state.feed.length, r: (state.radioLogs || []).length, s: (state.scenelog || []).length };
+    }
+    if (echo) state.feed.push('»' + echo);
     state.feed.push(state.node);
     var wasLog = state.tab === 'log';
     tabScroll.log = tabScroll.log || 0;
@@ -689,7 +748,15 @@
     }
     function typeIn() {
       if (node.sfx) playSfx(node.sfx);
-      if (wasLog && feedEl && feedEl.parentNode === $view) {
+      if (state.world !== prevWorld) {
+        /* v23：进新世界先清屏——rebuildFeed 按 feedCut 只留本世界的行动（含刚点的选项留痕），
+           但此刻先别挂选项按钮（renderTail 置空），新段落打完字后 settle 再挂，顺序才正确。 */
+        rebuildFeed(true);
+        var blk2 = blockNode(node, true);
+        feedEl.appendChild(blk2);
+        typeBlock(blk2, function () { if (blk2.parentNode) settle(); });
+      } else if (wasLog && feedEl && feedEl.parentNode === $view) {
+        if (echo) feedEl.appendChild(echoBlock(echo));   /* v23：即时路径也要落选项留痕 */
         var blk = blockNode(node, true);
         feedEl.appendChild(blk);
         typeBlock(blk, function () { if (blk.parentNode) settle(); });
@@ -698,7 +765,8 @@
         settle();
       }
     }
-    if (node.enter) { showTitleCard(sub(node.enter), typeIn); }  /* 进入切片：黑屏大字卡（只显世界名） */
+    if (node.enter) { showTitleCard(sub(node.enter), typeIn); }
+    else if (state.world !== prevWorld) { showTitleCard(state.world, typeIn); }  /* v23：换世界统一上大字卡（剪开/回舰都算） */
     else { typeIn(); }
   }
 
@@ -711,26 +779,28 @@
     var hourglass = el('div', 'hourglass');
     hourglass.id = 'hourglass';
     hourglass.setAttribute('aria-hidden', 'true');
+    /* v23：沙漏重做——粗略十格、每过十天少一格；沙子静态高度按余额算，
+       只在切片世界里真在流逝时（flowing）才播落沙动画。余额口径 0~100 天。 */
+    var dayF = Math.max(0, Math.min(100, Number(state.day) || 0));
+    var topPct = dayF;                       /* 上部沙量 = 余额 */
+    var botPct = 100 - dayF;                 /* 下部沙量 = 已漏 */
+    var flowing = !!(state.slice && state.world !== '舰内' && dayF > 0);
+    var ticks = '';
+    for (var ti = 1; ti < 10; ti++) ticks += '<s style="bottom:' + (ti * 10) + '%"></s>';
+    hourglass.className = 'hourglass' + (flowing ? ' flowing' : '');
     hourglass.innerHTML =
       '<span class="hg-cap top"></span>' +
-      '<span class="hg-bulb top"><i class="hg-sand top"></i></span>' +
-      '<span class="hg-neck"></span>' +
-      '<span class="hg-bulb bottom"><i class="hg-sand bottom"></i></span>' +
+      '<span class="hg-bulb top"><i class="hg-sand top" style="height:' + topPct.toFixed(1) + '%"></i></span>' +
+      '<span class="hg-neck">' + (flowing ? '<i class="hg-stream"></i>' : '') + '</span>' +
+      '<span class="hg-bulb bottom"><i class="hg-sand bottom" style="height:' + botPct.toFixed(1) + '%"></i>' +
+      '<span class="hg-ticks">' + ticks + '</span></span>' +
       '<span class="hg-cap bottom"></span>';
     var hourglassWrap = el('div', 'hourglass-wrap');
     hourglassWrap.appendChild(hourglass);
     $view.appendChild(hourglassWrap);
-    $view.appendChild(el('div', 'countdown', state.day > 0 ? state.day + ' 天' : '— —'));
+    $view.appendChild(el('div', 'countdown', state.day > 0 ? fmtDay(state.day) + ' 天' : '— —'));
     $view.appendChild(el('div', 'countdown-label', '剩余有效时间 · 舱号 EDEN/' + state.pod));
-    var playerName = state.char ? esc(state.char.name) : '你';
-    $view.appendChild(el('div', 'quote',
-      '甲方：伊甸联合体<br>乙方：{名字}<br>标的：全部剩余生命时间<br>' +
-      '余额已冻结，不可充值，不可转让，不可退货。<br>处置预案：已预扣。'
-      .replace(/\{名字\}/g, playerName)));
-    if (state.flags['怀疑伊甸']) {
-      $view.appendChild(el('div', 'note', '你开始留意这只 AI 的每一句「已排除故障」。'));
-    }
-    $view.appendChild(el('div', 'note', '天数只在剧情推进时变化——这一版先讲故事，不跑真实时间。'));
+    /* v23：甲方合同文案按 Miu 要求整段删除；"先讲故事不跑真实时间"说明行也删 */
     if (state.slice && state.slice.spent > 0) {
       var receipt = el('div', 'time-receipt');
       receipt.appendChild(el('h3', null, '沙漏 · 时间回执'));
@@ -967,36 +1037,14 @@
     render();
   }
 
-  /* 背包：还带在身上、可能用得上的东西；每一行可以移入箱子 */
+  /* 背包：还带在身上、可能用得上的东西（v23：箱子删除，背包是唯一的行囊） */
   function renderBag() {
-    if (!state.items.length) { $view.appendChild(el('div', 'empty', '背包是空的。东西都在箱子里了。')); return; }
+    if (!state.items.length) { $view.appendChild(el('div', 'empty', '背包是空的。')); return; }
     state.items.forEach(function (name, i) {
       var it = D.items[name] || { icon: '📦', desc: '' };
       var r = el('div', 'row');
       r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(name))));
       if (it.desc) r.appendChild(el('div', 'desc', esc(sub(it.desc))));
-      var mv = el('button', 'movebtn', '移入箱子');
-      mv.onclick = function () {
-        state.items.splice(i, 1);
-        if (state.box.indexOf(name) < 0) state.box.push(name);
-        save(); render();
-      };
-      r.appendChild(mv);
-      $view.appendChild(r);
-    });
-  }
-
-  /* 箱子：就是箱子。剧情收藏品自动入库，背包移入的也在这一页；不放锁定占位 */
-  function renderBox() {
-    var got = [];
-    (state.collect || []).forEach(function (n) { if (got.indexOf(n) < 0) got.push(n); });
-    (state.box || []).forEach(function (n) { if (got.indexOf(n) < 0) got.push(n); });
-    if (!got.length) { $view.appendChild(el('div', 'empty', '箱子是空的。')); return; }
-    got.forEach(function (name) {
-      var c = (D.collect && D.collect[name]) || (D.items && D.items[name]) || { icon: '📦', desc: '' };
-      var r = el('div', 'row');
-      r.appendChild(el('b', null, esc(c.icon || '📦') + ' ' + esc(sub(name))));
-      if (c.desc) r.appendChild(el('div', 'desc', esc(sub(c.desc))));
       $view.appendChild(r);
     });
   }
@@ -1042,7 +1090,7 @@
     return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
   }
 
-  var tabScroll = { log: 0, hour: 0, bag: 0, box: 0 };
+  var tabScroll = { log: 0, hour: 0, bag: 0 };
   var lastRenderedTab = state.tab;
   function render() {
     var scrollerNow = docScroll();
@@ -1061,7 +1109,6 @@
       $view.innerHTML = '';
       if (state.tab === 'hour') renderHour();
       else if (state.tab === 'bag') renderBag();
-      else if (state.tab === 'box') renderBox();
       docScroll().scrollTop = tabScroll[state.tab] || 0;
     }
     lastRenderedTab = state.tab;
@@ -1090,11 +1137,9 @@
     var rec = { id: st.id, name: st.name, lines: st.text.slice() };
     if (!Array.isArray(state.radioLogs)) state.radioLogs = [];
     if (!state.flags || typeof state.flags !== 'object') state.flags = {};
-    if (!Array.isArray(state.collect)) state.collect = [];
     state.radioLogs.push(rec);
     if (st.flag) state.flags[st.flag] = 1;
     if (typeof st.add === 'number') state.day = Math.max(0, state.day + st.add);
-    (st.unlock || []).forEach(function (c) { if (state.collect.indexOf(c) < 0) state.collect.push(c); });
     save();
     if (state.tab === 'log' && feedEl && feedEl.parentNode === $view) {
       var blk = radioBlock(rec);
@@ -1167,6 +1212,16 @@
   }
 
   document.getElementById('tabreset').onclick = reset;
+
+  /* v23：log 清屏后"上翻到头"自动放出历史——在 content-scroll 顶部继续往上拉（或点提示条）即展开 */
+  (function () {
+    var lastTop = -1;
+    docScroll().addEventListener('scroll', function () {
+      var t = this.scrollTop;
+      if (t <= 1 && lastTop > 30 && historyHidden()) revealHistory();
+      lastTop = t;
+    }, { passive: true });
+  })();
 
   /* ===== 输出方式设置面板（导航栏最右 ▸▸）===== */
   var fxBtn = document.getElementById('tabfx');
