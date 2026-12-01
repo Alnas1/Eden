@@ -170,6 +170,11 @@
     if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
     if (!validObject(s.flags)) s.flags = {};
     if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
+    /* v24：沙漏满量程=开局余额（沙量跟余额走）。旧档没有 dayMax：回退 25，
+       且不得小于当前余额，保证沙面不会超过满格。 */
+    if (typeof s.dayMax !== 'number' || !isFinite(s.dayMax) || s.dayMax <= 0) {
+      s.dayMax = Math.max(25, s.day);
+    }
     if (typeof s.pod !== 'string') s.pod = String(s.pod || '000').padStart(3, '0');
     if (typeof s.status !== 'string') s.status = '正常运行';
     if (s.cookie === undefined) s.cookie = null;
@@ -779,21 +784,35 @@
     var hourglass = el('div', 'hourglass');
     hourglass.id = 'hourglass';
     hourglass.setAttribute('aria-hidden', 'true');
-    /* v23：沙漏重做——粗略十格、每过十天少一格；沙子静态高度按余额算，
-       只在切片世界里真在流逝时（flowing）才播落沙动画。余额口径 0~100 天。 */
+    /* v24：沙漏物理修正。
+       · 满量程 = 开局余额（state.dayMax，复诵年龄时定格；旧档缺省回退 25 且不小于当前余额），
+         不再按 0~100 天算，避免开局下格就堆着四分之三"已漏的沙"。
+       · 上格沙 bottom 锚定贴颈口堆，沙面随消耗下降（顶部空腔变大）；下格沙=已漏。
+       · 上下沙堆都用"下窄上宽"的截锥：顶边宽度按沙面在漏斗里的高度算，沙面才是平直的。
+       · 粗略十格刻度画在上格（剩几格=剩多少），每格约十分之一量程。
+       沙漏静态高度按余额算，只在切片世界里真在流逝时（flowing）才播落沙动画。 */
     var dayF = Math.max(0, Math.min(100, Number(state.day) || 0));
-    var topPct = dayF;                       /* 上部沙量 = 余额 */
-    var botPct = 100 - dayF;                 /* 下部沙量 = 已漏 */
+    var dayMax = Number(state.dayMax) > 0 ? Number(state.dayMax) : Math.max(25, dayF);
+    var topPct = Math.max(0, Math.min(100, dayF / dayMax * 100));   /* 上部沙量 = 余额 */
+    var botPct = 100 - topPct;                                      /* 下部沙量 = 已漏 */
     var flowing = !!(state.slice && state.world !== '舰内' && dayF > 0);
     var ticks = '';
     for (var ti = 1; ti < 10; ti++) ticks += '<s style="bottom:' + (ti * 10) + '%"></s>';
+    /* 漏斗侧壁：从上到下由宽收窄（上格顶边 0~100%、颈口 45%~55%）；截锥顶边跟沙面走 */
+    var surfT = 100 - topPct;
+    var topClip = 'polygon(' + (45 * surfT / 100).toFixed(1) + '% 0,' +
+                  (100 - 45 * surfT / 100).toFixed(1) + '% 0,55% 100%,45% 100%)';
+    var surfB = 100 - botPct;
+    var botClip = 'polygon(' + (45 * surfB / 100).toFixed(1) + '% 0,' +
+                  (100 - 45 * surfB / 100).toFixed(1) + '% 0,100% 100%,0 100%)';
     hourglass.className = 'hourglass' + (flowing ? ' flowing' : '');
     hourglass.innerHTML =
       '<span class="hg-cap top"></span>' +
-      '<span class="hg-bulb top"><i class="hg-sand top" style="height:' + topPct.toFixed(1) + '%"></i></span>' +
+      '<span class="hg-bulb top"><i class="hg-sand top" style="height:' + topPct.toFixed(1) +
+        '%;clip-path:' + topClip + '"></i><span class="hg-ticks">' + ticks + '</span></span>' +
       '<span class="hg-neck">' + (flowing ? '<i class="hg-stream"></i>' : '') + '</span>' +
-      '<span class="hg-bulb bottom"><i class="hg-sand bottom" style="height:' + botPct.toFixed(1) + '%"></i>' +
-      '<span class="hg-ticks">' + ticks + '</span></span>' +
+      '<span class="hg-bulb bottom"><i class="hg-sand bottom" style="height:' + botPct.toFixed(1) +
+        '%;clip-path:' + botClip + '"></i></span>' +
       '<span class="hg-cap bottom"></span>';
     var hourglassWrap = el('div', 'hourglass-wrap');
     hourglassWrap.appendChild(hourglass);
@@ -1254,10 +1273,22 @@
   /* ===== 黑场大字卡：字直接蹦出（无淡入无缩放）→ 停两秒 → 慢慢渐隐。
    * 开场放「伊甸」，进入切片世界放世界名；点屏幕跳过；done 在卡完全谢幕时回调 ===== */
   var introEl = document.getElementById('intro');
+  /* v24：大字卡按字数自适应字号——最多两行、绝不裁字。
+     每行字数：n≤4 只排一行，否则两行（ceil(n/2)）；字宽约 1.18em（含 .18em 字距），
+     可用宽度取 86vw；短名仍走原来的 min(30vw, 150px) 上限。 */
+  function fitTitleSize(it, text) {
+    var chars = Array.from ? Array.from(text) : String(text).split('');
+    var n = Math.max(1, chars.length);
+    var vw = window.innerWidth || 375;
+    var perLine = n <= 4 ? n : Math.ceil(n / 2);
+    var size = Math.min(vw * 0.30, 150, (vw * 0.86) / (perLine * 1.18));
+    it.style.fontSize = Math.max(22, size).toFixed(1) + 'px';
+  }
   function showTitleCard(text, done) {
     var it = introEl.querySelector('.ititle');
     var timers = [], finished = false;
     it.textContent = text;
+    fitTitleSize(it, String(text));
     introEl.hidden = false;
     document.body.classList.add('locked');
     function uncover() {
@@ -1299,6 +1330,7 @@
       state.char = { name: nm, sex: sx, age: ag };
       state.years = AVG_LIFE - ag;
       state.day = Math.max(1, Math.round((AVG_LIFE - ag) / 7));
+      state.dayMax = state.day;   /* v24：沙漏满量程=开局余额，这一局里不再变 */
       save();
       askEl.hidden = true;
       document.body.classList.remove('locked');
