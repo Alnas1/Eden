@@ -97,7 +97,8 @@ function setCollapsed(next) {
     scroller.scrollHeight - scroller.clientHeight > 40;   /* 收起前贴着顶部且内容够长：夹零属于被动归零 */
   collapsed = Boolean(next);
   downScroll = 0;
-  if (collapsed) banner.classList.remove('photo');   /* v23：收起=收音机本体，"只看图"随之退出 */
+  /* v25：收起/展开不再退出"只看图"——收音机与图片各有自己的正常态和窄条态，
+     收起只是变矮，照片模式原样保留（再点开还是图片，不会跳回收音机机身）。 */
   scrollGuardUntil = performance.now() + TRANS_MS + 150;
   banner.classList.toggle('collapsed', collapsed);
   banner.style.height = '';
@@ -498,6 +499,7 @@ global.EdenRadio = {
   setFocusView: function (on) {
     focusing = !!on;
     if (!banner) return;
+    if (focusing) banner.classList.remove('photo');   /* v25：对焦要露控件，先退出只看图 */
     banner.classList.toggle('focusing', focusing);
     if (focusing) {
       setCollapsed(false);
@@ -515,6 +517,7 @@ global.EdenRadio = {
     hunting = !!id;
     if (id) {
       locked = null; lockedLabel = ''; lockHoldMs = 0;
+      banner.classList.remove('photo');         /* v25：搜寻要调频，先退出只看图 */
       banner.classList.add('hunt');
       setCollapsed(false);                      /* 搜寻态：强制展开 */
     } else {
