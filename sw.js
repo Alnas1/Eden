@@ -1,8 +1,8 @@
-/* EDEN 离线缓存 v25
+/* EDEN 离线缓存 v26
  * 规则：网页本体=网络优先、失败回退缓存（改版能及时生效）；
  *       静态资源=先秒开缓存、后台悄悄更新写回（stale-while-revalidate）。
  */
-const V = 'eden-v25';
+const V = 'eden-v26';
 const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './data.js', './dev.html', './dev.js',
               './manifest.webmanifest', './icon.svg', './space.jpg', './umbilical.jpg', './greenhouse.jpg', './th.jpg'];
 
