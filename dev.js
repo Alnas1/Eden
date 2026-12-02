@@ -864,126 +864,27 @@
   }
 
   function validateGameData() {
+    if (!window.EdenContract || typeof window.EdenContract.validateContent !== 'function') {
+      return {
+        errors: ['内容契约模块未加载，请刷新页面或检查 contract.js。'],
+        warnings: [], total: Object.keys(mergedNodeMap()).length, reachable: 0,
+        overrides: Object.keys(custom.nodes || {}).length
+      };
+    }
     var nodes = mergedNodeMap();
     var worlds = mergeMaps(BASE.worlds || {}, custom.worlds || {});
     var items = mergeMaps(BASE.items || {}, custom.items || {});
     var collect = mergeMaps(BASE.collect || {}, custom.collect || {});
-    var errors = [], warnings = [];
-    var allowedPlaceholders = {
-      '名字': 1, '性别': 1, '年限': 1, '余额': 1,
-      '停留': 1, '扣减': 1, '相位': 1, 'cookie': 1
-    };
-    function array(value) { return Array.isArray(value) ? value : []; }
-    function hasTarget(id) { return !!id && !!nodes[id]; }
-    function addError(message) { errors.push(message); }
-    function addWarning(message) { warnings.push(message); }
-    function checkTarget(id, field, source) {
-      if (id && !hasTarget(id)) addError(source + ' 的 ' + field + ' 指向了不存在的剧情「' + id + '」');
-    }
-    function checkPlaceholders(value, source) {
-      var text = String(value == null ? '' : value);
-      var match, pattern = /\{([^{}]+)\}/g;
-      while ((match = pattern.exec(text))) {
-        if (!allowedPlaceholders[match[1]]) addWarning(source + ' 含有未登记的占位符 {' + match[1] + '}');
-      }
-    }
-    function checkNodeText(node, source) {
-      if (node.text !== undefined && !Array.isArray(node.text)) addError(source + ' 的正文必须是逐行文本');
-      array(node.text).forEach(function (line) { checkPlaceholders(line, source); });
-      checkPlaceholders(node.speaker || '', source + ' 的说话人');
-      array(node.choices).forEach(function (choice, index) { checkPlaceholders(choice && choice.t || '', source + ' 的选项 ' + (index + 1)); });
-    }
-
-    Object.keys(nodes).forEach(function (id) {
-      var node = nodes[id], source = '剧情「' + id + '」';
-      if (!node || typeof node !== 'object' || Array.isArray(node)) {
-        addError(source + ' 不是可用的剧情对象');
-        return;
-      }
-      checkNodeText(node, source);
-      checkTarget(node.next, 'next', source);
-      checkTarget(node.ask && node.next, '复诵后的 next', source);
-      if (node.choices !== undefined && !Array.isArray(node.choices)) addError(source + ' 的 choices 必须是列表');
-      array(node.choices).forEach(function (choice, index) {
-        if (!choice || !choice.t) addError(source + ' 第 ' + (index + 1) + ' 个选项缺少文字');
-        checkTarget(choice && choice.to, '第 ' + (index + 1) + ' 个选项', source);
-      });
-      if (node.dispatch && (!node.to || typeof node.to !== 'object' || Array.isArray(node.to))) {
-        addError(source + ' 使用了阶段分流，但没有填写阶段去向');
-      } else if (node.dispatch) {
-        Object.keys(node.to).forEach(function (phase) { checkTarget(node.to[phase], '阶段「' + phase + '」', source); });
-      }
-      if (node.focus) {
-        checkTarget(node.focus.ok, 'focus.ok', source);
-        checkTarget(node.focus.no, 'focus.no', source);
-      }
-      if (node.tune) {
-        checkTarget(node.tune.ok, 'tune.ok', source);
-        var stationExists = Object.keys(worlds).some(function (worldName) {
-          return array(worlds[worldName] && worlds[worldName].radio).some(function (station) { return station && station.id === node.tune.station; });
-        });
-        if (node.tune.station && !stationExists) addError(source + ' 要搜寻的电台「' + node.tune.station + '」不存在');
-      }
-      if (node.enter && !worlds[node.enter]) addError(source + ' 要进入的世界「' + node.enter + '」不存在');
-      if (node.world && !worlds[node.world]) addError(source + ' 要切换到的世界「' + node.world + '」不存在');
-      array(node.gain).forEach(function (name) {
-        if (!items[name]) addWarning(source + ' 获得的物品「' + name + '」还没有说明');
-      });
-      array(node.unlock).forEach(function (name) {
-        if (!collect[name] && !items[name]) addWarning(source + ' 解锁的收藏品「' + name + '」还没有说明');
-      });
+    var report = window.EdenContract.validateContent({
+      nodes: nodes,
+      worlds: worlds,
+      items: items,
+      collect: collect,
+      start: custom.start || BASE.start,
+      returnStart: custom.returnStart || BASE.returnStart
     });
-
-    Object.keys(worlds).forEach(function (worldName) {
-      var world = worlds[worldName];
-      if (!world || typeof world !== 'object' || Array.isArray(world)) {
-        addError('世界「' + worldName + '」不是可用的世界对象');
-        return;
-      }
-      array(world.radio).forEach(function (station) {
-        if (!station || typeof station !== 'object' || Array.isArray(station)) {
-          addError('世界「' + worldName + '」中有一个电台格式不正确');
-          return;
-        }
-        array(station.text).forEach(function (line) { checkPlaceholders(line, '世界「' + worldName + '」的电台「' + station.name + '」'); });
-        array(station.unlock).forEach(function (name) {
-          if (!collect[name] && !items[name]) addWarning('世界「' + worldName + '」的电台奖励「' + name + '」还没有说明');
-        });
-      });
-    });
-
-    var start = custom.start || BASE.start;
-    if (!nodes[start]) addError('故事起点「' + start + '」不存在');
-    var returnStart = custom.returnStart || BASE.returnStart;
-    if (returnStart && !nodes[returnStart]) addError('返回伊甸入口「' + returnStart + '」不存在');
-    var reached = {}, queue = [];
-    if (nodes[start]) queue.push(start);
-    if (returnStart && nodes[returnStart]) queue.push(returnStart);
-    function addNext(id) { if (id && nodes[id] && !reached[id]) queue.push(id); }
-    while (queue.length) {
-      var id = queue.shift();
-      if (reached[id]) continue;
-      reached[id] = 1;
-      var node = nodes[id] || {};
-      addNext(node.next);
-      array(node.choices).forEach(function (choice) { addNext(choice && choice.to); });
-      if (node.to && typeof node.to === 'object' && !Array.isArray(node.to)) {
-        Object.keys(node.to).forEach(function (phase) { addNext(node.to[phase]); });
-      }
-      if (node.focus) { addNext(node.focus.ok); addNext(node.focus.no); }
-      if (node.tune) addNext(node.tune.ok);
-    }
-    Object.keys(nodes).forEach(function (id) {
-      if (!reached[id]) addWarning('剧情「' + id + '」从起点走不到');
-    });
-
-    return {
-      errors: errors,
-      warnings: warnings,
-      total: Object.keys(nodes).length,
-      reachable: Object.keys(reached).length,
-      overrides: Object.keys(custom.nodes || {}).length
-    };
+    report.overrides = Object.keys(custom.nodes || {}).length;
+    return report;
   }
 
   function renderPreflight(report) {
