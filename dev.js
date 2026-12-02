@@ -127,7 +127,7 @@
 
   function nodeGroup(id) {
     if (custom.nodes[id] && !BASE.nodes[id]) return '自建剧情';
-    if (/^o\d/i.test(id)) return '开场';
+    if (/^o\d/i.test(id) || /^d/i.test(id)) return '开场'; /* v26：新开场节点是 d 系列 */
     if (/^n\d/i.test(id)) return '第一章';
     if (/^c\d/i.test(id)) return '第二章';
     if (/^u/i.test(id)) return '脐带切片';
@@ -247,7 +247,13 @@
     var target = document.createElement('select'); target.className = 'choice-target';
     buildNodeSelect(target, choice.to || '', '请选择后续剧情');
     targetWrap.appendChild(targetLabel); targetWrap.appendChild(target);
-    grid.appendChild(textWrap); grid.appendChild(targetWrap);
+    /* v26：选项可额外给/扣时间（即时结算；切片里会列进回舰小票） */
+    var dtWrap = document.createElement('label'); dtWrap.className = 'field';
+    var dtLabel = document.createElement('span'); dtLabel.textContent = '额外获得时间（天，可负，留空=不加不减）';
+    var dt = document.createElement('input'); dt.className = 'choice-dt'; dt.type = 'number'; dt.step = 'any';
+    dt.placeholder = '例如 2 或 -1.5'; dt.value = (typeof choice.dt === 'number' && isFinite(choice.dt)) ? choice.dt : '';
+    dtWrap.appendChild(dtLabel); dtWrap.appendChild(dt);
+    grid.appendChild(textWrap); grid.appendChild(targetWrap); grid.appendChild(dtWrap);
     var details = document.createElement('details');
     var summary = document.createElement('summary'); summary.textContent = '特殊条件（可不填）';
     var needWrap = document.createElement('label'); needWrap.className = 'field choice-need';
@@ -444,12 +450,14 @@
       var t = card.querySelector('.choice-text').value.trim();
       var to = card.querySelector('.choice-target').value.trim();
       var need = card.querySelector('.choice-need-value').value.trim();
+      var dtRaw = card.querySelector('.choice-dt').value.trim();
       if (!t && !to) return;
       if (!t || !to) { invalidChoice = true; return; }
       var oldChoice = ((old && old.choices) || []).filter(function (item) { return item.t === t && item.to === to; })[0];
       var choice = oldChoice ? clone(oldChoice) : {};
       choice.t = t; choice.to = to;
       if (need) choice.need = need; else delete choice.need;
+      if (dtRaw !== '' && !isNaN(Number(dtRaw))) choice.dt = Number(dtRaw); else delete choice.dt;
       choices.push(choice);
     });
     if (invalidChoice) return say('有一个选项还没写完整：请同时填写选项文字和后续剧情。', true);
@@ -558,12 +566,20 @@
     var descLabel = document.createElement('span'); descLabel.textContent = '说明';
     var desc = document.createElement('textarea'); desc.className = 'entry-desc-value'; desc.value = value.desc || ''; desc.rows = 2; desc.placeholder = '写一两句说明';
     descWrap.appendChild(descLabel); descWrap.appendChild(desc);
+    /* v26：物品多了「伊甸收购价」——背包里的东西回舰结算时才卖（收藏品页签已删，只给 items 用） */
+    if (type === 'items') {
+      var sellWrap = document.createElement('label'); sellWrap.className = 'field';
+      var sellLabel = document.createElement('span'); sellLabel.textContent = '伊甸收购价（天，留空=伊甸不收）';
+      var sell = document.createElement('input'); sell.className = 'entry-sell'; sell.type = 'number'; sell.step = 'any';
+      sell.placeholder = '例如 0.5'; sell.value = (typeof value.sell === 'number' && isFinite(value.sell)) ? value.sell : '';
+      sellWrap.appendChild(sellLabel); sellWrap.appendChild(sell);
+    }
     var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button danger small entry-delete'; remove.textContent = '移除';
     remove.disabled = !!(isBase && key);
     remove.title = remove.disabled ? '游戏原有条目暂不支持删除' : '移除这条自建内容';
     remove.addEventListener('click', function () { card.remove(); applyEntryFilter(type); });
     card.appendChild(nameWrap);
-    card.appendChild(iconWrap); card.appendChild(descWrap); card.appendChild(remove);
+    card.appendChild(iconWrap); if (type === 'items') card.appendChild(sellWrap); card.appendChild(descWrap); card.appendChild(remove);
     return card;
   }
 
@@ -639,6 +655,11 @@
       var display = card.querySelector('.entry-display');
       var displayName = display ? display.value.trim() : '';
       if (displayName && displayName !== key) result[key].name = displayName;
+      if (type === 'items') {
+        var sellInput = card.querySelector('.entry-sell');
+        var sellRaw = sellInput ? sellInput.value.trim() : '';
+        if (sellRaw !== '' && !isNaN(Number(sellRaw))) result[key].sell = Number(sellRaw);
+      }
     });
     if (duplicate) return false;
     custom[type] = result;
