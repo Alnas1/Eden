@@ -38,8 +38,8 @@
     toastTimer = setTimeout(function () { box.classList.remove('show'); }, isError ? 5200 : 3200);
   }
 
-  /* 输出方式（打字效果）：独立于存档，重开游戏保留。默认 逐行·中速 */
-  var fx = { mode: 'line', speed: 'mid' };
+  /* 输出方式（打字效果）：独立于存档，重开游戏保留。默认 逐字·快（v25） */
+  var fx = { mode: 'char', speed: 'fast' };
   try {
     var fx0 = JSON.parse(localStorage.getItem(FX_KEY) || 'null');
     if (fx0 && (fx0.mode === 'none' || fx0.mode === 'line' || fx0.mode === 'char')) fx = fx0;
@@ -71,6 +71,50 @@
     }
     if (custom && custom.start) { D.start = custom.start; }
   } catch (e) { /* 坏数据就当没有 */ }
+
+  /* v25：编辑页允许给内置剧情改「内部编号」。改名记录在 custom.renames.nodes（旧id→新id），
+     这里先按记录改 D.nodes 的键、再顺手把全库指向旧id的跳转都改到新id。 */
+  var NODE_RENAMED = {};
+  try {
+    var rnNodes = custom && custom.renames && custom.renames.nodes;
+    if (rnNodes && typeof rnNodes === 'object') {
+      var rmap = {};
+      Object.keys(rnNodes).forEach(function (oldId) {
+        var newId = rnNodes[oldId];
+        if (!oldId || !newId || oldId === newId) return;
+        if (!D.nodes[oldId]) return;            /* 旧id不存在（已被上一条改名覆盖）就不管 */
+        if (D.nodes[newId] && D.nodes[newId] !== D.nodes[oldId]) {
+          /* 新id上已有编辑页写的覆盖内容：保留它，只删旧键 */
+          delete D.nodes[oldId];
+        } else {
+          D.nodes[newId] = D.nodes[oldId];
+          delete D.nodes[oldId];
+        }
+        rmap[oldId] = newId;
+      });
+      var hit = function (id) { return (typeof id === 'string' && rmap[id]) ? rmap[id] : id; };
+      Object.keys(D.nodes).forEach(function (id) {
+        var nd = D.nodes[id]; if (!nd || typeof nd !== 'object') return;
+        if (typeof nd.next === 'string') nd.next = hit(nd.next);
+        if (nd.choices && nd.choices.length) {
+          nd.choices.forEach(function (c) { if (c && typeof c.to === 'string') c.to = hit(c.to); });
+        }
+        if (nd.to && typeof nd.to === 'object') {
+          Object.keys(nd.to).forEach(function (k) { nd.to[k] = hit(nd.to[k]); });
+        }
+      });
+      if (typeof D.start === 'string') D.start = hit(D.start);
+      if (typeof D.returnStart === 'string') D.returnStart = hit(D.returnStart);
+      NODE_RENAMED = rmap;
+    }
+  } catch (e) { NODE_RENAMED = {}; }
+  function remapNodeId(id) { return (typeof id === 'string' && NODE_RENAMED[id]) ? NODE_RENAMED[id] : id; }
+
+  /* v25：世界里玩家看到的名字 = worlds[键].label（编辑页可改）；没设就显示内部键 */
+  function worldTitle(name) {
+    var w = (D.worlds || {})[name];
+    return (w && w.label) ? String(w.label) : String(name == null ? '' : name);
+  }
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -145,6 +189,8 @@
   /* 老档迁移和新档共用同一条整理路径。无法确认当前剧情节点的数据不会被静默覆盖，
      而是由 loadState 尝试上一版备份。 */
   function normalizeState(raw) {
+    /* v25：编辑页改过剧情内部编号时，旧档里的节点id也跟着改，保证老档还能读 */
+    if (validObject(raw) && typeof raw.node === 'string') raw.node = remapNodeId(raw.node);
     if (!validObject(raw) || !raw.node || !D.nodes[raw.node]) {
       /* v21：旧第一切片「灰世界」（c4~c15）已从剧情中删除。旧档若停在那条线上，
          请回舰内返回点，天数/背包/收藏等其余进度保留；
@@ -159,6 +205,10 @@
     ['feed', 'items', 'radioLogs', 'scenelog'].forEach(function (key) {
       if (!validArray(s[key])) s[key] = [];
     });
+    if (Object.keys(NODE_RENAMED).length) {
+      s.feed = s.feed.map(function (x) { return (typeof x === 'string' && x.charAt(0) !== '»') ? remapNodeId(x) : x; });
+      if (s.returnPoint && typeof s.returnPoint.node === 'string') s.returnPoint.node = remapNodeId(s.returnPoint.node);
+    }
     /* v23：箱子/收藏品系统删除——旧档里的收藏数据直接丢弃，背包保留 */
     delete s.collect;
     delete s.box;
@@ -309,17 +359,26 @@
 
   function renderTabs() {
     var tools = $tabs.querySelector('.tabtools');
-    Array.prototype.slice.call($tabs.querySelectorAll('.tab')).forEach(function (x) { $tabs.removeChild(x); });
-    TABS.forEach(function (t) {
-      var b = document.createElement('button');
-      b.className = 'tab' + (state.tab === t.id ? ' active' : '');
-      b.textContent = t.label;
-      b.onclick = function () {
-        /* v16：切页签前记下 log 当前阅读位置（打字跟随产生的临时位置不记，其余页签由 render() 统一记录） */
-        if (state.tab === 'log') noteLogPos();
-        state.tab = t.id; save(); render();
-      };
-      $tabs.insertBefore(b, tools);
+    var btns = $tabs.querySelectorAll('.tab');
+    /* v25：页签按钮只建一次，之后只改高亮——避免每次重绘把正在点的按钮换掉（手机上会吞点击） */
+    if (!btns.length) {
+      TABS.forEach(function (t) {
+        var b = document.createElement('button');
+        b.className = 'tab';
+        b.dataset.tab = t.id;
+        b.textContent = t.label;
+        b.onclick = function () {
+          /* v16：切页签前记下 log 当前阅读位置（打字跟随产生的临时位置不记，其余页签由 render() 统一记录） */
+          if (state.tab === 'log') noteLogPos();
+          if (state.tab === t.id) return;
+          state.tab = t.id; save(); render();
+        };
+        $tabs.insertBefore(b, tools);
+      });
+      btns = $tabs.querySelectorAll('.tab');
+    }
+    Array.prototype.forEach.call(btns, function (b) {
+      b.classList.toggle('active', b.dataset.tab === state.tab);
     });
   }
 
@@ -637,7 +696,9 @@
         continue;
       }
       var n = D.nodes[id];
-      if (n) hist.push(blockNode(n, false));
+      /* v25：普通剧情块同样受清屏游标约束——旧版只过滤了选项留痕，导致进新世界后
+         上一世界的正文还留在 log 里（Miu 反馈的"切世界没清屏"就是这个）。 */
+      if (n && i >= cut.f) hist.push(blockNode(n, false));
     }
     (state.radioLogs || []).forEach(function (r, j) { if (j >= cut.r) hist.push(radioBlock(r)); });
     (state.scenelog || []).forEach(function (r, j) { if (j >= cut.s) hist.push(sceneBlock(r)); });
@@ -770,8 +831,8 @@
         settle();
       }
     }
-    if (node.enter) { showTitleCard(sub(node.enter), typeIn); }
-    else if (state.world !== prevWorld) { showTitleCard(state.world, typeIn); }  /* v23：换世界统一上大字卡（剪开/回舰都算） */
+    if (node.enter) { showTitleCard(worldTitle(node.enter), typeIn); }
+    else if (state.world !== prevWorld) { showTitleCard(worldTitle(state.world), typeIn); }  /* v23：换世界统一上大字卡（剪开/回舰都算） */
     else { typeIn(); }
   }
 
@@ -790,12 +851,11 @@
        · 上格沙 bottom 锚定贴颈口堆，沙面随消耗下降（顶部空腔变大）；下格沙=已漏。
        · 上下沙堆都用"下窄上宽"的截锥：顶边宽度按沙面在漏斗里的高度算，沙面才是平直的。
        · 粗略十格刻度画在上格（剩几格=剩多少），每格约十分之一量程。
-       沙漏静态高度按余额算，只在切片世界里真在流逝时（flowing）才播落沙动画。 */
+       沙漏完全静态，不播落沙动画——沙量只随余额变化（v25 按 Miu 要求删掉动画）。 */
     var dayF = Math.max(0, Math.min(100, Number(state.day) || 0));
     var dayMax = Number(state.dayMax) > 0 ? Number(state.dayMax) : Math.max(25, dayF);
     var topPct = Math.max(0, Math.min(100, dayF / dayMax * 100));   /* 上部沙量 = 余额 */
     var botPct = 100 - topPct;                                      /* 下部沙量 = 已漏 */
-    var flowing = !!(state.slice && state.world !== '舰内' && dayF > 0);
     var ticks = '';
     for (var ti = 1; ti < 10; ti++) ticks += '<s style="bottom:' + (ti * 10) + '%"></s>';
     /* 漏斗侧壁：从上到下由宽收窄（上格顶边 0~100%、颈口 45%~55%）；截锥顶边跟沙面走 */
@@ -805,12 +865,12 @@
     var surfB = 100 - botPct;
     var botClip = 'polygon(' + (45 * surfB / 100).toFixed(1) + '% 0,' +
                   (100 - 45 * surfB / 100).toFixed(1) + '% 0,100% 100%,0 100%)';
-    hourglass.className = 'hourglass' + (flowing ? ' flowing' : '');
+    hourglass.className = 'hourglass';
     hourglass.innerHTML =
       '<span class="hg-cap top"></span>' +
       '<span class="hg-bulb top"><i class="hg-sand top" style="height:' + topPct.toFixed(1) +
         '%;clip-path:' + topClip + '"></i><span class="hg-ticks">' + ticks + '</span></span>' +
-      '<span class="hg-neck">' + (flowing ? '<i class="hg-stream"></i>' : '') + '</span>' +
+      '<span class="hg-neck"></span>' +
       '<span class="hg-bulb bottom"><i class="hg-sand bottom" style="height:' + botPct.toFixed(1) +
         '%;clip-path:' + botClip + '"></i></span>' +
       '<span class="hg-cap bottom"></span>';
@@ -1062,7 +1122,8 @@
     state.items.forEach(function (name, i) {
       var it = D.items[name] || { icon: '📦', desc: '' };
       var r = el('div', 'row');
-      r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(name))));
+      /* v25：编辑页可以给内置物品起「显示名」，背包显示它；内部键不变，节点 gain/unlock 不受影响 */
+      r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(it.name || name))));
       if (it.desc) r.appendChild(el('div', 'desc', esc(sub(it.desc))));
       $view.appendChild(r);
     });
@@ -1099,7 +1160,7 @@
     document.documentElement.style.setProperty('--radio-glow', hexGlow(accent));
     var img = w.img || 'space.jpg';
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setPhoto(img);
-    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setWorld(state.world || '');
+    if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setWorld(worldTitle(state.world || ''));
   }
   /* #rrggbb -> "r,g,b"（供 rgba(var(--radio-glow), .x) 用）；非 hex 退回主题紫 */
   function hexGlow(c) {
@@ -1274,20 +1335,64 @@
    * 开场放「伊甸」，进入切片世界放世界名；点屏幕跳过；done 在卡完全谢幕时回调 ===== */
   var introEl = document.getElementById('intro');
   /* v24：大字卡按字数自适应字号——最多两行、绝不裁字。
-     每行字数：n≤4 只排一行，否则两行（ceil(n/2)）；字宽约 1.18em（含 .18em 字距），
-     可用宽度取 86vw；短名仍走原来的 min(30vw, 150px) 上限。 */
+     v25：改成「按词断行」：英文/数字整词不拆（/dev/zero 的 zero 必须完整待在一行），
+     中文按字排；行宽用 em 估，再反推字号，保证每行都塞得进 86vw。 */
+  var TITLE_CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]/;
+  function titleUnitEm(u) {
+    var w = 0;
+    for (var i = 0; i < u.length; i++) {
+      var ch = u.charAt(i);
+      if (/\s/.test(ch)) w += 0.48;
+      else if (TITLE_CJK.test(ch)) w += 1.18;          /* 汉字 + .18em 字距 */
+      else if (/[A-Za-z0-9]/.test(ch)) w += 0.74;      /* 拉丁字母略窄 */
+      else w += 0.62;                                   /* 标点：· / . 等 */
+    }
+    return w;
+  }
+  function titleLines(text) {
+    var s = String(text).trim();
+    var units = s.match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]|\s+|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]+/g) || [s];
+    var ems = units.map(titleUnitEm);
+    var total = ems.reduce(function (a, b) { return a + b; }, 0);
+    if (total <= 4.3) return [{ text: s, em: total }];
+    var rows = [], cur = [], curEm = 0, target = total / 2;
+    function flush() {
+      var t = cur.join('').replace(/\s+$/, '').replace(/^\s+/, '');
+      if (t) {
+        var e = curEm;
+        /* 行尾空白不算宽度 */
+        while (cur.length && /^\s+$/.test(cur[cur.length - 1])) { e -= titleUnitEm(cur[cur.length - 1]); cur.pop(); }
+        rows.push({ text: t, em: Math.max(e, 0.1) });
+      }
+      cur = []; curEm = 0;
+    }
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i], w = ems[i];
+      var isSpace = /^\s+$/.test(u);
+      var isPunct = !TITLE_CJK.test(u.charAt(0)) && !/[A-Za-z0-9]/.test(u.charAt(0));
+      var canBreak = !isSpace && !isPunct;      /* 不在空格/标点前面断行，避免行首出现 · 或 / */
+      if (canBreak && cur.length && curEm + w > target && rows.length < 1) {
+        flush();
+      }
+      if (isSpace && !cur.length) continue;     /* 行首不放空格 */
+      cur.push(u); curEm += w;
+    }
+    flush();
+    return rows.length ? rows : [{ text: s, em: total }];
+  }
   function fitTitleSize(it, text) {
-    var chars = Array.from ? Array.from(text) : String(text).split('');
-    var n = Math.max(1, chars.length);
     var vw = window.innerWidth || 375;
-    var perLine = n <= 4 ? n : Math.ceil(n / 2);
-    var size = Math.min(vw * 0.30, 150, (vw * 0.86) / (perLine * 1.18));
+    var rows = titleLines(text);
+    var maxEm = Math.max.apply(null, rows.map(function (r) { return r.em; }).concat([1]));
+    var size = Math.min(vw * 0.30, 150, (vw * 0.86) / maxEm);
     it.style.fontSize = Math.max(22, size).toFixed(1) + 'px';
+    it.innerHTML = rows.map(function (r) {
+      return '<span class="tl">' + esc(r.text) + '</span>';
+    }).join('');
   }
   function showTitleCard(text, done) {
     var it = introEl.querySelector('.ititle');
     var timers = [], finished = false;
-    it.textContent = text;
     fitTitleSize(it, String(text));
     introEl.hidden = false;
     document.body.classList.add('locked');
