@@ -67,8 +67,9 @@ body {
 .tab {
   background: none; border: none; cursor: pointer;
   font-family: inherit; font-size: 15px; color: var(--dim);
-  padding: 8px 10px; border-radius: 8px;
+  padding: 10px 12px; border-radius: 8px; min-height: 42px;
   flex: 0 0 auto; white-space: nowrap;   /* v13：320 宽时不许把「地图」挤成两行 */
+  touch-action: manipulation;            /* v25：手机上点按不延迟、不触发双击缩放 */
 }
 .tab.active { color: var(--text); font-weight: 700; }
 .tabtools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
@@ -192,10 +193,11 @@ body.locked { overflow: hidden; }
   color: #e8eaf2; letter-spacing: .18em;
   max-width: 86vw;                    /* v24：长世界名最多两行，绝不裁字 */
   text-align: center; line-height: 1.24;
-  white-space: normal; overflow-wrap: anywhere;
+  white-space: normal; overflow-wrap: normal;
   opacity: 0;
   transition: opacity 1s ease; /* 只负责淡出（v9：淡1秒） */
 }
+.ititle .tl { display: block; white-space: nowrap; } /* v25：整行不折行，断句交给 fitTitleSize */
 .ititle.on { opacity: 1; transition: none; } /* 加上即出现，不淡入不缩放 */
 
 /* 对焦小游戏：热气球照片视力表替换外部视野图，按住变清晰（v9 起用 th.jpg） */
@@ -276,24 +278,14 @@ body.locked { overflow: hidden; }
 .hg-neck { position: relative; width: 8px; height: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .hg-sand { position: absolute; left: 0; right: 0; background: var(--accent); opacity: .72; }
 /* v23：沙漏重做——沙量由 JS 按余额天数给静态高度（inline height%），
-   十格刻度=每格十天；只有 flowing（切片世界里真在流逝）才播落沙动画。
+   十格刻度=每格十天。
    v24：沙子改成贴颈口堆（bottom 锚定），上格沙面随消耗下降；
-        截锥 clip-path 由 JS 按沙面高度算，这里只留兜底形状，不再写死。 */
+        截锥 clip-path 由 JS 按沙面高度算，这里只留兜底形状，不再写死。
+   v25：删掉落沙动画（Miu 要求），沙漏完全静止，只随余额变形状。 */
 .hg-sand.top { bottom: 0; transform-origin: bottom; }
 .hg-sand.bottom { bottom: 0; transform-origin: bottom; }
 .hg-ticks { position: absolute; inset: 0; pointer-events: none; }
 .hg-ticks s { position: absolute; left: 12%; right: 12%; height: 1px; background: rgba(60, 45, 38, .22); }
-.hg-stream {
-  position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px;
-  background: linear-gradient(180deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent);
-  opacity: 0;
-}
-.hourglass.flowing .hg-stream { opacity: .85; animation: hgfall .5s linear infinite; }
-@keyframes hgfall {
-  0% { transform: translateY(-6px); opacity: .2; }
-  30% { opacity: .9; }
-  100% { transform: translateY(6px); opacity: .2; }
-}
 @keyframes hourglassflip {
   0% { transform: rotateX(0) scale(1); }
   48% { transform: rotateX(90deg) scale(.92); }
@@ -305,9 +297,9 @@ body.locked { overflow: hidden; }
 .echo { color: var(--radio-accent, var(--accent)); font-size: 16.5px; margin: 10px 0 2px; padding-left: 2px; }
 .echo::selection { background: transparent; }
 .hist-hint {
-  text-align: center; color: var(--dim); font-size: 12.5px;
-  padding: 8px 12px; margin: 2px 0 12px; cursor: pointer;
-  border: 1px dashed var(--line); border-radius: 10px; background: rgba(125, 125, 125, .05);
+  display: inline-block; color: var(--dim); font-size: 12.5px;
+  padding: 6px 12px; margin: 10px 0 12px; cursor: pointer;
+  border: 1px dashed var(--line); border-radius: 999px; background: rgba(125, 125, 125, .05);
 }
 .hist-hint:active { background: rgba(125, 125, 125, .12); }
 .quote {
@@ -396,10 +388,15 @@ body.locked { overflow: hidden; }
 }
 #radio.collapsed { height: calc(var(--radio-mini-h) + env(safe-area-inset-top)); box-shadow: 0 6px 18px rgba(0, 0, 0, .26); }
 /* v24：收起态=世界照片 + 暗罩直显（去掉中心渐变观感；机身渐变只作照片加载前的兜底）。
-   展开态点信息行/画面任意处可切"只看图"（photo）：控件与暗罩全部退场，只剩画。 */
+   展开态点信息行/画面任意处可切"只看图"（photo）：控件与暗罩退场，只剩画。
+   v25：只看图不再把整条 .rd-bar 一起藏掉——只藏它的内容，图钉（#rdpin）留在右上角
+   随时可点；收起态也保留图片模式，收音机与图片各有正常态+窄条态。 */
 #radio.photo { cursor: pointer; }
-#radio.photo .rd-shade, #radio.photo #rdscope, #radio.photo .rd-bar,
-#radio.photo .rd-stationline, #radio.photo .rd-wavezone { opacity: 0; pointer-events: none; }
+#radio.photo .rd-shade, #radio.photo #rdscope, #radio.photo .rd-world,
+#radio.photo .rd-readout, #radio.photo #rdmute, #radio.photo .rd-stationline,
+#radio.photo .rd-wavezone { opacity: 0; pointer-events: none; }
+#radio.photo .rd-bar { pointer-events: none; }
+#radio.photo #rdpin { opacity: 1; pointer-events: auto; }
 #radio.dragging { transition: none !important; }
 #radio.hunt #rdtoggle { opacity: .25; pointer-events: none; }   /* 搜寻伊甸期间不许收起 */
 
@@ -527,7 +524,7 @@ body.locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #radio { transition-duration: .01ms !important; }
   .block.enter, .choice-list.tail-enter { animation: none !important; }
-  .hourglass, .hg-sand, .hg-stream { animation: none !important; }
+  .hourglass, .hg-sand { animation: none !important; }
 }
 
 /* ===== v22：切片场景模块（2D场景/热点/泡泡/俯视地图）已整体删除，只留剪开转场黑幕 ===== */
