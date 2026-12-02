@@ -25,7 +25,7 @@ window.EDEN_DATA = {
      img: 顶部图片文件名（换成你自己的图即可）; label: 图片下标题;
      theme: 配色（CSS变量，不写的项自动回到默认值——"舰内"就是默认色） */
   worlds: {
-    "舰内": { rate: [1, 1], phases: { "常态": [30, 30] }, img: "space.jpg", label: "太空舱 · 外部视野", theme: {}, radio: [
+    "舰内": { rate: [1, 1], phases: { "常态": [30, 30] }, img: "space.jpg", label: "舰内", theme: {}, radio: [
       { id: "weather", f: 91.4, name: "轨道气象台", tag: "例行播报 · 循环播放", flag: "听过气象台", text: [
         "……轨道气象台例行播报：今日太阳风平稳，无耀斑。请珍惜每一次日出。",
         "……重复一遍。请珍惜每一次日出。录音里的人，已经很久没有看过日出了。"
@@ -40,7 +40,7 @@ window.EDEN_DATA = {
        切换区域用 node.world，不走 enter，不重掷流速。cookie:true = 进入时烘焙临时身份。 */
     "脐带": {
       rate: [0.9, 1.4], phases: { "起始": [6, 14], "繁荣": [30, 80], "衰败": [8, 20] },
-      img: "umbilical.jpg", label: "脐带 · 现场影像", cookie: true,
+      img: "umbilical.jpg", label: "脐带", cookie: true,
       theme: {
         "--bg": "#e8d7da", "--shell": "#f5eaec", "--card": "#ecdde0",
         "--chip": "#f0e2e5", "--chip-press": "#e2cdd2",
@@ -49,7 +49,7 @@ window.EDEN_DATA = {
     },
     "/dev/zero": {
       rate: [0.9, 1.4], phases: { "起始": [6, 14], "繁荣": [30, 80], "衰败": [8, 20] },
-      img: "greenhouse.jpg", label: "温室 · 现场影像",
+      img: "greenhouse.jpg", label: "/dev/zero",
       theme: {
         "--bg": "#dde5da", "--shell": "#eff3ec", "--card": "#e2e9de",
         "--chip": "#e9efe5", "--chip-press": "#d6dfd0",
@@ -476,7 +476,7 @@ window.EDEN_DATA = {
     { name: "走廊 C-7", desc: "登记状态：无人。已空置17年。管道非常敬业。" },
     { name: "低温区 C区", desc: "3412个冷眠舱，服役41年。你的下一次睡眠在这里。" },
     { name: "舰桥", desc: "权限不足。你无权知道自己在为什么作证。", locked: true },
-    { name: "聊天室 · 脐带", desc: "暗红血肉循环走廊。匿名者顶着消息泡泡走来走去。" },
+    { name: "脐带", desc: "暗红血肉循环走廊。匿名者顶着消息泡泡走来走去。" },
     { name: "第二切片", desc: "一个把「年」当利息结算的地方。已预热。", locked: true },
     { name: "新伊甸", desc: "距离：11年。照片：无。评价：不可查看。", locked: true }
   ],
