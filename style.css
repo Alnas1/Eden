@@ -212,7 +212,7 @@ body.locked { overflow: hidden; }
 .block { margin-bottom: 18px; }
 .block.enter { animation: fadein .35s ease; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-.block h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.block h2 { font-size: 22px; font-weight: 800; margin: 14px 0 8px; } /* v26：选项留痕接黑体名字时不再挤 */
 .block p { font-size: 16.5px; line-height: 1.75; margin-bottom: 6px; }
 .block .sys { color: var(--dim); }
 .gain { font-size: 15px; margin-top: 10px; }
@@ -256,26 +256,26 @@ body.locked { overflow: hidden; }
   font-size: 40px; text-align: center; font-weight: 700;
   letter-spacing: 2px; margin: 22px 0 6px; color: var(--accent);
 }
-.hourglass-wrap { display: flex; justify-content: center; padding: 20px 0 2px; }
+.hourglass-wrap { display: flex; justify-content: center; padding: 16px 0 2px; }
 .hourglass {
-  position: relative; width: 70px; height: 106px;
+  position: relative; width: 56px; height: 86px;   /* v26：Miu 要求整体缩小一档 */
   display: flex; flex-direction: column; align-items: center;
   transform-style: preserve-3d; transform-origin: center;
-  filter: drop-shadow(0 8px 12px rgba(80, 58, 52, .12));
+  filter: drop-shadow(0 6px 10px rgba(80, 58, 52, .12));
 }
 .hourglass.flipping { animation: hourglassflip .72s cubic-bezier(.45, .05, .2, 1) both; }
 .hg-cap {
-  width: 62px; height: 5px; border-radius: 999px;
+  width: 50px; height: 4px; border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 64%, var(--line));
   box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset;
 }
 .hg-bulb {
-  position: relative; width: 54px; height: 40px; overflow: hidden;
+  position: relative; width: 42px; height: 32px; overflow: hidden;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .hg-bulb.top { clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%); }
 .hg-bulb.bottom { clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); }
-.hg-neck { position: relative; width: 8px; height: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.hg-neck { position: relative; width: 6px; height: 8px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .hg-sand { position: absolute; left: 0; right: 0; background: var(--accent); opacity: .72; }
 /* v23：沙漏重做——沙量由 JS 按余额天数给静态高度（inline height%），
    十格刻度=每格十天。
@@ -294,7 +294,7 @@ body.locked { overflow: hidden; }
 .countdown-label { text-align: center; color: var(--dim); font-size: 14px; margin-bottom: 22px; }
 /* v23：选项留痕（玩家点过的选项）与"上翻看旧记录"提示条 */
 /* v24：留痕与正文等大（正文 .block p = 16.5px），颜色用本世界重点色（applyTheme 写入的 --radio-accent） */
-.echo { color: var(--radio-accent, var(--accent)); font-size: 16.5px; margin: 10px 0 2px; padding-left: 2px; }
+.echo { color: var(--radio-accent, var(--accent)); font-size: 16.5px; margin: 14px 0 6px; padding-left: 2px; } /* v26：上下留白加大 */
 .echo::selection { background: transparent; }
 .hist-hint {
   display: inline-block; color: var(--dim); font-size: 12.5px;
@@ -565,3 +565,55 @@ body.locked { overflow: hidden; }
 .row { background: var(--chip); border-radius: 14px; }
 .movebtn { border-color: transparent; background: rgba(127, 127, 127, .1); }
 #fxpanel { border-color: var(--chip); box-shadow: 0 10px 30px rgba(40, 44, 80, .14); }
+
+/* ===== v26：收音机入场前隐藏 / 危险按钮 / 结算小票 ===== */
+/* 拿到「请带上我」收音机之前，顶部收音机面板整个不出现（沙漏/背包按 Miu 要求保留方便调试） */
+body.no-radio #radio { display: none; }
+
+/* 沙漏页"回到伊甸"二段确认：第一次点变红"确认返回？" */
+.btn.danger { background: #b23b3b; color: #fff; }
+.btn.danger:active { background: #9c3232; }
+.btn.danger.solid { text-align: center; font-family: inherit; font-weight: 700; }
+
+/* 结算小票（回舰账单）：纸张感 + 齿孔边 */
+.settle-receipt {
+  background: var(--shell); border-radius: 10px;
+  padding: 4px 18px 18px; margin: 8px 0 20px;
+  box-shadow: 0 8px 24px rgba(40, 44, 80, .12);
+  font-family: "Courier New", ui-monospace, monospace;
+}
+.settle-receipt h3 {
+  font-size: 17px; letter-spacing: 3px; text-align: center; font-weight: 700;
+  margin: 12px 0 4px; color: var(--text);
+}
+.settle-perf {
+  height: 12px; margin: 0 -18px;
+  background:
+    radial-gradient(circle at 6px 12px, var(--bg) 5px, transparent 5.5px) repeat-x;
+  background-size: 14px 12px;
+}
+.settle-perf.bottom { transform: rotate(180deg); margin: 14px -18px 0; }
+.settle-sub { text-align: center; font-size: 12px; color: var(--dim); margin-bottom: 14px; }
+.settle-sec {
+  font-size: 12.5px; color: var(--dim); letter-spacing: 1px;
+  border-top: 1px dashed var(--line); padding-top: 10px; margin: 10px 0 6px;
+}
+.settle-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-size: 14px; padding: 5px 0; color: var(--text);
+}
+.settle-row b { font-size: 14px; white-space: nowrap; }
+.settle-row b.neg { color: var(--dim); }
+.settle-row b.pos { color: var(--accent); }
+.settle-row.sell { cursor: pointer; border-radius: 8px; padding: 5px 8px; margin: 0 -8px; }
+.settle-row.sell:active { background: var(--chip-press); }
+.settle-row.sell.on { background: rgba(var(--radio-glow, 127, 127, 127), .1); }
+.settle-row.sell.on b { color: var(--accent); }
+.settle-note { font-size: 12.5px; color: var(--dim); padding: 3px 0; line-height: 1.6; }
+.settle-total {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 2px double var(--line); margin-top: 12px; padding-top: 10px;
+  font-size: 15.5px; font-weight: 700;
+}
+.settle-total b { color: var(--accent); }
+.settle-receipt .btn { margin-top: 12px; width: 100%; }
