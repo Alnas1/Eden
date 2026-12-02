@@ -50,6 +50,7 @@
   var UNIT_GAP = { slow: 260, mid: 160, fast: 80 };   /* 逐字：段与段之间 */
 
   var D = JSON.parse(JSON.stringify(window.EDEN_DATA));
+  window.__edenD = D;   /* 调试钩子：控制台可改运行时剧情（自动化测试用），不影响存档 */
 
   // 合并编辑页导出的自定义内容（同 id 覆盖内置，新 id 追加）
   try {
@@ -192,11 +193,20 @@
     /* v25：编辑页改过剧情内部编号时，旧档里的节点id也跟着改，保证老档还能读 */
     if (validObject(raw) && typeof raw.node === 'string') raw.node = remapNodeId(raw.node);
     if (!validObject(raw) || !raw.node || !D.nodes[raw.node]) {
-      /* v21：旧第一切片「灰世界」（c4~c15）已从剧情中删除。旧档若停在那条线上，
-         请回舰内返回点，天数/背包/收藏等其余进度保留；
-         其他无法识别的节点照旧返回 null，由 loadState 回退上一版备份。 */
-      if (!validObject(raw) || typeof raw.node !== 'string' || !/^c\d/i.test(raw.node)) return null;
-      raw.node = D.returnStart || 'return_eden';
+      /* v26：开场整段重写（旧 o、n、c 系节点已删）。旧档若停在那条线上，
+         已复诵的请回舰内「回到伊甸」页，天数/背包等进度保留，收音机视为已带上；
+         还没复诵过的按新档重来；其他无法识别的节点照旧返回 null，由 loadState 回退上一版备份。 */
+      if (!validObject(raw) || typeof raw.node !== 'string' || !/^(c|o|n)\d/i.test(raw.node)) return null;
+      if (raw.char && typeof raw.char === 'object') {
+        raw.node = D.returnStart || 'return_eden';
+        if (!validObject(raw.flags)) raw.flags = {};
+        raw.flags['带上收音机'] = 1;
+      } else {
+        raw.node = D.start;
+        raw.feed = [];
+        raw.day = 0; raw.years = 0; raw.dayMax = undefined;
+        raw.items = []; raw.returnPoint = null;
+      }
       raw.world = '舰内';
       raw.slice = null;
     }
@@ -239,6 +249,7 @@
       s.slice.steps = Math.max(0, Number(s.slice.steps) || 0);
       s.slice.spent = Math.max(0, Number(s.slice.spent) || 0);
       s.slice.charged = Math.max(0, Number(s.slice.charged) || 0);
+      if (!validArray(s.slice.extra)) s.slice.extra = [];   /* v26：结算小票的「特殊选项」流水 */
     }
     if (s.returnPoint && (!validObject(s.returnPoint) || !s.returnPoint.node || !D.nodes[s.returnPoint.node])) delete s.returnPoint;
     if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
@@ -575,7 +586,7 @@
         var shown = cur.choices.filter(function (c) { return needOk(c.need); });
         shown.forEach(function (c) {
           var b = el('button', 'btn', formatInline(sub(c.t)));
-          b.onclick = function () { go(c.to, c.t); };   /* v23：选项文字随跳转留痕进 log */
+          b.onclick = function () { go(c.to, c.t, c); };   /* v23：选项文字随跳转留痕；v26：选项对象透传（dt 即时加减天数） */
           tailEl.appendChild(b);
         });
         if (!shown.length) {
@@ -680,7 +691,7 @@
     return box;
   }
 
-  function rebuildFeed(noTail) {
+  function rebuildFeed(noTail, hideNew) {
     $view.innerHTML = '';
     tailEl = null;
     feedEl = el('div');
@@ -688,17 +699,24 @@
     /* v16：历史段一律不淡入（enter=false），只有 proceed/appendLog 新追加的那一段有动画。
        回 log 页时整屏重排但位置直接落回 tabScroll.log，不会看到从顶滚下来的过程。 */
     var cut = feedCutIdx();
+    /* v26：hideNew=true 时连"刚推进 feed 的最后一段（选项留痕+新节点）"也不画——
+       进世界的首段由 proceed 打字追加，rebuildFeed 再画一遍就是 Miu 说的"第一个文段重复"。 */
+    var hideFrom = state.feed.length;
+    if (hideNew) {
+      hideFrom--;
+      if (hideFrom > 0 && typeof state.feed[hideFrom - 1] === 'string' && state.feed[hideFrom - 1].charAt(0) === '»') hideFrom--;
+    }
     var hist = [];
     for (var i = 0; i < state.feed.length; i++) {
       var id = state.feed[i];
       if (typeof id === 'string' && id.charAt(0) === '»') {          /* v23：选项留痕 */
-        if (i >= cut.f) hist.push(echoBlock(id.slice(1)));
+        if (i >= cut.f && i < hideFrom) hist.push(echoBlock(id.slice(1)));
         continue;
       }
       var n = D.nodes[id];
       /* v25：普通剧情块同样受清屏游标约束——旧版只过滤了选项留痕，导致进新世界后
          上一世界的正文还留在 log 里（Miu 反馈的"切世界没清屏"就是这个）。 */
-      if (n && i >= cut.f) hist.push(blockNode(n, false));
+      if (n && i >= cut.f && i < hideFrom) hist.push(blockNode(n, false));
     }
     (state.radioLogs || []).forEach(function (r, j) { if (j >= cut.r) hist.push(radioBlock(r)); });
     (state.scenelog || []).forEach(function (r, j) { if (j >= cut.s) hist.push(sceneBlock(r)); });
@@ -752,20 +770,21 @@
   /* v13：正文滚动搬进 #content-scroll（收音机与正文上下分屏），body 不再滚 */
   function docScroll() { return document.getElementById('content-scroll') || document.documentElement; }
 
-  function go(id, echo) {
+  function go(id, echo, ch) {
     var node = resolve(id);
     if (!node) { return; }
-    /* v23：echo=玩家点选的选项文字，作为留痕段落进 log（仅当节点确实落屏时） */
+    /* v23：echo=玩家点选的选项文字，作为留痕段落进 log（仅当节点确实落屏时）
+       v26：ch=选项对象本身，取可选字段 dt（该选项额外获得/消耗的天数，即时结算） */
     if (node.fade && fadeEl) {
       fadeEl.classList.add('on');
       setTimeout(function () {
-        proceed(id, node, echo);
+        proceed(id, node, echo, ch);
         setTimeout(function () { fadeEl.classList.remove('on'); }, 560);
       }, 500);
-    } else { proceed(id, node, echo); }
+    } else { proceed(id, node, echo, ch); }
   }
 
-  function proceed(id, node, echo) {
+  function proceed(id, node, echo, ch) {
     var prevWorld = state.world;
     applyNode(node, state);
     state.node = D.nodes[id] && node !== D.nodes[id] ? idOf(node) : id;
@@ -774,6 +793,14 @@
     if (state.slice && state.world !== '舰内' && !node.focus) {
       state.day = Math.max(0, Math.round((state.day - 0.1) * 10) / 10);
       state.slice.steps = (state.slice.steps || 0) + 1;
+    }
+    /* v26：选项自带 dt（额外获得/消耗天数）——即时结算；切片里的流水记进 extra，回舰结算小票列账 */
+    if (ch && typeof ch.dt === 'number' && isFinite(ch.dt) && ch.dt !== 0) {
+      state.day = Math.max(0, Math.round((state.day + ch.dt) * 10) / 10);
+      if (state.slice) {
+        if (!Array.isArray(state.slice.extra)) state.slice.extra = [];
+        state.slice.extra.push({ t: String(ch.t || echo || ''), dt: ch.dt });
+      }
     }
     /* v23：log 清屏——进新世界只显本世界的行动，旧段落收进"上翻"里。
        例外：从"回到伊甸"进舰内不清屏——那是随时翻旧记录的仪表盘式页签，不是切片现场。 */
@@ -808,6 +835,7 @@
         sc.scrollTop = tabScroll.log || 0;
       }
       if (node.ask) openAsk();
+      if (node.settle) openSettlement();   /* v26：调频回舰的剧情打完字，直接落结算小票页 */
       /* v22：场景模块删除后，切片交互改为打完字后的纯文字事件 */
       if (node.chat) nodeChat();
       if (node.sit) scheduleSitPush(state.node);
@@ -817,7 +845,8 @@
       if (state.world !== prevWorld) {
         /* v23：进新世界先清屏——rebuildFeed 按 feedCut 只留本世界的行动（含刚点的选项留痕），
            但此刻先别挂选项按钮（renderTail 置空），新段落打完字后 settle 再挂，顺序才正确。 */
-        rebuildFeed(true);
+        rebuildFeed(true, true);
+        if (echo && feedEl) feedEl.appendChild(echoBlock(echo));   /* v26：换世界路径补上选项留痕（rebuildFeed 已跳过它） */
         var blk2 = blockNode(node, true);
         feedEl.appendChild(blk2);
         typeBlock(blk2, function () { if (blk2.parentNode) settle(); });
@@ -1064,8 +1093,13 @@
     box.appendChild(restore);
 
     if (state.slice && state.world !== '舰内') {
+      /* v26：两段式确认——第一次点击变红「确认返回？」，再点进入结算小票页 */
       var returnButton = el('button', 'btn plain', '回到伊甸');
-      returnButton.onclick = function () { returnToShip(returnButton); };
+      returnButton.onclick = function () {
+        if (returnButton.classList.contains('danger')) { openSettlement(); return; }
+        returnButton.classList.add('danger');
+        returnButton.textContent = '确认返回？';
+      };
       box.appendChild(returnButton);
     } else if (state.returnPoint && state.returnPoint.node && D.nodes[state.returnPoint.node]) {
       var resumeButton = el('button', 'btn plain', '返回' + state.returnPoint.world);
@@ -1116,6 +1150,106 @@
     render();
   }
 
+  /* ===== v26：回舰结算页（小票账单） =====
+     步数、停留折算、特殊选项都是「即时项」——点的那一刻已经从账户扣掉，这里只列账；
+     背包里标了收购价（items[].sell>0）的东西是「本次结」项——伊甸收购，盖章才加天。 */
+  var selling = null;   /* { 物品名: true/false } —— 每次进结算页重建 */
+
+  function settlementParts() {
+    var sl = state.slice || {};
+    var steps = Math.max(0, Number(sl.steps) || 0);
+    var now = [];
+    now.push({ label: '本世界走过 ' + steps + ' 步', amt: Math.round(steps * 0.1 * 10) / 10 });
+    if (Number(sl.charged) > 0) now.push({ label: '停留 ' + sl.spent + ' 天 · 时间流速折算', amt: Number(sl.charged) });
+    (sl.extra || []).forEach(function (x) {
+      var t = String(x.t || '特殊选项');
+      if (t.length > 14) t = t.slice(0, 14) + '…';
+      now.push({ label: t, amt: 0 - (Number(x.dt) || 0), plus: (Number(x.dt) || 0) > 0 });
+    });
+    var buy = [], noBuy = [];
+    state.items.forEach(function (n) {
+      var it = D.items[n];
+      if (it && Number(it.sell) > 0) buy.push(n); else noBuy.push(n);
+    });
+    return { steps: steps, now: now, buy: buy, noBuy: noBuy };
+  }
+
+  function renderSettlement() {
+    var p = settlementParts();
+    $view.innerHTML = '';
+    feedEl = null; tailEl = null;
+
+    var card = el('div', 'settle-receipt');
+    card.appendChild(el('div', 'settle-perf'));
+    card.appendChild(el('h3', null, 'EDEN · 切片结算'));
+    card.appendChild(el('div', 'settle-sub', esc(worldTitle(state.world)) + (state.cookie ? ' · ' + esc(state.cookie) : '') +
+      ' · EDEN/' + esc(state.pod)));
+
+    card.appendChild(el('div', 'settle-sec', '即时项 · 已记入你的账户'));
+    p.now.forEach(function (r) {
+      var row = el('div', 'settle-row');
+      row.appendChild(el('span', null, esc(r.label)));
+      row.appendChild(el('b', r.plus ? 'pos' : 'neg', (r.plus ? '+' : '−') + fmtDay(Math.abs(r.amt)) + ' 天'));
+      card.appendChild(row);
+    });
+
+    card.appendChild(el('div', 'settle-sec', '收购项 · 回舰才结'));
+    if (p.buy.length) {
+      p.buy.forEach(function (n) {
+        var it = D.items[n];
+        var row = el('div', 'settle-row sell' + (selling[n] ? ' on' : ''));
+        row.appendChild(el('span', null, esc((it.icon || '📦') + ' ' + (it.name || n))));
+        row.appendChild(el('b', null, '+' + fmtDay(Number(it.sell)) + ' 天 ' + (selling[n] ? '☑' : '☐')));
+        row.onclick = function () { selling[n] = !selling[n]; renderSettlement(); };
+        card.appendChild(row);
+      });
+    } else {
+      card.appendChild(el('div', 'settle-note', '背包里没有伊甸收购的东西。'));
+    }
+    if (p.noBuy.length) {
+      card.appendChild(el('div', 'settle-note', '不收的：' + p.noBuy.map(function (n) {
+        var it = D.items[n] || {};
+        return it.name || n;
+      }).join('、')));
+    }
+
+    var total = 0;
+    p.buy.forEach(function (n) { if (selling[n]) total += Number(D.items[n].sell) || 0; });
+    total = Math.round(total * 10) / 10;
+    var sum = el('div', 'settle-total');
+    sum.appendChild(el('span', null, '应付合计'));
+    sum.appendChild(el('b', null, '+' + fmtDay(total) + ' 天'));
+    card.appendChild(sum);
+    card.appendChild(el('div', 'settle-perf bottom'));
+
+    var stamp = el('button', 'btn danger solid', '盖章 · 回到伊甸' + (total > 0 ? '（+' + fmtDay(total) + ' 天）' : ''));
+    stamp.onclick = function () {
+      if (total > 0) state.day = Math.round((state.day + total) * 10) / 10;
+      state.items = state.items.filter(function (n) { return !selling[n]; });
+      selling = null;
+      showToast(total > 0 ? '伊甸收购 +' + fmtDay(total) + ' 天。' : '没有收购项，直接回舰。');
+      returnToShip(null);
+    };
+    card.appendChild(stamp);
+    var cancel = el('button', 'btn plain', '再想想，继续逛');
+    cancel.onclick = function () { selling = null; render(); };
+    card.appendChild(cancel);
+
+    $view.appendChild(card);
+    var sc = docScroll();
+    sc.scrollTop = 0;
+  }
+
+  function openSettlement() {
+    if (!state.slice) { returnToShip(null); return; }
+    selling = {};
+    state.items.forEach(function (n) {
+      var it = D.items[n];
+      if (it && Number(it.sell) > 0) selling[n] = true;
+    });
+    renderSettlement();
+  }
+
   /* 背包：还带在身上、可能用得上的东西（v23：箱子删除，背包是唯一的行囊） */
   function renderBag() {
     if (!state.items.length) { $view.appendChild(el('div', 'empty', '背包是空的。')); return; }
@@ -1147,6 +1281,9 @@
   var appliedVars = [];
   function applyTheme() {
     var w = (D.worlds || {})[state.world] || {};
+    /* v26：开场拿到「请带上我」收音机（flag 带上收音机）之前，收音机面板整体收起。
+       沙漏/背包页签按 Miu 要求保留可见，方便调试。 */
+    document.body.classList.toggle('no-radio', !(state.flags && state.flags['带上收音机']));
     var th = w.theme || {};
     appliedVars.forEach(function (k) { document.documentElement.style.removeProperty(k); });
     appliedVars = Object.keys(th);
