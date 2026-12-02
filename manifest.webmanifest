@@ -1,7 +1,7 @@
 {
   "name": "EDEN · 剩余时间",
   "short_name": "EDEN",
-  "description": "太空舱文字剧情：你卖掉了自己的剩余时间，伊甸说还有25天。",
+  "description": "太空舱文字冒险：在不同时间流速的切片世界中探索，并管理剩余时间。",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#e8eaf2",
