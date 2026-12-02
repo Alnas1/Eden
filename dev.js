@@ -17,6 +17,52 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  /* v25：内置剧情也允许改「内部编号」。
+     改名表存在草稿的 renames.nodes（旧编号 → 新编号），游戏端 app.js 启动时读同一张表，
+     把节点键、next/choices.to/to 里的引用、起始节点一起改成新编号。 */
+  var RENAMES = (custom.renames && custom.renames.nodes && typeof custom.renames.nodes === 'object') ? custom.renames.nodes : {};
+  custom.renames = custom.renames || {};
+  custom.renames.nodes = RENAMES;
+
+  function remapId(id) { return RENAMES[id] || id; }
+
+  function rewriteNodeRefs(nodes) {
+    Object.keys(nodes || {}).forEach(function (id) {
+      var node = nodes[id];
+      if (!node || typeof node !== 'object') return;
+      if (typeof node.next === 'string') node.next = remapId(node.next);
+      (Array.isArray(node.choices) ? node.choices : []).forEach(function (choice) {
+        if (choice && typeof choice.to === 'string') choice.to = remapId(choice.to);
+      });
+      if (node.to && typeof node.to === 'object') {
+        Object.keys(node.to).forEach(function (phase) {
+          if (typeof node.to[phase] === 'string') node.to[phase] = remapId(node.to[phase]);
+        });
+      }
+    });
+  }
+
+  /* 把改名表应用到工作副本（data.js 的内存版），让列表、下拉框里都是新编号 */
+  function applyRenames() {
+    Object.keys(RENAMES).forEach(function (from) {
+      var to = RENAMES[from];
+      if (!to || from === to) return;
+      if (BASE.nodes && BASE.nodes[from]) {
+        if (!BASE.nodes[to]) BASE.nodes[to] = BASE.nodes[from];
+        delete BASE.nodes[from];
+      }
+      if (custom.nodes && custom.nodes[from]) {
+        if (!custom.nodes[to]) custom.nodes[to] = custom.nodes[from];
+        delete custom.nodes[from];
+      }
+    });
+    rewriteNodeRefs(BASE.nodes);
+    rewriteNodeRefs(custom.nodes);
+    if (BASE.start) BASE.start = remapId(BASE.start);
+    if (BASE.returnStart) BASE.returnStart = remapId(BASE.returnStart);
+  }
+  applyRenames();
+
   function loadCustom() {
     var keys = [CUSTOM_KEY, CUSTOM_BACKUP_KEY];
     for (var i = 0; i < keys.length; i++) {
@@ -356,10 +402,37 @@
     return result;
   }
 
+  /* v25：把一段剧情从旧编号改成新编号（内置、自建都行），顺手改掉指向它的引用 */
+  function renameNode(oldId, newId) {
+    if (!newId) { say('内部编号不能为空。', true); return false; }
+    if (/^»/.test(newId)) { say('内部编号不能以 » 开头——那是日志留痕的专用记号。', true); return false; }
+    var taken = allIds().filter(function (id) { return id !== oldId; });
+    if (taken.indexOf(newId) >= 0) { say('已经有剧情在用编号「' + newId + '」了，换一个吧。', true); return false; }
+    if (BASE.nodes && BASE.nodes[oldId]) {
+      if (!BASE.nodes[newId]) BASE.nodes[newId] = BASE.nodes[oldId];
+      delete BASE.nodes[oldId];
+    }
+    if (custom.nodes[oldId]) {
+      if (!custom.nodes[newId]) custom.nodes[newId] = custom.nodes[oldId];
+      delete custom.nodes[oldId];
+    }
+    RENAMES[oldId] = newId;
+    Object.keys(RENAMES).forEach(function (from) {
+      if (from !== oldId && RENAMES[from] === oldId) RENAMES[from] = newId;
+    });
+    rewriteNodeRefs(BASE.nodes);
+    rewriteNodeRefs(custom.nodes);
+    if (BASE.start === oldId) BASE.start = newId; else if (BASE.start) BASE.start = remapId(BASE.start);
+    if (BASE.returnStart === oldId) BASE.returnStart = newId; else if (BASE.returnStart) BASE.returnStart = remapId(BASE.returnStart);
+    currentId = newId;
+    return true;
+  }
+
   function saveNode() {
     var id = $('f_id').value.trim();
     if (!id) return say('请先新建一段剧情。', true);
-    var old = nodeOf(id);
+    var fromId = currentId && currentId !== id ? currentId : null;
+    var old = nodeOf(fromId || id);
     var node = old ? clone(old) : {};
     node.speaker = $('f_speaker').value.trim();
     if (!node.speaker) delete node.speaker;
@@ -409,7 +482,11 @@
     else if (node.dispatch === 'phase') { delete node.dispatch; delete node.to; }
 
     if (!node.text.length && !choices.length && !node.next) return say('至少写一段正文、一个选项，或指定后续剧情。', true);
+    if (fromId) {
+      if (!renameNode(fromId, id)) return;
+    }
     custom.nodes[id] = node;
+    rewriteNodeRefs(custom.nodes);
     if (!persist()) return;
     renderNodeList();
     $('node-origin-label').textContent = '本机草稿';
@@ -464,6 +541,15 @@
     var name = document.createElement('input'); name.className = 'entry-key'; name.value = key || ''; name.placeholder = type === 'items' ? '物品名称' : '收藏品名称';
     if (key) name.readOnly = true;
     nameWrap.appendChild(badge); nameWrap.appendChild(name);
+    /* v25：内置条目的内部「键」不动（存档里引用的就是它），但可以另设一个显示名 */
+    var displayWrap = null;
+    if (isBase && key) {
+      displayWrap = document.createElement('div'); displayWrap.className = 'field entry-display-field';
+      var displayLabel = document.createElement('span'); displayLabel.textContent = '显示名称（游戏里看到的名字）';
+      var display = document.createElement('input'); display.className = 'entry-display'; display.value = value.name || ''; display.placeholder = '留空就显示内部名：' + key;
+      displayWrap.appendChild(displayLabel); displayWrap.appendChild(display);
+      nameWrap.appendChild(displayWrap);
+    }
     var iconWrap = document.createElement('label'); iconWrap.className = 'field';
     var iconLabel = document.createElement('span'); iconLabel.textContent = '图标';
     var icon = document.createElement('input'); icon.className = 'entry-icon'; icon.value = value.icon || '📦'; icon.maxLength = 8; icon.placeholder = '📦';
@@ -476,7 +562,8 @@
     remove.disabled = !!(isBase && key);
     remove.title = remove.disabled ? '游戏原有条目暂不支持删除' : '移除这条自建内容';
     remove.addEventListener('click', function () { card.remove(); applyEntryFilter(type); });
-    card.appendChild(nameWrap); card.appendChild(iconWrap); card.appendChild(descWrap); card.appendChild(remove);
+    card.appendChild(nameWrap);
+    card.appendChild(iconWrap); card.appendChild(descWrap); card.appendChild(remove);
     return card;
   }
 
@@ -502,7 +589,8 @@
       var name = card.querySelector('.entry-key').value || '';
       var icon = card.querySelector('.entry-icon').value || '';
       var desc = card.querySelector('.entry-desc-value').value || '';
-      var text = (name + ' ' + icon + ' ' + desc).toLowerCase();
+      var display = card.querySelector('.entry-display');
+      var text = (name + ' ' + icon + ' ' + desc + ' ' + (display ? display.value : '')).toLowerCase();
       var originOK = filter === 'all' || (filter === 'base' && card.dataset.base === '1') || (filter === 'custom' && card.dataset.base !== '1');
       var match = (!query || text.indexOf(query) >= 0) && originOK;
       card.classList.toggle('filtered-out', !match);
@@ -548,6 +636,9 @@
         icon: card.querySelector('.entry-icon').value.trim() || '📦',
         desc: card.querySelector('.entry-desc-value').value.trim()
       };
+      var display = card.querySelector('.entry-display');
+      var displayName = display ? display.value.trim() : '';
+      if (displayName && displayName !== key) result[key].name = displayName;
     });
     if (duplicate) return false;
     custom[type] = result;
@@ -591,7 +682,7 @@
     var head = document.createElement('div'); head.className = 'world-head';
     var titleBox = document.createElement('div');
     var title = document.createElement('h3'); title.textContent = isNew ? '新世界' : name;
-    var sub = document.createElement('div'); sub.className = 'world-sub'; sub.textContent = isNew ? '填写名称后保存' : (BASE.worlds && BASE.worlds[name] ? '游戏原有世界 · 可修改' : '本机新增世界');
+    var sub = document.createElement('div'); sub.className = 'world-sub'; sub.textContent = isNew ? '填写名称后保存' : (BASE.worlds && BASE.worlds[name] ? '游戏原有世界 · 显示名称可改' : '本机新增世界');
     titleBox.appendChild(title); titleBox.appendChild(sub);
     var nameField = document.createElement('input'); nameField.className = 'world-name'; nameField.value = name || ''; nameField.placeholder = '世界名称'; nameField.style.maxWidth = '220px';
     nameField.readOnly = !!(!isNew && BASE.worlds && BASE.worlds[name]);
@@ -618,7 +709,7 @@
       label.appendChild(span); label.appendChild(input); infoGrid.appendChild(label);
     }
     worldField('图片文件名', 'world-img', world.img || '', '例如：space.jpg');
-    worldField('图片上的标题', 'world-label', world.label || '', '例如：脐带 · 现场影像');
+    worldField('显示名称（游戏里看到的世界名）', 'world-label', world.label || '', '例如：脐带');
     var rate = Array.isArray(world.rate) ? world.rate : [];
     worldField('时间流速下限', 'world-rate-min', rate[0] !== undefined ? rate[0] : '', '例如：1.1');
     worldField('时间流速上限', 'world-rate-max', rate[1] !== undefined ? rate[1] : '', '例如：1.6');
