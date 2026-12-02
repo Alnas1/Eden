@@ -1,4 +1,4 @@
-/* ===== EDEN 剧情引擎 v8 =====
+/* ===== EDEN 游戏引擎 v27（架构加固） =====
  * v4：切片世界(流速/相位后台)、need、enter/stay/dispatch。
  * v5：世界皮肤、箱子、页签入口。 v6：编辑页世界表+机制字段合并。
  * v7：新开场替代捏人——黑场大字「伊甸」→ 滴滴音效(sfx)→ 热气球对焦小游戏(focus)
@@ -71,6 +71,7 @@
       });
     }
     if (custom && custom.start) { D.start = custom.start; }
+    if (custom && custom.returnStart) { D.returnStart = custom.returnStart; }
   } catch (e) { /* 坏数据就当没有 */ }
 
   /* v25：编辑页允许给内置剧情改「内部编号」。改名记录在 custom.renames.nodes（旧id→新id），
@@ -110,6 +111,61 @@
     }
   } catch (e) { NODE_RENAMED = {}; }
   function remapNodeId(id) { return (typeof id === 'string' && NODE_RENAMED[id]) ? NODE_RENAMED[id] : id; }
+  function hasDataNode(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(D.nodes, id); }
+
+  /* 启动时用与编辑器完全相同的契约校验最终合并后的剧情。
+     不合法的本机草稿不得进入游戏循环，也不得覆盖玩家存档。 */
+  if (!window.EdenRules || !window.EdenContract) {
+    var missingView = document.getElementById('view');
+    if (missingView) {
+      var missingTitle = document.createElement('h2');
+      missingTitle.textContent = '游戏核心模块缺失';
+      var missingText = document.createElement('p');
+      missingText.textContent = '请重新载入页面；若问题持续，请清除旧缓存后再打开。';
+      missingView.appendChild(missingTitle);
+      missingView.appendChild(missingText);
+    }
+    var unavailableRadio = document.getElementById('radio');
+    var unavailableTabs = document.getElementById('tabbar');
+    var unavailableIntro = document.getElementById('intro');
+    if (unavailableRadio) unavailableRadio.hidden = true;
+    if (unavailableTabs) unavailableTabs.hidden = true;
+    if (unavailableIntro) unavailableIntro.hidden = true;
+    return;
+  }
+  var RULES = window.EdenRules;
+  var startupReport = window.EdenContract.validateContent(D);
+  if (startupReport.errors.length) {
+    var errorView = document.getElementById('view');
+    if (errorView) {
+      errorView.innerHTML = '';
+      var errorTitle = document.createElement('h2');
+      errorTitle.textContent = '剧情数据检查未通过';
+      var errorIntro = document.createElement('p');
+      errorIntro.textContent = '游戏已安全停止，当前存档未被此错误覆盖。请修复下列问题后重新打开。';
+      var errorList = document.createElement('ul');
+      startupReport.errors.forEach(function (message) {
+        var item = document.createElement('li');
+        item.textContent = message;
+        errorList.appendChild(item);
+      });
+      var editorLink = document.createElement('a');
+      editorLink.href = 'dev.html';
+      editorLink.textContent = '打开内容工作台';
+      errorView.appendChild(errorTitle);
+      errorView.appendChild(errorIntro);
+      errorView.appendChild(errorList);
+      errorView.appendChild(editorLink);
+    }
+    var radioRoot = document.getElementById('radio');
+    var tabRoot = document.getElementById('tabbar');
+    var introRoot = document.getElementById('intro');
+    if (radioRoot) radioRoot.hidden = true;
+    if (tabRoot) tabRoot.hidden = true;
+    if (introRoot) introRoot.hidden = true;
+    console.error('[EDEN] 内容契约校验失败：', startupReport.errors);
+    return;
+  }
 
   /* v25：世界里玩家看到的名字 = worlds[键].label（编辑页可改）；没设就显示内部键 */
   function worldTitle(name) {
@@ -192,7 +248,7 @@
   function normalizeState(raw) {
     /* v25：编辑页改过剧情内部编号时，旧档里的节点id也跟着改，保证老档还能读 */
     if (validObject(raw) && typeof raw.node === 'string') raw.node = remapNodeId(raw.node);
-    if (!validObject(raw) || !raw.node || !D.nodes[raw.node]) {
+    if (!validObject(raw) || !raw.node || !hasDataNode(raw.node)) {
       /* v26：开场整段重写（旧 o、n、c 系节点已删）。旧档若停在那条线上，
          已复诵的请回舰内「回到伊甸」页，天数/背包等进度保留，收音机视为已带上；
          还没复诵过的按新档重来；其他无法识别的节点照旧返回 null，由 loadState 回退上一版备份。 */
@@ -230,6 +286,7 @@
     if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
     if (!validObject(s.flags)) s.flags = {};
     if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
+    s.day = RULES.clampBalance(s.day);
     /* v24：沙漏满量程=开局余额（沙量跟余额走）。旧档没有 dayMax：回退 25，
        且不得小于当前余额，保证沙面不会超过满格。 */
     if (typeof s.dayMax !== 'number' || !isFinite(s.dayMax) || s.dayMax <= 0) {
@@ -251,7 +308,7 @@
       s.slice.charged = Math.max(0, Number(s.slice.charged) || 0);
       if (!validArray(s.slice.extra)) s.slice.extra = [];   /* v26：结算小票的「特殊选项」流水 */
     }
-    if (s.returnPoint && (!validObject(s.returnPoint) || !s.returnPoint.node || !D.nodes[s.returnPoint.node])) delete s.returnPoint;
+    if (s.returnPoint && (!validObject(s.returnPoint) || !s.returnPoint.node || !hasDataNode(s.returnPoint.node))) delete s.returnPoint;
     if (!s.world) s.world = (s.slice && s.slice.name) || '舰内';
     if (!validObject(s.scene)) s.scene = {};
     if (!s.scene.anchor || typeof s.scene.anchor !== 'string') s.scene.anchor = 'entry';
@@ -289,7 +346,7 @@
   function applyNode(node, s) {
     if (!node) return;
     if (typeof node.days === 'number') s.day = node.days;
-    if (typeof node.add === 'number') s.day = Math.max(0, s.day + node.add);
+    if (typeof node.add === 'number') s.day = RULES.addDays(s.day, node.add);
     if (node.status) s.status = node.status;
     if (node.enter && D.worlds && D.worlds[node.enter]) {
       s.slice = newSlice(node.enter); s.world = node.enter;
@@ -302,12 +359,12 @@
     if (node.sit) s.scene.sit = true;                       /* v22：坐下=挂随机"被挤下去"文字事件的开关 */
     if (typeof node.stay === 'number') {
       if (s.slice) {
-        var ch = Math.max(1, Math.round(node.stay / s.slice.rate));
+        var ch = RULES.stayCharge(node.stay, s.slice.rate);
         s.slice.spent = (s.slice.spent || 0) + node.stay;
         s.slice.charged = (s.slice.charged || 0) + ch;
-        s.day = Math.max(0, s.day - ch);
+        s.day = RULES.subtractDays(s.day, ch);
       } else {
-        s.day = Math.max(0, s.day - node.stay);
+        s.day = RULES.subtractDays(s.day, node.stay);
       }
     }
     (node.gain || []).forEach(function (i) { if (s.items.indexOf(i) < 0) s.items.push(i); });
@@ -330,10 +387,7 @@
 
   /* 文本占位符：??? 舱号；{名字} {性别} {年限} {余额} {停留} {扣减} {相位} {cookie}
      v23：{余额} 按小数口径显示（一位小数，整数不带尾巴） */
-  function fmtDay(d) {
-    var r = Math.round(d * 10) / 10;
-    return (r % 1 === 0) ? String(r) : r.toFixed(1);
-  }
+  function fmtDay(d) { return RULES.formatDay(d); }
   function sub(text) {
     var s = String(text).replace(/\?\?\?/g, state.pod);
     s = s.replace(/\{cookie\}/g, state.cookie || '???');
@@ -755,48 +809,61 @@
     return el('p', 'echo', '▶ ' + formatInline(sub(text)));
   }
 
-  /* 相位路由：dispatch 节点本身不上屏，按当前切片相位落到对应分支 */
+  /* 相位路由：返回最终节点 id + 节点对象；显式检测循环，不依赖任意跳数上限。 */
   function resolve(id) {
-    var n = D.nodes[id], i = 0;
-    while (n && n.dispatch && i < 8) {
-      var key = n.dispatch === 'phase' ? (state.slice ? state.slice.phase : 'default') : 'default';
-      var t = n.to && (n.to[key] || n.to['default']);
-      n = t ? D.nodes[t] : null;
-      i++;
+    var currentId = id;
+    var visited = Object.create(null);
+    while (hasDataNode(currentId)) {
+      if (visited[currentId]) {
+        showToast('剧情分流形成循环：' + currentId + '。请检查内容工作台。', true);
+        return null;
+      }
+      visited[currentId] = true;
+      var node = D.nodes[currentId];
+      if (!node.dispatch) return { id: currentId, node: node };
+      var key = node.dispatch === 'phase' ? (state.slice ? state.slice.phase : 'default') : 'default';
+      var targetId = node.to && (node.to[key] || node.to.default);
+      if (!targetId || !hasDataNode(targetId)) {
+        showToast('当前相位没有可用的剧情去向：' + currentId + '。', true);
+        return null;
+      }
+      currentId = targetId;
     }
-    return n;
+    showToast('剧情节点不存在：' + String(currentId) + '。', true);
+    return null;
   }
 
   /* v13：正文滚动搬进 #content-scroll（收音机与正文上下分屏），body 不再滚 */
   function docScroll() { return document.getElementById('content-scroll') || document.documentElement; }
 
   function go(id, echo, ch) {
-    var node = resolve(id);
-    if (!node) { return; }
+    var resolved = resolve(id);
+    if (!resolved) return;
+    var node = resolved.node;
     /* v23：echo=玩家点选的选项文字，作为留痕段落进 log（仅当节点确实落屏时）
        v26：ch=选项对象本身，取可选字段 dt（该选项额外获得/消耗的天数，即时结算） */
     if (node.fade && fadeEl) {
       fadeEl.classList.add('on');
       setTimeout(function () {
-        proceed(id, node, echo, ch);
+        proceed(resolved.id, node, echo, ch);
         setTimeout(function () { fadeEl.classList.remove('on'); }, 560);
       }, 500);
-    } else { proceed(id, node, echo, ch); }
+    } else { proceed(resolved.id, node, echo, ch); }
   }
 
   function proceed(id, node, echo, ch) {
     var prevWorld = state.world;
     applyNode(node, state);
-    state.node = D.nodes[id] && node !== D.nodes[id] ? idOf(node) : id;
+    state.node = id;
     if (node.focus) { state.quiz = 10 + Math.floor(Math.random() * 90); }
     /* v23：切片世界里每走一步 -0.1 天（暂定口径，以后按世界分规格）；步数同口径 */
     if (state.slice && state.world !== '舰内' && !node.focus) {
-      state.day = Math.max(0, Math.round((state.day - 0.1) * 10) / 10);
+      state.day = RULES.chargeStep(state.day);
       state.slice.steps = (state.slice.steps || 0) + 1;
     }
     /* v26：选项自带 dt（额外获得/消耗天数）——即时结算；切片里的流水记进 extra，回舰结算小票列账 */
     if (ch && typeof ch.dt === 'number' && isFinite(ch.dt) && ch.dt !== 0) {
-      state.day = Math.max(0, Math.round((state.day + ch.dt) * 10) / 10);
+      state.day = RULES.applyRoundedDelta(state.day, ch.dt);
       if (state.slice) {
         if (!Array.isArray(state.slice.extra)) state.slice.extra = [];
         state.slice.extra.push({ t: String(ch.t || echo || ''), dt: ch.dt });
@@ -865,11 +932,6 @@
     else { typeIn(); }
   }
 
-  function idOf(node) {
-    var k = Object.keys(D.nodes).filter(function (i) { return D.nodes[i] === node; });
-    return k[0];
-  }
-
   function renderHour() {
     var hourglass = el('div', 'hourglass');
     hourglass.id = 'hourglass';
@@ -928,7 +990,7 @@
 
   function checkpointCost() {
     var steps = state.slice ? Math.max(0, Number(state.slice.steps) || 0) : 0;
-    return 1 + Math.min(9, Math.floor(steps / 120));
+    return RULES.checkpointCost(steps);
   }
 
   function encodeSaveCode(payload) {
@@ -997,7 +1059,7 @@
     }
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.saveTo(state);
     var snapshot = JSON.parse(JSON.stringify(state));
-    snapshot.day -= cost;
+    snapshot.day = RULES.subtractDays(snapshot.day, cost);
     snapshot.v = SAVE_VERSION;
     var payload = {
       format: 'eden-checkpoint',
@@ -1015,7 +1077,7 @@
       lastCheckpointPayload = payload;
     }
     lastCheckpointPayload = payload;
-    state.day -= cost;
+    state.day = RULES.subtractDays(state.day, cost);
     save();
     render();
     showToast(stored ? '时间已封存，消耗 ' + cost + ' 天。' : '已生成存档码，但本机存储失败，请立刻复制。', !stored);
@@ -1136,7 +1198,7 @@
 
   function resumeSlice() {
     var point = state.returnPoint;
-    if (!point || !D.nodes[point.node] || !point.slice || !D.worlds[point.world]) {
+    if (!point || !hasDataNode(point.node) || !point.slice || !Object.prototype.hasOwnProperty.call(D.worlds, point.world)) {
       showToast('刚才的切片进度已经无法恢复。', true);
       return;
     }
@@ -1215,7 +1277,7 @@
 
     var total = 0;
     p.buy.forEach(function (n) { if (selling[n]) total += Number(D.items[n].sell) || 0; });
-    total = Math.round(total * 10) / 10;
+    total = RULES.sumDays(p.buy.filter(function (n) { return !!selling[n]; }).map(function (n) { return Number(D.items[n].sell) || 0; }));
     var sum = el('div', 'settle-total');
     sum.appendChild(el('span', null, '应付合计'));
     sum.appendChild(el('b', null, '+' + fmtDay(total) + ' 天'));
@@ -1224,7 +1286,7 @@
 
     var stamp = el('button', 'btn danger solid', '盖章 · 回到伊甸' + (total > 0 ? '（+' + fmtDay(total) + ' 天）' : ''));
     stamp.onclick = function () {
-      if (total > 0) state.day = Math.round((state.day + total) * 10) / 10;
+      if (total > 0) state.day = RULES.applyRoundedDelta(state.day, total);
       state.items = state.items.filter(function (n) { return !selling[n]; });
       selling = null;
       showToast(total > 0 ? '伊甸收购 +' + fmtDay(total) + ' 天。' : '没有收购项，直接回舰。');
@@ -1356,7 +1418,7 @@
     if (!state.flags || typeof state.flags !== 'object') state.flags = {};
     state.radioLogs.push(rec);
     if (st.flag) state.flags[st.flag] = 1;
-    if (typeof st.add === 'number') state.day = Math.max(0, state.day + st.add);
+    if (typeof st.add === 'number') state.day = RULES.addDays(state.day, st.add);
     save();
     if (state.tab === 'log' && feedEl && feedEl.parentNode === $view) {
       var blk = radioBlock(rec);
@@ -1571,7 +1633,7 @@
       }
       state.char = { name: nm, sex: sx, age: ag };
       state.years = AVG_LIFE - ag;
-      state.day = Math.max(1, Math.round((AVG_LIFE - ag) / 7));
+      state.day = RULES.initialBalance(AVG_LIFE, ag);
       state.dayMax = state.day;   /* v24：沙漏满量程=开局余额，这一局里不再变 */
       save();
       askEl.hidden = true;
