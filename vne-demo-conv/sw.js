@@ -2,7 +2,7 @@
  * 规则：网页本体=网络优先、失败回退缓存（改版能及时生效）；
  *       静态资源=先秒开缓存、后台悄悄更新写回（stale-while-revalidate）。
  */
-const V = 'vneconv-2';
+const V = 'vneconv-3';
 const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './data.js', './rules.js', './contract.js', './dev.html', './dev.js',
               './manifest.webmanifest', './icon.svg', './space.jpg', './umbilical.jpg', './greenhouse.jpg', './th.jpg'];
 
