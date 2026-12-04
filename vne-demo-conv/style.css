@@ -1,0 +1,619 @@
+/* ===== EDEN · 太空舱文字剧情 · 浅色卡片美学 ===== */
+:root {
+  --bg: #dfe2ec;
+  --shell: #f4f5fb;
+  --card: #dfe2ee;
+  --chip: #e6e9f3;
+  --chip-press: #d7dbea;
+  --text: #1c1e26;
+  --dim: #70748a;
+  --line: #c3c7da;
+  --accent: #5f67e0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+
+/* 修 bug：v6 及以前旧苏醒弹窗用 display:flex 盖掉了 hidden 属性，
+   脚本一挂弹窗就变死弹窗。此后一律 hidden 属性控制显隐。 */
+[hidden] { display: none !important; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .5s ease;
+  overflow: hidden;   /* v13：正文改成 #content-scroll 内部滚动，body 不再滚 */
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  height: 100dvh;
+  background: var(--shell);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(40, 44, 80, .14);
+  transition: background-color .5s ease;
+}
+@media (min-width: 600px) {
+  #app { border-radius: 26px; margin: 14px auto; height: calc(100dvh - 28px); }
+}
+
+/* v13：收音机之外的整块内容独立滚动，收音机展开收起只改变它的可用高度 */
+#content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* v14：原「状态大卡」（视野图片+标题）已删——世界照片改铺到收音机背景上，
+   标题那行世界名本来就在收音机左上角显示，不再重复。 */
+
+/* 页签行：吸顶，横幅出现时贴在横幅下沿；右端常驻编辑页与重开入口 */
+.tabbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 14px 2px;
+  background: var(--shell);
+  border-bottom: 1px solid #e2e5f0;
+  transition: background-color .5s ease;
+}
+.tab {
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 15px; color: var(--dim);
+  padding: 10px 12px; border-radius: 8px; min-height: 42px;
+  flex: 0 0 auto; white-space: nowrap;   /* v13：320 宽时不许把「地图」挤成两行 */
+  touch-action: manipulation;            /* v25：手机上点按不延迟、不触发双击缩放 */
+}
+.tab.active { color: var(--text); font-weight: 700; }
+.tabtools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.tbtn {
+  background: none; border: none; cursor: pointer; text-decoration: none;
+  font-family: inherit; font-size: 14px; color: var(--dim);
+  padding: 8px 8px; border-radius: 8px;
+  flex: 0 0 auto; white-space: nowrap;
+}
+.tbtn:active { background: var(--chip-press); }
+
+/* v13：窄屏把页签行收紧，320 也不换行、不横向溢出 */
+@media (max-width: 380px) {
+  .tabbar { padding: 6px 8px 2px; }
+  .tab { font-size: 13.5px; padding: 8px 6px; }
+  .tbtn { font-size: 13px; padding: 8px 5px; }
+}
+
+/* 输出方式设置：导航栏最右侧按钮下面的下拉小面板 */
+#fxpanel {
+  position: absolute; top: calc(100% + 6px); right: 12px; z-index: 20;
+  width: min(320px, calc(100% - 24px));
+  background: var(--shell); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(40, 44, 80, .18);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.fx-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13.5px; color: var(--dim);
+}
+.seg { display: flex; background: var(--chip); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button {
+  font-family: inherit; font-size: 14px; color: var(--dim);
+  background: none; border: none; border-radius: 8px;
+  padding: 7px 13px; cursor: pointer; touch-action: manipulation;
+}
+.seg button.active {
+  background: var(--shell); color: var(--text); font-weight: 700;
+  box-shadow: 0 1px 4px rgba(40, 44, 80, .12);
+}
+.fx-tip { font-size: 12px; color: var(--dim); line-height: 1.6; }
+
+/* 逐字打字：隐藏的后半段照常占位，页面高度不跳 */
+.th { visibility: hidden; }
+
+/* 收起后的顶部条幅：占位图 + EDEN/编号 + 舱室状态 + ∞ */
+#pinbanner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.pb {
+  pointer-events: auto;
+  width: 100%; max-width: 560px;
+  background: rgba(244, 245, 251, .93);
+  backdrop-filter: blur(8px);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid #e2e5f0;
+  transform: translateY(-130%);
+  transition: transform .28s ease;
+}
+#pinbanner.show .pb { transform: translateY(0); }
+.pb img { display: block; width: 100%; height: 56px; object-fit: cover; }
+.pb-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 18px 8px;
+}
+.pb-brand { font-weight: 800; font-size: 16px; letter-spacing: .5px; }
+.pb-status { color: var(--dim); font-size: 13px; margin-left: auto; }
+#pinreset {
+  background: none; border: none; cursor: pointer;
+  color: var(--dim); font-size: 15px; padding: 2px 6px;
+}
+@media (min-width: 600px) {
+  .pb { border-radius: 0 0 18px 18px; }
+}
+
+/* 正文（整页滚动，空间尽量留给剧情） */
+#view { flex: 1; padding: 12px 18px calc(36px + env(safe-area-inset-bottom)); }
+
+/* 复诵档案弹窗：姓名/性别/年龄（只有年龄必须数字） */
+body.locked { overflow: hidden; }
+#ask {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(223, 226, 238, .92);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.cu {
+  width: 100%; max-width: 420px;
+  background: var(--shell); border-radius: 20px;
+  padding: 26px 24px 24px;
+  box-shadow: 0 12px 40px rgba(40, 44, 80, .18);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cu-k { color: var(--dim); font-size: 12.5px; letter-spacing: 2px; }
+.cu h2 { font-size: 20px; font-weight: 800; line-height: 1.4; }
+.cu-note { color: var(--dim); font-size: 13px; }
+#ask input {
+  font-family: inherit; font-size: 17px; color: var(--text);
+  background: var(--chip); border: 1px solid var(--line); border-radius: 12px;
+  padding: 13px 16px; outline: none;
+}
+#ask input:focus { border-color: var(--accent); }
+#aerr { color: #b0484d; font-size: 13.5px; min-height: 18px; }
+#ask .btn { text-align: center; margin-top: 4px; }
+
+/* 黑场大字卡（开场「伊甸」/ 进入切片世界）：
+   字直接蹦出来（无淡入、无缩放），停留约两秒后慢慢渐隐；点屏幕跳过 */
+#intro {
+  position: fixed; inset: 0; z-index: 50;
+  background: #05060c;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 1; transition: opacity .7s ease;
+}
+#intro.out { opacity: 0; }
+#intro.out .ititle { opacity: 0; transition: opacity .5s ease; }
+.ititle {
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: min(30vw, 150px);        /* v24：JS 会按字数算好字号覆盖这句；这里是兜底 */
+  color: #e8eaf2; letter-spacing: .18em;
+  max-width: 86vw;                    /* v24：长世界名最多两行，绝不裁字 */
+  text-align: center; line-height: 1.24;
+  white-space: normal; overflow-wrap: normal;
+  opacity: 0;
+  transition: opacity 1s ease; /* 只负责淡出（v9：淡1秒） */
+}
+.ititle .tl { display: block; white-space: nowrap; } /* v25：整行不折行，断句交给 fitTitleSize */
+.ititle.on { opacity: 1; transition: none; } /* 加上即出现，不淡入不缩放 */
+
+/* 对焦小游戏：热气球照片视力表替换外部视野图，按住变清晰（v9 起用 th.jpg） */
+.focuspad { width: min(62vw, 240px); margin: 0 auto; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.focuspad .fg { position: relative; }
+.fballoon { display: block; width: 100%; border-radius: 10px; pointer-events: none; }
+.fnum { position: absolute; left: 0; right: 0; top: 33%; text-align: center; font-size: clamp(20px, 9vw, 34px); font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(60, 20, 0, .85), 0 0 3px rgba(0, 0, 0, .55); }
+.fhint { font-size: 13px; color: var(--dim); margin-top: 6px; }
+.focuspad.sharp .fhint { color: var(--accent); }
+
+/* 剧情块：只有新追加的一段带淡入，重画历史段不闪 */
+.block { margin-bottom: 18px; }
+.block.enter { animation: fadein .35s ease; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.block h2 { font-size: 22px; font-weight: 800; margin: 14px 0 8px; } /* v26：选项留痕接黑体名字时不再挤 */
+.block p { font-size: 16.5px; line-height: 1.75; margin-bottom: 6px; }
+.block .sys { color: var(--dim); }
+.gain { font-size: 15px; margin-top: 10px; }
+.gain b { color: var(--accent); }
+
+/* 选项按钮 = 手写体 */
+.choice-list { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.choice-list.tail-enter { animation: tailin .18s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tailin { from { opacity: 0; } to { opacity: 1; } }
+.btn {
+  font-family: "KaiTi", "STKaiti", "楷体", "FZKai-Z03S", serif;
+  background: var(--chip);
+  color: var(--text);
+  border: none; border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 18px;
+  cursor: pointer;
+  text-align: left;
+}
+.btn:active { background: var(--chip-press); }
+.btn.plain { font-family: inherit; font-size: 16px; text-align: center; color: var(--dim); }
+
+/* 通用卡片行 */
+.row {
+  background: var(--chip); border-radius: 14px;
+  padding: 14px 16px; margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.row b { font-size: 15.5px; }
+.row .desc { font-size: 14px; color: var(--dim); line-height: 1.6; }
+.row.locked { opacity: .45; }
+.row.here { outline: 2px solid var(--accent); }
+.movebtn {
+  align-self: flex-start; cursor: pointer; font-family: inherit;
+  background: none; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--dim); font-size: 13px; padding: 5px 12px; margin-top: 3px;
+}
+.movebtn:active { background: var(--chip-press); }
+
+.countdown {
+  font-size: 40px; text-align: center; font-weight: 700;
+  letter-spacing: 2px; margin: 22px 0 6px; color: var(--accent);
+}
+.hourglass-wrap { display: flex; justify-content: center; padding: 16px 0 2px; }
+.hourglass {
+  position: relative; width: 56px; height: 86px;   /* v26：Miu 要求整体缩小一档 */
+  display: flex; flex-direction: column; align-items: center;
+  transform-style: preserve-3d; transform-origin: center;
+  filter: drop-shadow(0 6px 10px rgba(80, 58, 52, .12));
+}
+.hourglass.flipping { animation: hourglassflip .72s cubic-bezier(.45, .05, .2, 1) both; }
+.hg-cap {
+  width: 50px; height: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 64%, var(--line));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset;
+}
+.hg-bulb {
+  position: relative; width: 42px; height: 32px; overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.hg-bulb.top { clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%); }
+.hg-bulb.bottom { clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); }
+.hg-neck { position: relative; width: 6px; height: 8px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.hg-sand { position: absolute; left: 0; right: 0; background: var(--accent); opacity: .72; }
+/* v23：沙漏重做——沙量由 JS 按余额天数给静态高度（inline height%），
+   十格刻度=每格十天。
+   v24：沙子改成贴颈口堆（bottom 锚定），上格沙面随消耗下降；
+        截锥 clip-path 由 JS 按沙面高度算，这里只留兜底形状，不再写死。
+   v25：删掉落沙动画（Miu 要求），沙漏完全静止，只随余额变形状。 */
+.hg-sand.top { bottom: 0; transform-origin: bottom; }
+.hg-sand.bottom { bottom: 0; transform-origin: bottom; }
+.hg-ticks { position: absolute; inset: 0; pointer-events: none; }
+.hg-ticks s { position: absolute; left: 12%; right: 12%; height: 1px; background: rgba(60, 45, 38, .22); }
+@keyframes hourglassflip {
+  0% { transform: rotateX(0) scale(1); }
+  48% { transform: rotateX(90deg) scale(.92); }
+  100% { transform: rotateX(180deg) scale(1); }
+}
+.countdown-label { text-align: center; color: var(--dim); font-size: 14px; margin-bottom: 22px; }
+/* v23：选项留痕（玩家点过的选项）与"上翻看旧记录"提示条 */
+/* v24：留痕与正文等大（正文 .block p = 16.5px），颜色用本世界重点色（applyTheme 写入的 --radio-accent） */
+.echo { color: var(--radio-accent, var(--accent)); font-size: 16.5px; margin: 14px 0 6px; padding-left: 2px; } /* v26：上下留白加大 */
+.echo::selection { background: transparent; }
+.hist-hint {
+  display: inline-block; color: var(--dim); font-size: 12.5px;
+  padding: 6px 12px; margin: 10px 0 12px; cursor: pointer;
+  border: 1px dashed var(--line); border-radius: 999px; background: rgba(125, 125, 125, .05);
+}
+.hist-hint:active { background: rgba(125, 125, 125, .12); }
+.quote {
+  margin: 12px 0; padding: 14px 16px;
+  background: var(--chip); border-radius: 12px;
+  font-size: 14.5px; line-height: 1.8; color: #3a3e50;
+}
+.note { font-size: 13px; color: var(--dim); margin-top: 14px; line-height: 1.7; }
+.empty { color: var(--dim); font-size: 15px; text-align: center; margin-top: 40px; }
+.endcard { text-align: center; margin-top: 26px; color: var(--dim); font-size: 15px; line-height: 2; }
+.endcard b { color: var(--text); font-size: 17px; }
+
+.save-box {
+  margin-top: 22px; padding: 16px;
+  background: var(--chip); border-radius: 14px;
+}
+.save-box h3 { font-size: 15px; margin-bottom: 7px; }
+.save-box .desc { font-size: 13px; color: var(--dim); line-height: 1.65; }
+.save-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 13px; }
+.save-actions .btn { flex: 1 1 140px; padding: 11px 14px; font-size: 15px; }
+.time-seal {
+  margin-top: 18px; padding: 16px;
+  background: var(--chip); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.time-seal h3 { font-size: 15px; }
+.time-seal .desc { color: var(--dim); font-size: 13px; line-height: 1.65; }
+.time-seal .btn { width: 100%; }
+.time-seal .btn:disabled { opacity: .48; cursor: not-allowed; }
+.save-code-box { display: flex; flex-direction: column; gap: 8px; margin-top: 3px; }
+.save-code-box label { color: var(--dim); font-size: 12px; }
+.save-code {
+  width: 100%; min-height: 74px; resize: vertical;
+  padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: color-mix(in srgb, var(--shell) 88%, transparent);
+  color: var(--text); font: 11px/1.55 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.restore-code { border-top: 1px solid var(--line); padding-top: 10px; }
+.restore-code summary { cursor: pointer; color: var(--dim); font-size: 13px; margin-bottom: 9px; }
+.restore-code .save-code { min-height: 86px; background: var(--shell); }
+.restore-code .btn { margin-top: 8px; }
+.time-receipt {
+  margin-top: 18px; padding: 14px 16px;
+  background: rgba(127, 127, 127, .08); border-radius: 12px;
+}
+.time-receipt h3 { font-size: 14px; margin-bottom: 9px; }
+.receipt-row { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); font-size: 13px; }
+.receipt-row span:last-child { color: var(--text); font-variant-numeric: tabular-nums; }
+
+#save-toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 80;
+  width: min(420px, calc(100% - 32px));
+  transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  padding: 12px 15px; border-radius: 12px;
+  background: #263b34; color: #f4fff9; font-size: 13.5px; line-height: 1.55;
+  box-shadow: 0 10px 30px rgba(18, 24, 32, .28);
+  transition: opacity .2s ease, transform .2s ease;
+}
+#save-toast.show { opacity: 1; transform: translate(-50%, 0); }
+#save-toast.error { background: #853a42; }
+
+
+/* ===== v13 收音机：与正文上下分屏（不再用 fixed 浮层压在正文上） =====
+   #app 是纵向 flex：#radio 自己占高度，#content-scroll 吃掉剩下的高度并独立滚动。
+   展开 clamp(220,36dvh,360)、收起 72（另加 safe-area）；拖动只改 #radio 的 height。 */
+:root {
+  --radio-green: #6ee7b7; --radio-amber: #fbbf24; --radio-red: #f87171;
+  --radio-txt: #e6ebf5; --radio-dim: #7f889c; --radio-line: rgba(255, 255, 255, 0.1);
+  --radio-mini-h: 72px;
+  --radio-full-h: clamp(220px, 36dvh, 360px);
+  /* v16：世界主题色（app.js applyTheme 覆盖），默认=舰内紫 */
+  --radio-accent: #5f67e0; --radio-glow: 95, 103, 224; --radio-world-color: #f4f5fb;
+}
+#radio {
+  position: relative; flex: 0 0 auto; z-index: 3;
+  height: calc(var(--radio-full-h) + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  display: flex; flex-direction: column;
+  background: radial-gradient(circle at 50% 35%, #161d2c 0%, #07090e 82%);
+  border-bottom: 1px solid var(--radio-line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .22);
+  overflow: hidden; isolation: isolate; touch-action: pan-y;
+  color: var(--radio-txt); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: height .3s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
+}
+#radio.collapsed { height: calc(var(--radio-mini-h) + env(safe-area-inset-top)); box-shadow: 0 6px 18px rgba(0, 0, 0, .26); }
+/* v24：收起态=世界照片 + 暗罩直显（去掉中心渐变观感；机身渐变只作照片加载前的兜底）。
+   展开态点信息行/画面任意处可切"只看图"（photo）：控件与暗罩退场，只剩画。
+   v25：只看图不再把整条 .rd-bar 一起藏掉——只藏它的内容，图钉（#rdpin）留在右上角
+   随时可点；收起态也保留图片模式，收音机与图片各有正常态+窄条态。 */
+#radio.photo { cursor: pointer; }
+#radio.photo .rd-shade, #radio.photo #rdscope, #radio.photo .rd-world,
+#radio.photo .rd-readout, #radio.photo #rdmute, #radio.photo .rd-stationline,
+#radio.photo .rd-wavezone { opacity: 0; pointer-events: none; }
+#radio.photo .rd-bar { pointer-events: none; }
+#radio.photo #rdpin { opacity: 1; pointer-events: auto; }
+#radio.dragging { transition: none !important; }
+#radio.hunt #rdtoggle { opacity: .25; pointer-events: none; }   /* 搜寻伊甸期间不许收起 */
+
+/* v14：世界照片铺满整块收音机（收起/展开都在），上面压一层暗罩保证字看得清 */
+.rd-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center; z-index: 0; pointer-events: none;
+  transform: scale(1.02);                 /* 盖掉 cover 的边缘 */
+  transition: opacity .25s ease, filter .12s linear;
+}
+.rd-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 8, 13, .52) 0%, rgba(6, 8, 13, .74) 55%, rgba(6, 8, 13, .9) 100%);
+  transition: opacity .25s ease;
+}
+
+/* v14：对焦小游戏暂时「夺舍」收音机——世界照片退场，热气球占中，按住任意处拧清晰 */
+#radio.focusing {
+  height: calc(var(--radio-full-h) + env(safe-area-inset-top)) !important;
+  cursor: pointer; touch-action: none;
+}
+#radio.focusing .rd-bg, #radio.focusing .rd-shade, #radio.focusing #rdscope,
+#radio.focusing .rd-bar, #radio.focusing .rd-stationline,
+#radio.focusing .rd-wavezone, #radio.focusing #rdtoggle {
+  opacity: 0; pointer-events: none;
+}
+#radio .focuspad {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 8; display: none; width: min(62vw, 240px); margin: 0; text-align: center;
+}
+#radio.focusing .focuspad { display: block; }
+#radio .fballoon {
+  display: block; width: auto; max-width: 100%;
+  max-height: calc(var(--radio-full-h) - 44px);
+  border-radius: 10px; pointer-events: none;
+}
+#rdscope { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 2; }
+
+/* 顶部信息行：左=当前世界名，右=频率+信号（同一个读数块）+静音+固定。展开/收起共用这一行，不重新排列 */
+.rd-bar {
+  position: relative; z-index: 4; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  height: 42px; padding: 0 12px;
+}
+.rd-world {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .08em; color: #c3cada;
+}
+.rd-world::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--radio-green); box-shadow: 0 0 7px rgba(110, 231, 183, .8);
+  margin-right: 7px; vertical-align: 1px;
+}
+.rd-right { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rd-readout {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(7, 9, 14, .66); backdrop-filter: blur(8px);
+}
+#rdfreqpill {
+  color: var(--radio-green); font: 600 11px/1 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap;
+}
+#rdfreqpill.locked { color: var(--radio-amber); }
+.rd-signal {
+  color: var(--radio-green); font: 600 10.5px/1 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .85;
+}
+.rd-icon {
+  width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .035); color: var(--radio-txt);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer;
+  backdrop-filter: blur(8px); transition: border-color .2s, color .2s, background .2s;
+}
+.rd-icon:active { background: rgba(255, 255, 255, .1); }
+#rdpin[aria-pressed="true"] { color: var(--radio-green); border-color: rgba(110, 231, 183, .7); background: rgba(110, 231, 183, .13); }
+#rdpin[aria-pressed="true"] svg { fill: rgba(110, 231, 183, .2); }
+
+/* 展开态才有：当前电台名/说明 */
+.rd-stationline {
+  position: relative; z-index: 4; flex: 0 0 auto;
+  margin: 0 12px 6px; min-height: 28px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 9px;
+  background: rgba(5, 8, 14, .74); font-size: 11px; color: #a8b2c5; pointer-events: none;
+}
+.rd-stationline strong { color: var(--radio-txt); font-weight: 600; }
+#rdstation { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#radio.collapsed .rd-stationline { display: none; }
+
+/* 声波：展开时吃掉中间所有空间，收起时剩一条窄带 */
+.rd-wavezone {
+  position: relative; z-index: 3; flex: 1 1 auto; min-height: 16px;
+  cursor: ew-resize; touch-action: none;
+}
+.rd-wavezone:focus-visible {
+  outline: 2px solid var(--radio-accent, var(--radio-green));
+  outline-offset: -3px; border-radius: 8px;
+}
+#radio.collapsed .rd-wavezone { pointer-events: none; }
+
+/* v16：频率滑杆（.rd-tuner / #rddial）已删——调频只靠声波区左右拖动 */
+
+#rdtoggle {
+  position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 12;
+  width: 46px; height: 11px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px;
+  background: rgba(14, 18, 27, .9); display: flex; align-items: center; justify-content: center;
+  cursor: grab; touch-action: none; box-shadow: 0 2px 9px rgba(0, 0, 0, .2);
+}
+#rdtoggle:active { cursor: grabbing; }
+#rdtoggle::before { content: ""; width: 19px; height: 2px; border-radius: 2px; background: rgba(226, 232, 240, .58); }
+
+/* 收音机节目引用块 */
+.radioquote { border-left: 2px solid rgba(110, 148, 120, .55); color: #567a6a; background: rgba(110, 201, 160, .07); border-radius: 0 8px 8px 0; padding: 4px 12px; }
+
+@media (max-width: 380px) {
+  .rd-bar { height: 40px; padding: 0 9px; gap: 6px; }
+  .rd-world { font-size: 11.5px; }
+  .rd-readout { padding: 4px 7px; gap: 5px; }
+  #rdfreqpill { font-size: 10px; }
+  .rd-signal { font-size: 10px; }
+  .rd-icon { width: 26px; height: 26px; flex-basis: 26px; }
+  .rd-stationline { margin: 0 9px 5px; padding: 4px 7px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #radio { transition-duration: .01ms !important; }
+  .block.enter, .choice-list.tail-enter { animation: none !important; }
+  .hourglass, .hg-sand { animation: none !important; }
+}
+
+/* ===== v22：切片场景模块（2D场景/热点/泡泡/俯视地图）已整体删除，只留剪开转场黑幕 ===== */
+
+/* 剪开墙壁转场黑幕 */
+#cutfade {
+  position: fixed; inset: 0; z-index: 45;
+  background: #05060c; opacity: 0; pointer-events: none;
+  transition: opacity .45s ease;
+}
+#cutfade.on { opacity: 1; }
+
+/* ===== v16 收音机主题色 + 减装饰 =====
+   世界主题走 --radio-accent / --radio-glow（app.js applyTheme 按 worlds[名].theme 写入），
+   展开态读数、信号、锁定强调、横幅背景全部跟世界变；黄只保留给"已锁定"。 */
+#radio, #radio .rd-bg, #radio .rd-shade { transition: background-color .45s ease, filter .45s ease; }
+#radio { background: radial-gradient(circle at 50% 35%, rgba(var(--radio-glow), .28) 0%, #07090e 82%); }
+#radio.collapsed { background-color: var(--radio-world-color, var(--shell)); background-image: none; }   /* v24：收起态照片铺满，机身渐变只留兜底色 */
+/* v24：收起态照片+暗罩直显（v23 的 .96 半透明规则已作废——那正是"白画看不清"的元凶之一） */
+.rd-world::before { background: var(--radio-accent, var(--radio-green)); box-shadow: 0 0 7px rgba(var(--radio-glow), .8); }
+#rdfreqpill { color: var(--radio-accent, var(--radio-green)); }
+#rdfreqpill.locked { color: var(--radio-amber); }
+.rd-signal { color: var(--radio-accent, var(--radio-green)); }
+#rdpin[aria-pressed="true"] { color: var(--radio-accent, var(--radio-green)); border-color: rgba(var(--radio-glow), .7); background: rgba(var(--radio-glow), .13); }
+#rdpin[aria-pressed="true"] svg { fill: rgba(var(--radio-glow), .2); }
+.rd-stationline strong { color: var(--radio-accent, var(--radio-txt)); }
+.rd-stationline strong.lk { color: var(--radio-amber); }   /* 锁定态保持黄，不被主题色覆盖 */
+#radio.hunt #rdfreqpill { color: var(--radio-amber); }
+.pb { background: var(--radio-world-color, var(--shell)); }
+.pb-bar { background: color-mix(in srgb, var(--radio-world-color, var(--shell)) 88%, transparent); }
+
+/* v16 减装饰：页签行去掉分隔线，辅助按钮更弱，卡片行去硬边框感 */
+.tabbar { border-bottom: none; }
+.tab { color: var(--dim); opacity: .85; }
+.tab.active { opacity: 1; }
+.tbtn { opacity: .6; }
+.tbtn:active, .tbtn:hover { opacity: 1; }
+.row { background: var(--chip); border-radius: 14px; }
+.movebtn { border-color: transparent; background: rgba(127, 127, 127, .1); }
+#fxpanel { border-color: var(--chip); box-shadow: 0 10px 30px rgba(40, 44, 80, .14); }
+
+/* ===== v26：收音机入场前隐藏 / 危险按钮 / 结算小票 ===== */
+/* 拿到「请带上我」收音机之前，顶部收音机面板整个不出现（沙漏/背包按 Miu 要求保留方便调试） */
+body.no-radio #radio { display: none; }
+
+/* 沙漏页"回到伊甸"二段确认：第一次点变红"确认返回？" */
+.btn.danger { background: #b23b3b; color: #fff; }
+.btn.danger:active { background: #9c3232; }
+.btn.danger.solid { text-align: center; font-family: inherit; font-weight: 700; }
+
+/* 结算小票（回舰账单）：纸张感 + 齿孔边 */
+.settle-receipt {
+  background: var(--shell); border-radius: 10px;
+  padding: 4px 18px 18px; margin: 8px 0 20px;
+  box-shadow: 0 8px 24px rgba(40, 44, 80, .12);
+  font-family: "Courier New", ui-monospace, monospace;
+}
+.settle-receipt h3 {
+  font-size: 17px; letter-spacing: 3px; text-align: center; font-weight: 700;
+  margin: 12px 0 4px; color: var(--text);
+}
+.settle-perf {
+  height: 12px; margin: 0 -18px;
+  background:
+    radial-gradient(circle at 6px 12px, var(--bg) 5px, transparent 5.5px) repeat-x;
+  background-size: 14px 12px;
+}
+.settle-perf.bottom { transform: rotate(180deg); margin: 14px -18px 0; }
+.settle-sub { text-align: center; font-size: 12px; color: var(--dim); margin-bottom: 14px; }
+.settle-sec {
+  font-size: 12.5px; color: var(--dim); letter-spacing: 1px;
+  border-top: 1px dashed var(--line); padding-top: 10px; margin: 10px 0 6px;
+}
+.settle-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-size: 14px; padding: 5px 0; color: var(--text);
+}
+.settle-row b { font-size: 14px; white-space: nowrap; }
+.settle-row b.neg { color: var(--dim); }
+.settle-row b.pos { color: var(--accent); }
+.settle-row.sell { cursor: pointer; border-radius: 8px; padding: 5px 8px; margin: 0 -8px; }
+.settle-row.sell:active { background: var(--chip-press); }
+.settle-row.sell.on { background: rgba(var(--radio-glow, 127, 127, 127), .1); }
+.settle-row.sell.on b { color: var(--accent); }
+.settle-note { font-size: 12.5px; color: var(--dim); padding: 3px 0; line-height: 1.6; }
+.settle-total {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 2px double var(--line); margin-top: 12px; padding-top: 10px;
+  font-size: 15.5px; font-weight: 700;
+}
+.settle-total b { color: var(--accent); }
+.settle-receipt .btn { margin-top: 12px; width: 100%; }
