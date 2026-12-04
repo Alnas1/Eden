@@ -1,0 +1,25 @@
+{
+  "id": "com.miu.eden-feed",
+  "name": {
+    "en": "Eden Feed",
+    "zh-CN": "伊甸文字流"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Replaces the visual-novel textbox with an eden-style scrolling text feed plus a radio banner at the top.",
+    "zh-CN": "把底部对话框换成 eden 式滚动文字流，顶部加一条收音机横幅。"
+  },
+  "author": {
+    "name": "lead (for Miu)"
+  },
+  "license": "MIT",
+  "engine": ">=0.2.2 <2.0.0",
+  "api": "^1.1.0",
+  "kind": "runtime",
+  "runtime": "runtime.js",
+  "provides": {
+    "systems": [
+      "eden-feed"
+    ]
+  }
+}
