@@ -1,0 +1,12 @@
+{
+  "name": "EDEN · 剩余时间",
+  "short_name": "EDEN",
+  "description": "太空舱文字冒险：在不同时间流速的切片世界中探索，并管理剩余时间。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e8eaf2",
+  "theme_color": "#e8eaf2",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
