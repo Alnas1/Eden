@@ -1,0 +1,16 @@
+{
+  "title": "伊甸 · 切片实验",
+  "version": "0.1",
+  "identifier": "com.miu.edenslice",
+  "resolution": {
+    "width": 720,
+    "height": 1280
+  },
+  "window": {
+    "mode": "windowed",
+    "resizable": true,
+    "width": 720,
+    "height": 1280,
+    "allowFullscreenToggle": true
+  }
+}
