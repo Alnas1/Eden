@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EDEN</title>
+<meta name="theme-color" content="#e8eaf2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- v16 收音机：与正文上下分屏——它是 #app 第一个子元素，#content-scroll 占剩下的高度。
+       v16 起删掉了底部频率滑杆（.rd-tuner），调频只靠声波区左右拖动。 -->
+  <div id="radio" class="collapsed" aria-label="收音机互动面板">
+    <img class="rd-bg" id="rdbg" src="space.jpg" alt="" draggable="false">
+    <div class="rd-shade" aria-hidden="true"></div>
+    <canvas id="rdscope" aria-hidden="true"></canvas>
+    <div class="rd-bar">
+      <span class="rd-world" id="rdworld">舰内</span>
+      <span class="rd-right">
+        <span class="rd-readout">
+          <span id="rdfreqpill">91.5 MHz</span>
+          <span class="rd-signal" id="rdsignal" title="信号强度">12%</span>
+        </span>
+        <button class="rd-icon" id="rdmute" type="button" aria-pressed="false" aria-label="静音切换">♪</button>
+        <button class="rd-icon" id="rdpin" type="button" aria-pressed="false" aria-label="固定横幅" title="固定横幅"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5-4 1-4 5-1 4-2-2-4 4-1-1 4-4-2-2 4-1 5-4z"></path></svg></button>
+      </span>
+    </div>
+    <div class="rd-stationline" aria-live="polite"><span id="rdstation"><strong>干扰噪声</strong> · 左右滑动调频</span></div>
+    <div class="rd-wavezone" role="slider" tabindex="0" aria-label="在声波区域左右拖动调频，也可以用左右方向键微调"
+         aria-valuemin="88" aria-valuemax="108" aria-valuenow="91.5"></div>
+    <!-- v22：切片场景模块已删，互动区只留收音机（世界背景图=各世界 img） -->
+    <button id="rdtoggle" type="button" aria-label="拖动展开或收起收音机" aria-expanded="false"></button>
+  </div>
+
+  <div id="content-scroll">
+    <nav class="tabbar" id="tabbar">
+      <div class="tabtools">
+        <a class="tbtn" href="dev.html" title="编辑页">✎</a>
+        <button class="tbtn" id="tabreset" title="重新开始">∞</button>
+        <button class="tbtn" id="tabfx" title="输出方式">▸▸</button>
+      </div>
+      <div id="fxpanel" hidden>
+        <div class="fx-row"><span>输出方式</span>
+          <div class="seg" id="fxmode">
+            <button data-v="none">全出</button>
+            <button data-v="line">逐行</button>
+            <button data-v="char">逐字</button>
+          </div>
+        </div>
+        <div class="fx-row"><span>速度</span>
+          <div class="seg" id="fxspeed">
+            <button data-v="slow">慢</button>
+            <button data-v="mid">中</button>
+            <button data-v="fast">快</button>
+          </div>
+        </div>
+        <div class="fx-tip">逐字=一个字一个字出。打字途中点一下屏幕，立刻全部显示完。</div>
+      </div>
+    </nav>
+
+    <main id="view"></main>
+  </div>
+</div>
+
+<!-- 黑场大字卡：开场「伊甸」与进入切片世界共用。字直接蹦出（不缩放不淡入），停两秒再渐隐 -->
+<div id="intro" hidden>
+  <div class="ititle">伊甸</div>
+</div>
+
+<!-- 复诵档案：姓名 / 性别 / 年龄（只有年龄要求数字，年龄参与余额计算） -->
+<div id="ask" hidden>
+  <div class="cu">
+    <div class="cu-k">伊甸 · 复诵</div>
+    <h2>请向我复诵你的<br>姓名、性别、年龄。</h2>
+    <p class="cu-note">——其中只有年龄要求是数字，它会进入之后的折算。</p>
+    <input id="aname" maxlength="12" placeholder="姓名（留空 = 填编号）" autocomplete="off">
+    <input id="asex" maxlength="6" placeholder="性别" autocomplete="off">
+    <input id="aage" inputmode="numeric" placeholder="年龄（数字）" autocomplete="off">
+    <div id="aerr"></div>
+    <button class="btn" id="aok">复 诵</button>
+  </div>
+</div>
+
+<!-- v15：剪开墙壁转场黑幕（node.fade） -->
+<div id="cutfade" aria-hidden="true"></div>
+<div id="save-toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="contract.js"></script>
+<script src="radio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
