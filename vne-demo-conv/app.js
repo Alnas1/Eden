@@ -39,10 +39,11 @@
   }
 
   /* 输出方式（打字效果）：独立于存档，重开游戏保留。默认 逐字·快（v25） */
-  var fx = { mode: 'char', speed: 'fast' };
+  var fx = { mode: 'char', speed: 'fast', auto: true };
   try {
     var fx0 = JSON.parse(localStorage.getItem(FX_KEY) || 'null');
     if (fx0 && (fx0.mode === 'none' || fx0.mode === 'line' || fx0.mode === 'char')) fx = fx0;
+    if (typeof fx.auto !== 'boolean') fx.auto = true;   /* v27.1：旧设置里没有"自动续播"，默认开 */
   } catch (e) { }
   function saveFx() { try { localStorage.setItem(FX_KEY, JSON.stringify(fx)); } catch (e) { } }
   var LINE_MS = { slow: 420, mid: 240, fast: 110 };   /* 逐行：每行停顿 */
@@ -502,8 +503,30 @@
   }
   /* ===== 打字效果：新剧情段按设置逐行/逐字出现，点屏幕立刻出完 =====
    * 隐藏段照常占位（.th），所以整段高度从开始就是固定的。
-   * v18：整段只在出现前定位一次，字在固定阅读带里原位出现；段内不再跟随滚动。 */
+   * v18：整段只在出现前定位一次，字在固定阅读带里原位出现；段内不再跟随滚动。
+   * v27.1：自动续播——打完字后若这段只有一个纯「继续」（无选项/focus/tune/end/ask/settle），
+   *   不再显示按钮，停 AUTO_NEXT_MS 后自动播下一段；期间点屏幕=立刻跳过去。
+   *   设置面板"自动续播"可关（fx.auto）。存档与扣天逻辑走原 go()，完全不变。 */
   var typing = null;
+  var autoTimer = null;
+  var autoFn = null;
+  var AUTO_NEXT_MS = 1000;
+  function stopAutoNext() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    document.removeEventListener('pointerdown', skipAutoNext, true);
+  }
+  function skipAutoNext() { fireAutoNext(); }
+  function fireAutoNext() {
+    if (!autoTimer) return;
+    var fn = autoFn;
+    stopAutoNext();
+    if (fn) fn();
+  }
+  function scheduleAutoNext(targetId) {
+    autoFn = function () { go(targetId); };
+    document.addEventListener('pointerdown', skipAutoNext, true);
+    autoTimer = setTimeout(fireAutoNext, AUTO_NEXT_MS);
+  }
   var READING_TOP_PX = 24;
   var READING_BOTTOM_PX = 76;
 
@@ -603,6 +626,7 @@
   var focusPadCleanup = null;
 
   function renderTail(animate) {
+    stopAutoNext();   /* v27.1：重画尾部前先撤掉上一段挂着的自动续播 */
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
     tailEl = el('div', 'choice-list');
     if (animate) tailEl.classList.add('tail-enter');
@@ -649,6 +673,13 @@
           tailEl.appendChild(w);
         }
       } else if (cur && cur.next) {
+        /* v27.1：纯续场节点（一句一节点的连续对白）——开了自动续播就不挂按钮，直接排自动推进。
+           排除带交互钩子的节点（ask/settle/chat/sit），那些打完字另有动作，保持原样。 */
+        if (fx.auto && !cur.ask && !cur.settle && !cur.chat && !cur.sit && !cur.end) {
+          $view.appendChild(tailEl);
+          scheduleAutoNext(cur.next);
+          return;
+        }
         var cont = el('button', 'btn plain', '继 续');
         cont.onclick = function () { go(cur.next); };
         tailEl.appendChild(cont);
@@ -1512,6 +1543,9 @@
         b.classList.toggle('active', fx[key] === b.getAttribute('data-v'));
       });
     });
+    /* v27.1：自动续播开关（checkbox，不在 .seg 里，单独同步） */
+    var ab = document.getElementById('fxauto');
+    if (ab) ab.checked = !!fx.auto;
   }
   fxBtn.onclick = function (e) {
     e.stopPropagation();
@@ -1525,6 +1559,13 @@
       saveFx(); fxSync();
     };
   });
+  /* v27.1：自动续播开关。关掉时若有排着的自动推进，立刻补挂「继续」按钮，别让屏幕卡住 */
+  var fxAutoBox = document.getElementById('fxauto');
+  if (fxAutoBox) fxAutoBox.onchange = function () {
+    fx.auto = !!fxAutoBox.checked;
+    saveFx();
+    if (!fx.auto && autoTimer) { fireAutoNext(); }
+  };
   document.addEventListener('pointerdown', function (e) {
     if (fxPanel.hidden) return;
     if (!fxPanel.contains(e.target) && e.target !== fxBtn) fxPanel.hidden = true;
