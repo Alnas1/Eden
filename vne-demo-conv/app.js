@@ -404,14 +404,24 @@
     return s;
   }
 
-  function needOk(need) {
-    if (!need) return true;
-    var neg = String(need).charAt(0) === '!';      /* v15："!旗标" = 未设置时才显示 */
-    if (neg) need = String(need).slice(1);
-    var p = String(need).split('=');
+  function needTerm(term) {
+    term = String(term).trim();
+    if (!term) return true;
+    var neg = term.charAt(0) === '!';              /* v15："!旗标" = 未设置时才显示 */
+    if (neg) term = term.slice(1);
+    var p = term.split('=');
     var v = state.flags[p[0]];
     var ok = p.length > 1 ? String(v) === p[1] : !!v;
     return neg ? !ok : ok;
+  }
+
+  function needOk(need) {
+    if (!need) return true;
+    var s = String(need);
+    if (s.indexOf('|') < 0 && s.indexOf('&') < 0) return needTerm(s);  /* v28 前旧语义原样 */
+    return s.split('|').some(function (grp) {      /* v28："a & b | c" = (a且b) 或 c */
+      return grp.split('&').every(needTerm);
+    });
   }
 
   var $view = document.getElementById('view');
