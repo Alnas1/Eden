@@ -366,6 +366,9 @@ window.EDEN_DATA = {
           "t": "剪开",
           "to": "zero_1"
         }
+      ],
+      "gain": [
+        "脐带剪"
       ]
     },
     "od727inweixj": {
@@ -654,5 +657,15 @@ window.EDEN_DATA = {
       "next": "mcsl354jbsvh"
     }
   },
-  "items": {}
+  "items": {
+    "脐带剪": {
+      "icon": "✂️",
+      "desc": "使命只有剪开。",
+      "use": {
+        "text": "剪开",
+        "to": "l50fdbkjyeor",
+        "consume": false
+      }
+    }
+  }
 };
