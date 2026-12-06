@@ -286,6 +286,8 @@
     if (s.returnPoint && s.returnPoint.world === '白玫瑰温室') s.returnPoint.world = '/dev/zero';
     if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
     if (!validObject(s.flags)) s.flags = {};
+    /* v28b：旧档若人已停在舰内，视为已进伊甸，沙漏页不因新门禁被关掉 */
+    if (s.world === '舰内' && !s.slice) s.flags['进过伊甸'] = 1;
     if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
     s.day = RULES.clampBalance(s.day);
     /* v24：沙漏满量程=开局余额（沙量跟余额走）。旧档没有 dayMax：回退 25，
@@ -435,10 +437,13 @@
 
   function renderTabs() {
     var tools = $tabs.querySelector('.tabtools');
+    /* v28b：沙漏页至少在玩家进过一次伊甸后才出现（Miu 2026-12-06 工单） */
+    var vis = TABS.filter(function (t) { return t.id !== 'hour' || (state.flags && state.flags['进过伊甸']); });
     var btns = $tabs.querySelectorAll('.tab');
     /* v25：页签按钮只建一次，之后只改高亮——避免每次重绘把正在点的按钮换掉（手机上会吞点击） */
-    if (!btns.length) {
-      TABS.forEach(function (t) {
+    if (btns.length !== vis.length) {
+      Array.prototype.forEach.call(btns, function (b) { b.parentNode.removeChild(b); });
+      vis.forEach(function (t) {
         var b = document.createElement('button');
         b.className = 'tab';
         b.dataset.tab = t.id;
@@ -896,6 +901,8 @@
     var prevWorld = state.world;
     applyNode(node, state);
     state.node = id;
+    /* v28b：踏上舰内（非切片）即记「进过伊甸」——沙漏页签的门禁旗标 */
+    if (!state.slice && state.world === '舰内' && state.flags && !state.flags['进过伊甸']) state.flags['进过伊甸'] = 1;
     if (node.focus) { state.quiz = 10 + Math.floor(Math.random() * 90); }
     /* v23：切片世界里每走一步 -0.1 天（暂定口径，以后按世界分规格）；步数同口径 */
     if (state.slice && state.world !== '舰内' && !node.focus) {
@@ -1362,6 +1369,18 @@
       /* v25：编辑页可以给内置物品起「显示名」，背包显示它；内部键不变，节点 gain/unlock 不受影响 */
       r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(it.name || name))));
       if (it.desc) r.appendChild(el('div', 'desc', esc(sub(it.desc))));
+      /* v28b：可用道具——背包里出「使用」按钮，点了直接跳剧情（数据形 items[name].use={text,to,consume}） */
+      var use = it.use;
+      if (use && D.nodes[use.to]) {
+        var ub = document.createElement('button');
+        ub.type = 'button'; ub.className = 'baguse';
+        ub.textContent = sub(use.text || '使用');
+        ub.onclick = function () {
+          if (use.consume) { var k = state.items.indexOf(name); if (k >= 0) state.items.splice(k, 1); }
+          go(use.to, null);
+        };
+        r.appendChild(ub);
+      }
       $view.appendChild(r);
     });
   }
@@ -1413,6 +1432,8 @@
   var tabScroll = { log: 0, hour: 0, bag: 0 };
   var lastRenderedTab = state.tab;
   function render() {
+    /* v28b：沙漏页门禁兜底——页签没解锁时停在这页直接弹回 log */
+    if (state.tab === 'hour' && !(state.flags && state.flags['进过伊甸'])) state.tab = 'log';
     var scrollerNow = docScroll();
     if (lastRenderedTab === 'log') noteLogPos();
     else if (lastRenderedTab) tabScroll[lastRenderedTab] = scrollerNow.scrollTop;
