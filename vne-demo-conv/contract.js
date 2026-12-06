@@ -151,6 +151,16 @@
       ['name', 'icon', 'desc'].forEach(function (field) {
         if (item[field] !== undefined && typeof item[field] !== 'string') error('物品「' + name + '」的 ' + field + ' 必须是文字');
       });
+      /* v28b：物品「使用」契约（items[name].use={text,to,consume}） */
+      if (item.use !== undefined) {
+        if (!isRecord(item.use)) {
+          error('物品「' + name + '」的 use 必须是对象');
+        } else {
+          if (typeof item.use.to !== 'string' || !hasNode(item.use.to)) error('物品「' + name + '」的 use.to 必须是存在的节点');
+          if (item.use.text !== undefined && typeof item.use.text !== 'string') error('物品「' + name + '」的 use.text 必须是文字');
+          if (item.use.consume !== undefined && typeof item.use.consume !== 'boolean') error('物品「' + name + '」的 use.consume 必须是布尔');
+        }
+      }
     });
 
     /* 剧情节点契约 */
