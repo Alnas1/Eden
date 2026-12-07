@@ -159,8 +159,13 @@ function syncThemeAccent() {
 }
 
 /* ---------- 音频（噪声+载波） ---------- */
+/* v28b：收音机没到手（body.no-radio）时不建噪声流、环境音归零——面板只留底图地力作视觉参照 */
+function radioDormant() {
+  try { return document.body.classList.contains('no-radio'); } catch (e) { return false; }
+}
 function ensureAudio() {
   if (!hookFn || !hookFn.audio) return;
+  if (radioDormant()) return;
   var actx = hookFn.audio();
   if (!actx) return;
   actxRef = actx;
@@ -183,8 +188,9 @@ function applyAudio() {
   if (!noiseGain || !actxRef) return;
   var now = actxRef.currentTime;
   var n = computeSignal();
-  var noiseLevel = muted ? 0 : (1 - n.sig * 0.75) * 0.035;
-  var toneLevel = muted ? 0 : (n.sig > 0.65 ? (n.sig - 0.65) * 0.14 : 0);
+  var silent = muted || radioDormant();
+  var noiseLevel = silent ? 0 : (1 - n.sig * 0.75) * 0.035;
+  var toneLevel = silent ? 0 : (n.sig > 0.65 ? (n.sig - 0.65) * 0.14 : 0);
   noiseGain.gain.setTargetAtTime(noiseLevel, now, 0.06);
   carrierGain.gain.setTargetAtTime(toneLevel, now, 0.06);
   var baseHz = hunting ? 528 : (n.station && n.station.f > 95 ? 392 : 293.66);
@@ -469,7 +475,7 @@ function init(hook) {
   });
 
   /* 首次手势解锁音频 */
-  function unlockArm() { ensureAudio(); window.removeEventListener('pointerdown', unlockArm, true); }
+  function unlockArm() { ensureAudio(); if (!radioDormant()) window.removeEventListener('pointerdown', unlockArm, true); }  /* v28b：休眠期监听常驻，拿到收音机后再正常解锁 */
   window.addEventListener('pointerdown', unlockArm, true);
 
   ready = true;
