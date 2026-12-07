@@ -111,6 +111,9 @@ body {
   box-shadow: 0 1px 4px rgba(40, 44, 80, .12);
 }
 .fx-tip { font-size: 12px; color: var(--dim); line-height: 1.6; }
+/* v27.1：自动续播开关行 */
+.fx-check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); }
+.fx-check input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
 
 /* 逐字打字：隐藏的后半段照常占位，页面高度不跳 */
 .th { visibility: hidden; }
@@ -568,7 +571,19 @@ body.locked { overflow: hidden; }
 
 /* ===== v26：收音机入场前隐藏 / 危险按钮 / 结算小票 ===== */
 /* 拿到「请带上我」收音机之前，顶部收音机面板整个不出现（沙漏/背包按 Miu 要求保留方便调试） */
-body.no-radio #radio { display: none; }
+/* ===== v28b（2026-12-06 Miu 工单）：收音机没到手时面板不再整个消失——
+   保留世界底图+地名当视觉参照，只藏收音机的件（波形/读数/台名/调频区/展开把手），
+   白噪音同步在 radio.js 里不启动。沙漏页签门禁在 app.js（旗标「进过伊甸」）。 =====
+body.no-radio #radio { display: none; } */
+body.no-radio #rdscope,
+body.no-radio #radio .rd-right,
+body.no-radio #radio .rd-stationline,
+body.no-radio #radio .rd-wavezone,
+body.no-radio #rdtoggle { display: none; }
+body.no-radio #radio .rd-bar::after { content: '……静默'; font-size: 11px; opacity: .5; margin-left: 8px; letter-spacing: 1px; }
+/* 背包「使用」按钮（v28b 道具使用机制） */
+.baguse { display: block; margin: 10px 0 0 auto; padding: 4px 14px; border: 1px solid var(--line, #999); border-radius: 999px; background: var(--card, transparent); color: var(--accent, #5f67e0); font-family: inherit; font-size: 12px; cursor: pointer; }
+.baguse:active { background: var(--chip-press, #ddd); }
 
 /* 沙漏页"回到伊甸"二段确认：第一次点变红"确认返回？" */
 .btn.danger { background: #b23b3b; color: #fff; }
