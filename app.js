@@ -39,10 +39,11 @@
   }
 
   /* 输出方式（打字效果）：独立于存档，重开游戏保留。默认 逐字·快（v25） */
-  var fx = { mode: 'char', speed: 'fast' };
+  var fx = { mode: 'char', speed: 'fast', auto: true };
   try {
     var fx0 = JSON.parse(localStorage.getItem(FX_KEY) || 'null');
     if (fx0 && (fx0.mode === 'none' || fx0.mode === 'line' || fx0.mode === 'char')) fx = fx0;
+    if (typeof fx.auto !== 'boolean') fx.auto = true;   /* v27.1：旧设置里没有"自动续播"，默认开 */
   } catch (e) { }
   function saveFx() { try { localStorage.setItem(FX_KEY, JSON.stringify(fx)); } catch (e) { } }
   var LINE_MS = { slow: 420, mid: 240, fast: 110 };   /* 逐行：每行停顿 */
@@ -285,6 +286,8 @@
     if (s.returnPoint && s.returnPoint.world === '白玫瑰温室') s.returnPoint.world = '/dev/zero';
     if (!s.feed.length || s.feed[s.feed.length - 1] !== s.node) s.feed.push(s.node);
     if (!validObject(s.flags)) s.flags = {};
+    /* v28b：旧档若人已停在舰内，视为已进伊甸，沙漏页不因新门禁被关掉 */
+    if (s.world === '舰内' && !s.slice) s.flags['进过伊甸'] = 1;
     if (typeof s.day !== 'number' || !isFinite(s.day)) s.day = 0;
     s.day = RULES.clampBalance(s.day);
     /* v24：沙漏满量程=开局余额（沙量跟余额走）。旧档没有 dayMax：回退 25，
@@ -403,14 +406,24 @@
     return s;
   }
 
-  function needOk(need) {
-    if (!need) return true;
-    var neg = String(need).charAt(0) === '!';      /* v15："!旗标" = 未设置时才显示 */
-    if (neg) need = String(need).slice(1);
-    var p = String(need).split('=');
+  function needTerm(term) {
+    term = String(term).trim();
+    if (!term) return true;
+    var neg = term.charAt(0) === '!';              /* v15："!旗标" = 未设置时才显示 */
+    if (neg) term = term.slice(1);
+    var p = term.split('=');
     var v = state.flags[p[0]];
     var ok = p.length > 1 ? String(v) === p[1] : !!v;
     return neg ? !ok : ok;
+  }
+
+  function needOk(need) {
+    if (!need) return true;
+    var s = String(need);
+    if (s.indexOf('|') < 0 && s.indexOf('&') < 0) return needTerm(s);  /* v28 前旧语义原样 */
+    return s.split('|').some(function (grp) {      /* v28："a & b | c" = (a且b) 或 c */
+      return grp.split('&').every(needTerm);
+    });
   }
 
   var $view = document.getElementById('view');
@@ -424,10 +437,13 @@
 
   function renderTabs() {
     var tools = $tabs.querySelector('.tabtools');
+    /* v28b：沙漏页至少在玩家进过一次伊甸后才出现（Miu 2026-12-06 工单） */
+    var vis = TABS.filter(function (t) { return t.id !== 'hour' || (state.flags && state.flags['进过伊甸']); });
     var btns = $tabs.querySelectorAll('.tab');
     /* v25：页签按钮只建一次，之后只改高亮——避免每次重绘把正在点的按钮换掉（手机上会吞点击） */
-    if (!btns.length) {
-      TABS.forEach(function (t) {
+    if (btns.length !== vis.length) {
+      Array.prototype.forEach.call(btns, function (b) { b.parentNode.removeChild(b); });
+      vis.forEach(function (t) {
         var b = document.createElement('button');
         b.className = 'tab';
         b.dataset.tab = t.id;
@@ -502,8 +518,30 @@
   }
   /* ===== 打字效果：新剧情段按设置逐行/逐字出现，点屏幕立刻出完 =====
    * 隐藏段照常占位（.th），所以整段高度从开始就是固定的。
-   * v18：整段只在出现前定位一次，字在固定阅读带里原位出现；段内不再跟随滚动。 */
+   * v18：整段只在出现前定位一次，字在固定阅读带里原位出现；段内不再跟随滚动。
+   * v27.1：自动续播——打完字后若这段只有一个纯「继续」（无选项/focus/tune/end/ask/settle），
+   *   不再显示按钮，停 AUTO_NEXT_MS 后自动播下一段；期间点屏幕=立刻跳过去。
+   *   设置面板"自动续播"可关（fx.auto）。存档与扣天逻辑走原 go()，完全不变。 */
   var typing = null;
+  var autoTimer = null;
+  var autoFn = null;
+  var AUTO_NEXT_MS = 1000;
+  function stopAutoNext() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    document.removeEventListener('pointerdown', skipAutoNext, true);
+  }
+  function skipAutoNext() { fireAutoNext(); }
+  function fireAutoNext() {
+    if (!autoTimer) return;
+    var fn = autoFn;
+    stopAutoNext();
+    if (fn) fn();
+  }
+  function scheduleAutoNext(targetId) {
+    autoFn = function () { go(targetId); };
+    document.addEventListener('pointerdown', skipAutoNext, true);
+    autoTimer = setTimeout(fireAutoNext, AUTO_NEXT_MS);
+  }
   var READING_TOP_PX = 24;
   var READING_BOTTOM_PX = 76;
 
@@ -603,6 +641,7 @@
   var focusPadCleanup = null;
 
   function renderTail(animate) {
+    stopAutoNext();   /* v27.1：重画尾部前先撤掉上一段挂着的自动续播 */
     if (tailEl && tailEl.parentNode) tailEl.parentNode.removeChild(tailEl);
     tailEl = el('div', 'choice-list');
     if (animate) tailEl.classList.add('tail-enter');
@@ -649,6 +688,13 @@
           tailEl.appendChild(w);
         }
       } else if (cur && cur.next) {
+        /* v27.1：纯续场节点（一句一节点的连续对白）——开了自动续播就不挂按钮，直接排自动推进。
+           排除带交互钩子的节点（ask/settle/chat/sit），那些打完字另有动作，保持原样。 */
+        if (fx.auto && !cur.ask && !cur.settle && !cur.chat && !cur.sit && !cur.end) {
+          $view.appendChild(tailEl);
+          scheduleAutoNext(cur.next);
+          return;
+        }
         var cont = el('button', 'btn plain', '继 续');
         cont.onclick = function () { go(cur.next); };
         tailEl.appendChild(cont);
@@ -855,6 +901,8 @@
     var prevWorld = state.world;
     applyNode(node, state);
     state.node = id;
+    /* v28b：踏上舰内（非切片）即记「进过伊甸」——沙漏页签的门禁旗标 */
+    if (!state.slice && state.world === '舰内' && state.flags && !state.flags['进过伊甸']) state.flags['进过伊甸'] = 1;
     if (node.focus) { state.quiz = 10 + Math.floor(Math.random() * 90); }
     /* v23：切片世界里每走一步 -0.1 天（暂定口径，以后按世界分规格）；步数同口径 */
     if (state.slice && state.world !== '舰内' && !node.focus) {
@@ -1321,6 +1369,18 @@
       /* v25：编辑页可以给内置物品起「显示名」，背包显示它；内部键不变，节点 gain/unlock 不受影响 */
       r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(it.name || name))));
       if (it.desc) r.appendChild(el('div', 'desc', esc(sub(it.desc))));
+      /* v28b：可用道具——背包里出「使用」按钮，点了直接跳剧情（数据形 items[name].use={text,to,consume}） */
+      var use = it.use;
+      if (use && D.nodes[use.to]) {
+        var ub = document.createElement('button');
+        ub.type = 'button'; ub.className = 'baguse';
+        ub.textContent = sub(use.text || '使用');
+        ub.onclick = function () {
+          if (use.consume) { var k = state.items.indexOf(name); if (k >= 0) state.items.splice(k, 1); }
+          go(use.to, null);
+        };
+        r.appendChild(ub);
+      }
       $view.appendChild(r);
     });
   }
@@ -1372,6 +1432,8 @@
   var tabScroll = { log: 0, hour: 0, bag: 0 };
   var lastRenderedTab = state.tab;
   function render() {
+    /* v28b：沙漏页门禁兜底——页签没解锁时停在这页直接弹回 log */
+    if (state.tab === 'hour' && !(state.flags && state.flags['进过伊甸'])) state.tab = 'log';
     var scrollerNow = docScroll();
     if (lastRenderedTab === 'log') noteLogPos();
     else if (lastRenderedTab) tabScroll[lastRenderedTab] = scrollerNow.scrollTop;
@@ -1512,6 +1574,9 @@
         b.classList.toggle('active', fx[key] === b.getAttribute('data-v'));
       });
     });
+    /* v27.1：自动续播开关（checkbox，不在 .seg 里，单独同步） */
+    var ab = document.getElementById('fxauto');
+    if (ab) ab.checked = !!fx.auto;
   }
   fxBtn.onclick = function (e) {
     e.stopPropagation();
@@ -1525,6 +1590,13 @@
       saveFx(); fxSync();
     };
   });
+  /* v27.1：自动续播开关。关掉时若有排着的自动推进，立刻补挂「继续」按钮，别让屏幕卡住 */
+  var fxAutoBox = document.getElementById('fxauto');
+  if (fxAutoBox) fxAutoBox.onchange = function () {
+    fx.auto = !!fxAutoBox.checked;
+    saveFx();
+    if (!fx.auto && autoTimer) { fireAutoNext(); }
+  };
   document.addEventListener('pointerdown', function (e) {
     if (fxPanel.hidden) return;
     if (!fxPanel.contains(e.target) && e.target !== fxBtn) fxPanel.hidden = true;
