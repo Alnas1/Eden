@@ -249,6 +249,13 @@
   function normalizeState(raw) {
     /* v25：编辑页改过剧情内部编号时，旧档里的节点id也跟着改，保证老档还能读 */
     if (validObject(raw) && typeof raw.node === 'string') raw.node = remapNodeId(raw.node);
+    /* v28b：脐带切片按 VNE 重写，被删的旧节点 id 兜底到新切片里的对应节点，旧档不会卡死 */
+    var SLICE_LEGACY = {
+      u1: 'u_idle', u_chat: 'u_idle', u_loop: 'u_idle', u_wall: 'u_idle',
+      g_idle: 'g_zero', g_gardener: 'g_garden', g_gardener2: 'g_garden', g_touch: 'g_garden',
+      g_rose: 'g_zero', g_rose_done: 'g_zero', g_bench: 'g_zero', g_wall: 'g_zero', g_cut: 'u_idle'
+    };
+    if (validObject(raw) && typeof raw.node === 'string' && Object.prototype.hasOwnProperty.call(SLICE_LEGACY, raw.node)) raw.node = SLICE_LEGACY[raw.node];
     if (!validObject(raw) || !raw.node || !hasDataNode(raw.node)) {
       /* v26：开场整段重写（旧 o、n、c 系节点已删）。旧档若停在那条线上，
          已复诵的请回舰内「回到伊甸」页，天数/背包等进度保留，收音机视为已带上；
