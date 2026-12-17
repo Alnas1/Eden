@@ -1,11 +1,15 @@
-/* EDEN 离线缓存 v30
+/* EDEN 离线缓存 v32
  * v30：舰内日常层——回舰后 C 区走廊变成可反复走动的枢纽（船医/医务室/食堂/舷窗/舰桥/广播室），舰内补三台电台。
+ * v31：背包图标点击放大查看试作——白玫瑰换成像素图，两张图片进离线缓存。
+ * v32：手绘像素皮肤——三张手绘底图的细像素版进离线缓存（原图继续保留）。
  * 规则：网页本体=网络优先、失败回退缓存（改版能及时生效）；
  *       静态资源=先秒开缓存、后台悄悄更新写回（stale-while-revalidate）。
  */
-const V = 'eden-v30';
+const V = 'eden-v32';
 const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './data.js', './rules.js', './contract.js', './dev.html', './dev.js',
-              './manifest.webmanifest', './icon.svg', './space.jpg', './umbilical.jpg', './greenhouse.jpg', './th.jpg'];
+              './manifest.webmanifest', './icon.svg', './space.jpg', './umbilical.jpg', './greenhouse.jpg',
+              './space_pixel.png', './umbilical_pixel.png', './greenhouse_pixel.png', './th.jpg',
+              './rose_pixel_64.png', './rose_pixel_320.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
