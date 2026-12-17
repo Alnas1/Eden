@@ -1381,14 +1381,69 @@
     renderSettlement();
   }
 
+  /* ===== v31 试作：背包图标点击放大查看 =====
+     物品图标可以是图片（ITEM_ART），没有图片就用放大的 emoji；点图标弹出整屏查看层，点任意处关闭。 */
+  var ITEM_ART = {
+    '白玫瑰': { icon: 'rose_pixel_64.png', big: 'rose_pixel_320.png' }
+  };
+  var itemViewEl = null;
+  function closeItemView() {
+    if (itemViewEl && itemViewEl.parentNode) itemViewEl.parentNode.removeChild(itemViewEl);
+    itemViewEl = null;
+  }
+  function openItemView(name, it) {
+    closeItemView();
+    var art = ITEM_ART[name];
+    var title = sub(it.name || name);
+    var box = el('div', 'itemview');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    var card = el('div', 'itemview-card');
+    var artBox = el('div', 'itemview-art');
+    if (art) {
+      var img = document.createElement('img');
+      img.className = 'itemicon pixel';
+      img.src = art.big || art.icon;
+      img.alt = title;
+      artBox.appendChild(img);
+    } else {
+      artBox.appendChild(el('div', 'itemview-emoji', esc(it.icon || '📦')));
+    }
+    card.appendChild(artBox);
+    card.appendChild(el('div', 'itemview-name', esc(title)));
+    if (it.desc) card.appendChild(el('div', 'itemview-desc', esc(sub(it.desc))));
+    card.appendChild(el('div', 'itemview-hint', '点任意处关闭'));
+    box.appendChild(card);
+    box.onclick = closeItemView;
+    document.body.appendChild(box);
+    itemViewEl = box;
+  }
+
   /* 背包：还带在身上、可能用得上的东西（v23：箱子删除，背包是唯一的行囊） */
   function renderBag() {
     if (!state.items.length) { $view.appendChild(el('div', 'empty', '背包是空的。')); return; }
     state.items.forEach(function (name, i) {
       var it = D.items[name] || { icon: '📦', desc: '' };
       var r = el('div', 'row');
+      var art = ITEM_ART[name];
+      var head = el('div', 'itemhead');
+      var ib = document.createElement('button');
+      ib.type = 'button'; ib.className = 'itemicon-btn';
+      ib.setAttribute('aria-label', '放大查看' + sub(it.name || name));
+      if (art) {
+        var icimg = document.createElement('img');
+        icimg.className = 'itemicon pixel';
+        icimg.src = art.icon;
+        icimg.alt = '';
+        ib.appendChild(icimg);
+      } else {
+        ib.appendChild(el('span', 'itemicon-emoji', esc(it.icon || '📦')));
+      }
+      ib.onclick = (function (n, item) { return function () { openItemView(n, item); }; })(name, it);
+      head.appendChild(ib);
       /* v25：编辑页可以给内置物品起「显示名」，背包显示它；内部键不变，节点 gain/unlock 不受影响 */
-      r.appendChild(el('b', null, esc(it.icon || '📦') + ' ' + esc(sub(it.name || name))));
+      head.appendChild(el('b', null, esc(sub(it.name || name))));
+      r.appendChild(head);
       if (it.desc) r.appendChild(el('div', 'desc', esc(sub(it.desc))));
       /* v28b：可用道具——背包里出「使用」按钮，点了直接跳剧情（数据形 items[name].use={text,to,consume}） */
       var use = it.use;
@@ -1438,7 +1493,11 @@
     document.documentElement.style.setProperty('--radio-world-color', shell);
     document.documentElement.style.setProperty('--radio-accent', accent);
     document.documentElement.style.setProperty('--radio-glow', hexGlow(accent));
+    /* v32：画风改细像素后，data 里仍保留原图名；这里统一换成对应的像素版。
+       原图留在仓库和离线缓存里，以后新增世界没映射就照原图显示。 */
     var img = w.img || 'space.jpg';
+    var pixel = { 'space.jpg': 'space_pixel.png', 'umbilical.jpg': 'umbilical_pixel.png', 'greenhouse.jpg': 'greenhouse_pixel.png' }[img];
+    if (pixel) img = pixel;
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setPhoto(img);
     if (window.EdenRadio && EdenRadio.isReady()) EdenRadio.setWorld(worldTitle(state.world || ''));
   }
