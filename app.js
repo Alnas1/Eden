@@ -18,11 +18,17 @@
 (function () {
   'use strict';
 
-  var SAVE_KEY = 'eden-save-v5';
-  var SAVE_BACKUP_KEY = 'eden-save-backup-v1';
-  var CHECKPOINT_KEY = 'eden-checkpoint-v1';
+  /* VNE「预览伊甸版」：preview=1 时用独立存档，绝不碰正式游玩进度；
+     带 scene 参数时每次按钮点击都从转换器指定的新起点重新开始。 */
+  var PREVIEW = /(?:^|[?&])preview=1(?:&|$)/.test(window.location.search);
+  var PREVIEW_SCENE = (function () {
+    try { return new URLSearchParams(window.location.search).get('scene') || ''; } catch (e) { return ''; }
+  })();
+  var SAVE_KEY = PREVIEW ? 'eden-vne-preview-save-v1' : 'eden-save-v5';
+  var SAVE_BACKUP_KEY = PREVIEW ? 'eden-vne-preview-backup-v1' : 'eden-save-backup-v1';
+  var CHECKPOINT_KEY = PREVIEW ? 'eden-vne-preview-checkpoint-v1' : 'eden-checkpoint-v1';
   var SAVE_VERSION = 1;
-  var CUSTOM_KEY = 'eden-content-v1';
+  var CUSTOM_KEY = PREVIEW ? 'eden-vne-preview-content-v1' : 'eden-content-v1';
   var FX_KEY = 'eden-fx-v1';
   var AVG_LIFE = 120;
   var lastCheckpointPayload = null;
@@ -234,6 +240,13 @@
       char: null, slice: null, world: '舰内',
       cookie: null, scene: { anchor: 'entry', hold: null, sit: false, mode: 'scene' }, scenelog: []
     };
+    if (PREVIEW) {
+      /* 写作预览不弹复诵表：给一个成年人占位身份和正常余额，方便看文本/选项/结算。 */
+      s.char = { name: '预览员', sex: '未登记', age: 20 };
+      s.years = AVG_LIFE - 20;
+      s.day = RULES.initialBalance(AVG_LIFE, 20);
+      s.dayMax = s.day;
+    }
     applyNode(D.nodes[D.start], s);
     s.feed = [D.start];
     return s;
@@ -343,6 +356,7 @@
   }
 
   function loadState() {
+    if (PREVIEW) return newState();   /* v30 修：预览档不续旧进度，但必须给出新档——此前返回 null 会让整个启动崩在 save()/state.char 上，?preview=1 白屏 */
     var s = readStoredState(SAVE_KEY);
     if (s) return s;
     s = readStoredState(SAVE_BACKUP_KEY);
