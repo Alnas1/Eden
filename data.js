@@ -28,7 +28,11 @@ window.EDEN_DATA = {
      img: 顶部图片文件名（换成你自己的图即可）; label: 图片下标题;
      theme: 配色（CSS变量，不写的项自动回到默认值——"舰内"就是默认色） */
   worlds: {
-    "舰内": { rate: [1, 1], phases: { "常态": [30, 30] }, img: "space.jpg", label: "舰内", theme: {}, radio: [
+    "舰内": { rate: [1, 1], phases: { "常态": [30, 30] }, img: "space.jpg", label: "舰内", theme: {
+      "--bg": "#1d1016", "--shell": "#2a1a21", "--card": "#33202a",
+      "--chip": "#3a2530", "--chip-press": "#5a3040",
+      "--text": "#f2ddd7", "--dim": "#c2949e", "--line": "#6a3e4c", "--accent": "#e7a3a3"
+    }, radio: [
       { id: "weather", f: 91.4, name: "轨道气象台", tag: "例行播报 · 循环播放", flag: "听过气象台", text: [
         "……轨道气象台例行播报：今日太阳风平稳，无耀斑。请珍惜每一次日出。",
         "……重复一遍。请珍惜每一次日出。录音里的人，已经很久没有看过日出了。"
@@ -69,18 +73,18 @@ window.EDEN_DATA = {
         ] }
       ],
       theme: {
-        "--bg": "#e8d7da", "--shell": "#f5eaec", "--card": "#ecdde0",
-        "--chip": "#f0e2e5", "--chip-press": "#e2cdd2",
-        "--text": "#331c22", "--dim": "#8a616c", "--line": "#d3b3bb", "--accent": "#a63a52"
+        "--bg": "#1d1016", "--shell": "#2a1a21", "--card": "#33202a",
+        "--chip": "#3a2530", "--chip-press": "#5a3040",
+        "--text": "#f2ddd7", "--dim": "#c2949e", "--line": "#6a3e4c", "--accent": "#e7a3a3"
       }
     },
     "/dev/zero": {
       rate: [0.9, 1.4], phases: { "起始": [6, 14], "繁荣": [30, 80], "衰败": [8, 20] },
       img: "greenhouse.jpg", label: "/dev/zero",
       theme: {
-        "--bg": "#dde5da", "--shell": "#eff3ec", "--card": "#e2e9de",
-        "--chip": "#e9efe5", "--chip-press": "#d6dfd0",
-        "--text": "#1f2b1d", "--dim": "#64755e", "--line": "#bcc9b5", "--accent": "#4f7a45"
+        "--bg": "#1d1016", "--shell": "#2a1a21", "--card": "#33202a",
+        "--chip": "#3a2530", "--chip-press": "#5a3040",
+        "--text": "#f2ddd7", "--dim": "#c2949e", "--line": "#6a3e4c", "--accent": "#e7a3a3"
       }
     }
   },
