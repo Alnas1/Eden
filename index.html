@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EDEN</title>
-<meta name="theme-color" content="#e8eaf2">
+<meta name="theme-color" content="#1d1016">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="pixel">
 <div id="app">
   <!-- v16 收音机：与正文上下分屏——它是 #app 第一个子元素，#content-scroll 占剩下的高度。
        v16 起删掉了底部频率滑杆（.rd-tuner），调频只靠声波区左右拖动。 -->
   <div id="radio" class="collapsed" aria-label="收音机互动面板">
-    <img class="rd-bg" id="rdbg" src="space.jpg" alt="" draggable="false">
+    <img class="rd-bg" id="rdbg" src="space_pixel.png" alt="" draggable="false">
     <div class="rd-shade" aria-hidden="true"></div>
     <canvas id="rdscope" aria-hidden="true"></canvas>
     <div class="rd-bar">
