@@ -65,6 +65,34 @@
         else checkText(line, source);
       });
     }
+    function checkRequire(value, source) {
+      if (value === undefined) return;
+      if (!isRecord(value)) {
+        error(source + ' 必须是对象');
+        return;
+      }
+      ['allItems', 'anyItems', 'noneItems'].forEach(function (field) {
+        var names = value[field];
+        if (names === undefined) return;
+        if (!Array.isArray(names)) {
+          error(source + ' 的 ' + field + ' 必须是物品名称字符串数组');
+          return;
+        }
+        names.forEach(function (name, index) {
+          if (typeof name !== 'string') {
+            error(source + ' 的 ' + field + ' 第 ' + (index + 1) + ' 项必须是物品名称文字');
+          } else if (!hasOwn(items, name)) {
+            error(source + ' 的 ' + field + ' 引用了不存在的物品「' + name + '」');
+          }
+        });
+      });
+      if (value.hide !== undefined && typeof value.hide !== 'boolean') {
+        error(source + ' 的 hide 必须是布尔值');
+      }
+      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') {
+        error(source + ' 的 lockedText 必须是文字');
+      }
+    }
 
     if (!Object.keys(nodes).length) error('没有可用的剧情节点');
     if (!Object.keys(worlds).length) error('没有配置任何世界');
@@ -178,6 +206,7 @@
       });
 
       if (node.next !== undefined) checkTarget(node.next, source, 'next');
+      checkRequire(node.nextRequire, source + ' 的继续按钮 nextRequire');
       if (node.choices !== undefined && !Array.isArray(node.choices)) {
         error(source + ' 的 choices 必须是列表');
       }
@@ -191,6 +220,7 @@
         else checkText(choice.t, choiceSource);
         checkTarget(choice.to, choiceSource, 'to');
         if (choice.need !== undefined && typeof choice.need !== 'string') error(choiceSource + ' 的 need 必须是文字');
+        checkRequire(choice.require, choiceSource + ' 的 require');
         if (choice.dt !== undefined && !isFiniteNumber(choice.dt)) error(choiceSource + ' 的 dt 必须是有限数字');
       });
 
