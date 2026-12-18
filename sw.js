@@ -1,4 +1,5 @@
-/* EDEN 离线缓存 v33
+/* EDEN 离线缓存 v34
+ * v34：旧章物品条件与 VNE 写作台增强（条件模块、关系图、许愿、GitHub 草稿）。
  * v33：残响第一章《潮噪》——封面/游戏层/剧情数据/美术全部进离线缓存，旧章文件不动。
  * v30：舰内日常层——回舰后 C 区走廊变成可反复走动的枢纽（船医/医务室/食堂/舷窗/舰桥/广播室），舰内补三台电台。
  * v31：背包图标点击放大查看试作——白玫瑰换成像素图，两张图片进离线缓存。
@@ -6,8 +7,8 @@
  * 规则：网页本体=网络优先、失败回退缓存（改版能及时生效）；
  *       静态资源=先秒开缓存、后台悄悄更新写回（stale-while-revalidate）。
  */
-const V = 'eden-v33';
-const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './data.js', './rules.js', './contract.js', './dev.html', './dev.js',
+const V = 'eden-v34';
+const CORE = ['./', './index.html', './style.css', './app.js', './radio.js', './data.js', './rules.js', './contract.js', './conditions.js', './dev.html', './dev.js', './dev-repo.js', './dev-extras.js',
               './horror.css', './horror-data.js', './horror-art.js', './horror.js',
               './manifest.webmanifest', './icon.svg', './space.jpg', './umbilical.jpg', './greenhouse.jpg',
               './space_pixel.png', './umbilical_pixel.png', './greenhouse_pixel.png', './th.jpg',
