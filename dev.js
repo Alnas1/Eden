@@ -115,6 +115,15 @@
     return lines(String(value || '').replace(/，/g, ',').replace(/,/g, '\n'));
   }
 
+  function readRequire(root, selector) {
+    var input = root.querySelector(selector || '.require-json');
+    if (!input || !String(input.value || '').trim()) return null;
+    try {
+      var value = JSON.parse(input.value);
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+    } catch (e) { return null; }
+  }
+
   function allIds() {
     var ids = Object.keys(BASE.nodes || {});
     Object.keys(custom.nodes || {}).forEach(function (id) {
@@ -261,7 +270,10 @@
     var need = document.createElement('input'); need.className = 'choice-need-value'; need.placeholder = '例如：身份=摆渡人'; need.value = choice.need || '';
     needWrap.appendChild(needLabel); needWrap.appendChild(need);
     details.appendChild(summary); details.appendChild(needWrap);
+    var requireSlot = document.createElement('div');
+    requireSlot.className = 'x-require-slot';
     card.appendChild(head); card.appendChild(grid); card.appendChild(details);
+    card.appendChild(requireSlot);
     list.appendChild(card);
     renumberChoices();
   }
@@ -367,7 +379,10 @@
     updateTextPreview();
   }
 
-  function selectNode(id) {
+  function selectNode(id, force) {
+    if (!force && currentId && id !== currentId && window.EdenDevExtras &&
+        typeof window.EdenDevExtras.confirmLeave === 'function' &&
+        !window.EdenDevExtras.confirmLeave()) return false;
     currentId = id;
     var node = nodeOf(id) || {};
     $('editor-empty').classList.add('hidden');
@@ -394,6 +409,8 @@
     $('node-origin-label').textContent = custom.nodes[id] ? '本机草稿' : '游戏原有内容';
     $('btn-delete').disabled = !custom.nodes[id];
     renderNodeList();
+    document.dispatchEvent(new CustomEvent('eden:node-selected', { detail: { id: id } }));
+    return true;
   }
 
   function parsePairs(value, separator) {
@@ -436,7 +453,7 @@
 
   function saveNode() {
     var id = $('f_id').value.trim();
-    if (!id) return say('请先新建一段剧情。', true);
+    if (!id) { say('请先新建一段剧情。', true); return false; }
     var fromId = currentId && currentId !== id ? currentId : null;
     var old = nodeOf(fromId || id);
     var node = old ? clone(old) : {};
@@ -450,6 +467,7 @@
       var t = card.querySelector('.choice-text').value.trim();
       var to = card.querySelector('.choice-target').value.trim();
       var need = card.querySelector('.choice-need-value').value.trim();
+      var requireData = readRequire(card);
       var dtRaw = card.querySelector('.choice-dt').value.trim();
       if (!t && !to) return;
       if (!t || !to) { invalidChoice = true; return; }
@@ -457,14 +475,19 @@
       var choice = oldChoice ? clone(oldChoice) : {};
       choice.t = t; choice.to = to;
       if (need) choice.need = need; else delete choice.need;
+      if (requireData && window.EdenConditions && !window.EdenConditions.isEmpty(requireData)) choice.require = requireData;
+      else delete choice.require;
       if (dtRaw !== '' && !isNaN(Number(dtRaw))) choice.dt = Number(dtRaw); else delete choice.dt;
       choices.push(choice);
     });
-    if (invalidChoice) return say('有一个选项还没写完整：请同时填写选项文字和后续剧情。', true);
+    if (invalidChoice) { say('有一个选项还没写完整：请同时填写选项文字和后续剧情。', true); return false; }
     if (choices.length) node.choices = choices; else delete node.choices;
 
     var next = $('f_next').value.trim();
     if (next) node.next = next; else delete node.next;
+    var nextRequire = readRequire(document, '#next-require-json');
+    if (nextRequire && window.EdenConditions && !window.EdenConditions.isEmpty(nextRequire)) node.nextRequire = nextRequire;
+    else delete node.nextRequire;
     var days = $('f_days').value.trim();
     if (days !== '' && !isNaN(Number(days))) node.days = Number(days); else if (days === '') delete node.days;
     var status = $('f_status').value.trim();
@@ -489,27 +512,31 @@
     if (Object.keys(dispatch).length) { node.dispatch = 'phase'; node.to = dispatch; }
     else if (node.dispatch === 'phase') { delete node.dispatch; delete node.to; }
 
-    if (!node.text.length && !choices.length && !node.next) return say('至少写一段正文、一个选项，或指定后续剧情。', true);
+    if (!node.text.length && !choices.length && !node.next) { say('至少写一段正文、一个选项，或指定后续剧情。', true); return false; }
     if (fromId) {
-      if (!renameNode(fromId, id)) return;
+      if (!renameNode(fromId, id)) return false;
     }
     custom.nodes[id] = node;
     rewriteNodeRefs(custom.nodes);
-    if (!persist()) return;
+    if (!persist()) return false;
     renderNodeList();
     $('node-origin-label').textContent = '本机草稿';
     $('btn-delete').disabled = false;
     say('已保存到这台设备：' + id + '。记得导出后再交给 AI 出版。');
+    document.dispatchEvent(new CustomEvent('eden:node-saved', { detail: { id: id } }));
+    return true;
   }
 
   function newNode() {
+    if (currentId && window.EdenDevExtras && typeof window.EdenDevExtras.confirmLeave === 'function' &&
+        !window.EdenDevExtras.confirmLeave()) return;
     var i = 1;
     while (allIds().indexOf('u' + i) >= 0) i++;
     var id = 'u' + i;
     custom.nodes[id] = { text: [] };
     persist();
     renderGroupOptions();
-    selectNode(id);
+    selectNode(id, true);
     $('f_speaker').focus();
     say('新建了一段剧情。写好内容后，点击「保存这段剧情」。');
   }
@@ -968,15 +995,17 @@
       if (report.errors.length && !window.confirm('导入后检查发现 ' + report.errors.length + ' 个问题。仍然导入吗？导入后可在「草稿与出版」里继续检查。')) {
         custom = before;
         say('已取消导入，本机草稿没有变化。', true);
-        return;
+        return false;
       }
-      if (!persist()) { custom = before; return; }
+      if (!persist()) { custom = before; return false; }
       renderGroupOptions(); renderNodeList(); renderEntries(); renderWorlds();
-      if (currentId && nodeOf(currentId)) selectNode(currentId);
-      else if (allIds().length) selectNode(allIds()[0]);
+      if (currentId && nodeOf(currentId)) selectNode(currentId, true);
+      else if (allIds().length) selectNode(allIds()[0], true);
       say('导入成功：内容已合并，并完成了发布前检查。');
+      return true;
     } catch (e) {
       say('导入失败：请检查粘贴的内容是不是完整、正确的 JSON。', true);
+      return false;
     }
   }
 
@@ -1048,6 +1077,40 @@
     } catch (e) { /* 用默认主题 */ }
     applyTheme(activeTheme.color, activeTheme.id, false);
   }
+
+  window.EdenDev = {
+    getCustom: function () { return custom; },
+    getBase: function () { return BASE; },
+    getCurrentId: function () { return currentId; },
+    getNode: nodeOf,
+    nodeGroup: nodeGroup,
+    getMergedNodes: mergedNodeMap,
+    getItemNames: function () {
+      var items = mergeMaps(BASE.items || {}, custom.items || {});
+      var names = Object.keys(items);
+      Object.keys(mergedNodeMap()).forEach(function (id) {
+        var node = nodeOf(id);
+        (node && Array.isArray(node.gain) ? node.gain : []).forEach(function (name) {
+          if (typeof name === 'string' && name && names.indexOf(name) < 0) names.push(name);
+        });
+      });
+      return names.sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+    },
+    saveNode: saveNode,
+    selectNode: selectNode,
+    persist: persist,
+    say: say,
+    runPreflight: runPreflight,
+    validateGameData: validateGameData,
+    exportAll: exportAll,
+    downloadDraft: downloadDraft,
+    importAll: importAll,
+    refreshAfterImport: function () {
+      renderGroupOptions(); renderNodeList(); renderEntries(); renderWorlds();
+      if (currentId && nodeOf(currentId)) selectNode(currentId, true);
+      else if (allIds().length) selectNode(allIds()[0], true);
+    }
+  };
 
   function switchPage(name) {
     Array.prototype.forEach.call(document.querySelectorAll('.nav-button'), function (button) {
