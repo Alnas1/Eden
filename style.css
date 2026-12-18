@@ -789,3 +789,30 @@ body.pixel .itemview-art img { image-rendering: pixelated; }
 body.pixel .itemview-name { color: #ffe5dc; }
 body.pixel .itemview-desc, body.pixel .itemview-hint { color: var(--dim); }
 
+/* v34：物品条件——锁住的选项仍可读，但不能绕过；原因单独一行。 */
+.btn.choice-locked,
+button.btn.choice-locked {
+  display: block;
+  width: 100%;
+  opacity: 1;
+  color: var(--dim);
+  cursor: not-allowed;
+  outline: 1px dashed var(--line);
+  outline-offset: -1px;
+}
+.choice-lock-reason {
+  display: block;
+  margin-top: 5px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  opacity: .78;
+}
+.choice-lock-note {
+  padding: 12px 4px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
