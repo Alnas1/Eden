@@ -1341,6 +1341,14 @@
     });
   }
 
+  // 安卓返回手势/返回键：优先收掉搜索、抽屉、二级页面；已经在首页才返回 'exit' 让外壳退出。
+  function handleBack() {
+    if (!searchLayer.hidden) { closeSearch(); return 'handled'; }
+    if (drawer.classList.contains('open')) { closeDrawer(); return 'handled'; }
+    if (state.page || !subpageEl.hidden) { showHome(); return 'handled'; }
+    return 'exit';
+  }
+
   /* ============================================================
    * 5. 启动
    * ============================================================ */
@@ -1366,7 +1374,8 @@
     goTab: goTab,
     openPage: openPage,
     showHome: showHome,
-    fitHeroArt: fitHeroArt
+    fitHeroArt: fitHeroArt,
+    handleBack: handleBack
   };
 })();
 </script>
