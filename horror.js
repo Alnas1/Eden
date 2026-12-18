@@ -1236,5 +1236,7 @@
   });
 
   buildDom();
-  showGate();
+  /* VNE 旧章段落试玩要直接落在剧情上，不能被「潮噪」封面拦住。 */
+  if (/(?:^|[?&])preview=1(?:&|$)/.test(window.location.search)) dismissGateToOld();
+  else showGate();
 })(typeof window !== 'undefined' ? window : globalThis);
