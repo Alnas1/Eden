@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>EDEN · 内容工作台 V4</title>
+<title>EDEN · 内容工作台 V5</title>
 <style>
   :root {
     --accent: #4b7d72;
@@ -14,7 +14,7 @@
     --surface: #ffffff;
     --surface-soft: #f8faf9;
     --ink: #26312e;
-    --muted: #77827e;
+    --muted: #66736e;
     --line: #e1e8e4;
     --danger: #b64e4e;
     --shadow: 0 8px 28px rgba(32, 55, 47, .055);
@@ -221,6 +221,95 @@
     .node-tools { grid-template-columns: minmax(0,1fr); }
     .node-tools .field:first-child { grid-column: auto; }
   }
+
+  /* V5：旧章减负、物品条件、关系图、许愿与 GitHub 草稿。新增样式统一 x- 前缀。 */
+  .page-head-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+  .page-head-actions select { width: auto; min-width: 150px; padding: 8px 10px; }
+  .x-id-panel { margin-bottom: 13px; }
+  .x-preview { margin: 8px 0 4px; }
+  .x-preview summary, .x-wish-box summary { cursor: pointer; color: var(--accent-dark); font-size: 12px; font-weight: 700; }
+  .x-preview .text-preview { margin-top: 10px; }
+  .x-save-bar { padding: 10px; margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .x-dirty { order: -1; flex: 1 1 100%; color: #9a6425; font-size: 11px; font-weight: 700; }
+  .x-require { margin-top: 9px; padding: 9px 10px; border: 1px dashed #d7e2dc; border-radius: 11px; background: #fff; }
+  .x-require > summary { color: var(--accent-dark); font-size: 12px; font-weight: 700; }
+  .x-require-summary { margin-left: 5px; color: var(--muted); font-weight: 400; }
+  .x-require-body { padding-top: 10px; }
+  .x-require-row { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 8px; align-items: start; margin-bottom: 8px; }
+  .x-require-row > label, .x-require-row > span { color: #65716b; font-size: 11px; line-height: 32px; }
+  .x-require-row select { padding: 7px 8px; font-size: 12px; }
+  .x-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 4px; margin-bottom: 5px; }
+  .x-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; }
+  .x-chip button { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; line-height: 1; }
+  .x-chip button:hover { background: rgba(0,0,0,.08); }
+  .x-require-options { display: grid; gap: 7px; margin-top: 9px; }
+  .x-check { display: flex !important; align-items: center; gap: 7px; margin: 0; color: #52605a; font-size: 11px; line-height: 1.5; }
+  .x-check input { width: auto; margin: 0; }
+  .x-require-options .field { margin: 4px 0 0; }
+  .x-node-wish { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .x-wish-list { display: grid; gap: 7px; margin-top: 10px; }
+  .x-wish-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 10px; background: var(--surface-soft); color: #52605a; font-size: 12px; line-height: 1.6; }
+  .x-wish-item time { display: block; color: var(--muted); font-size: 10px; }
+  .x-wish-item button { flex: 0 0 auto; border: 0; background: transparent; color: var(--danger); font-size: 11px; }
+  .x-wish-empty { color: var(--muted); font-size: 11px; }
+  .x-repo-card { margin: 15px 0; border-color: #cfe0d8; }
+  .x-repo-status { margin: 9px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .x-repo-status.ok { color: var(--accent-dark); }
+  .x-repo-status.error { color: var(--danger); }
+  .x-token-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  .x-token-help { margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.75; }
+  .x-global-wishes { margin: 15px 0; }
+  .x-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: rgba(25,38,33,.48); }
+  .x-modal.hidden { display: none !important; }
+  .x-modal-card { width: min(1180px, 100%); height: min(820px, 92vh); display: grid; grid-template-rows: auto minmax(0,1fr); overflow: hidden; border-radius: 18px; background: var(--surface); box-shadow: 0 24px 80px rgba(0,0,0,.25); }
+  .x-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .x-modal-head h3 { margin: 0; font-size: 16px; }
+  .x-modal-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+  .x-modal-tools { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .x-modal-tools select, .x-modal-tools input { width: auto; min-width: 150px; padding: 7px 9px; }
+  .x-graph-wrap { overflow: auto; min-height: 0; background: #f8faf9; }
+  .x-graph-svg { display: block; min-width: 100%; }
+  .x-graph-edge { fill: none; stroke: #b9cac2; stroke-width: 1.4; }
+  .x-graph-edge.choice { stroke: #8faeA2; }
+  .x-graph-node { cursor: pointer; }
+  .x-graph-node rect { fill: #fff; stroke: #d5e1db; stroke-width: 1; }
+  .x-graph-node.current rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .x-graph-node text { fill: #34443d; font-size: 11px; pointer-events: none; }
+  .x-graph-node .x-graph-id { fill: var(--accent-dark); font-weight: 700; }
+  .x-graph-empty { padding: 30px; color: var(--muted); font-size: 13px; text-align: center; }
+  .x-preview-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+  .x-require-raw { display: none !important; }
+  .x-cond { margin-top: 10px; padding: 8px 10px; border: 1px dashed #d7e2dc; border-radius: 11px; background: #fff; }
+  .x-cond.is-set { border-style: solid; border-color: #bfd4c9; }
+  .x-cond-head { display: flex; flex-wrap: wrap; gap: 4px 8px; cursor: pointer; color: var(--accent-dark); font-size: 12px; font-weight: 700; }
+  .x-cond-summary { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .x-cond-body { display: grid; gap: 10px; padding-top: 11px; }
+  .x-cond-row-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 5px; }
+  .x-cond-row-head b { font-size: 13px; }
+  .x-muted { color: var(--muted); font-size: 12px; }
+  .x-cond-pickline { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+  .x-cond-pickline select { min-width: 0; padding: 7px 8px; font-size: 12px; }
+  .x-cond-pickline .button { padding: 7px 10px; font-size: 11px; white-space: nowrap; }
+  .x-chip-empty { color: var(--muted); font-size: 10px; }
+  .x-cond-options { display: grid; gap: 8px; }
+  .x-cond-locked { margin: 0; }
+  .x-cond-locked input { margin-top: 4px; }
+  .x-wish-item > span { flex: 1 1 auto; white-space: pre-wrap; }
+  .x-wish-item .button { flex: 0 0 auto; }
+  #node-wish-slot > textarea, #global-wish-slot > textarea { width: 100%; margin: 8px 0; }
+  #global-wish-slot > .button { margin-bottom: 6px; }
+  .x-graph-node:focus { outline: none; }
+  .x-graph-node:focus rect { stroke: #6f9d8b; stroke-width: 3; }
+  @media (max-width: 700px) {
+    .page-head-actions { width: 100%; justify-content: stretch; }
+    .page-head-actions select { flex: 1 1 100%; width: 100%; }
+    .page-head-actions .button { flex: 1 1 0; }
+    .x-require-row { grid-template-columns: 1fr; gap: 3px; }
+    .x-require-row > span { line-height: 1.4; }
+    .x-token-row { grid-template-columns: 1fr; }
+    .x-modal { padding: 0; }
+    .x-modal-card { width: 100%; height: 100vh; border-radius: 0; }
+  }
 </style>
 </head>
 <body>
@@ -244,7 +333,7 @@
 
   <main class="main">
     <section class="page active" id="page-story">
-      <div class="page-head"><div><h2>剧情管理</h2><p>按故事段落找内容。选择一个节点，就能编辑它的正文和玩家选项。</p></div></div>
+      <div class="page-head"><div><h2>剧情管理</h2><p>按故事段落找内容。常用内容放在外面，复杂设置可以展开。</p></div><div class="page-head-actions"><select id="preview-items" aria-label="试玩时带什么物品"><option value="required">带满足持有要求的物品</option><option value="empty">空背包，试试缺少条件</option><option value="all">带上全部物品</option></select><button class="button secondary" id="btn-graph" type="button">关系图</button><button class="button" id="btn-preview" type="button">从这段试玩</button></div></div>
       <div class="story-layout">
         <aside class="panel">
           <div class="node-tools">
@@ -259,11 +348,8 @@
           <div class="editor-empty" id="editor-empty"><div><div class="empty-symbol">✎</div><div class="empty-title">先从左边选一段剧情</div><div>也可以点击「新建剧情」，从空白开始写。</div></div></div>
           <div id="node-form" class="hidden">
             <div class="section-title"><div><h3>剧情内容</h3><p>先写玩家会看到的故事。</p></div><span class="muted" id="node-origin-label"></span></div>
-            <label class="field"><span>内部编号（可改，指向它的选项会自动跟着改）</span><input id="f_id" placeholder="例如：o1 / n2a / u7"></label>
-            <div class="field-grid">
-              <label class="field"><span>人物 / 旁白名称</span><input id="f_speaker" placeholder="例如：伊甸号"></label>
-              <label class="field"><span>进入时剩余天数（不改就留空）</span><input id="f_days" type="number" step="any" placeholder="例如：32"></label>
-            </div>
+            <details class="advanced x-id-panel"><summary>内部编号（一般不用改）</summary><div class="advanced-body"><label class="field"><span>内部编号（可改，指向它的选项会自动跟着改）</span><input id="f_id" placeholder="例如：o1 / n2a / u7"></label></div></details>
+            <label class="field"><span>人物 / 旁白名称</span><input id="f_speaker" placeholder="例如：伊甸号"></label>
             <div class="content-tools">
               <label class="field"><span>故事正文</span><small>一行写一段。可以直接写，也可以用下方按钮添加格式。</small></label>
               <button class="button secondary" type="button" id="btn-gray-text">＋ 灰色旁白</button>
@@ -278,30 +364,32 @@
 舱门缓缓打开。
 > 走廊尽头传来一阵很轻的回声。
 伊甸号说：**欢迎回来。**"></textarea>
-            <div class="writing-help"><b>文字格式小抄（不需要背，选中文字后点上面的按钮也可以）</b><br>
+            <details class="writing-help"><summary><b>文字格式小抄（点开查看；也可以选中文字后直接点上面的按钮）</b></summary><div style="margin-top:8px">
               灰色旁白：一段开头加 <code>&gt; </code>，例如 <code>&gt; 走廊尽头传来回声。</code>。<br>
               粗体：<code>**重要文字**</code>　斜体：<code>*轻声强调*</code><br>
               删除线：<code>~~划掉的内容~~</code>　等宽文字：<code>`编号-07`</code><br>
-              <span class="muted">每一行仍是一段文字。暂时支持以上四种行内格式和灰色旁白；链接、表格、图片、标题等复杂 Markdown 暂不支持。以前的 <code>*灰：</code> 灰字写法仍然有效。</span></div>
-            <div class="muted" style="font-size:11px">游戏效果预览</div><div id="text-preview" class="text-preview">输入正文后，这里会显示普通文字、灰色旁白和格式效果。</div>
+              <span class="muted">每一行仍是一段文字。暂时支持以上四种行内格式和灰色旁白；链接、表格、图片、标题等复杂 Markdown 暂不支持。以前的 <code>*灰：</code> 灰字写法仍然有效。</span></div></details>
+            <details class="x-preview"><summary>查看正文排版预览</summary><div id="text-preview" class="text-preview">输入正文后，这里会显示普通文字、灰色旁白和格式效果。</div></details>
             <div class="form-section">
               <div class="section-title"><div><h3>玩家可以怎么选择</h3><p>左边写选项文字，右边选择这句话会带玩家去哪里。</p></div><button class="button secondary small" id="btn-add-choice">＋ 添加选项</button></div>
               <div class="choice-list" id="choice-list"></div>
               <label class="field" style="margin-top:14px"><span>没有选项时，故事接着去哪里</span><select id="f_next"><option value="">不自动跳转</option></select><small>留空表示这段剧情结束后不自动进入下一段。</small></label>
+              <div id="f-next-require-slot"></div>
             </div>
             <div class="form-section">
-              <div class="section-title"><div><h3>游戏里的变化</h3><p>不涉及复杂机制的常用设置。</p></div></div>
-              <div class="field-grid">
+              <details class="advanced"><summary>获得物品、收藏与舱室状态（需要时展开）</summary><div class="advanced-body"><div class="field-grid">
                 <label class="field"><span>舱室状态</span><input id="f_status" placeholder="例如：正常运行"></label>
                 <label class="field"><span>获得物品</span><textarea id="f_gain" rows="2" placeholder="一行一个物品名称"></textarea></label>
                 <label class="field"><span>收入收藏箱</span><textarea id="f_unlock" rows="2" placeholder="一行一个收藏品名称"></textarea></label>
-              </div>
+              </div></div></details>
             </div>
+            <div id="node-wish-slot" class="x-node-wish"></div>
             <div class="form-section">
               <details class="advanced">
                 <summary>高级设置（不确定就先不要改）</summary>
                 <div class="advanced-body">
                   <div class="field-grid">
+                    <label class="field"><span>进入时剩余天数（不改就留空）</span><input id="f_days" type="number" step="any" placeholder="例如：32"></label>
                     <label class="field"><span>进入哪个切片世界</span><input id="f_enter" placeholder="例如：脐带"></label>
                     <label class="field"><span>切换到哪个世界画面</span><input id="f_world" placeholder="例如：舰内"></label>
                     <label class="field"><span>在切片里停留几天</span><input id="f_stay" type="number" step="any" placeholder="例如：9"></label>
@@ -313,7 +401,8 @@
                 </div>
               </details>
             </div>
-            <div class="button-row">
+            <div class="button-row x-save-bar">
+              <span id="dirty-indicator" class="x-dirty hidden">● 有还没保存的修改；离开这段前会提醒你。</span>
               <button class="button" id="btn-save">保存这段剧情</button>
               <button class="button secondary" id="btn-new-inline">新建另一段</button>
               <button class="button danger" id="btn-delete">删除自建剧情</button>
@@ -354,11 +443,19 @@
 
     <section class="page" id="page-transfer">
       <div class="page-head"><div><h2>草稿与出版</h2><p>把本机编辑的内容带回正式游戏，或导入之前保存的草稿。</p></div></div>
-      <div class="hint-box" style="margin-bottom:15px"><b>记住：</b>点击保存只会保存到当前浏览器，不会自动更新线上游戏。要出版，请先导出下面的内容，再把整段 JSON 交给 AI 合并进正式项目。</div>
+      <div class="hint-box" style="margin-bottom:15px"><b>记住：</b>保存剧情只会保存到当前浏览器，不会自动更新线上游戏。可以先存到自己的 GitHub 草稿分支，或下载 JSON 交给 AI 合并；两种方式都不会直接改动正式剧情。</div>
+      <section class="panel x-repo-card">
+        <div class="section-title"><div><h3>存到 GitHub 草稿箱</h3><p>固定保存到 <b>editor-drafts</b> 分支的 <b>drafts/miu-current.json</b>，不碰正式主线。</p></div><button class="button secondary" id="btn-repo-load" type="button">从 GitHub 读回</button></div>
+        <div id="repo-status" class="x-repo-status">还没有连接 GitHub。令牌只保存在当前浏览器，不会写进草稿或发给其他地方。</div>
+        <div class="x-token-row"><input id="repo-token" type="password" autocomplete="off" placeholder="粘贴 GitHub 令牌（只在这台设备保存）" aria-label="GitHub 令牌"><button class="button secondary" id="btn-repo-token" type="button">保存钥匙</button></div>
+        <div class="button-row"><button class="button" id="btn-repo-save" type="button">把完整草稿存到 GitHub</button><button class="button secondary" id="btn-repo-clear" type="button">清除本机钥匙</button></div>
+        <details class="x-token-help"><summary>怎样拿钥匙？（只需要做一次）</summary><div>打开 GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens，生成只授权 <b>Alnas1/Eden</b> 的 token，权限给 <b>Contents: Read and write</b>。过期后重新生成并在这里替换。不要把令牌发到聊天里。</div></details>
+      </section>
       <section class="panel preflight-card">
         <div class="section-title"><div><h3>发布前检查</h3><p>自动找出断链、坏占位符、不存在的世界和走不到的剧情。</p></div><button class="button secondary" id="btn-preflight">立即检查</button></div>
         <div class="preflight-results" id="preflight-results">还没有检查。点击「立即检查」查看结果。</div>
       </section>
+      <section class="panel x-global-wishes" id="global-wish-slot"></section>
       <div class="export-grid">
         <section class="panel"><div class="section-title"><div><h3>导出草稿</h3><p>把目前本机保存的所有改动打包。浏览器还会自动保留上一版草稿。</p></div></div><div class="export-actions"><button class="button" id="btn-export">生成导出内容</button><button class="button secondary" id="btn-copy">复制全部内容</button><button class="button secondary" id="btn-download">下载 JSON</button></div><label class="field"><span>导出结果</span><textarea id="f-export" rows="18" placeholder="点击「生成导出内容」后，这里会出现 JSON 文本。"></textarea></label></section>
         <section class="panel"><div class="section-title"><div><h3>导入旧草稿</h3><p>粘贴之前导出的 JSON，合并到这台设备。</p></div></div><label class="field"><span>要导入的内容</span><textarea id="f-import" rows="18" placeholder="把之前导出的 JSON 粘贴到这里。"></textarea></label><button class="button secondary" id="btn-import">导入并合并</button></section>
@@ -381,9 +478,19 @@
     </section>
   </main>
 </div>
+<div id="graph-modal" class="x-modal hidden" role="dialog" aria-modal="true" aria-labelledby="graph-title">
+  <section class="x-modal-card">
+    <div class="x-modal-head"><div><h3 id="graph-title">剧情关系图</h3><p>默认只看本段前后；看全部时建议先选章节或搜索。点节点可回到剧情，暂不支持拖线改关系。</p></div><button class="button secondary" id="btn-graph-close" type="button">关闭</button></div>
+    <div class="x-modal-tools"><select id="graph-scope" aria-label="关系图范围"><option value="near">只看本段前后</option><option value="all">全部剧情</option></select><select id="graph-group" aria-label="按章节筛选"><option value="all">全部分组</option></select><input id="graph-search" type="search" placeholder="搜编号或正文" aria-label="搜索关系图节点"></div>
+    <div id="graph-wrap" class="x-graph-wrap"></div>
+  </section>
+</div>
 <div id="status" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="contract.js"></script>
+<script src="conditions.js"></script>
 <script src="dev.js"></script>
+<script src="dev-repo.js"></script>
+<script src="dev-extras.js"></script>
 </body>
 </html>
