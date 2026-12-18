@@ -232,10 +232,11 @@
   }
 
   function newState() {
+    var startId = PREVIEW && PREVIEW_SCENE && D.nodes[PREVIEW_SCENE] ? PREVIEW_SCENE : D.start;
     var s = {
       v: SAVE_VERSION,
       pod: String(Math.floor(Math.random() * 1000)).padStart(3, '0'),
-      day: 0, years: 0, quiz: 0, node: D.start, feed: [], items: [],
+      day: 0, years: 0, quiz: 0, node: startId, feed: [], items: [],
       flags: {}, status: '正常运行', tab: 'log',
       char: null, slice: null, world: '舰内',
       cookie: null, scene: { anchor: 'entry', hold: null, sit: false, mode: 'scene' }, scenelog: []
@@ -246,9 +247,13 @@
       s.years = AVG_LIFE - 20;
       s.day = RULES.initialBalance(AVG_LIFE, 20);
       s.dayMax = s.day;
+      try {
+        var carry = JSON.parse(localStorage.getItem('eden-vne-preview-items-v1') || '[]');
+        if (Array.isArray(carry)) s.items = carry.filter(function (x) { return typeof x === 'string'; });
+      } catch (e) {}
     }
-    applyNode(D.nodes[D.start], s);
-    s.feed = [D.start];
+    applyNode(D.nodes[startId], s);
+    s.feed = [startId];
     return s;
   }
 
@@ -445,6 +450,45 @@
     return s.split('|').some(function (grp) {      /* v28："a & b | c" = (a且b) 或 c */
       return grp.split('&').every(needTerm);
     });
+  }
+
+  function itemGate(require) {
+    if (!require || !window.EdenConditions) return { ok: true, reason: '', hide: false };
+    var result = window.EdenConditions.evaluate(require, state);
+    return {
+      ok: result.ok,
+      reason: result.ok ? '' : window.EdenConditions.describe(require, result),
+      hide: !result.ok && require.hide === true
+    };
+  }
+
+  function appendLockedButton(tail, label, reason) {
+    var button = el('button', 'btn choice-locked', formatInline(sub(label)));
+    button.disabled = true;
+    if (reason) {
+      var why = el('span', 'choice-lock-reason');
+      why.textContent = reason;
+      button.appendChild(why);
+    }
+    tail.appendChild(button);
+    return button;
+  }
+
+  function appendNoRoute(tail, message) {
+    tail.appendChild(el('div', 'choice-lock-note', esc(message || '暂时没有可以继续的路。')));
+  }
+
+  function appendNextControl(tail, node, label) {
+    var gate = itemGate(node && node.nextRequire);
+    if (gate.ok) {
+      var button = el('button', 'btn plain', esc(label || '继 续'));
+      button.onclick = function () { go(node.next); };
+      tail.appendChild(button);
+      return true;
+    }
+    if (!gate.hide) appendLockedButton(tail, label || '继 续', gate.reason);
+    else appendNoRoute(tail, '现在还不能继续。');
+    return false;
   }
 
   var $view = document.getElementById('view');
@@ -692,33 +736,44 @@
           b0.onclick = openAsk;
           tailEl.appendChild(b0);
         } else if (cur.next) {
-          var b1 = el('button', 'btn plain', '继 续');
-          b1.onclick = function () { go(cur.next); };
-          tailEl.appendChild(b1);
+          appendNextControl(tailEl, cur, '继 续');
         }
       } else if (cur && cur.choices && cur.choices.length) {
         var shown = cur.choices.filter(function (c) { return needOk(c.need); });
+        var renderedChoices = 0;
+        var hiddenByItems = 0;
         shown.forEach(function (c) {
+          var gate = itemGate(c.require);
+          if (!gate.ok && gate.hide) { hiddenByItems++; return; }
+          if (!gate.ok) {
+            appendLockedButton(tailEl, c.t, gate.reason);
+            renderedChoices++;
+            return;
+          }
           var b = el('button', 'btn', formatInline(sub(c.t)));
           b.onclick = function () { go(c.to, c.t, c); };   /* v23：选项文字随跳转留痕；v26：选项对象透传（dt 即时加减天数） */
           tailEl.appendChild(b);
+          renderedChoices++;
         });
-        if (!shown.length) {
+        if (!renderedChoices && cur.next) {
+          appendNextControl(tailEl, cur, '继 续');
+        } else if (!renderedChoices && hiddenByItems) {
+          appendNoRoute(tailEl, '暂时没有能继续的选择。');
+        } else if (!shown.length && !cur.next) {
           var w = el('button', 'btn plain', '继 续');
           w.onclick = function () { go(cur.next || state.node); };
           tailEl.appendChild(w);
         }
       } else if (cur && cur.next) {
+        var nextGate = itemGate(cur.nextRequire);
         /* v27.1：纯续场节点（一句一节点的连续对白）——开了自动续播就不挂按钮，直接排自动推进。
            排除带交互钩子的节点（ask/settle/chat/sit），那些打完字另有动作，保持原样。 */
-        if (fx.auto && !cur.ask && !cur.settle && !cur.chat && !cur.sit && !cur.end) {
+        if (nextGate.ok && fx.auto && !cur.ask && !cur.settle && !cur.chat && !cur.sit && !cur.end) {
           $view.appendChild(tailEl);
           scheduleAutoNext(cur.next);
           return;
         }
-        var cont = el('button', 'btn plain', '继 续');
-        cont.onclick = function () { go(cur.next); };
-        tailEl.appendChild(cont);
+        appendNextControl(tailEl, cur, '继 续');
       } else {
         var back = el('button', 'btn plain', '回到 log');
         back.onclick = function () { state.tab = 'log'; save(); render(); };
@@ -906,6 +961,20 @@
   function go(id, echo, ch) {
     var resolved = resolve(id);
     if (!resolved) return;
+    var current = D.nodes[state.node];
+    var require = ch && ch.require;
+    if (!ch && current && current.next === id) require = current.nextRequire;
+    var gate = itemGate(require);
+    if (!gate.ok) {
+      showToast(gate.reason || '现在还不能过去。', true);
+      renderTail(true);
+      return;
+    }
+    if (ch && ch.need && !needOk(ch.need)) {
+      showToast('这个选项的旧条件还没有满足。', true);
+      renderTail(true);
+      return;
+    }
     var node = resolved.node;
     /* v23：echo=玩家点选的选项文字，作为留痕段落进 log（仅当节点确实落屏时）
        v26：ch=选项对象本身，取可选字段 dt（该选项额外获得/消耗的天数，即时结算） */
