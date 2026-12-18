@@ -274,8 +274,12 @@
   .x-graph-node { cursor: pointer; }
   .x-graph-node rect { fill: #fff; stroke: #d5e1db; stroke-width: 1; }
   .x-graph-node.current rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .x-graph-node.unreachable rect { stroke: #bd9345; stroke-dasharray: 5 4; }
+  .x-graph-node.broken rect { stroke: #c65b5b; stroke-width: 1.8; }
   .x-graph-node text { fill: #34443d; font-size: 11px; pointer-events: none; }
   .x-graph-node .x-graph-id { fill: var(--accent-dark); font-weight: 700; }
+  .x-graph-node .x-graph-warning { fill: #a94442; font-weight: 700; opacity: 1; }
+  .x-graph-node .x-graph-unreachable { fill: #80601f; opacity: 1; }
   .x-graph-empty { padding: 30px; color: var(--muted); font-size: 13px; text-align: center; }
   .x-preview-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
   .x-require-raw { display: none !important; }
@@ -375,11 +379,11 @@
               <div class="choice-list" id="choice-list"></div>
               <label class="field" style="margin-top:14px"><span>没有选项时，故事接着去哪里</span><select id="f_next"><option value="">不自动跳转</option></select><small>留空表示这段剧情结束后不自动进入下一段。</small></label>
               <div id="f-next-require-slot"></div>
+              <label class="field x-gain-field"><span>这段结束时获得物品</span><textarea id="f_gain" rows="2" placeholder="一行一个物品名称"></textarea><small>玩家离开这段时自动放进背包；没有就留空。</small></label>
             </div>
             <div class="form-section">
-              <details class="advanced"><summary>获得物品、收藏与舱室状态（需要时展开）</summary><div class="advanced-body"><div class="field-grid">
+              <details class="advanced"><summary>收藏与舱室状态（需要时展开）</summary><div class="advanced-body"><div class="field-grid">
                 <label class="field"><span>舱室状态</span><input id="f_status" placeholder="例如：正常运行"></label>
-                <label class="field"><span>获得物品</span><textarea id="f_gain" rows="2" placeholder="一行一个物品名称"></textarea></label>
                 <label class="field"><span>收入收藏箱</span><textarea id="f_unlock" rows="2" placeholder="一行一个收藏品名称"></textarea></label>
               </div></div></details>
             </div>
@@ -480,7 +484,7 @@
 </div>
 <div id="graph-modal" class="x-modal hidden" role="dialog" aria-modal="true" aria-labelledby="graph-title">
   <section class="x-modal-card">
-    <div class="x-modal-head"><div><h3 id="graph-title">剧情关系图</h3><p>默认只看本段前后；看全部时建议先选章节或搜索。点节点可回到剧情，暂不支持拖线改关系。</p></div><button class="button secondary" id="btn-graph-close" type="button">关闭</button></div>
+    <div class="x-modal-head"><div><h3 id="graph-title">剧情关系图</h3><p>默认只看本段前后；看全部时建议先选章节或搜索。黄虚线=走不到，红框/红字=断链；点节点可回去编辑，暂不支持拖线。</p></div><button class="button secondary" id="btn-graph-close" type="button">关闭</button></div>
     <div class="x-modal-tools"><select id="graph-scope" aria-label="关系图范围"><option value="near">只看本段前后</option><option value="all">全部剧情</option></select><select id="graph-group" aria-label="按章节筛选"><option value="all">全部分组</option></select><input id="graph-search" type="search" placeholder="搜编号或正文" aria-label="搜索关系图节点"></div>
     <div id="graph-wrap" class="x-graph-wrap"></div>
   </section>
