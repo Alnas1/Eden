@@ -297,8 +297,8 @@
   .home.page-leave, .subpage.page-leave { position: absolute; top: 0; left: 0; right: 0; animation: page-out .14s ease-in both; pointer-events: none; }
   .home.page-leave-back, .subpage.page-leave-back { position: absolute; top: 0; left: 0; right: 0; animation: page-out-back .14s ease-in both; pointer-events: none; }
 
-  /* ---------- 子页面（占位） ---------- */
-  .subpage { padding: 12px 14px 26px; }
+  /* ---------- 子页面与通用内容组件 ---------- */
+  .subpage { padding: 10px 14px 28px; }
   .back-btn {
     display: inline-flex;
     align-items: center;
@@ -320,16 +320,17 @@
   .back-btn svg { display: block; transform: rotate(180deg); color: var(--accent); }
   .back-btn:hover { border-color: var(--line-hi); }
   .back-btn.is-down, .back-btn:active { box-shadow: 0 0 0 var(--shadow), inset 0 2px 0 rgba(0, 0, 0, .35); border-color: var(--line-hi); background: #241c52; transition-duration: .04s; }
-  .sub-body { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 44px; padding: 0 10px; text-align: center; }
+  .sub-body { display: block; margin-top: 18px; padding: 0 2px; text-align: left; }
   .sub-icon {
-    width: 66px;
-    height: 66px;
+    width: 54px;
+    height: 54px;
+    flex: none;
     display: grid;
     place-items: center;
     background: #1c163e;
     border: 2px solid var(--line);
-    border-radius: 13px;
-    box-shadow: 4px 4px 0 var(--shadow);
+    border-radius: 11px;
+    box-shadow: 3px 3px 0 var(--shadow);
     color: var(--gold);
   }
   .sub-icon svg { display: block; }
@@ -338,9 +339,128 @@
   .sub-icon[data-tone="violet"] { color: var(--accent); }
   .sub-icon[data-tone="pink"] { color: var(--pink); }
   .sub-icon[data-tone="mint"] { color: var(--mint); }
-  .sub-title { margin: 4px 0 0; font-size: 24px; font-weight: normal; letter-spacing: 1px; color: #fff; }
-  .sub-note { margin: 0; max-width: 300px; font-size: 12px; font-weight: normal; line-height: 2; letter-spacing: .3px; color: var(--muted); }
-  .sub-badge { margin-top: 6px; padding: 6px 9px; font-size: 12px; font-weight: normal; letter-spacing: 1.5px; color: #8d84c4; border: 1px dashed #3d3378; border-radius: 6px; }
+  .sub-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .sub-heading { min-width: 0; }
+  .sub-title { margin: 0; font-size: 23px; font-weight: normal; line-height: 1.25; letter-spacing: 1px; color: #fff; overflow-wrap: anywhere; }
+  .sub-note { margin: 5px 0 0; font-size: 12px; font-weight: normal; line-height: 1.65; letter-spacing: .2px; color: var(--muted); }
+  .page-content { display: block; }
+
+  .card, .record {
+    padding: 14px;
+    background: linear-gradient(180deg, #211a49 0%, #1a143b 100%);
+    border: 2px solid var(--line-soft);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--shadow);
+  }
+  .card + .card, .record + .record { margin-top: 12px; }
+  .card-title { margin: 0 0 9px; font-size: 18px; font-weight: normal; color: #fff; letter-spacing: .5px; }
+  .card p { margin: 8px 0 0; font-size: 13px; line-height: 1.8; color: var(--muted); }
+  .card p:first-child { margin-top: 0; }
+  .hint { font-size: 12px !important; line-height: 1.8 !important; color: var(--muted) !important; }
+  .hint strong { color: var(--gold); font-weight: normal; }
+  .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 14px;
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: .4px;
+    color: #eee8ff;
+    background: #2a225b;
+    border: 2px solid var(--line);
+    border-radius: 9px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    transition: box-shadow .16s ease, border-color .12s ease, background .12s ease, filter .1s ease;
+  }
+  .btn:hover { border-color: var(--line-hi); background: #32296b; }
+  .btn.is-down, .btn:active { box-shadow: 0 0 0 var(--shadow), inset 0 2px 0 rgba(0, 0, 0, .34); border-color: var(--gold); background: #3a3078; filter: brightness(1.1); transition-duration: .04s; }
+  .btn.primary { color: #1b1430; background: var(--gold); border-color: #ffe6a6; }
+  .btn.primary:hover { background: #ffe19a; }
+  .btn.primary.is-down, .btn.primary:active { background: #f1c665; border-color: #fff0c4; }
+  .btn.danger { color: #ffd0df; border-color: #78415f; background: #392038; }
+  .btn.danger.is-down, .btn.danger:active { border-color: var(--pink); background: #522846; }
+  .btn.small { min-height: 38px; padding: 6px 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--shadow); }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .save-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .save-dot { width: 8px; height: 8px; flex: none; background: var(--mint); box-shadow: 0 0 0 2px rgba(139, 233, 193, .12); }
+  .save-line[data-state="saving"] .save-dot { background: var(--gold); }
+  .save-line[data-state="error"] .save-dot { background: var(--pink); }
+  .notice { margin-top: 12px; padding: 9px 11px; font-size: 13px; line-height: 1.7; color: #d9ffef; background: rgba(55, 120, 96, .18); border: 1px solid #477c68; border-radius: 8px; }
+  .notice.error { color: #ffd3e2; background: rgba(140, 48, 82, .2); border-color: #8b4964; }
+  .notice[hidden] { display: none !important; }
+  .data-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .data-counts b { float: right; color: #fff; font-weight: normal; }
+  .about-line { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-soft); font-size: 12px; line-height: 1.9; color: #8178b3; }
+
+  .empty-state { padding: 28px 16px; text-align: center; border: 2px dashed #3d3378; border-radius: 12px; background: rgba(20, 15, 46, .55); }
+  .empty-title { font-size: 18px; color: #e9e2ff; }
+  .empty-text { margin: 8px auto 0; max-width: 290px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+  .empty-state .btn { margin-top: 16px; }
+  .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .list-count { font-size: 12px; color: var(--muted); }
+  .record { padding: 0; overflow: hidden; }
+  .record-main { display: block; width: 100%; padding: 13px 14px 10px; text-align: left; }
+  .record-main:hover { background: rgba(120, 100, 230, .08); }
+  .record-main.is-down, .record-main:active { background: rgba(120, 100, 230, .18); }
+  .record-title { font-size: 18px; line-height: 1.45; color: #fff; overflow-wrap: anywhere; }
+  .record-title.done { color: #8f86b8; text-decoration: line-through; }
+  .record-preview { display: -webkit-box; margin-top: 5px; overflow: hidden; font-family: var(--font-text); font-size: 14px; line-height: 1.65; color: #c6bde8; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .record-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 12px; color: #8f86bd; }
+  .record-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px; }
+  .record-actions .btn { min-height: 36px; padding: 5px 9px; font-size: 12px; box-shadow: none; }
+  .badge { display: inline-block; padding: 2px 6px; font-size: 11px; line-height: 1.5; color: var(--accent); border: 1px solid #4d428c; border-radius: 4px; }
+  .badge.on { color: var(--mint); border-color: #3f7764; }
+  .badge.off { color: #9188b8; border-color: #453c70; }
+  .badge.gold { color: var(--gold); border-color: #7b643a; }
+
+  .field { display: block; margin-top: 14px; }
+  .field:first-child { margin-top: 0; }
+  .field-label { display: block; margin-bottom: 7px; font-size: 14px; color: #d8cffb; }
+  .input, .textarea, .select {
+    width: 100%;
+    padding: 11px 12px;
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    background: #0f0b25;
+    border: 2px solid var(--line);
+    border-radius: 9px;
+    outline: none;
+  }
+  .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(182, 162, 255, .14); }
+  .textarea { min-height: 180px; resize: vertical; }
+  .textarea.small { min-height: 96px; }
+  .field-help { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #837ab0; }
+  .check-row { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; }
+  .check-label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: #d8cffb; }
+  .check-label input { width: 20px; height: 20px; accent-color: var(--gold); }
+  .editor-saved { margin-top: 10px; font-size: 12px; color: var(--mint); }
+  .candidate { width: 100%; text-align: left; padding: 13px 14px; font-size: 19px; line-height: 1.5; color: #fff; background: #1c163e; border: 2px solid var(--line-soft); border-radius: 10px; }
+  .candidate + .candidate { margin-top: 9px; }
+  .candidate:hover { border-color: var(--line-hi); }
+  .candidate.is-down, .candidate:active { background: #2c2360; border-color: var(--gold); }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 86px;
+    z-index: 120;
+    max-width: calc(100% - 48px);
+    padding: 10px 14px;
+    transform: translateX(-50%);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1a1330;
+    background: var(--gold);
+    border: 2px solid #ffedb9;
+    border-radius: 9px;
+    box-shadow: 4px 4px 0 rgba(4, 2, 16, .55);
+  }
+  .toast[hidden] { display: none !important; }
 
   /* ---------- 底部导航 ---------- */
   .tabbar {
@@ -489,6 +609,10 @@
     .quick { gap: 8px; }
     .quick-btn { padding: 4px 1px; font-size: 24px; letter-spacing: 0; }
     .quick-btn .en { font-size: 12px; letter-spacing: 0; }
+    .subpage { padding-left: 11px; padding-right: 11px; }
+    .sub-icon { width: 46px; height: 46px; }
+    .sub-title { font-size: 20px; }
+    .btn { padding-left: 11px; padding-right: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
@@ -699,10 +823,14 @@
         <span data-icon="chevron" data-scale="2"></span><span>返回</span>
       </button>
       <div class="sub-body">
-        <div class="sub-icon" id="subIcon" data-tone="gold"></div>
-        <h1 class="sub-title" id="subTitle"></h1>
-        <p class="sub-note" id="subNote"></p>
-        <div class="sub-badge">页面占位 · 下一步再接功能</div>
+        <div class="sub-head">
+          <div class="sub-icon" id="subIcon" data-tone="gold"></div>
+          <div class="sub-heading">
+            <h1 class="sub-title" id="subTitle"></h1>
+            <p class="sub-note" id="subNote"></p>
+          </div>
+        </div>
+        <div class="page-content" id="pageContent"></div>
       </div>
     </section>
   </main>
@@ -732,9 +860,13 @@
         </label>
         <button class="search-cancel" id="searchCancel" type="button">取消</button>
       </div>
-      <p class="search-tip">搜索还没接上——先把输入的样子做出来给你看看。</p>
+      <p class="search-tip" id="searchTip">搜索还没接上——先把输入的样子做出来给你看看。</p>
+      <div class="search-results" id="searchResults"></div>
     </div>
   </div>
+
+  <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 </div>
 
@@ -1019,22 +1151,27 @@
   }
 
   /* ============================================================
-   * 2. 示例数据（全部来自手绘稿上的占位；以后换成真数据即可）
+   * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
+  var APP_VERSION = '0.2.0';
+  var STORAGE_KEY = 'eden-app.data.v1';
+  var BACKUP_APP = 'eden-writing-desk';
+  var SCHEMA_VERSION = 1;
+  var COLLECTIONS = ['slices', 'events', 'wishes', 'notes', 'items', 'chars', 'wordHistory'];
+  var MAX_RECORDS = 5000;
+
   var DATA = {
-    worldName: '回声站',
-    worldSlice: '01 – 27',
     stats: [
-      { id: 'events',     icon: 'bolt',     num: '139', label: '已启用事件',   tone: 'gold' },
-      { id: 'slices',     icon: 'globe',    num: '27',  label: '可进入切片',   tone: 'sky' },
-      { id: 'unfinished', icon: 'question', num: '12',  label: '未完成',       tone: 'violet' },
-      { id: 'wishes',     icon: 'sparkle',  num: '3',   label: '向AI大人许愿', tone: 'pink' }
+      { id: 'events',     icon: 'bolt',     num: '0', label: '已启用事件',   tone: 'gold',   note: '这里统计已启用的事件；停用的事件仍保留在列表里。' },
+      { id: 'slices',     icon: 'globe',    num: '0', label: '可进入切片',   tone: 'sky',    note: '这里统计你建立的世界切片。' },
+      { id: 'unfinished', icon: 'question', num: '0', label: '未完成',       tone: 'violet', note: '还没有勾选「已完成」的事件都会计入未完成。' },
+      { id: 'wishes',     icon: 'sparkle',  num: '0', label: '向AI大人许愿', tone: 'pink',   note: '先把想让 AI 帮忙的事情记下来；当前没有接入 AI，不会假装回复。' }
     ],
     quick: [
-      { id: 'note',   label: '灵感<br>便签',                      title: '灵感便签', icon: 'book' },
-      { id: 'names',  label: '取名<br>助手',                      title: '取名助手', icon: 'person' },
-      { id: 'words',  label: '随机<br>词汇',                      title: '随机词汇', icon: 'dice' },
-      { id: 'ask',    label: '问AI',                              title: '问AI',    icon: 'chat' }
+      { id: 'note',   label: '灵感<br>便签', title: '灵感便签', icon: 'book' },
+      { id: 'names',  label: '取名<br>助手', title: '取名助手', icon: 'person' },
+      { id: 'words',  label: '随机<br>词汇', title: '随机词汇', icon: 'dice' },
+      { id: 'ask',    label: '问AI',         title: '问AI',    icon: 'chat' }
     ],
     tabs: [
       { key: 'home',     label: '首页', icon: 'home' },
@@ -1045,8 +1182,299 @@
     ]
   };
 
+  function uid(kind) {
+    return kind + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function isoNow() { return new Date().toISOString(); }
+
+  function createEmptyData() {
+    var t = isoNow();
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      world: { name: '', summary: '' },
+      slices: [],
+      events: [],
+      wishes: [],
+      notes: [],
+      items: [],
+      chars: [],
+      wordHistory: [],
+      settings: {},
+      meta: { createdAt: t, updatedAt: t }
+    };
+  }
+
+  function readString(obj, key, max, required) {
+    var v = obj[key];
+    if (v === undefined || v === null) v = '';
+    if (typeof v !== 'string') throw new Error('字段 ' + key + ' 必须是文字');
+    if (required && !v.trim()) throw new Error('字段 ' + key + ' 不能为空');
+    if (v.length > max) throw new Error('字段 ' + key + ' 超过长度上限');
+    return v;
+  }
+
+  function readBool(obj, key, fallback) {
+    var v = obj[key];
+    if (v === undefined) return fallback;
+    if (typeof v !== 'boolean') throw new Error('字段 ' + key + ' 必须是 true/false');
+    return v;
+  }
+
+  function normalizeTime(v, fallback) {
+    return typeof v === 'string' && v && !isNaN(Date.parse(v)) ? v : fallback;
+  }
+
+  function normalizeRecord(raw, kind) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(kind + ' 中存在不是对象的记录');
+    if (raw.id !== undefined && (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(raw.id))) {
+      throw new Error(kind + ' 中存在无效 id');
+    }
+    var t = isoNow();
+    var rec = {
+      id: raw.id || uid(kind),
+      createdAt: normalizeTime(raw.createdAt, t),
+      updatedAt: normalizeTime(raw.updatedAt, t)
+    };
+    if (kind === 'notes') {
+      rec.title = readString(raw, 'title', 200);
+      rec.body = readString(raw, 'body', 500000);
+      rec.pinned = readBool(raw, 'pinned', false);
+    } else if (kind === 'events') {
+      rec.title = readString(raw, 'title', 200);
+      rec.body = readString(raw, 'body', 500000);
+      rec.enabled = readBool(raw, 'enabled', true);
+      rec.done = readBool(raw, 'done', false);
+    } else if (kind === 'wishes') {
+      rec.body = readString(raw, 'body', 20000);
+      rec.done = readBool(raw, 'done', false);
+    } else if (kind === 'wordHistory') {
+      if (!Array.isArray(raw.words)) throw new Error('wordHistory 的 words 必须是数组');
+      if (raw.words.length > 50) throw new Error('随机词历史一次最多 50 个词');
+      rec.words = raw.words.map(function (w) {
+        if (typeof w !== 'string' || !w || w.length > 100) throw new Error('随机词历史包含无效词语');
+        return w;
+      });
+    } else {
+      rec.name = readString(raw, 'name', 200);
+      rec.summary = readString(raw, 'summary', 500000);
+    }
+    return rec;
+  }
+
+  function normalizeData(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('备份里没有可恢复的数据对象');
+    if (raw.schemaVersion !== undefined && (!Number.isInteger(raw.schemaVersion) || raw.schemaVersion < 1)) {
+      throw new Error('数据版本无效');
+    }
+    if (raw.schemaVersion > SCHEMA_VERSION) throw new Error('这份备份来自更新版本，请先更新网页再导入');
+
+    var empty = createEmptyData();
+    var out = createEmptyData();
+    out.schemaVersion = SCHEMA_VERSION;
+    var world = raw.world || {};
+    if (typeof world !== 'object' || Array.isArray(world)) throw new Error('world 必须是对象');
+    out.world = {
+      name: readString(world, 'name', 120),
+      summary: readString(world, 'summary', 500000)
+    };
+
+    COLLECTIONS.forEach(function (kind) {
+      var list = raw[kind];
+      if (list === undefined) list = [];
+      if (!Array.isArray(list)) throw new Error(kind + ' 必须是数组');
+      if (list.length > MAX_RECORDS) throw new Error(kind + ' 的记录数量超过上限');
+      out[kind] = list.map(function (rec) { return normalizeRecord(rec, kind); });
+    });
+
+    var settings = raw.settings || {};
+    if (typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings 必须是对象');
+    Object.keys(settings).slice(0, 100).forEach(function (key) {
+      var v = settings[key];
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' || v === null) {
+        out.settings[key] = v;
+      }
+    });
+
+    var meta = raw.meta || {};
+    out.meta = {
+      createdAt: normalizeTime(meta.createdAt, empty.meta.createdAt),
+      updatedAt: normalizeTime(meta.updatedAt, empty.meta.updatedAt)
+    };
+    return out;
+  }
+
+  function mergeData(localRaw, importedRaw) {
+    var base = normalizeData(localRaw);
+    var incoming = normalizeData(importedRaw);
+    COLLECTIONS.forEach(function (kind) {
+      var byId = {};
+      base[kind].forEach(function (rec) { byId[rec.id] = rec; });
+      incoming[kind].forEach(function (rec) {
+        if (byId[rec.id]) {
+          for (var i = 0; i < base[kind].length; i++) {
+            if (base[kind][i].id === rec.id) { base[kind][i] = rec; break; }
+          }
+        } else {
+          base[kind].push(rec);
+        }
+        byId[rec.id] = rec;
+      });
+    });
+    // 合并备份时，空的世界字段不覆盖本机已有内容。
+    if (incoming.world.name.trim()) base.world.name = incoming.world.name;
+    if (incoming.world.summary.trim()) base.world.summary = incoming.world.summary;
+    Object.keys(incoming.settings).forEach(function (key) { base.settings[key] = incoming.settings[key]; });
+    base.meta.updatedAt = isoNow();
+    return normalizeData(base);
+  }
+
+  function statsFromData(d) {
+    return {
+      events: d.events.filter(function (e) { return e.enabled; }).length,
+      slices: d.slices.length,
+      unfinished: d.events.filter(function (e) { return !e.done; }).length,
+      wishes: d.wishes.length
+    };
+  }
+
+  function countRecords(d) {
+    return COLLECTIONS.reduce(function (sum, key) { return sum + d[key].length; }, 0);
+  }
+
+  function makeBackup(d) {
+    return {
+      app: BACKUP_APP,
+      formatVersion: 1,
+      exportedAt: isoNow(),
+      data: normalizeData(d)
+    };
+  }
+
+  function parseBackupText(text) {
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) { throw new Error('这不是有效的 JSON 文件'); }
+    if (!parsed || typeof parsed !== 'object') throw new Error('备份内容为空');
+    if (parsed.app !== undefined && parsed.app !== BACKUP_APP) throw new Error('这不是 Eden 写作台的备份文件');
+    var raw = parsed.app === BACKUP_APP ? parsed.data : parsed;
+    return normalizeData(raw);
+  }
+
   /* ============================================================
-   * 3. 渲染：把数据填进首页、底栏、抽屉
+   * 3. 存储与通用小工具
+   * ============================================================ */
+  function loadStoredData() {
+    var fallback = createEmptyData();
+    var warning = '';
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { data: fallback, warning: '' };
+      try {
+        return { data: normalizeData(JSON.parse(raw)), warning: '' };
+      } catch (parseErr) {
+        warning = '读到一份无法识别的旧存档，暂未覆盖它。请检查后再导入备份或清空数据。';
+        try { localStorage.setItem(STORAGE_KEY + '.corrupt.' + Date.now(), raw); } catch (e) { /* 空间不足时仍保留原键 */ }
+        return { data: fallback, warning: warning, loadError: String(parseErr.message || parseErr) };
+      }
+    } catch (e) {
+      return { data: fallback, warning: '浏览器不允许读取本机存档；本次仍可使用，但刷新后可能丢失。请尽快导出备份。' };
+    }
+  }
+
+  var loaded = loadStoredData();
+  var data = loaded.data;
+  var loadWarning = loaded.warning;
+  var saveTimer = null;
+  var saveState = 'saved';
+  var settingsNotice = loadWarning ? { type: 'error', text: loadWarning } : null;
+  var clearConfirm = false;
+  var toastTimer = null;
+
+  function setSaveState(next) {
+    saveState = next;
+    var line = $('#saveLine');
+    if (!line) return;
+    line.dataset.state = next;
+    var text = $('#saveText');
+    if (text) {
+      text.textContent = next === 'saving' ? '正在保存到本机…' : next === 'error' ? '保存失败，请立即导出备份' : '已自动保存在这台设备';
+    }
+  }
+
+  function saveNow() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    data.meta.updatedAt = isoNow();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setSaveState('saved');
+      return true;
+    } catch (e) {
+      setSaveState('error');
+      settingsNotice = { type: 'error', text: '保存失败：本机存储空间可能已满或被浏览器限制。请先导出备份，再删除一些很长的内容。' };
+      fillCurrentRoute();
+      return false;
+    }
+  }
+
+  function scheduleSave() {
+    setSaveState('saving');
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 220);
+  }
+
+  function mutate(fn) {
+    fn(data);
+    data.meta.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+  }
+
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function fmtDate(value) {
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    function two(n) { return n < 10 ? '0' + n : String(n); }
+    return (d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+
+  function dateStamp() {
+    var d = new Date();
+    function two(n) { return n < 10 ? '0' + n : String(n); }
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  }
+
+  function worldName() { return data.world.name.trim() || '未命名世界'; }
+  function recordName(rec) { return (rec.name || rec.title || '').trim() || '未命名'; }
+  function recordBody(rec) { return rec.body || rec.summary || ''; }
+
+  function showToast(message) {
+    var el = $('#toast');
+    el.textContent = message;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 2400);
+  }
+
+  function downloadText(filename, text, type) {
+    var blob = new Blob([text], { type: type || 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* ============================================================
+   * 4. 首页与底栏渲染
    * ============================================================ */
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -1061,15 +1489,17 @@
   }
 
   function renderHome() {
-    $('#worldName').textContent = DATA.worldName;
-    $('#worldSlice').textContent = DATA.worldSlice;
-    $('#worldCard').setAttribute('aria-label', '继续编辑：' + DATA.worldName);
+    var counts = statsFromData(data);
+    $('#worldName').textContent = worldName();
+    $('#worldSlice').textContent = data.slices.length ? data.slices.length + ' 个切片' : '还没有切片';
+    $('#worldCard').setAttribute('aria-label', '继续编辑：' + worldName());
 
     $('#stats').innerHTML = DATA.stats.map(function (s) {
-      return '<button class="tile" type="button" data-tone="' + s.tone + '" data-open="stat:' + s.id + '" aria-label="' + s.label + ' ' + s.num + '">' +
+      var num = String(counts[s.id] || 0);
+      return '<button class="tile" type="button" data-tone="' + s.tone + '" data-open="stat:' + s.id + '" aria-label="' + s.label + ' ' + num + '">' +
         '<span class="tile-top">' +
           '<span class="tile-ico">' + iconSvg(s.icon, 2) + '</span>' +
-          '<span class="tile-num">' + glyphSvg(s.num, 3) + '</span>' +
+          '<span class="tile-num">' + glyphSvg(num, 3) + '</span>' +
         '</span>' +
         '<span class="tile-label">' + s.label + '</span>' +
       '</button>';
@@ -1096,34 +1526,6 @@
     }).join('');
   }
 
-  /* ============================================================
-   * 4. 交互：菜单、搜索、底栏切换、占位子页
-   * ============================================================ */
-  var homeEl = $('#home'), subpageEl = $('#subpage'), mainEl = $('#main');
-  var drawer = $('#drawer'), scrim = $('#scrim');
-  var searchLayer = $('#searchLayer'), searchInput = $('#searchInput');
-  var state = { tab: 'home', page: null };
-  var lastFocus = null;
-
-  // 每个按钮点开后的占位页内容
-  var PAGE_DEFS = {};
-  DATA.stats.forEach(function (s) {
-    PAGE_DEFS['stat:' + s.id] = {
-      title: s.label, icon: s.icon, tone: s.tone,
-      note: '「' + s.label + '」的清单还没接上——这一步只做了手机首页的壳子。'
-    };
-  });
-  DATA.quick.forEach(function (q) {
-    PAGE_DEFS['quick:' + q.id] = {
-      title: q.title, icon: q.icon, tone: 'violet',
-      note: '「' + q.title + '」的入口先留在这里，里面还没接东西。'
-    };
-  });
-  PAGE_DEFS.hero = {
-    title: '继续编辑 · ' + DATA.worldName, icon: 'home', tone: 'gold',
-    note: '编辑画面还没接上——这一步只做了手机首页的壳子。'
-  };
-
   function setTab(key) {
     state.tab = key;
     $$('.tab').forEach(function (el) {
@@ -1139,11 +1541,93 @@
     });
   }
 
-  /* 页面切换：旧页先单独淡出约 0.14 秒收走，新页再从另一侧滑入淡入约 0.42 秒。
-     两页不同时显示，避免重影；用 class 动画而不是瞬间 hidden 切换，老 WebView 也能跑。
-     连续快速点击时由同一个定时器收尾，不会留下两个页面同时可见。 */
-  var PAGE_ANIM_CLASSES = ['page-enter', 'page-enter-back', 'page-leave', 'page-leave-back'];
+  /* ============================================================
+   * 5. 页面路由：首页 → 列表 → 编辑都留在同一个网页栈里
+   * ============================================================ */
+  var homeEl = $('#home'), subpageEl = $('#subpage'), mainEl = $('#main');
+  var drawer = $('#drawer'), scrim = $('#scrim');
+  var searchLayer = $('#searchLayer'), searchInput = $('#searchInput');
+  var state = { tab: 'home', page: null, stack: [] };
+  var lastFocus = null;
   var pageTimer = null;
+  var PAGE_ANIM_CLASSES = ['page-enter', 'page-enter-back', 'page-leave', 'page-leave-back'];
+
+  function rootRoute(key) {
+    var stat = null, quick = null, tab = null;
+    DATA.stats.forEach(function (s) { if ('stat:' + s.id === key) stat = s; });
+    DATA.quick.forEach(function (q) { if ('quick:' + q.id === key) quick = q; });
+    DATA.tabs.forEach(function (t) { if ('tab:' + t.key === key) tab = t; });
+
+    if (stat) {
+      var route = { name: stat.id === 'unfinished' ? 'events' : stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: stat.id === 'slices' ? 'world' : 'home' };
+      if (stat.id === 'unfinished') route.filter = 'unfinished';
+      return route;
+    }
+    if (quick) {
+      return { name: quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: quick.id === 'ask' ? '不假装 AI 已接入；先把问题和愿望存成文字。' : '内容保存在本机，刷新后还在。', tab: 'home' };
+    }
+    if (tab) {
+      var notes = {
+        world: '管理世界名称、简介和切片。',
+        items: '记录道具、地点物件与关键物品。',
+        chars: '记录人物身份、关系与小传。',
+        settings: '备份、恢复和清空这台设备上的写作数据。'
+      };
+      return { name: tab.key, title: tab.label, icon: tab.icon, tone: tab.key === 'settings' ? 'mint' : 'violet', note: notes[tab.key] || '', tab: tab.key };
+    }
+    if (key === 'hero') {
+      return { name: 'world', title: '继续编辑 · ' + worldName(), icon: 'home', tone: 'gold', note: '世界名称和简介会自动保存在本机。', tab: 'world' };
+    }
+    return { name: 'soon', title: '还没接上', icon: 'sparkle', tone: 'violet', note: '这个入口还没有实际功能。', tab: 'home' };
+  }
+
+  function routeFrom(def) {
+    return typeof def === 'string' ? rootRoute(def) : def;
+  }
+
+  function fillCurrentRoute() {
+    var route = state.page;
+    if (!route) return;
+    $('#subIcon').innerHTML = iconSvg(route.icon || 'sparkle', 3);
+    $('#subIcon').dataset.tone = route.tone || 'violet';
+    $('#subTitle').textContent = route.title;
+    $('#subNote').textContent = route.note || '';
+    $('#backBtn').setAttribute('aria-label', state.stack.length > 1 ? '返回上一页' : '返回首页');
+    var content = $('#pageContent');
+    if (route.name === 'settings') content.innerHTML = renderSettings();
+    else content.innerHTML = renderSoon(route);
+  }
+
+  function renderSoon(route) {
+    var text = route.name === 'events' ? '事件列表正在接入，下一步就能新增、编辑、启停和勾选完成。' :
+      route.name === 'slices' ? '切片清单正在接入；先到「世界」里建立世界设定。' :
+      route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
+      route.name === 'note' ? '便签编辑器正在接入，很快就能随手记下灵感。' :
+      route.name === 'words' ? '随机词库和抽取功能正在接入。' :
+      route.name === 'names' ? '本地取名组合正在接入。' :
+      route.name === 'world' ? '世界编辑页正在接入。' :
+      route.name === 'items' ? '物品清单正在接入。' :
+      route.name === 'chars' ? '人物清单正在接入。' :
+      '这一块还在夜班计划中，当前不会放一个假按钮骗你。';
+    return '<div class="empty-state"><div class="empty-title">这块还在施工</div><p class="empty-text">' + esc(text) + '</p></div>';
+  }
+
+  function renderSettings() {
+    var counts = statsFromData(data);
+    var c = countRecords(data);
+    var notice = settingsNotice ? '<div class="notice ' + (settingsNotice.type === 'error' ? 'error' : '') + '" id="settingsNotice">' + esc(settingsNotice.text) + '</div>' : '';
+    var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片和许愿都会从这台设备删除。已经导出的备份文件不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
+    return '<div class="card">' +
+      '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
+      '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
+      '<div class="data-counts"><span>事件<b>' + data.events.length + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
+      '<div class="button-row"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
+      '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份只含文字数据，不含 APK 或图片。</p>' + notice +
+    '</div>' + confirm +
+    '<div class="card"><h2 class="card-title">清空数据</h2><p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button></div></div>' +
+    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（夜班功能版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>当前没有接入云端、账号或 AI 服务。</div>';
+  }
+
   function clearPageTimer() {
     if (pageTimer) { clearTimeout(pageTimer); pageTimer = null; }
   }
@@ -1152,24 +1636,23 @@
   }
   function playPageAnim(el, cls) {
     stripPageAnim(el);
-    void el.offsetWidth; // 强制重排，保证同一个元素也能重新播放动画
+    void el.offsetWidth;
     el.classList.add(cls);
   }
 
   function showHome() {
     state.page = null;
+    state.stack.length = 0;
     clearPageTimer();
     mainEl.scrollTop = 0;
     setTab('home');
     var fromSub = !subpageEl.hidden;
     if (fromSub) {
-      // 第 1 段：子页单独向右淡出
       playPageAnim(subpageEl, 'page-leave-back');
       pageTimer = setTimeout(function () {
         pageTimer = null;
         subpageEl.hidden = true;
         stripPageAnim(subpageEl);
-        // 第 2 段：子页收走后，首页从左侧滑回来
         stripPageAnim(homeEl);
         homeEl.hidden = false;
         fitHeroArt();
@@ -1183,48 +1666,161 @@
     playPageAnim(homeEl, 'page-enter');
   }
 
-  function openPage(def) {
-    state.page = def;
-    $('#subIcon').innerHTML = iconSvg(def.icon || 'sparkle', 3);
-    $('#subIcon').dataset.tone = def.tone || 'violet';
-    $('#subTitle').textContent = def.title;
-    $('#subNote').textContent = def.note;
+  function showRoute(route, direction) {
+    state.page = route;
+    if (route.tab) setTab(route.tab);
+    else if (!homeEl.hidden) setTab('home');
     clearPageTimer();
     mainEl.scrollTop = 0;
-    if (def.tab) setTab(def.tab);
+
     var fromHome = !homeEl.hidden;
+    var fromSub = !subpageEl.hidden;
     if (fromHome) {
-      // 第 1 段：首页单独淡出
       playPageAnim(homeEl, 'page-leave');
       pageTimer = setTimeout(function () {
         pageTimer = null;
         homeEl.hidden = true;
         stripPageAnim(homeEl);
-        // 第 2 段：首页收走后，子页从右侧滑入
-        stripPageAnim(subpageEl);
         subpageEl.hidden = false;
+        fillCurrentRoute();
         playPageAnim(subpageEl, 'page-enter');
       }, 140);
       return;
     }
-    // 已经在子页里切换模块：内容换掉后原地重新滑入一次
-    stripPageAnim(subpageEl);
+    if (fromSub) {
+      playPageAnim(subpageEl, direction === 'back' ? 'page-leave-back' : 'page-leave');
+      pageTimer = setTimeout(function () {
+        pageTimer = null;
+        stripPageAnim(subpageEl);
+        subpageEl.hidden = false;
+        fillCurrentRoute();
+        playPageAnim(subpageEl, direction === 'back' ? 'page-enter-back' : 'page-enter');
+      }, 140);
+      return;
+    }
     subpageEl.hidden = false;
+    fillCurrentRoute();
     playPageAnim(subpageEl, 'page-enter');
+  }
+
+  function openPage(def) {
+    var route = routeFrom(def);
+    state.stack = [route];
+    state.page = route;
+    showRoute(route, 'forward');
+  }
+
+  function pushPage(route) {
+    route = routeFrom(route);
+    route.tab = route.tab || state.tab;
+    state.stack.push(route);
+    state.page = route;
+    showRoute(route, 'forward');
+  }
+
+  function replacePage(route) {
+    route = routeFrom(route);
+    route.tab = route.tab || state.tab;
+    if (state.stack.length) state.stack[state.stack.length - 1] = route;
+    else state.stack = [route];
+    showRoute(route, 'forward');
+  }
+
+  function goBack() {
+    if (state.stack.length > 1) {
+      state.stack.pop();
+      showRoute(state.stack[state.stack.length - 1], 'back');
+    } else {
+      showHome();
+    }
   }
 
   function goTab(key) {
     closeDrawer();
     if (key === 'home') { showHome(); return; }
-    var tab = null;
-    for (var i = 0; i < DATA.tabs.length; i++) if (DATA.tabs[i].key === key) tab = DATA.tabs[i];
-    if (!tab) return;
-    openPage({
-      title: tab.label, icon: tab.icon, tone: 'violet', tab: key,
-      note: '「' + tab.label + '」模块还没接上——这一步只做了手机首页的壳子。'
+    openPage(rootRoute('tab:' + key));
+  }
+
+  /* ============================================================
+   * 6. 备份导入 / 导出 / 清空
+   * ============================================================ */
+  function exportBackup() {
+    try {
+      var backup = makeBackup(data);
+      downloadText('eden-backup-' + dateStamp() + '.json', JSON.stringify(backup, null, 2));
+      settingsNotice = { type: 'ok', text: '备份文件已生成。请把它存到安全的地方；换设备或清理浏览器后可以用它恢复。' };
+      if (state.page && state.page.name === 'settings') fillCurrentRoute();
+      showToast('备份已导出');
+    } catch (e) {
+      settingsNotice = { type: 'error', text: '导出失败：' + (e.message || e) };
+      fillCurrentRoute();
+    }
+  }
+
+  function importBackupText(text) {
+    var incoming = parseBackupText(text);
+    var before = countRecords(data);
+    data = mergeData(data, incoming);
+    var added = countRecords(data) - before;
+    clearConfirm = false;
+    var ok = saveNow();
+    renderHome();
+    if (state.page) fillCurrentRoute();
+    if (ok) {
+      settingsNotice = { type: 'ok', text: '导入完成：新增 ' + added + ' 条，同 ID 的旧记录已按备份更新，本机独有内容已保留。' };
+      fillCurrentRoute();
+      showToast('备份已导入');
+    }
+    return { added: added, total: countRecords(data) };
+  }
+
+  function readFileText(file) {
+    return new Promise(function (resolve, reject) {
+      if (file.text) { file.text().then(resolve, reject); return; }
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { reject(new Error('读取文件失败')); };
+      reader.readAsText(file, 'utf-8');
     });
   }
 
+  async function handleImportFile(file) {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      settingsNotice = { type: 'error', text: '文件超过 8MB，为避免浏览器卡死已停止导入。' };
+      fillCurrentRoute();
+      return;
+    }
+    try {
+      var text = await readFileText(file);
+      importBackupText(text);
+    } catch (e) {
+      settingsNotice = { type: 'error', text: '导入失败：' + (e.message || e) + '。本机原有数据没有被替换。' };
+      fillCurrentRoute();
+    } finally {
+      $('#importFile').value = '';
+    }
+  }
+
+  function handleAction(action, el) {
+    if (action === 'export-backup') { exportBackup(); return; }
+    if (action === 'import-backup') { $('#importFile').click(); return; }
+    if (action === 'clear-data-start') { clearConfirm = true; fillCurrentRoute(); return; }
+    if (action === 'clear-data-cancel') { clearConfirm = false; fillCurrentRoute(); return; }
+    if (action === 'clear-data-confirm') {
+      data = createEmptyData();
+      clearConfirm = false;
+      saveNow();
+      renderHome();
+      settingsNotice = { type: 'ok', text: '本机写作数据已清空。' };
+      fillCurrentRoute();
+      showToast('已清空本机数据');
+    }
+  }
+
+  /* ============================================================
+   * 7. 抽屉、搜索、按压与返回
+   * ============================================================ */
   function openDrawer() {
     lastFocus = document.activeElement;
     drawer.classList.add('open');
@@ -1255,13 +1851,10 @@
     $('#btnSearch').focus({ preventScroll: true });
   }
 
-  /* 氛围图的高度按屏幕算：短屏不溢出，高屏把空白让给画框（196–300px）。
-     不用按钮内部弹性拉伸，老 WebView 也不会把卡片挤塌。 */
   function fitHeroArt() {
     if (homeEl.hidden) return;
     var wrap = $('.hero-art-wrap');
     if (!wrap) return;
-    // 先按最小高度量出其余内容需要多少位置
     wrap.style.height = '196px';
     var prevMin = homeEl.style.minHeight;
     homeEl.style.minHeight = '0px';
@@ -1272,10 +1865,7 @@
     wrap.style.height = art + 'px';
   }
 
-  /* 按下反馈：手指一碰就加 .is-down，不依赖浏览器对 :active 的延迟判定（手机上要长按才触发）。
-     Pointer Events 为主，touch/mouse 事件兜底，老 WebView 也能立刻“陷下去”。 */
   function bindPressFeedback() {
-    var PRESSABLE = '.hero-info, .tile, .quick-btn, .tab, .icon-btn, .back-btn, .drawer-item, .search-cancel';
     var downEl = null;
     var lastTouch = 0;
     function clear() {
@@ -1284,11 +1874,10 @@
       downEl = null;
     }
     function setDown(e) {
-      var type = e.type;
-      if (type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return;
-      if (type === 'mousedown' && e.button !== 0) return;
+      if (e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.type === 'mousedown' && e.button !== 0) return;
       var t = e.target;
-      var el = t && t.closest ? t.closest(PRESSABLE) : null;
+      var el = t && t.closest ? t.closest('button') : null;
       if (!el) return;
       clear();
       downEl = el;
@@ -1302,7 +1891,7 @@
     document.addEventListener('touchend', clear, true);
     document.addEventListener('touchcancel', clear, true);
     document.addEventListener('mousedown', function (e) {
-      if (Date.now() - lastTouch < 800) return; // 触摸后浏览器补发的假鼠标事件，忽略
+      if (Date.now() - lastTouch < 800) return;
       setDown(e);
     }, true);
     document.addEventListener('mouseup', clear, true);
@@ -1313,24 +1902,26 @@
     $('#btnMenu').addEventListener('click', openDrawer);
     $('#drawerClose').addEventListener('click', closeDrawer);
     scrim.addEventListener('click', closeDrawer);
-
     $('#btnSearch').addEventListener('click', openSearch);
     $('#searchCancel').addEventListener('click', closeSearch);
     searchLayer.addEventListener('click', function (e) { if (e.target === searchLayer) closeSearch(); });
-
-    $('#backBtn').addEventListener('click', showHome);
+    $('#backBtn').addEventListener('click', goBack);
+    $('#importFile').addEventListener('change', function () { handleImportFile(this.files && this.files[0]); });
 
     document.addEventListener('click', function (e) {
-      var tabEl = e.target.closest('[data-tab]');
-      if (tabEl) {
-        goTab(tabEl.dataset.tab);
+      var actionEl = e.target.closest('[data-action]');
+      if (actionEl) {
+        handleAction(actionEl.dataset.action, actionEl);
         return;
       }
+      var tabEl = e.target.closest('[data-tab]');
+      if (tabEl) { goTab(tabEl.dataset.tab); return; }
       var openEl = e.target.closest('[data-open]');
       if (openEl) {
         var key = openEl.dataset.open;
-        if (key === 'hero') openPage(PAGE_DEFS.hero);
-        else if (PAGE_DEFS[key]) openPage(PAGE_DEFS[key]);
+        var route = rootRoute(key);
+        if (key === 'hero') route.title = '继续编辑 · ' + worldName();
+        openPage(route);
       }
     });
 
@@ -1341,16 +1932,15 @@
     });
   }
 
-  // 安卓返回手势/返回键：优先收掉搜索、抽屉、二级页面；已经在首页才返回 'exit' 让外壳退出。
   function handleBack() {
     if (!searchLayer.hidden) { closeSearch(); return 'handled'; }
     if (drawer.classList.contains('open')) { closeDrawer(); return 'handled'; }
-    if (state.page || !subpageEl.hidden) { showHome(); return 'handled'; }
+    if (state.page || !subpageEl.hidden) { goBack(); return 'handled'; }
     return 'exit';
   }
 
   /* ============================================================
-   * 5. 启动
+   * 8. 启动与测试钩子
    * ============================================================ */
   hydrateStatics();
   renderHome();
@@ -1363,21 +1953,39 @@
     document.fonts.ready.then(function () { fitHeroArt(); });
   }
 
-  // 调试/测试钩子
   window.__edenApp = {
+    APP_VERSION: APP_VERSION,
     DATA: DATA,
     state: state,
+    getData: function () { return data; },
+    rules: {
+      createEmptyData: createEmptyData,
+      normalizeData: normalizeData,
+      mergeData: mergeData,
+      statsFromData: statsFromData,
+      countRecords: countRecords,
+      makeBackup: makeBackup,
+      parseBackupText: parseBackupText
+    },
     openDrawer: openDrawer,
     closeDrawer: closeDrawer,
     openSearch: openSearch,
     closeSearch: closeSearch,
     goTab: goTab,
     openPage: openPage,
+    pushPage: pushPage,
+    replacePage: replacePage,
+    goBack: goBack,
     showHome: showHome,
+    fillCurrentRoute: fillCurrentRoute,
+    renderHome: renderHome,
+    saveNow: saveNow,
+    importBackupText: importBackupText,
     fitHeroArt: fitHeroArt,
     handleBack: handleBack
   };
 })();
+
 </script>
 <script type="text/plain" id="eden-font-license">
 【内嵌字体许可证】Fusion Pixel Font（缝合像素字体）12px proportional zh_hans
