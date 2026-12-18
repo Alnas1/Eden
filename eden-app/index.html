@@ -444,6 +444,26 @@
   .candidate:hover { border-color: var(--line-hi); }
   .candidate.is-down, .candidate:active { background: #2c2360; border-color: var(--gold); }
 
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 13px; }
+  .filter-chip {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 13px;
+    color: var(--muted);
+    background: #1a143b;
+    border: 2px solid var(--line-soft);
+    border-radius: 8px;
+    box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .filter-chip:hover { border-color: var(--line-hi); color: #fff; }
+  .filter-chip.is-down, .filter-chip:active { box-shadow: 0 0 0 var(--shadow); border-color: var(--gold); }
+  .filter-chip[aria-pressed="true"] { color: #1b1430; background: var(--gold); border-color: #ffe6a6; }
+  .editor-error { margin-top: 10px; padding: 8px 10px; font-size: 13px; color: #ffd3e2; background: rgba(140, 48, 82, .2); border: 1px solid #8b4964; border-radius: 8px; }
+  .danger-zone { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #5b3654; }
+  .danger-zone .button-row { margin-top: 10px; }
+  .record-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .record-title-row .record-title { flex: 1; min-width: 0; }
+
   .toast {
     position: absolute;
     left: 50%;
@@ -1153,7 +1173,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.2.0';
+  var APP_VERSION = '0.3.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1559,8 +1579,9 @@
     DATA.tabs.forEach(function (t) { if ('tab:' + t.key === key) tab = t; });
 
     if (stat) {
-      var route = { name: stat.id === 'unfinished' ? 'events' : stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: stat.id === 'slices' ? 'world' : 'home' };
+      var route = { name: stat.id === 'unfinished' || stat.id === 'events' ? 'events' : stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: stat.id === 'slices' ? 'world' : 'home' };
       if (stat.id === 'unfinished') route.filter = 'unfinished';
+      if (stat.id === 'events') route.filter = 'enabled';
       return route;
     }
     if (quick) {
@@ -1594,13 +1615,14 @@
     $('#subNote').textContent = route.note || '';
     $('#backBtn').setAttribute('aria-label', state.stack.length > 1 ? '返回上一页' : '返回首页');
     var content = $('#pageContent');
-    if (route.name === 'settings') content.innerHTML = renderSettings();
+    if (route.name === 'events') content.innerHTML = renderEvents(route);
+    else if (route.name === 'event-edit') content.innerHTML = renderEventEditor(route);
+    else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
 
   function renderSoon(route) {
-    var text = route.name === 'events' ? '事件列表正在接入，下一步就能新增、编辑、启停和勾选完成。' :
-      route.name === 'slices' ? '切片清单正在接入；先到「世界」里建立世界设定。' :
+    var text = route.name === 'slices' ? '切片清单正在接入；先到「世界」里建立世界设定。' :
       route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
       route.name === 'note' ? '便签编辑器正在接入，很快就能随手记下灵感。' :
       route.name === 'words' ? '随机词库和抽取功能正在接入。' :
@@ -1610,6 +1632,125 @@
       route.name === 'chars' ? '人物清单正在接入。' :
       '这一块还在夜班计划中，当前不会放一个假按钮骗你。';
     return '<div class="empty-state"><div class="empty-title">这块还在施工</div><p class="empty-text">' + esc(text) + '</p></div>';
+  }
+
+  var EVENT_FILTERS = [
+    { id: 'all', label: '全部' },
+    { id: 'enabled', label: '已启用' },
+    { id: 'unfinished', label: '未完成' },
+    { id: 'done', label: '已完成' }
+  ];
+
+  function eventsForFilter(events, filter) {
+    if (filter === 'enabled') return events.filter(function (e) { return e.enabled; });
+    if (filter === 'unfinished') return events.filter(function (e) { return !e.done; });
+    if (filter === 'done') return events.filter(function (e) { return e.done; });
+    return events.slice();
+  }
+
+  function getEvent(id) {
+    for (var i = 0; i < data.events.length; i++) if (data.events[i].id === id) return data.events[i];
+    return null;
+  }
+
+  function eventStatus(rec) {
+    var badges = [];
+    badges.push('<span class="badge ' + (rec.enabled ? 'on' : 'off') + '">' + (rec.enabled ? '已启用' : '已停用') + '</span>');
+    badges.push('<span class="badge ' + (rec.done ? 'gold' : '') + '">' + (rec.done ? '已完成' : '未完成') + '</span>');
+    return badges.join('');
+  }
+
+  function renderEvents(route) {
+    var filter = EVENT_FILTERS.some(function (f) { return f.id === route.filter; }) ? route.filter : 'all';
+    var list = eventsForFilter(data.events, filter).sort(function (a, b) {
+      return String(b.updatedAt).localeCompare(String(a.updatedAt));
+    });
+    var chips = '<div class="filter-row" role="group" aria-label="筛选事件">' + EVENT_FILTERS.map(function (f) {
+      return '<button class="filter-chip" type="button" data-action="event-filter" data-filter="' + f.id + '" aria-pressed="' + (filter === f.id) + '">' + f.label + '</button>';
+    }).join('') + '</div>';
+    var toolbar = '<div class="list-toolbar"><span class="list-count">当前 ' + list.length + ' 条 · 共 ' + data.events.length + ' 条</span><button class="btn primary small" type="button" data-action="event-new">+ 新增事件</button></div>';
+
+    var body;
+    if (!list.length) {
+      var emptyText = !data.events.length ?
+        '还没有事件。先写下一个即将发生的变化，比如「第一次听见回声」。' :
+        '这个筛选下没有事件。可以换一个筛选，或新增一条事件。';
+      body = '<div class="empty-state"><div class="empty-title">' + (data.events.length ? '这里空空的' : '写下第一件事') + '</div><p class="empty-text">' + esc(emptyText) + '</p><button class="btn primary" type="button" data-action="event-new">新增事件</button></div>';
+    } else {
+      body = list.map(function (rec) {
+        var title = recordName(rec);
+        var preview = recordBody(rec).trim();
+        return '<article class="record" data-event-id="' + esc(rec.id) + '">' +
+          '<button class="record-main" type="button" data-action="event-edit" data-id="' + esc(rec.id) + '" aria-label="编辑事件：' + esc(title) + '">' +
+            '<div class="record-title' + (rec.done ? ' done' : '') + '">' + esc(title) + '</div>' +
+            (preview ? '<div class="record-preview">' + esc(preview) + '</div>' : '') +
+            '<div class="record-meta">' + eventStatus(rec) + '<span>更新于 ' + esc(fmtDate(rec.updatedAt)) + '</span></div>' +
+          '</button>' +
+          '<div class="record-actions">' +
+            '<button class="btn small" type="button" data-action="event-toggle-done" data-id="' + esc(rec.id) + '" aria-pressed="' + !!rec.done + '">' + (rec.done ? '标为未完成' : '标记完成') + '</button>' +
+            '<button class="btn small" type="button" data-action="event-toggle-enabled" data-id="' + esc(rec.id) + '" aria-pressed="' + !!rec.enabled + '">' + (rec.enabled ? '停用' : '启用') + '</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+    return chips + toolbar + body;
+  }
+
+  function renderEventEditor(route) {
+    var rec = route.id ? getEvent(route.id) : null;
+    if (route.id && !rec) {
+      return '<div class="empty-state"><div class="empty-title">找不到这条事件</div><p class="empty-text">它可能已经被删除；本机其他内容没有受影响。</p><button class="btn primary" type="button" data-action="event-back-list">返回事件列表</button></div>';
+    }
+    var title = rec ? rec.title : '';
+    var body = rec ? rec.body : '';
+    var enabled = rec ? rec.enabled : true;
+    var done = rec ? rec.done : false;
+    return '<form id="eventForm" data-id="' + esc(route.id || '') + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">事件名</span><input class="input" id="eventTitle" name="title" maxlength="200" placeholder="比如：第一次听见回声" value="' + esc(title) + '"></label>' +
+        '<label class="field"><span class="field-label">发生了什么</span><textarea class="textarea" id="eventBody" name="body" maxlength="500000" placeholder="写下场景、变化、人物反应……">' + esc(body) + '</textarea></label>' +
+        '<div class="check-row"><label class="check-label"><input type="checkbox" id="eventEnabled"' + (enabled ? ' checked' : '') + '> 启用这条事件</label><label class="check-label"><input type="checkbox" id="eventDone"' + (done ? ' checked' : '') + '> 已完成</label></div>' +
+        '<p class="field-help">已有事件的改动会自动保存。新事件填写事件名后也会自动保存；事件名是必填项。</p>' +
+        '<div class="editor-error" id="eventError" hidden>先写一个事件名，再点完成。</div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="event-done">完成并返回</button><button class="btn" type="button" data-action="event-cancel">返回列表</button></div>' +
+      '</div>' +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这条事件</h2><p>删除后会从本机列表和统计中消失；已经导出的备份不受影响。</p><div class="button-row"><button class="btn danger small" type="button" data-action="event-delete-start">删除事件</button></div><div id="eventDeleteConfirm" hidden><p>确定删除「' + esc(recordName(rec)) + '」？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="event-delete-confirm" data-id="' + esc(rec.id) + '">确认删除</button><button class="btn" type="button" data-action="event-delete-cancel">取消</button></div></div></div>' : '') +
+    '</form>';
+  }
+
+  function syncEventFromForm(createIfNeeded) {
+    var route = state.page;
+    if (!route || route.name !== 'event-edit') return null;
+    var titleEl = $('#eventTitle');
+    if (!titleEl) return null;
+    var rec = route.id ? getEvent(route.id) : null;
+    if (!rec && !createIfNeeded && !titleEl.value.trim()) return null;
+    if (!rec) {
+      rec = { id: uid('evt'), createdAt: isoNow(), updatedAt: isoNow(), title: '', body: '', enabled: true, done: false };
+      data.events.unshift(rec);
+      route.id = rec.id;
+    }
+    rec.title = titleEl.value;
+    rec.body = $('#eventBody') ? $('#eventBody').value : '';
+    rec.enabled = $('#eventEnabled') ? $('#eventEnabled').checked : true;
+    rec.done = $('#eventDone') ? $('#eventDone').checked : false;
+    rec.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+    return rec;
+  }
+
+  function saveEventAndLeave() {
+    var titleEl = $('#eventTitle');
+    var errorEl = $('#eventError');
+    if (titleEl && !titleEl.value.trim()) {
+      if (errorEl) errorEl.hidden = false;
+      titleEl.focus({ preventScroll: true });
+      return;
+    }
+    if (syncEventFromForm(true)) saveNow();
+    showToast('事件已保存');
+    goBack();
   }
 
   function renderSettings() {
@@ -1803,6 +1944,66 @@
   }
 
   function handleAction(action, el) {
+    if (action === 'event-new' || action === 'event-edit') {
+      var id = action === 'event-edit' ? el.dataset.id : null;
+      var current = state.page;
+      pushPage({
+        name: 'event-edit', id: id || null,
+        title: id ? '编辑事件' : '新增事件',
+        icon: current && current.icon || 'events',
+        tone: current && current.tone || 'violet',
+        note: '事件会按启用、未完成和完成状态参与统计。',
+        tab: current && current.tab || 'home'
+      });
+      return;
+    }
+    if (action === 'event-back-list') {
+      if (state.stack.length > 1) goBack();
+      else openPage(rootRoute('stat:events'));
+      return;
+    }
+    if (action === 'event-filter') {
+      if (!state.page || state.page.name !== 'events') return;
+      state.page.filter = el.dataset.filter;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'event-toggle-done' || action === 'event-toggle-enabled') {
+      var rec = getEvent(el.dataset.id);
+      if (!rec) return;
+      if (action === 'event-toggle-done') rec.done = !rec.done;
+      else rec.enabled = !rec.enabled;
+      rec.updatedAt = isoNow();
+      scheduleSave();
+      renderHome();
+      fillCurrentRoute();
+      showToast(action === 'event-toggle-done' ? (rec.done ? '已标记完成' : '已标为未完成') : (rec.enabled ? '事件已启用' : '事件已停用'));
+      return;
+    }
+    if (action === 'event-done') { saveEventAndLeave(); return; }
+    if (action === 'event-cancel') { goBack(); return; }
+    if (action === 'event-delete-start') {
+      var confirmBox = $('#eventDeleteConfirm');
+      if (confirmBox) confirmBox.hidden = false;
+      el.hidden = true;
+      return;
+    }
+    if (action === 'event-delete-cancel') {
+      var box = $('#eventDeleteConfirm');
+      if (box) box.hidden = true;
+      var startBtn = document.querySelector('[data-action="event-delete-start"]');
+      if (startBtn) startBtn.hidden = false;
+      return;
+    }
+    if (action === 'event-delete-confirm') {
+      data.events = data.events.filter(function (e) { return e.id !== el.dataset.id; });
+      saveNow();
+      renderHome();
+      showToast('事件已删除');
+      if (state.stack.length > 1) goBack();
+      else openPage(rootRoute('stat:events'));
+      return;
+    }
     if (action === 'export-backup') { exportBackup(); return; }
     if (action === 'import-backup') { $('#importFile').click(); return; }
     if (action === 'clear-data-start') { clearConfirm = true; fillCurrentRoute(); return; }
@@ -1930,6 +2131,22 @@
       if (!searchLayer.hidden) { closeSearch(); return; }
       if (drawer.classList.contains('open')) closeDrawer();
     });
+
+    document.addEventListener('input', function (e) {
+      var target = e.target;
+      if (target && target.closest && target.closest('#eventForm')) {
+        syncEventFromForm(false);
+        var errorEl = $('#eventError');
+        if (errorEl) errorEl.hidden = true;
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'eventForm') {
+        e.preventDefault();
+        saveEventAndLeave();
+      }
+    });
   }
 
   function handleBack() {
@@ -1949,6 +2166,10 @@
   bindPressFeedback();
   fitHeroArt();
   window.addEventListener('resize', fitHeroArt);
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') saveNow();
+  });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { fitHeroArt(); });
   }
@@ -1964,6 +2185,8 @@
       mergeData: mergeData,
       statsFromData: statsFromData,
       countRecords: countRecords,
+      eventsForFilter: eventsForFilter,
+      getEvent: getEvent,
       makeBackup: makeBackup,
       parseBackupText: parseBackupText
     },
