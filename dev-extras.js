@@ -365,19 +365,53 @@
   }
 
   /* ===== 关系图（只看和跳转，不拖线） ===== */
-  function outgoing(nodes, id) {
-    var node = nodes[id] || {};
+  function nodeLinks(node) {
+    node = node || {};
     var links = [];
-    if (node.next) links.push({ to: node.next, kind: 'next' });
+    function add(to, kind) {
+      if (typeof to === 'string' && to) links.push({ to: to, kind: kind });
+    }
+    add(node.next, 'next');
     (Array.isArray(node.choices) ? node.choices : []).forEach(function (choice) {
-      if (choice && choice.to) links.push({ to: choice.to, kind: 'choice' });
+      if (choice) add(choice.to, 'choice');
     });
     if (node.to && typeof node.to === 'object' && !Array.isArray(node.to)) {
       Object.keys(node.to).forEach(function (phase) {
-        if (typeof node.to[phase] === 'string') links.push({ to: node.to[phase], kind: 'next' });
+        add(node.to[phase], 'next');
       });
     }
-    return links.filter(function (link) { return !!nodes[link.to]; });
+    if (node.focus && typeof node.focus === 'object') {
+      add(node.focus.ok, 'focus'); add(node.focus.no, 'focus');
+    }
+    if (node.tune && typeof node.tune === 'object') add(node.tune.ok, 'tune');
+    return links;
+  }
+
+  function outgoing(nodes, id) {
+    return nodeLinks(nodes[id]).filter(function (link) { return !!nodes[link.to]; });
+  }
+
+  function graphHealth(nodes) {
+    var base = api.getBase() || {};
+    var reachable = {};
+    var queue = [];
+    [base.start, base.returnStart].forEach(function (id) {
+      if (typeof id === 'string' && nodes[id] && !reachable[id]) {
+        reachable[id] = true;
+        queue.push(id);
+      }
+    });
+    for (var cursor = 0; cursor < queue.length; cursor++) {
+      outgoing(nodes, queue[cursor]).forEach(function (link) {
+        if (!reachable[link.to]) { reachable[link.to] = true; queue.push(link.to); }
+      });
+    }
+    var broken = {};
+    Object.keys(nodes).forEach(function (id) {
+      var missing = nodeLinks(nodes[id]).filter(function (link) { return !nodes[link.to]; }).map(function (link) { return link.to; });
+      if (missing.length) broken[id] = missing;
+    });
+    return { reachable: reachable, broken: broken };
   }
 
   function buildGraph() {
@@ -387,6 +421,7 @@
     var group = $('graph-group').value;
     var query = ($('graph-search').value || '').trim().toLowerCase();
     var ids = Object.keys(nodes);
+    var health = graphHealth(nodes);
     var visible = {};
     var matchFirst = null;
 
@@ -491,14 +526,20 @@
     Object.keys(positions).forEach(function (id) {
       var p = positions[id];
       if (id === current) currentPosition = p;
+      var missing = health.broken[id] || [];
+      var unreachable = !health.reachable[id];
       var g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', 'x-graph-node' + (id === current ? ' current' : ''));
+      g.setAttribute('class', 'x-graph-node' + (id === current ? ' current' : '') +
+        (missing.length ? ' broken' : '') + (unreachable ? ' unreachable' : ''));
       g.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')');
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', '打开剧情 ' + id);
       var title = document.createElementNS(NS, 'title');
-      title.textContent = id + '\n' + nodePreview(nodes[id]);
+      var warnings = [];
+      if (missing.length) warnings.push('断链：' + missing.join('、'));
+      if (unreachable) warnings.push('从故事起点和返回入口都走不到');
+      title.textContent = id + '\n' + nodePreview(nodes[id]) + (warnings.length ? '\n⚠ ' + warnings.join('\n⚠ ') : '');
       g.appendChild(title);
       var rect = document.createElementNS(NS, 'rect');
       rect.setAttribute('width', 208); rect.setAttribute('height', 62); rect.setAttribute('rx', 9);
@@ -506,16 +547,24 @@
       var idText = document.createElementNS(NS, 'text');
       idText.setAttribute('class', 'x-graph-id');
       idText.setAttribute('x', 11); idText.setAttribute('y', 20);
-      idText.textContent = truncate(id, 24);
+      idText.textContent = truncate(id, 28);
       g.appendChild(idText);
       var preview = document.createElementNS(NS, 'text');
       preview.setAttribute('x', 11); preview.setAttribute('y', 39);
-      preview.textContent = truncate(nodePreview(nodes[id]), 25);
+      preview.textContent = truncate(nodePreview(nodes[id]), 28);
       g.appendChild(preview);
       var groupText = document.createElementNS(NS, 'text');
       groupText.setAttribute('x', 11); groupText.setAttribute('y', 54);
       groupText.setAttribute('opacity', '.65');
-      groupText.textContent = truncate(api.nodeGroup(id), 22);
+      if (missing.length) {
+        groupText.setAttribute('class', 'x-graph-warning');
+        groupText.textContent = truncate('⚠ 断链 → ' + missing.join('、'), 28);
+      } else if (unreachable) {
+        groupText.setAttribute('class', 'x-graph-unreachable');
+        groupText.textContent = truncate('走不到 · ' + api.nodeGroup(id), 28);
+      } else {
+        groupText.textContent = truncate(api.nodeGroup(id), 28);
+      }
       g.appendChild(groupText);
       function openNode() {
         if (api.selectNode(id) !== false) $('graph-modal').classList.add('hidden');
@@ -540,7 +589,14 @@
   }
   function truncate(text, n) {
     text = String(text || '');
-    return text.length > n ? text.slice(0, n - 1) + '…' : text;
+    var width = 0;
+    for (var i = 0; i < text.length; i++) {
+      var code = text.charCodeAt(i);
+      var charWidth = code > 255 ? 2 : 1;
+      if (width + charWidth > n - 1) return text.slice(0, i) + '…';
+      width += charWidth;
+    }
+    return text;
   }
 
   function openGraph() {
