@@ -528,6 +528,7 @@
     border: 2px solid #ffedb9;
     border-radius: 9px;
     box-shadow: 4px 4px 0 rgba(4, 2, 16, .55);
+    pointer-events: none; /* 提示只是告知，不能挡住下面的按钮 */
   }
   .toast[hidden] { display: none !important; }
 
@@ -720,6 +721,129 @@
   .story-play-end { margin-top: 20px; padding: 14px; color: var(--mint); text-align: center; line-height: 1.8; border: 2px solid #397a68; border-radius: 10px; }
   .story-play-tools { margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--line-soft); }
 
+  /* ---------- 0.10 世界 → 切片世界 → 区域 → 事件 工作台 ---------- */
+  .wb-read { padding: 12px 14px; }
+  .wb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .wb-headtext { flex: 1; min-width: 0; }
+  .wb-kicker { display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
+  .wb-title { margin: 0; font-size: 22px; font-weight: normal; line-height: 1.35; letter-spacing: 1px; color: #fff; overflow-wrap: anywhere; }
+  .wb-summary { margin: 8px 0 0; font-family: var(--font-text); font-size: 14px; line-height: 1.8; color: #d8cff5; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .wb-summary.is-placeholder { display: block; font-family: var(--font-pixel); font-size: 13px; color: var(--muted); }
+  .wb-edit-btn { flex: none; white-space: nowrap; }
+  .wb-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 2px 8px; }
+  .wb-section-title { margin: 0; font-size: 14px; font-weight: normal; letter-spacing: 1px; color: var(--gold); }
+  .wb-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .wb-entry {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    margin-top: 10px; padding: 12px 12px 12px 14px; text-align: left;
+    background: linear-gradient(180deg, #241d4d 0%, #1c163e 100%);
+    border: 2px solid var(--line-soft); border-radius: 11px; box-shadow: 3px 3px 0 var(--shadow);
+    transition: box-shadow .16s ease, border-color .12s ease, background .12s ease;
+  }
+  .wb-entry:hover { border-color: var(--line-hi); background: linear-gradient(180deg, #2a2259 0%, #201947 100%); }
+  .wb-entry.is-down, .wb-entry:active { box-shadow: 0 0 0 var(--shadow), inset 0 2px 0 rgba(0, 0, 0, .3); border-color: var(--gold); background: #2d2562; }
+  .wb-entry-main { flex: 1; min-width: 0; display: block; }
+  .wb-entry-title { display: block; font-size: 18px; line-height: 1.4; color: #fff; overflow-wrap: anywhere; }
+  .wb-entry-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+  .wb-entry-meta { display: inline-block; margin-left: 6px; white-space: nowrap; color: #d8c9f5; }
+  .wb-entry-num { flex: none; text-align: center; font-size: 20px; line-height: 1.1; color: var(--gold); }
+  .wb-entry-num small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); }
+  .wb-entry-arrow { flex: none; display: grid; place-items: center; width: 22px; height: 22px; color: var(--gold); }
+  .wb-entry-arrow svg { display: block; }
+  .wb-entry-warn { border-color: #7b643a; }
+  .wb-entry-studio { border-style: dashed; }
+  .wb-empty { margin-top: 8px; padding: 22px 14px; }
+  .wb-empty .empty-title { font-size: 16px; }
+  .wb-play-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+  .wb-play-hint { font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .wb-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .wb-toolbar .btn { width: 100%; min-width: 0; min-height: 42px; padding: 7px 4px; font-size: 15px; white-space: nowrap; letter-spacing: .2px; box-shadow: 2px 2px 0 var(--shadow); }
+  .wb-toolbar-top { margin: 0 0 10px; }
+  .wb-events { display: block; }
+  .wb-events .record + .record { margin-top: 10px; }
+  .wb-event .record-main { padding-bottom: 8px; }
+  .wb-event .record-title, .wb-event .record-excerpt, .wb-event .story-node-issue, .wb-badges { display: block; }
+  .wb-badges { margin-bottom: 5px; line-height: 1.9; }
+  .wb-badges .badge { margin: 0 4px 3px 0; }
+  .record-excerpt {
+    display: -webkit-box; margin-top: 5px; overflow: hidden; font-family: var(--font-text);
+    font-size: 14px; line-height: 1.65; color: #c6bde8; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+  }
+  .record-main .wb-badges + .record-title { margin-top: 0; }
+  .badge.loc { color: var(--sky); border-color: #3f6f8a; }
+  .badge.loc.global { color: var(--gold); border-color: #7b643a; }
+  .badge.mode-always { color: #b9b0dd; border-color: #453c70; }
+  .badge.mode-random { color: var(--sky); border-color: #477d9c; }
+  .badge.mode-condition { color: var(--pink); border-color: #965779; }
+  .badge.warn { color: var(--gold); border-color: #8a6d3b; }
+  .wb-event-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+  .wb-event-meta .story-node-id { margin-bottom: 0; }
+  .wb-mode-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wb-rule-box { margin-top: 10px; padding: 10px 12px; background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 10px; }
+  .wb-rule-box .field { margin-top: 8px; }
+  .wb-rule-box .field-label { margin-bottom: 6px; font-size: 13px; }
+  .wb-rule-box .field-help:first-child { margin-top: 0; }
+  .wb-cond-block { margin-top: 10px; }
+  .wb-cond-block:first-of-type { margin-top: 4px; }
+  .wb-cond-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+  .wb-cond-chip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 2px 2px 2px 9px; font-size: 13px; line-height: 1.6; color: #fff3cf; background: #2b2154; border: 1px solid #6552a0; border-radius: 7px; overflow-wrap: anywhere; }
+  .wb-cond-chip button { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 18px; line-height: 1; color: var(--pink); border-radius: 6px; }
+  .wb-cond-chip button.is-down, .wb-cond-chip button:active { background: #4a2a55; }
+  .wb-cond-empty { font-size: 12px; color: var(--muted); }
+  .wb-cond-details, .wb-place-details { margin-top: 10px; border: 1px dashed var(--line); border-radius: 9px; background: rgba(15, 11, 37, .55); }
+  .wb-cond-details > summary, .wb-place-details > summary { min-height: 42px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #e4d9ff; cursor: pointer; list-style: none; }
+  .wb-cond-details > summary::-webkit-details-marker, .wb-place-details > summary::-webkit-details-marker { display: none; }
+  .wb-cond-details > summary::before, .wb-place-details > summary::before { content: "▸ "; color: var(--gold); }
+  .wb-cond-details[open] > summary::before, .wb-place-details[open] > summary::before { content: "▾ "; }
+  .wb-cond-list { max-height: 230px; margin: 0 8px 8px; padding: 4px 8px; overflow-y: auto; overscroll-behavior: contain; background: #100c27; border: 1px solid var(--line-soft); border-radius: 8px; }
+  .wb-cond-option { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0; font-size: 13px; line-height: 1.5; color: #e2d9ff; }
+  .wb-cond-option + .wb-cond-option { border-top: 1px dashed #2a2452; }
+  .wb-cond-option input { flex: none; width: 20px; height: 20px; accent-color: var(--gold); }
+  .wb-cond-option span { min-width: 0; overflow-wrap: anywhere; }
+  .wb-cond-option small { color: var(--muted); font-size: 11px; }
+  .wb-place-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 10px; }
+  .wb-place-grid .field { margin-top: 0; min-width: 0; }
+  .wb-place-grid .field-label { font-size: 12px; margin-bottom: 5px; }
+  .wb-place-grid .input { padding: 9px 8px; font-size: 14px; }
+  .wb-place-details > .field-help { padding: 0 10px 10px; margin-top: 8px; }
+  .wb-place-hint { margin-top: 10px; }
+  .wb-region-state { margin: 4px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+  /* 试玩：说明收进右上角问号；工具按钮一排 */
+  .story-play-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .wb-play-headtext { flex: 1; min-width: 0; }
+  .wb-play-crumb { display: block; margin-bottom: 4px; font-size: 12px; line-height: 1.6; letter-spacing: .4px; color: var(--gold); overflow-wrap: anywhere; }
+  .wb-play-title { margin: 0; font-size: 22px; font-weight: normal; line-height: 1.35; letter-spacing: 1px; color: #fff; overflow-wrap: anywhere; }
+  .wb-play-headtext .wb-badges { margin-top: 6px; margin-bottom: 0; }
+  .wb-help-btn {
+    flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+    font-size: 20px; line-height: 1; color: var(--gold); background: #1a143b;
+    border: 2px solid var(--line); border-radius: 50%; box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .wb-help-btn:hover { border-color: var(--line-hi); }
+  .wb-help-btn[aria-expanded="true"] { color: #1b1430; background: var(--gold); border-color: #ffe6a6; }
+  .wb-help-btn.is-down, .wb-help-btn:active { box-shadow: 0 0 0 var(--shadow); color: #1b1430; background: #ffe19a; }
+  .wb-help-panel { margin-top: 10px; padding: 10px 12px; font-family: var(--font-text); font-size: 13px; line-height: 1.8; color: #d3caf3; background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 9px; }
+  .wb-play-events { display: grid; gap: 10px; margin-top: 12px; }
+  .wb-play-event {
+    display: block; width: 100%; padding: 12px 13px; text-align: left;
+    background: #1b1540; border: 2px solid var(--line-soft); border-radius: 10px; box-shadow: 3px 3px 0 var(--shadow);
+    transition: box-shadow .16s ease, border-color .12s ease, background .12s ease;
+  }
+  .wb-play-event:hover { border-color: var(--line-hi); background: #241c52; }
+  .wb-play-event.is-down, .wb-play-event:active { box-shadow: 0 0 0 var(--shadow); border-color: var(--gold); background: #2c2360; }
+  .wb-play-event-title { display: block; font-size: 19px; line-height: 1.4; color: #fff; overflow-wrap: anywhere; }
+  .wb-play-event-excerpt { display: -webkit-box; margin-top: 4px; overflow: hidden; font-family: var(--font-text); font-size: 13px; line-height: 1.65; color: #c6bde8; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .wb-region-play .story-play-tools { margin-top: 16px; }
+  .story-play-scene .wb-badges { margin-top: 8px; margin-bottom: 2px; }
+
+  /* 四个工具按钮压成一排（不换行、不位移按压）；极窄屏把「从本次起点重开」缩成「重新开始」 */
+  .story-play-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex-wrap: nowrap; margin-left: -14px; margin-right: -14px; padding-left: 0; padding-right: 0; }
+  .story-play-tools .btn { width: 100%; min-width: 0; min-height: 40px; padding: 7px 1px; font-size: 11px; line-height: 1.3; letter-spacing: 0; white-space: nowrap; box-shadow: 2px 2px 0 var(--shadow); }
+  .story-play-tools .short-label { display: none; }
+  .story-play-tools .wide-label { display: inline; }
+  .story-play-choice { justify-content: flex-start; }
+
   @media (max-width: 350px) {
     .tile { padding: 11px 10px 10px; }
     .tile-top { gap: 6px; }
@@ -730,6 +854,9 @@
     .sub-icon { width: 46px; height: 46px; }
     .sub-title { font-size: 20px; }
     .btn { padding-left: 11px; padding-right: 11px; }
+    .story-play-tools .btn { padding-left: 1px; padding-right: 1px; font-size: 11px; }
+    .story-play-tools .wide-label { display: none; }
+    .story-play-tools .short-label { display: inline; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
@@ -973,11 +1100,11 @@
       <div class="search-row">
         <label class="search-field">
           <span data-icon="search" data-scale="2" aria-hidden="true"></span>
-          <input id="searchInput" type="text" inputmode="search" enterkeyhint="search" placeholder="搜索世界、切片、事件…" autocomplete="off" aria-label="搜索">
+          <input id="searchInput" type="text" inputmode="search" enterkeyhint="search" placeholder="搜索世界、切片、区域、事件…" autocomplete="off" aria-label="搜索">
         </label>
         <button class="search-cancel" id="searchCancel" type="button">取消</button>
       </div>
-      <p class="search-tip" id="searchTip">输入关键词，搜本机的世界、便签、事件、人物、物品、切片和愿望。</p>
+      <p class="search-tip" id="searchTip">输入关键词，搜本机的世界、便签、事件、人物、物品、切片、区域和愿望。</p>
       <div class="search-results" id="searchResults"></div>
     </div>
   </div>
@@ -1271,7 +1398,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.9.5';
+  var APP_VERSION = '0.10.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1280,9 +1407,9 @@
 
   var DATA = {
     stats: [
-      { id: 'events',     icon: 'bolt',     num: '0', label: '已启用事件',   tone: 'gold',   note: '这里统计已启用的事件；停用的事件仍保留在列表里。' },
+      { id: 'events',     icon: 'bolt',     num: '0', label: '已启用事件',   tone: 'gold',   note: '这里统计已启用的故事事件；停用的事件仍保留在世界里。' },
       { id: 'slices',     icon: 'globe',    num: '0', label: '可进入切片',   tone: 'sky',    note: '这里统计你建立的世界切片。' },
-      { id: 'unfinished', icon: 'question', num: '0', label: '未完成',       tone: 'violet', note: '还没有勾选「已完成」的事件都会计入未完成。' },
+      { id: 'unfinished', icon: 'question', num: '0', label: '未完成',       tone: 'violet', note: '还没在事件编辑页勾选「编写完成」的事件都会计入未完成。' },
       { id: 'wishes',     icon: 'sparkle',  num: '0', label: '向AI大人许愿', tone: 'pink',   note: '先把想让 AI 帮忙的事情记下来；当前没有接入 AI，不会假装回复。' }
     ],
     quick: [
@@ -1355,6 +1482,35 @@
     return null;
   }
 
+  // 事件（原来的「剧情场景」）额外带的可选摆放与出现规则。没有这些字段的正式剧情节点
+  // 一律按「全局事件、总是出现、启用」对待，所以旧 data.js 和旧备份仍然能原样导入。
+  var EVENT_LOCAL_FIELDS = ['title', 'scope', 'sliceId', 'regionId', 'enabled', 'done', 'showMode', 'weight', 'requireEvents', 'forbidEvents'];
+
+  function normalizeEventFields(id, node) {
+    if (node.title !== undefined) {
+      if (typeof node.title !== 'string') throw new Error('事件 ' + id + ' 的 title 必须是文字');
+      if (node.title.length > 200) throw new Error('事件 ' + id + ' 的名称超过 200 字');
+    }
+    if (node.scope !== undefined && node.scope !== 'global' && node.scope !== 'region') delete node.scope;
+    ['sliceId', 'regionId'].forEach(function (key) {
+      if (node[key] !== undefined && typeof node[key] !== 'string') delete node[key];
+    });
+    if (node.showMode !== undefined && node.showMode !== 'always' && node.showMode !== 'random' && node.showMode !== 'condition') delete node.showMode;
+    if (node.enabled !== undefined && typeof node.enabled !== 'boolean') delete node.enabled;
+    if (node.done !== undefined && typeof node.done !== 'boolean') delete node.done;
+    if (node.weight !== undefined) {
+      if (typeof node.weight !== 'number' || !Number.isFinite(node.weight)) delete node.weight;
+      else node.weight = Math.min(99, Math.max(1, Math.round(node.weight)));
+    }
+    ['requireEvents', 'forbidEvents'].forEach(function (key) {
+      if (node[key] === undefined) return;
+      if (!Array.isArray(node[key]) || node[key].some(function (v) { return typeof v !== 'string' || !v; })) {
+        throw new Error('事件 ' + id + ' 的 ' + key + ' 必须是事件 ID 文字数组');
+      }
+      node[key] = node[key].filter(function (v, index, arr) { return arr.indexOf(v) === index; });
+    });
+  }
+
   function normalizeStory(raw) {
     if (raw === undefined || raw === null) return createEmptyStory();
     if (!isStoryMap(raw)) throw new Error('剧情必须是一个 JSON 对象');
@@ -1385,6 +1541,7 @@
           if (!isStoryMap(choice)) throw new Error('场景 ' + id + ' 里有无效选项');
         });
       }
+      normalizeEventFields(id, node);
     });
     return story;
   }
@@ -1392,10 +1549,23 @@
   function mergeStory(baseRaw, incomingRaw) {
     var base = normalizeStory(baseRaw);
     var incoming = normalizeStory(incomingRaw);
-    ['nodes', 'worlds', 'items'].forEach(function (group) {
+    ['worlds', 'items'].forEach(function (group) {
       Object.keys(incoming[group]).forEach(function (id) {
         base[group][id] = incoming[group][id];
       });
+    });
+    Object.keys(incoming.nodes).forEach(function (id) {
+      var incomingNode = cloneStoryValue(incoming.nodes[id], 0);
+      // 再次导入正式 data.js（它没有摆放信息）时，不把本机已经摆好的切片/区域、显示规则、
+      // 事件名和完成状态冲掉；如果文件自己带了这些字段，就以文件为准。
+      if (base.nodes[id]) {
+        EVENT_LOCAL_FIELDS.forEach(function (field) {
+          if (incomingNode[field] === undefined && base.nodes[id][field] !== undefined) {
+            incomingNode[field] = cloneStoryValue(base.nodes[id][field], 0);
+          }
+        });
+      }
+      base.nodes[id] = incomingNode;
     });
     if (incoming.start) base.start = incoming.start;
     Object.keys(incoming).forEach(function (key) {
@@ -1417,6 +1587,30 @@
       parsed = parsed.story;
     }
     return normalizeStory(parsed);
+  }
+
+  // 0.9.x 的写作台把「事件」做成一列带启用/完成勾选的写作待办，和剧情草稿是两套东西。
+  // 0.10 起事件就是故事本身：旧待办原样迁成「全局事件」，保留标题、正文、启用和完成状态，
+  // 老备份再导入也不会重复生成（ID 固定为 evt_ + 旧 ID）。迁移后不再保留旧 events 列表。
+  function migrateLegacyEvents(story, legacyEvents) {
+    (Array.isArray(legacyEvents) ? legacyEvents : []).forEach(function (evt) {
+      if (!evt || !evt.id) return;
+      var id = 'evt_' + evt.id;
+      if (Object.prototype.hasOwnProperty.call(story.nodes, id)) return;
+      story.nodes[id] = {
+        title: String(evt.title || '').slice(0, 200),
+        text: evt.body ? String(evt.body).split(/\r?\n/) : [],
+        choices: [],
+        scope: 'global',
+        showMode: 'always',
+        enabled: evt.enabled !== false,
+        done: !!evt.done,
+        legacyEventId: evt.id,
+        createdAt: evt.createdAt,
+        updatedAt: evt.updatedAt
+      };
+    });
+    return story;
   }
 
   // 正式 data.js 是声明式脚本。放进独立 Worker 执行：能读取 EDEN_DATA，但碰不到页面 DOM、
@@ -1487,6 +1681,27 @@
     return typeof v === 'string' && v && !isNaN(Date.parse(v)) ? v : fallback;
   }
 
+  // 切片世界里的「区域」：客厅、卧室、地下室……是切片内部的地点，不是另一座切片。
+  function normalizeRegions(raw) {
+    if (raw === undefined || raw === null) return [];
+    if (!Array.isArray(raw)) throw new Error('切片里的 regions（区域列表）必须是数组');
+    if (raw.length > 500) throw new Error('一个切片里的区域数量超过上限');
+    var t = isoNow();
+    return raw.map(function (item) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('区域列表里混进了不是对象的记录');
+      if (item.id !== undefined && (typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(item.id))) {
+        throw new Error('区域里存在无效 id');
+      }
+      return {
+        id: item.id || uid('reg'),
+        name: readString(item, 'name', 200),
+        summary: readString(item, 'summary', 500000),
+        createdAt: normalizeTime(item.createdAt, t),
+        updatedAt: normalizeTime(item.updatedAt, t)
+      };
+    });
+  }
+
   function normalizeRecord(raw, kind) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(kind + ' 中存在不是对象的记录');
     if (raw.id !== undefined && (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(raw.id))) {
@@ -1520,6 +1735,7 @@
     } else {
       rec.name = readString(raw, 'name', 200);
       rec.summary = readString(raw, 'summary', 500000);
+      if (kind === 'slices') rec.regions = normalizeRegions(raw.regions);
     }
     return rec;
   }
@@ -1549,7 +1765,8 @@
       out[kind] = list.map(function (rec) { return normalizeRecord(rec, kind); });
     });
 
-    out.story = normalizeStory(raw.story);
+    out.story = migrateLegacyEvents(normalizeStory(raw.story), out.events);
+    out.events = [];
 
     var settings = raw.settings || {};
     if (typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings 必须是对象');
@@ -1595,11 +1812,13 @@
   }
 
   function statsFromData(d) {
+    var nodes = d && d.story && d.story.nodes && typeof d.story.nodes === 'object' ? d.story.nodes : {};
+    var list = Object.keys(nodes).map(function (id) { return nodes[id]; });
     return {
-      events: d.events.filter(function (e) { return e.enabled; }).length,
-      slices: d.slices.length,
-      unfinished: d.events.filter(function (e) { return !e.done; }).length,
-      wishes: d.wishes.length
+      events: list.filter(function (n) { return n && n.enabled !== false; }).length,
+      slices: (d && d.slices || []).length,
+      unfinished: list.filter(function (n) { return n && n.done !== true; }).length,
+      wishes: (d && d.wishes || []).length
     };
   }
 
@@ -1777,7 +1996,7 @@
     var counts = statsFromData(data);
     $('#worldName').textContent = worldName();
     $('#worldSlice').textContent = data.slices.length ? data.slices.length + ' 个切片' : '还没有切片';
-    $('#worldCard').setAttribute('aria-label', '继续编辑：' + worldName());
+    $('#worldCard').setAttribute('aria-label', '打开世界：' + worldName());
 
     $('#stats').innerHTML = DATA.stats.map(function (s) {
       var num = String(counts[s.id] || 0);
@@ -1844,26 +2063,30 @@
     DATA.tabs.forEach(function (t) { if ('tab:' + t.key === key) tab = t; });
 
     if (stat) {
-      var route = { name: stat.id === 'unfinished' || stat.id === 'events' ? 'events' : stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: stat.id === 'slices' ? 'world' : 'home' };
-      if (stat.id === 'unfinished') route.filter = 'unfinished';
-      if (stat.id === 'events') route.filter = 'enabled';
-      return route;
+      if (stat.id === 'events' || stat.id === 'unfinished') {
+        var studio = studioRoute(stat.id === 'events' ? 'enabled' : 'unfinished', stat.label);
+        studio.icon = stat.icon;
+        studio.tone = stat.tone;
+        studio.note = stat.note;
+        studio.tab = 'home';
+        return studio;
+      }
+      if (stat.id === 'slices') return worldRoute();
+      return { name: stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: 'home' };
     }
     if (quick) {
       return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: quick.id === 'ask' ? '不假装 AI 已接入；先把问题和愿望存成文字。' : '内容保存在本机，刷新后还在。', tab: 'home' };
     }
     if (tab) {
       var notes = {
-        world: '管理世界名称、简介和切片。',
+        world: '从一个切片走进去：切片世界 → 区域 → 事件。',
         items: '记录道具、地点物件与关键物品。',
         chars: '记录人物身份、关系与小传。',
         settings: '备份、恢复和清空这台设备上的写作数据。'
       };
       return { name: tab.key, title: tab.label, icon: tab.icon, tone: tab.key === 'settings' ? 'mint' : 'violet', note: notes[tab.key] || '', tab: tab.key };
     }
-    if (key === 'hero') {
-      return { name: 'world', fromHero: true, title: '继续编辑 · ' + worldName(), icon: 'home', tone: 'gold', note: '世界名称和简介会自动保存在本机。', tab: 'world' };
-    }
+    if (key === 'hero') return worldRoute();
     return { name: 'soon', title: '还没接上', icon: 'sparkle', tone: 'violet', note: '这个入口还没有实际功能。', tab: 'home' };
   }
 
@@ -1886,13 +2109,18 @@
     else if (route.name === 'note-edit') content.innerHTML = renderNoteEditor(route);
     else if (route.name === 'words') content.innerHTML = renderWords(route);
     else if (route.name === 'names') content.innerHTML = renderNames(route);
-    else if (route.name === 'world') content.innerHTML = renderWorldEditor();
-    else if (route.name === 'items' || route.name === 'chars' || route.name === 'slices') content.innerHTML = renderRecordList(route.name);
+    else if (route.name === 'world') content.innerHTML = renderWorldHome(route);
+    else if (route.name === 'world-edit') content.innerHTML = renderWorldEdit(route);
+    else if (route.name === 'slice') content.innerHTML = renderSlicePage(route);
+    else if (route.name === 'slice-edit') content.innerHTML = renderSliceEdit(route);
+    else if (route.name === 'region') content.innerHTML = renderRegionPage(route);
+    else if (route.name === 'region-edit') content.innerHTML = renderRegionEdit(route);
+    else if (route.name === 'studio' || route.name === 'story') content.innerHTML = renderStudio(route);
+    else if (route.name === 'items' || route.name === 'chars') content.innerHTML = renderRecordList(route.name);
     else if (route.name === 'record-edit') content.innerHTML = renderRecordEditor(route);
     else if (route.name === 'wishes') content.innerHTML = renderWishes(route);
     else if (route.name === 'wish-edit') content.innerHTML = renderWishEditor(route);
     else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
-    else if (route.name === 'story') content.innerHTML = renderStoryList(route);
     else if (route.name === 'story-edit') content.innerHTML = renderStoryEditor(route);
     else if (route.name === 'story-play') content.innerHTML = renderStoryPlay(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
@@ -2135,14 +2363,8 @@
     { id: 'mood', label: '情绪' },
     { id: 'image', label: '意象' }
   ];
-  var WORD_BANK = {
-    scene: ['废弃车站', '午夜灯塔', '无人街道', '雨停的屋檐', '旧书店', '雾中的桥', '站台尽头', '地下通道', '天台', '海边栈道', '凌晨便利店', '森林入口', '老城钟楼', '河边石阶', '雪夜车窗', '陌生巷口'],
-    object: ['旧车票', '铜钥匙', '褪色照片', '坏掉的收音机', '玻璃罐', '手写的信', '银色打火机', '半张地图', '停止的怀表', '红色雨伞', '空瓶子', '旧行李箱', '录音带', '纸飞机', '一枚硬币', '灯塔模型'],
-    action: ['回头', '停住', '伸手', '藏起', '等待', '追逐', '拆开', '点亮', '交换', '忘记', '认出', '告别', '寻找', '敲门', '记下', '醒来'],
-    mood: ['犹豫', '期待', '失落', '释然', '紧张', '温柔', '孤独', '怀疑', '雀跃', '不安', '怀念', '勇敢', '疲惫', '好奇', '委屈', '平静'],
-    image: ['回声', '雨声', '灯光', '影子', '风', '灰尘', '气味', '脚步声', '电流声', '星光', '雾气', '潮汐', '心跳', '沉默', '遥远的汽笛', '一闪而过的人脸']
-  };
-  var WORD_COUNTS = [3, 6, 9];
+  var WORD_BANK = {"scene":["废弃车站","末班月台","雾中长街","午夜便利店","顶层公寓","地下通道","旧书阅览室","恒温温室","天文台穹顶","冷冻休眠舱","轨道候车厅","失重走廊","镜面电梯","无尽停车场","泛黄走廊","荧光暗房","潮湿地下室","空荡游泳馆","锈蚀游乐场","停摆钟楼","屋顶花园","深夜面包房","老电影院","唱片行阁楼","巷口修表铺","海边灯塔","搁浅货轮","雾锁码头","无人邮局","旧式理发店","清晨菜市场","巷尾面馆","医院旧院区","学校美术室","停电图书馆","植物园夜径","山间缆车站","废弃防空洞","地下管廊","沙尘观测站","极地科考站","深空补给站","太空电梯井","离子引擎室","人工重力环","全息剧场","记忆储藏室","梦境诊疗所","仿生人车间","信号中继塔","无人驾驶车厢","磁悬浮隧道","月球背面基地","火星温室仓","系外中转港","时间校准所","气象控制室","云端数据城","电子废墟","硅基教堂","机械神殿","深海观测舱","沉船陈列馆","潮汐发电站","盐雾观测塔","风蚀小镇","石阶古巷","山腰旧庙","雪原驿站","湖畔木屋","林间疗养院","稻田守望屋","晒谷场","夏夜天桥","雨巷杂货铺","深夜洗衣房","旧城照相馆","河堤旧船屋","搬迁中的公寓","凌晨候诊区"],"object":["铜钥匙","褪色照片","旧车票","怀表","机械手表","玻璃弹珠","铁皮糖果盒","手写日记本","钢笔","墨水瓶","牛皮纸信封","火漆印章","老式相机","拍立得相纸","胶卷暗盒","磁带","随身听","黑胶唱片","口琴","八音盒","风铃","纸鹤","录音笔","晶体管收音机","铜铃铛","煤油灯","毛线围巾","保温杯","搪瓷杯","铝饭盒","折叠伞","黄色雨衣","帆布包","旧地图","指南针","黄铜望远镜","平安符","红绳手链","陶瓷存钱罐","缺口瓷碗","竹编提篮","蒲扇","碎花手帕","布老虎","木头陀螺","纸风车","彩色糖纸","粉笔","黑板擦","加密软盘","打孔纸带","信号接收器","便携终端","全息投影仪","神经连接线","记忆芯片","身份磁卡","门禁钥匙卡","纸质通行证","应急手电","防毒面具","氧气瓶","急救药箱","空间折叠包","情绪测量仪","重力调节器","翻译耳麦","仿生义眼","时间沙漏","虫洞明信片","休眠舱钥匙","量子骰子","线索纸条","镜像入场券","杏仁水","无字告示牌","双面铜镜","倒走钟表","声音捕捉瓶","影子标本"],"action":["回头","驻足","踮脚","侧耳","眨眼","皱眉","抿嘴","攥紧衣角","松开拳头","掩上门","推开窗","拉上窗帘","掀开被角","系好鞋带","掸去灰尘","擦拭镜片","折叠信纸","封好信封","贴上邮票","投进邮筒","按下快门","冲洗胶卷","倒带","按下播放键","调准频率","拨通电话","接收信号","写下名字","划掉日期","撕下一页","夹进书里","盖上印章","吹干墨迹","拧开瓶盖","倒入热水","搅动咖啡","掰开面包","分一半糖","递出雨伞","撑开伞面","踩进水洼","躲进屋檐","抖落雨珠","哈出白气","搓热手掌","呵暖指尖","靠在窗边","蜷进沙发","盖好毯子","关上床头灯","点亮蜡烛","划亮火柴","吹熄烛火","数着台阶","扶住栏杆","摸索前行","放轻脚步","藏进柜子","拉开抽屉","翻找口袋","摸出钥匙","转动门把","反锁房门","检查门缝","敲了三下","举起手电","照向角落","戴上耳机","摘下耳机","抬头望天","校准时间","伸手触碰","收回手指","按住按钮","转动旋钮","输入密码","启动引擎","系紧安全带","眺望舷窗","漂浮转身"],"mood":["犹豫","忐忑","不安","焦虑","慌张","恐惧","警觉","戒备","愧疚","委屈","失落","难过","悲伤","心酸","孤独","寂寞","怅然","迷茫","困惑","无奈","懊悔","遗憾","厌倦","烦躁","愤怒","嫉妒","羞怯","绝望","麻木","疲惫","恍惚","压抑","憋闷","心慌","空虚","疏离","陌生感","违和感","无助","脆弱","思念","怀旧","留恋","不舍","担忧","牵挂","心疼","心软","动容","错愕","震惊","茫然","雀跃","欣喜","满足","幸福","感动","欣慰","安心","释然","轻松","惬意","期待","憧憬","温柔","怜惜","感激","自豪","笃定","平静","坦然","治愈","甜蜜","羞涩","好奇","惊喜","敬佩","振奋","畅快","热忱"],"image":["回声","雨声","电流杂音","钟表滴答","脚步回响","远处汽笛","风铃清响","老歌沙沙","磁带底噪","落针可闻","低声呢喃","隔墙琴声","雨打铁皮","锅铲叮当","开水咕嘟","蝉鸣阵阵","海浪拍岸","林间鸟鸣","雪落无声","呼吸声","心跳声","空号提示音","广播杂音","无线电沙沙","鲸歌悠远","机械嗡鸣","引擎低吼","斑驳树影","斜阳余晖","霓虹残光","冷白灯光","灯光频闪","剪影晃动","镜中倒影","玻璃反光","烛火摇曳","晨雾微光","星尘闪烁","极光流转","全息残影","信号雪花","金色尘埃","丁达尔光","窗外天光","昏黄光晕","流动数据雨","像素碎片","铁锈味","消毒水味","旧纸霉味","雨后泥土香","桂花甜香","烤面包香","咖啡苦香","薄荷清凉","中药苦涩","海盐咸气","臭氧焦味","机油气味","焦糖甜味","阴冷湿气","灼热气流","刺骨寒意","指尖余温","绒布触感","月华如水","暮色四合","雾气弥漫","万籁俱寂","光影交错","时空涟漪","记忆闪回","时间错位","重力偏移","视野扭曲","色彩剥离","感官过载","静默压迫","暖意融融","余音绕梁"]};
+  var WORD_COUNTS = [3, 6, 9, 12];
 
   function wordPoolForCategory(category) {
     if (category && category !== 'all' && WORD_BANK[category]) return WORD_BANK[category].slice();
@@ -2208,7 +2430,7 @@
       }).join('') + '</div>';
     }
     return wordFilterChips(route) +
-      '<div class="card"><div class="list-count">' + (current ? '这一组 · ' + esc(fmtDate(current.updatedAt)) : '还没有抽取记录') + '</div>' + wordGrid + currentButtons + '<p class="field-help">分类和词数只影响下一次抽取；最近两组用过的词会尽量避开，词不够时允许重复。</p></div>' + history;
+      '<div class="card"><div class="list-count">' + (current ? '这一组 · ' + esc(fmtDate(current.updatedAt)) + ' · 本地词库共 ' + wordPoolForCategory('all').length + ' 个词' : '还没有抽取记录 · 本地词库共 ' + wordPoolForCategory('all').length + ' 个词') + '</div>' + wordGrid + currentButtons + '<p class="field-help">分类和词数只影响下一次抽取；最近两组用过的词会尽量避开，词不够时允许重复。想多抽几个可以选 12 个词。</p></div>' + history;
   }
 
   var NAME_STYLES = [
@@ -2218,20 +2440,50 @@
     { id: 'lively', label: '灵动' },
     { id: 'steady', label: '沉稳' }
   ];
-  var NAME_GIVEN = {
-    cold: ['见月', '雪辞', '霜序', '清砚', '寒舟', '疏桐', '云栖', '镜秋', '冷然', '汀兰', '夜白', '孤鸿', '微澜', '砚冰', '松雪', '遥川'],
-    warm: ['知夏', '晚晴', '念安', '温言', '禾宁', '灯暖', '亦柔', '欣然', '雨桐', '嘉禾', '听澜', '舒月', '清和', '依依', '南枝', '小满'],
-    lively: ['灵犀', '笑语', '追风', '跃然', '青禾', '阿灿', '星野', '小鹿', '雀儿', '叮当', '闪闪', '飞飞', '小满', '流萤', '铃铛', '跳跳'],
-    steady: ['景行', '承宇', '守拙', '知行', '砚秋', '重山', '既白', '远舟', '松岩', '定安', '百川', '怀瑾', '慎之', '云峥', '岳川', '敦厚']
-  };
-  var NAME_SURNAMES = ['李', '王', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗', '梁', '宋', '郑', '谢', '韩', '唐', '冯', '董', '萧', '程', '沈', '苏', '陆', '顾', '江', '秦', '许', '叶', '夏', '方'];
-  var NAME_COUNTS = [6, 9];
+  var NAME_BOOKS = {"zh":{"label":"中文","order":"surname-first","separator":"","surnames":["李","王","张","刘","陈","杨","黄","赵","吴","周","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","丁","魏","薛","叶","余","潘","杜","戴","夏","钟","汪","田","任","姜","范","方","石","姚","谭","廖","邹","金","陆","白","崔","康","秦","江","顾","裴","温","晏","季","纪","黎","庄"],"styles":{"cold":["见月","雪辞","知寒","听霜","照影","漱玉","扶疏","寒枝","暮雪","霁川","云岫","栖鹤","闻笛","疏影","凝霜","映雪","望舒","素衣","白露","松烟","墨岚","青崖","照雪","听澜","沉璧","清霜","霜序","空山"],"warm":["知夏","晚晴","念安","予安","温言","温宁","婉宁","芸舒","南栀","晚棠","书瑶","语桐","初晴","岁安","岁宁","长宁","和煦","栖迟","禾晏","向晚","照晚","知暖","予棠","慕晴","安澜","南乔","清和","宁馨"],"lively":["灵犀","阿灿","桃蹊","小满","桃桃","糖豆","米粒","跳跳","闪闪","乐乐","笑笑","闹闹","芽芽","果果","橙橙","云朵","月牙","星子","小鹿","小桃","小杏","小雀","小铃","阿星","阿梨","阿橘","阿乐","春生"],"steady":["景行","守拙","承安","怀瑾","砚舟","松年","鹤年","修远","慎言","慎行","明远","笃行","持恒","临渊","思齐","怀信","承泽","立诚","守正","行简","怀远","靖安","牧之","衡之","松石","知常","归真","安之"]}},"west":{"label":"欧式","order":"given-first","separator":"·","surnames":["温特","阿什福德","莫里斯","布莱克伍德","卡文迪什","蒙哥马利","汉密尔顿","惠特洛克","克劳利","莫顿","格兰特","华莱士","道格拉斯","卡特","福斯特","雷诺兹","钱伯斯","巴顿","杜邦","罗西","席尔瓦","贝尔蒂","隆巴迪","施耐德","霍夫曼","贝克尔","穆勒","施密特","德弗里斯","范戴克","科瓦奇","诺瓦克","安德森","拉尔森","尼尔森","索伦森","伯格","加西亚","费尔南德斯","桑托斯"],"styles":{"cold":["伊莱亚斯","塞西莉亚","薇拉","洛伦佐","奥菲莉亚","卡斯珀","伊莎多拉","塞巴斯蒂安","狄奥多拉","奥古斯特","西尔维娅","伊凡","莱桑德","科迪莉亚","珀尔","埃德加","伊妮德","埃洛伊丝","阿斯特丽德","英格丽德","维克多","阿德里安","米哈伊尔","克莱尔"],"warm":["诺亚","艾琳娜","艾米莉亚","莉迪亚","露西","汉娜","奥利弗","索菲亚","艾丽斯","罗莎","安娜","朱丽叶","埃米尔","丹尼尔","本杰明","玛德琳","诺拉","娜塔莉","特蕾莎","帕特里克","苏珊","玛莎","莉莉安","埃伦"],"lively":["菲利克斯","波比","黛西","米娅","艾比","杰克","露露","托比","洛蒂","可可","麦琪","杰米","罗宾","贝拉","芬恩","佩吉","蒂娜","内莉","阿奇","弗莱迪","维妮","朵拉","妮娜","麦克斯"],"steady":["亚瑟","爱德华","劳伦斯","理查德","弗雷德里克","阿尔伯特","伦纳德","威廉","亨利","查尔斯","康拉德","塞缪尔","玛格丽特","埃莉诺","凯瑟琳","维多利亚","比阿特丽斯","露丝","阿加莎","伊丽莎白","海伦娜","伊迪丝","奥黛丽","格蕾丝"]}},"jp":{"label":"日式","order":"surname-first","separator":"","surnames":["佐藤","铃木","高桥","田中","渡边","伊藤","山本","中村","小林","加藤","吉田","山田","佐佐木","山口","松本","井上","木村","清水","山崎","池田","桥本","石川","中岛","前田","藤田","小川","冈田","长谷川","斋藤","坂本","青木","藤井","西村","太田","三浦","藤原","冈本","松田","中川","原田","绫濑","白石","神谷","早川","森川","月岛","雪村","雾岛"],"styles":{"cold":["朔夜","凛","雪乃","苍介","遥斗","清弦","月咏","凉介","冬吾","真冬","苍真","千鹤","白夜","冬弥","雪绪","绫乃","绫音","静流","冬马","千秋","玲央","时雨","清辉","霜月"],"warm":["结衣","春香","葵","美咲","雏子","日和","七海","小春","阳菜","千夏","花音","优奈","春树","悠太","和也","阳向","晴人","优斗","航平","智也","和真","阳太","幸太","康平"],"lively":["心春","莉子","彩花","结菜","桃香","杏奈","千寻","一花","心爱","咲良","美羽","花铃","翔太","元气","飒太","隼人","大辉","健太","亮太","快斗","阳翔","陆","巧","海斗"],"steady":["司","直树","诚","修","隆","健太郎","裕之","达也","圭吾","慎司","信也","宗一郎","美智子","典子","惠子","静香","雅美","律子","绫子","真由美","知世","佐和子","奈绪子","素子"]}},"fantasy":{"label":"奇幻","order":"given-first","separator":"·","surnames":["霜语","月歌","灰烬","夜鸦","星陨","银棘","黑曜","白塔","赤焰","暮影","风栖","潮鸣","龙息","雾隐","晨星","暮星","铁蔷薇","冬青","翡翠","夜莺","星穹","雪松","金穗","琥珀","紫藤","荆棘","潮汐","星轨","晨曦","极光","银月","暗河","蓝焰","苍狼","金雀","幽昙","霜冠","星纱","月蚀","赤铜","瓦尔登","阿斯特兰","洛瑟恩","格里芬","奥瑞恩","卡斯塔","塞伦特","永夜"],"styles":{"cold":["艾兰","瑟琳娜","伊瑟","凯尔","芙蕾雅","塞拉斯","奥萝拉","薇奥拉","莫瑞恩","艾尔莎","伊瑞斯","瑟兰","希尔瓦","露娜","卡修斯","路西恩","瑞文","赛琳","薇薇安","莫甘娜","艾德琳","狄兰","伊索尔德","奥蕾莉亚"],"warm":["艾莉娅","芙洛拉","梅莉安","伊莉雅","温蒂","伊芙","温妮莎","菲奥娜","米瑞尔","艾薇","塞拉菲娜","莉亚","艾芙琳","露西娅","洛希娅","娜伊拉","艾洛蒂","洛蕾塔","梅林","尤里安","塞德里克","艾尔文","莱昂","西里尔"],"lively":["皮平","梅里","索拉","琪琪","波姆","诺米","洛克","提利","琪拉","露米","贝蒂","米洛","芬奇","潘妮","琪雅","露比","卡布","米卡","悠米","奈露","阿栗","迪迪","奇米","里奥"],"steady":["索林","巴德","奥德里克","加雷斯","罗兰","加尔文","埃德蒙","卡斯托","赫克托","布洛克","托林","杜林","艾琳","塞尔玛","玛蒂尔达","伊莎贝拉","罗莎蒙德","克里斯蒂娜","贝琳达","芙蕾达","格尔达","赫尔加","格蕾塔","伊冯娜"]}}};
+  var NAME_CULTURES = ['zh', 'west', 'jp', 'fantasy'];
+  var NAME_COUNTS = [6, 9, 12];
 
-  function namePoolForStyle(style) {
-    if (style && style !== 'all' && NAME_GIVEN[style]) return NAME_GIVEN[style].slice();
+  function nameCultureOf(culture) {
+    return NAME_CULTURES.indexOf(culture) >= 0 ? culture : 'zh';
+  }
+  function nameCultureLabel(culture) {
+    var book = NAME_BOOKS[nameCultureOf(culture)];
+    return book ? book.label : '中文';
+  }
+  function namePoolForStyle(style, culture) {
+    var book = NAME_BOOKS[nameCultureOf(culture)];
+    if (!book) return [];
+    if (style && style !== 'all' && book.styles[style]) return book.styles[style].slice();
     var all = [];
-    Object.keys(NAME_GIVEN).forEach(function (key) { all = all.concat(NAME_GIVEN[key]); });
-    return all;
+    Object.keys(book.styles).forEach(function (key) { all = all.concat(book.styles[key]); });
+    return all.filter(function (name, index) { return all.indexOf(name) === index; });
+  }
+
+  // 按语系组合名字：中文/日式是「姓+名」，欧式/奇幻是「名·姓/氏族名」；气质决定用哪一池名。
+  function drawNamesForCulture(culture, style, count, options) {
+    var cid = nameCultureOf(culture);
+    var book = NAME_BOOKS[cid];
+    var opts = options || {};
+    var rand = typeof opts.randomFn === 'function' ? opts.randomFn : Math.random;
+    var given = namePoolForStyle(style, cid);
+    for (var i = given.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = given[i]; given[i] = given[j]; given[j] = tmp;
+    }
+    var total = Math.min(count, given.length);
+    var result = [];
+    for (var k = 0; k < total; k++) {
+      var family = '';
+      if (opts.withSurname !== false) {
+        if (opts.fixedSurname) family = opts.fixedSurname;
+        else if (book.surnames.length) family = book.surnames[Math.min(book.surnames.length - 1, Math.floor(rand() * book.surnames.length))];
+      }
+      if (!family) result.push(given[k]);
+      else if (book.order === 'given-first') result.push(given[k] + (book.separator || '') + family);
+      else result.push(family + given[k]);
+    }
+    return result;
   }
 
   function nameStyleLabel(style) {
@@ -2278,7 +2530,7 @@
   function generateNamesFromForm() {
     var route = syncNameForm();
     if (!route || route.name !== 'names') return;
-    route.candidates = drawNames(NAME_SURNAMES, namePoolForStyle(route.style), route.count || 6, {
+    route.candidates = drawNamesForCulture(route.culture || 'zh', route.style, route.count || 6, {
       fixedSurname: route.surname,
       withSurname: !route.onlyGiven
     });
@@ -2295,7 +2547,7 @@
       title: '收藏名字', icon: 'book', tone: 'violet',
       note: '名字和风格已经放进便签，可以继续补人物设定。',
       tab: 'home', prefillTitle: name,
-      prefillBody: '取名风格：' + nameStyleLabel(route.style) + '\n\n'
+      prefillBody: '取名风格：' + nameCultureLabel(route.culture) + ' · ' + nameStyleLabel(route.style) + '\n\n'
     });
   }
 
@@ -2306,18 +2558,22 @@
       name: 'note-edit', id: null,
       title: '收藏整组名字', icon: 'book', tone: 'violet',
       note: '整组候选已经放进便签，可以删掉不喜欢的。',
-      tab: 'home', prefillTitle: '取名候选 · ' + nameStyleLabel(route.style),
+      tab: 'home', prefillTitle: '取名候选 · ' + nameCultureLabel(route.culture) + ' · ' + nameStyleLabel(route.style),
       prefillBody: route.candidates.join('\n') + '\n\n'
     });
   }
 
   function renderNames(route) {
+    route.culture = nameCultureOf(route.culture);
     route.style = NAME_STYLES.some(function (s) { return s.id === route.style; }) ? route.style : 'all';
     route.count = NAME_COUNTS.some(function (n) { return n === route.count; }) ? route.count : 6;
     route.surname = typeof route.surname === 'string' ? route.surname : '';
     route.onlyGiven = !!route.onlyGiven;
     if (!Array.isArray(route.candidates)) route.candidates = [];
-    var styleChips = '<div class="filter-row" role="group" aria-label="名字风格">' + NAME_STYLES.map(function (s) {
+    var cultureChips = '<div class="filter-row" role="group" aria-label="名字语系">' + NAME_CULTURES.map(function (cid) {
+      return '<button class="filter-chip" type="button" data-action="name-culture" data-culture="' + cid + '" aria-pressed="' + (route.culture === cid) + '">' + esc(nameCultureLabel(cid)) + '</button>';
+    }).join('') + '</div>';
+    var styleChips = '<div class="filter-row" role="group" aria-label="名字气质">' + NAME_STYLES.map(function (s) {
       return '<button class="filter-chip" type="button" data-action="name-style" data-style="' + s.id + '" aria-pressed="' + (route.style === s.id) + '">' + s.label + '</button>';
     }).join('') + '</div>';
     var countChips = '<div class="filter-row" role="group" aria-label="候选数量">' + NAME_COUNTS.map(function (n) {
@@ -2325,20 +2581,25 @@
     }).join('') + '</div>';
     var controls = '<form id="nameForm" autocomplete="off">' +
       '<div class="card name-options">' +
-        '<label class="field"><span class="field-label">指定姓氏（可留空）</span><input class="input" id="nameSurname" maxlength="8" placeholder="留空则随机搭配姓氏" value="' + esc(route.surname) + '"></label>' +
+        '<div class="field-label">名字语系：中文、欧式、日式、奇幻</div>' + cultureChips +
+        '<div class="field-label">气质：清冷、温柔、灵动、沉稳</div>' + styleChips +
+        '<div class="field-label">一次生成几个</div>' + countChips +
+      '</div>' +
+      '<div class="card name-options">' +
+        '<label class="field"><span class="field-label">指定姓氏 / 家族名（可留空）</span><input class="input" id="nameSurname" maxlength="8" placeholder="留空则随机搭配姓氏" value="' + esc(route.surname) + '"></label>' +
         '<label class="check-label"><input type="checkbox" id="nameOnlyGiven"' + (route.onlyGiven ? ' checked' : '') + '> 只生成名，不带姓氏</label>' +
-      '</div>' + styleChips + countChips +
+      '</div>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="name-draw">' + (route.candidates.length ? '换一组名字' : '生成一组名字') + '</button>' +
       (route.candidates.length ? '<button class="btn" type="button" data-action="name-save-group">整组存成便签</button>' : '') + '</div>' +
-      '<p class="field-help">本地字库随机组合，不联网。候选只保留在当前页面；喜欢的名字存成便签后才会进入本机备份。</p>' +
+      '<p class="field-help">本地字库随机组合，不联网。四套语系各有清冷、温柔、灵动、沉稳四种气质（欧式、奇幻是「名·姓/氏族名」，中文、日式是「姓+名」）。候选只保留在当前页面；喜欢的名字存成便签后才会进入本机备份。</p>' +
     '</form>';
     var results = '';
     if (route.candidates.length) {
       results = '<div class="name-grid" id="nameResults" aria-live="polite">' + route.candidates.map(function (name, index) {
-        return '<article class="name-card"><p class="name-value">' + esc(name) + '</p><span class="name-style">' + esc(nameStyleLabel(route.style)) + '</span><button class="btn small" type="button" data-action="name-save-one" data-index="' + index + '">存成便签</button></article>';
+        return '<article class="name-card"><p class="name-value">' + esc(name) + '</p><span class="name-style">' + esc(nameCultureLabel(route.culture) + ' · ' + nameStyleLabel(route.style)) + '</span><button class="btn small" type="button" data-action="name-save-one" data-index="' + index + '">存成便签</button></article>';
       }).join('') + '</div>';
     } else {
-      results = '<div class="empty-state"><div class="empty-title">给角色取个名字</div><p class="empty-text">可以指定姓氏，也可以随机搭配；选一种感觉，生成后把喜欢的名字存进便签。</p></div>';
+      results = '<div class="empty-state"><div class="empty-title">给角色取个名字</div><p class="empty-text">中文、欧式、日式、奇幻四套语系随你挑，可以指定姓氏，也可以随机搭配；选一种气质，生成后把喜欢的名字存进便签。</p></div>';
     }
     return controls + results;
   }
@@ -2763,40 +3024,601 @@
     }
   }
 
-  function storyListRoute() {
-    return { name: 'story', title: 'Eden 剧情', icon: 'book', tone: 'violet', note: '场景、台词和选项会自动保存在本机。', tab: state.page && state.page.tab || 'home', query: '', filter: 'all' };
+  /* ============================================================
+   * 6. 事件工作台：世界设定（写好了少改）→ 切片世界 → 区域 → 零散事件
+   *    剧情节点就是事件本体；data.story.nodes 仍是唯一真相源，旧的正式
+   *    data.js 导入后默认是「全局事件」，额外字段说明它摆在哪个区域、
+   *    怎么出现。所有旧的高级字段原样保留。
+   * ============================================================ */
+  var GLOBAL_REGION = '__global__';
+  var EVENT_MODES = [
+    { id: 'always', label: '总是出现' },
+    { id: 'random', label: '随机出现' },
+    { id: 'condition', label: '条件出现' }
+  ];
+  var STUDIO_FILTERS = [
+    { id: 'all', label: '全部' },
+    { id: 'enabled', label: '已启用' },
+    { id: 'unfinished', label: '未完成' },
+    { id: 'issues', label: '待检查' },
+    { id: 'orphans', label: '待归属' }
+  ];
+
+  function worldRoute() {
+    return { name: 'world', title: '世界', icon: 'globe', tone: 'sky', note: '从一个切片走进去：切片世界 → 区域 → 事件。', tab: 'world' };
+  }
+  function worldEditRoute() {
+    return { name: 'world-edit', title: '编辑世界设定', icon: 'globe', tone: 'sky', note: '名称和简介会保存在本机。写好后平时只看不改。', tab: 'world' };
+  }
+  function studioRoute(filter, title) {
+    return { name: 'studio', title: title || '事件工作台', icon: 'book', tone: 'violet', note: '所有事件都在这张总表里：搜索、筛选、检查、导入导出。', tab: 'world', filter: filter || 'all', query: '' };
+  }
+  function sliceRoute(id) {
+    return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '选一个区域，或看看全局事件。', tab: 'world' };
+  }
+  function sliceEditRoute(id) {
+    return { name: 'slice-edit', id: id || null, title: id ? '编辑切片设定' : '新切片', icon: 'globe', tone: 'sky', note: '给切片起个名字、写句简介。', tab: 'world' };
+  }
+  function regionRoute(sliceId, regionId) {
+    var isGlobal = regionId === GLOBAL_REGION;
+    return { name: 'region', sliceId: sliceId || '', regionId: regionId || '', title: isGlobal ? '全局事件' : '区域', icon: isGlobal ? 'sparkle' : 'book', tone: isGlobal ? 'gold' : 'violet', note: isGlobal ? '不限制区域；在任何切片、任何区域都可能发生。' : '这个区域里可能发生的事。', tab: 'world' };
+  }
+  function regionEditRoute(sliceId, regionId) {
+    return { name: 'region-edit', sliceId: sliceId, regionId: regionId || null, title: regionId ? '编辑区域' : '新区域', icon: 'book', tone: 'violet', note: '区域是切片里的一个地点，比如客厅、卧室。', tab: 'world' };
+  }
+  function storyEditorRoute(id, isNew) {
+    return { name: 'story-edit', id: id, title: isNew ? '新事件' : '编辑事件', icon: 'book', tone: 'violet', note: '事件名、出现规则、正文和分支会自动保存。', tab: state.page && state.page.tab || 'world' };
+  }
+  function storyPlayRoute(id, originId) {
+    return { name: 'story-play', mode: 'event', id: id, originId: originId || id, trail: [], missing: '', ended: false, helpOpen: false, title: '事件试玩', icon: 'book', tone: 'violet', note: '看这件事的正文、分支和跳转。', tab: state.page && state.page.tab || 'world' };
+  }
+  function regionPlayRoute(sliceId, regionId) {
+    var route = {
+      name: 'story-play', mode: 'region', sliceId: sliceId || '', regionId: regionId, id: '', originId: '',
+      trail: [], occurred: [], randomId: '', missing: '', ended: false, helpOpen: false,
+      title: '区域试玩', icon: 'book', tone: 'violet', note: '看这个区域里可能发生什么。', tab: state.page && state.page.tab || 'world'
+    };
+    var draw = drawRegionEvents(getStory(), { sliceId: route.sliceId, regionId: route.regionId, occurred: {}, randomId: '' });
+    route.randomId = draw.pickedRandom || '';
+    return route;
   }
 
   function getStory() {
     if (!data.story) data.story = createEmptyStory();
     return data.story;
   }
-
   function getStoryNode(id) {
     var nodes = getStory().nodes;
     return id && Object.prototype.hasOwnProperty.call(nodes, id) ? nodes[id] : null;
   }
+  function getSlice(id) {
+    if (!id) return null;
+    for (var i = 0; i < data.slices.length; i++) if (data.slices[i].id === id) return data.slices[i];
+    return null;
+  }
+  function getRegion(sliceId, regionId) {
+    var slice = getSlice(sliceId);
+    if (!slice || !Array.isArray(slice.regions)) return null;
+    for (var i = 0; i < slice.regions.length; i++) if (slice.regions[i].id === regionId) return slice.regions[i];
+    return null;
+  }
+  function regionName(reg) { return reg ? ((reg.name || '').trim() || '未命名区域') : '未命名区域'; }
+  function sliceName(slice) { return slice ? ((slice.name || '').trim() || '未命名切片') : '未命名切片'; }
 
   function storyPreview(node) {
     if (!node || !Array.isArray(node.text)) return '';
     return node.text.join(' / ').replace(/\s+/g, ' ').trim();
   }
-
-  function storyNodeTitle(node) {
-    var preview = storyPreview(node);
-    if (preview) return preview.slice(0, 56) + (preview.length > 56 ? '…' : '');
-    if (node && Array.isArray(node.choices) && node.choices.length) return '只有选项的场景';
-    return '空场景';
+  function explicitEventTitle(node) {
+    return node && typeof node.title === 'string' ? node.title.trim() : '';
   }
-
+  // 事件名优先；旧节点没有事件名时才退回正文开头，并且列表不再重复显示同一段字。
+  function storyNodeTitle(node) {
+    var title = explicitEventTitle(node);
+    if (title) return title.length > 48 ? title.slice(0, 48) + '…' : title;
+    var preview = storyPreview(node);
+    if (preview) return preview.slice(0, 24) + (preview.length > 24 ? '…' : '');
+    return '未命名事件';
+  }
+  function eventDisplay(node) {
+    var title = explicitEventTitle(node);
+    if (!title) {
+      var preview = storyPreview(node);
+      return { title: preview ? preview.slice(0, 24) + (preview.length > 24 ? '…' : '') : '未命名事件', excerpt: '' };
+    }
+    var lines = Array.isArray(node.text) ? node.text.map(function (line) { return String(line || '').trim(); }).filter(Boolean) : [];
+    if (lines.length && lines[0] === title) lines.shift();
+    var excerpt = lines.join(' / ').replace(/\s+/g, ' ');
+    if (excerpt.length > 220) excerpt = excerpt.slice(0, 220) + '…';
+    return { title: title, excerpt: excerpt };
+  }
+  function eventScopeOf(node) { return node && node.scope === 'region' ? 'region' : 'global'; }
+  function eventEnabled(node) { return !!node && node.enabled !== false; }
+  function eventShowMode(node) {
+    var mode = node && node.showMode;
+    return mode === 'random' || mode === 'condition' ? mode : 'always';
+  }
+  function eventWeight(node) {
+    var w = Number(node && node.weight);
+    return isFinite(w) && w > 0 ? Math.min(99, Math.max(1, Math.round(w))) : 1;
+  }
+  function eventPlacement(node) {
+    if (!node || eventScopeOf(node) === 'global') return { global: true, ok: true, slice: null, region: null };
+    var slice = getSlice(node.sliceId);
+    var region = slice ? getRegion(node.sliceId, node.regionId) : null;
+    if (!slice || !region) return { global: false, ok: false, slice: slice || null, region: null };
+    return { global: false, ok: true, slice: slice, region: region };
+  }
+  function eventLocationLabel(node) {
+    var place = eventPlacement(node);
+    if (place.global) return '全局事件';
+    if (!place.ok) return '待归属';
+    return sliceName(place.slice) + ' · ' + regionName(place.region);
+  }
+  function eventIdsForRegion(story, sliceId, regionId) {
+    var nodes = story.nodes;
+    return Object.keys(nodes).filter(function (id) {
+      var node = nodes[id];
+      if (regionId === GLOBAL_REGION) return eventScopeOf(node) === 'global';
+      return eventScopeOf(node) === 'region' && node.sliceId === sliceId && node.regionId === regionId;
+    });
+  }
+  function eventIdsForSlice(story, sliceId) {
+    var nodes = story.nodes;
+    return Object.keys(nodes).filter(function (id) {
+      var node = nodes[id];
+      return eventScopeOf(node) === 'region' && node.sliceId === sliceId && !!getRegion(sliceId, node.regionId);
+    });
+  }
+  function globalEventIds(story) {
+    return Object.keys(story.nodes).filter(function (id) { return eventScopeOf(story.nodes[id]) === 'global'; });
+  }
+  function orphanEventIds(story) {
+    return Object.keys(story.nodes).filter(function (id) {
+      var node = story.nodes[id];
+      if (eventScopeOf(node) !== 'region') return false;
+      var slice = getSlice(node.sliceId);
+      return !slice || !getRegion(node.sliceId, node.regionId);
+    });
+  }
+  function occurredMap(list) {
+    var map = {};
+    (Array.isArray(list) ? list : []).forEach(function (id) { map[id] = true; });
+    return map;
+  }
+  function markOccurred(route, id) {
+    if (!Array.isArray(route.occurred)) route.occurred = [];
+    if (id && route.occurred.indexOf(id) < 0) route.occurred.push(id);
+  }
   function storySearchText(id, node) {
     var choices = node && Array.isArray(node.choices) ? node.choices : [];
-    return [id, node && node.speaker, storyPreview(node)].concat(choices.map(function (c) {
+    return [id, explicitEventTitle(node), eventLocationLabel(node), node && node.speaker, storyPreview(node)].concat(choices.map(function (c) {
       return [c && c.t, c && c.to].join(' ');
     })).join('\n').toLocaleLowerCase();
   }
+  function conditionEvents(node, field) {
+    return node && Array.isArray(node[field]) ? node[field] : [];
+  }
 
-  function storyIssues(story, writingItems) {
+  // 区域里此刻会出现哪些事件：总是出现的 + 条件满足的 + 从随机池里按权重抽 1 个。
+  // 这是纯函数：不读 DOM、不写存档；rand 可注入，方便测试随机权重。
+  function drawRegionEvents(story, options) {
+    var opts = options || {};
+    var nodes = story && story.nodes ? story.nodes : {};
+    var occurred = opts.occurred || {};
+    var regionMode = opts.regionId !== GLOBAL_REGION;
+    var always = [], conditional = [], random = [], visible = [];
+    Object.keys(nodes).forEach(function (id) {
+      var node = nodes[id];
+      if (!node || node.enabled === false) return;
+      var scope = eventScopeOf(node);
+      var inPool = regionMode ? (scope === 'global' || (node.sliceId === opts.sliceId && node.regionId === opts.regionId)) : scope === 'global';
+      if (!inPool) return;
+      var mode = eventShowMode(node);
+      if (mode === 'always') {
+        always.push(id);
+        visible.push(id);
+      } else if (mode === 'condition') {
+        var req = conditionEvents(node, 'requireEvents');
+        var forbid = conditionEvents(node, 'forbidEvents');
+        var ok = req.every(function (x) { return !!occurred[x]; }) && forbid.every(function (x) { return !occurred[x]; });
+        if (ok) { conditional.push(id); visible.push(id); }
+      } else {
+        random.push({ id: id, weight: eventWeight(node) });
+      }
+    });
+    var pickedRandom = '';
+    if (random.length) {
+      if (opts.randomId && random.some(function (r) { return r.id === opts.randomId; })) pickedRandom = opts.randomId;
+      else {
+        var rand = typeof opts.rand === 'function' ? opts.rand : Math.random;
+        var total = random.reduce(function (sum, r) { return sum + r.weight; }, 0);
+        var roll = rand() * total;
+        var acc = 0;
+        for (var i = 0; i < random.length; i++) {
+          acc += random[i].weight;
+          if (roll < acc) { pickedRandom = random[i].id; break; }
+        }
+        if (!pickedRandom) pickedRandom = random[random.length - 1].id;
+      }
+      visible.push(pickedRandom);
+    }
+    return { always: always, conditional: conditional, random: random, pickedRandom: pickedRandom, visible: visible };
+  }
+
+  function renderEventRows(ids, story, options) {
+    var opts = options || {};
+    var issueByNode = opts.issueByNode || {};
+    return ids.map(function (id) {
+      var node = story.nodes[id];
+      if (!node) return '';
+      var info = eventDisplay(node);
+      var mode = eventShowMode(node);
+      var badges = '';
+      if (opts.showLocation) badges += '<span class="badge loc' + (eventPlacement(node).global ? ' global' : '') + '">' + esc(eventLocationLabel(node)) + '</span>';
+      badges += '<span class="badge mode-' + mode + '">' + esc(mode === 'random' ? '随机 · 权重 ' + eventWeight(node) : mode === 'condition' ? '条件出现' : '总是出现') + '</span>';
+      if (node.enabled === false) badges += '<span class="badge off">已停用</span>';
+      var nodeIssues = issueByNode[id] || [];
+      if (nodeIssues.length) badges += '<span class="badge warn">待检查 ' + nodeIssues.length + '</span>';
+      var messages = nodeIssues.map(function (issue) { return issue.message; });
+      return '<article class="record wb-event" data-story-row data-id="' + esc(id) + '">' +
+        '<button class="record-main" type="button" data-action="story-edit" data-id="' + esc(id) + '" aria-label="编辑事件：' + esc(info.title) + '">' +
+          '<span class="wb-badges">' + badges + '</span>' +
+          '<span class="record-title">' + esc(info.title) + '</span>' +
+          (info.excerpt ? '<span class="record-excerpt">' + esc(info.excerpt) + '</span>' : '') +
+          (messages.length ? '<span class="story-node-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个提醒）' : '') + '</span>' : '') +
+        '</button>' +
+        '<div class="record-actions">' +
+          '<button class="btn small" type="button" data-action="story-play" data-id="' + esc(id) + '">试玩</button>' +
+          '<button class="btn small" type="button" data-action="story-edit" data-id="' + esc(id) + '">编辑</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function storyNoticeHtml() {
+    return storyNotice ? '<div class="story-notice ' + esc(storyNotice.type) + '" id="storyNotice">' + esc(storyNotice.text) + '</div>' : '';
+  }
+
+  /* ---------- 世界页：名称/简介/规则是只读的，点「编辑设定」才展开 ---------- */
+  function renderWorldHome() {
+    var story = getStory();
+    var allIds = Object.keys(story.nodes);
+    var world = data.world;
+    var summary = String(world.summary || '').trim();
+    var html = '<div class="card wb-read" id="worldReadCard">' +
+      '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">世界设定</span><h2 class="wb-title">' + esc(world.name.trim() || '未命名世界') + '</h2></div>' +
+      '<button class="btn small wb-edit-btn" type="button" data-action="world-edit-open">编辑设定</button></div>' +
+      (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">还没有写下世界的简介和规则。写好后平时不用展开大表单，点右上角「编辑设定」再看或改。</p>') +
+    '</div>';
+
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">切片世界</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
+    if (!data.slices.length) {
+      html += '<div class="empty-state wb-empty"><div class="empty-title">还没有切片世界</div><p class="empty-text">切片就是一个完整的小世界，比如一座闹鬼别墅。建好切片，再在里面划出客厅、卧室这些区域，把事件放进去。</p><button class="btn primary" type="button" data-action="slice-new">新建第一个切片</button></div>';
+    } else {
+      data.slices.forEach(function (slice) {
+        var regions = Array.isArray(slice.regions) ? slice.regions : [];
+        var localCount = eventIdsForSlice(story, slice.id).length;
+        var preview = String(slice.summary || '').replace(/\s+/g, ' ').trim();
+        html += '<button class="wb-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '">' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(slice.name.trim() || '未命名切片') + '</span>' +
+          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + regions.length + ' 个区域 · ' + localCount + ' 个事件</span></span></span>' +
+          '<span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span>' +
+        '</button>';
+      });
+    }
+
+    var globalCount = globalEventIds(story).length;
+    var orphanCount = orphanEventIds(story).length;
+    var enabledCount = allIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">事件</h3><span class="wb-count">共 ' + allIds.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
+    html += '<button class="wb-entry" type="button" data-action="global-open" aria-label="打开全局事件">' +
+      '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">不限制区域：在任何切片、任何区域都可能发生</span></span>' +
+      '<span class="wb-entry-num">' + globalCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+    if (orphanCount) {
+      html += '<button class="wb-entry wb-entry-warn" type="button" data-action="orphan-open" aria-label="处理待归属事件">' +
+        '<span class="wb-entry-main"><span class="wb-entry-title">待归属事件</span><span class="wb-entry-sub">原来所在的切片或区域不在了，事件没丢，等你重新安排</span></span>' +
+        '<span class="wb-entry-num">' + orphanCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+    }
+    html += '<button class="wb-entry wb-entry-studio" type="button" data-action="studio-open" aria-label="打开事件工作台">' +
+      '<span class="wb-entry-main"><span class="wb-entry-title">事件工作台</span><span class="wb-entry-sub">全部事件一张总表：搜索、筛选、检查、导入导出</span></span>' +
+      '<span class="wb-entry-num">' + allIds.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+    return html;
+  }
+
+  function renderWorldEdit() {
+    return '<form id="worldForm" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">世界名称</span><input class="input" id="worldNameInput" maxlength="120" placeholder="比如：回声站" value="' + esc(data.world.name) + '"></label>' +
+        '<label class="field"><span class="field-label">世界简介与规则</span><textarea class="textarea" id="worldSummaryInput" maxlength="500000" placeholder="这是一个怎样的世界？有哪些基调、规则和尚未解开的谜？">' + esc(data.world.summary) + '</textarea></label>' +
+        '<p class="field-help">写好后保存，平时回到世界页只看缩略内容；名称留空时显示「未命名世界」。</p>' +
+        '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="world-done">保存并返回</button><button class="btn" type="button" data-action="world-cancel">返回</button></div>' +
+      '</div>' +
+    '</form>';
+  }
+
+  /* ---------- 切片世界页：区域列表 + 全局事件入口 ---------- */
+  function emptyWorkbench(title, text, buttons) {
+    return '<div class="empty-state wb-empty"><div class="empty-title">' + esc(title) + '</div><p class="empty-text">' + esc(text) + '</p>' + (buttons || '') + '</div>';
+  }
+
+  function renderSlicePage(route) {
+    var story = getStory();
+    var slice = getSlice(route.sliceId);
+    if (!slice) {
+      return emptyWorkbench('找不到这个切片', '它可能已经被删除。世界设定还在，可以回到世界重新建一个切片。', '<button class="btn primary" type="button" data-action="world-open">回到世界</button>');
+    }
+    route.title = sliceName(slice);
+    route.note = '切片世界 · 选一个区域，或看看全局事件。';
+    if ($('#subTitle')) $('#subTitle').textContent = route.title;
+    if ($('#subNote')) $('#subNote').textContent = route.note;
+    var summary = String(slice.summary || '').trim();
+    var regions = Array.isArray(slice.regions) ? slice.regions : [];
+    var html = '<div class="card wb-read">' +
+      '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界</span>' +
+      (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">还没有写下这个切片的简介和入口。点右边「编辑设定」补上。</p>') +
+      '</div><button class="btn small wb-edit-btn" type="button" data-action="slice-edit-open">编辑设定</button></div>' +
+    '</div>';
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">区域</h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
+    if (!regions.length) {
+      html += '<div class="empty-state wb-empty"><div class="empty-title">还没有区域</div><p class="empty-text">像别墅里的客厅、卧室、地下室——先划出地点，再把会在那里发生的事件放进去。</p><button class="btn primary" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">新建第一个区域</button></div>';
+    } else {
+      regions.forEach(function (reg) {
+        var count = eventIdsForRegion(story, slice.id, reg.id).length;
+        var preview = String(reg.summary || '').replace(/\s+/g, ' ').trim();
+        html += '<button class="wb-entry" type="button" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '">' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(regionName(reg)) + '</span>' +
+          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + count + ' 个事件</span></span></span>' +
+          '<span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+      });
+    }
+    var gCount = globalEventIds(story).length;
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">全局事件</h3><span class="wb-count">' + gCount + ' 件</span></div>' +
+      '<button class="wb-entry" type="button" data-action="global-open">' +
+        '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">不挑区域；在这个切片的任何区域里都可能出现</span></span>' +
+        '<span class="wb-entry-num">' + gCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+    return html;
+  }
+
+  function renderSliceEdit(route) {
+    var rec = route.id ? getSlice(route.id) : null;
+    if (route.id && !rec) {
+      return emptyWorkbench('找不到这个切片', '它可能已经被删除。', '<button class="btn primary" type="button" data-action="world-open">回到世界</button>');
+    }
+    var name = rec ? rec.name : '';
+    var summary = rec ? rec.summary : '';
+    return '<form id="sliceForm" data-id="' + esc(rec ? rec.id : '') + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">切片名（世界名）</span><input class="input" id="sliceName" maxlength="200" placeholder="比如：闹鬼别墅" value="' + esc(name) + '"></label>' +
+        '<label class="field"><span class="field-label">简介 / 入口（可留空）</span><textarea class="textarea small" id="sliceSummary" maxlength="500000" placeholder="这是一个怎样的切片世界？从哪里进去？">' + esc(summary) + '</textarea></label>' +
+        '<p class="field-help">切片就是一个完整的小世界；里面的不同地点叫「区域」，区域里放零散的事件。</p>' +
+        '<div class="editor-error" id="sliceError" hidden>先写一个切片名，再保存。</div>' +
+        '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="slice-save">保存</button><button class="btn" type="button" data-action="slice-cancel">返回</button></div>' +
+      '</div>' +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这个切片</h2><p>删除切片不会删掉里面已经写好的事件；它们会放进「待归属」，等你重新安排。</p><div class="button-row"><button class="btn danger small" type="button" data-action="slice-delete-start"' + (route.confirmDeleteSlice ? ' hidden' : '') + '>删除切片</button></div><div id="sliceDeleteConfirm"' + (route.confirmDeleteSlice ? '' : ' hidden') + '><p>确定删除「' + esc(sliceName(rec)) + '」？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="slice-delete-confirm">确认删除</button><button class="btn" type="button" data-action="slice-delete-cancel">取消</button></div></div></div>' : '') +
+    '</form>';
+  }
+
+  function syncSliceFromForm(createIfNeeded) {
+    var route = state.page;
+    if (!route || route.name !== 'slice-edit') return null;
+    var nameEl = $('#sliceName');
+    if (!nameEl) return null;
+    var rec = route.id ? getSlice(route.id) : null;
+    if (!rec && !(createIfNeeded && nameEl.value.trim())) return null;
+    if (!rec) {
+      rec = { id: uid('slice'), createdAt: isoNow(), updatedAt: isoNow(), name: '', summary: '', regions: [] };
+      data.slices.unshift(rec);
+      route.id = rec.id;
+    }
+    rec.name = nameEl.value;
+    rec.summary = $('#sliceSummary') ? $('#sliceSummary').value : '';
+    if (!Array.isArray(rec.regions)) rec.regions = [];
+    rec.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+    return rec;
+  }
+
+  function saveSliceAndLeave() {
+    var nameEl = $('#sliceName');
+    var errorEl = $('#sliceError');
+    if (nameEl && !nameEl.value.trim()) {
+      if (errorEl) errorEl.hidden = false;
+      nameEl.focus({ preventScroll: true });
+      return;
+    }
+    if (!syncSliceFromForm(true)) return;
+    saveNow();
+    showToast('切片已保存');
+    goBack();
+  }
+
+  function renderRegionEdit(route) {
+    var slice = getSlice(route.sliceId);
+    if (!slice) {
+      return emptyWorkbench('找不到这个区域的切片', '切片可能已经被删除。', '<button class="btn primary" type="button" data-action="world-open">回到世界</button>');
+    }
+    var rec = route.regionId ? getRegion(route.sliceId, route.regionId) : null;
+    if (route.regionId && !rec) {
+      return emptyWorkbench('找不到这个区域', '它可能已经被删除；其他区域和事件没有受影响。', '<button class="btn primary" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '">返回切片</button>');
+    }
+    route.title = rec ? '编辑区域' : '新区域';
+    route.note = '切片世界「' + sliceName(slice) + '」里的一个地点。';
+    if ($('#subTitle')) $('#subTitle').textContent = route.title;
+    if ($('#subNote')) $('#subNote').textContent = route.note;
+    return '<form id="regionForm" data-id="' + esc(rec ? rec.id : '') + '" data-slice-id="' + esc(slice.id) + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<p class="wb-kicker">切片世界 · ' + esc(sliceName(slice)) + '</p>' +
+        '<label class="field"><span class="field-label">区域名</span><input class="input" id="regionName" maxlength="200" placeholder="比如：客厅" value="' + esc(rec ? rec.name : '') + '"></label>' +
+        '<label class="field"><span class="field-label">这个区域的简介（可留空）</span><textarea class="textarea small" id="regionSummary" maxlength="500000" placeholder="这里是什么样子？有什么不对劲的地方？">' + esc(rec ? rec.summary : '') + '</textarea></label>' +
+        '<p class="field-help">区域是切片里的一个地点，比如别墅的客厅、卧室。不同区域有不同的事件。</p>' +
+        '<div class="editor-error" id="regionError" hidden>先写一个区域名，再保存。</div>' +
+        '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="region-save">保存</button><button class="btn" type="button" data-action="region-cancel">返回</button></div>' +
+      '</div>' +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这个区域</h2><p>区域里已经写好的事件不会删掉；它们会放进「待归属」，等你重新安排到别的区域。</p><div class="button-row"><button class="btn danger small" type="button" data-action="region-delete-start"' + (route.confirmDeleteRegion ? ' hidden' : '') + '>删除区域</button></div><div id="regionDeleteConfirm"' + (route.confirmDeleteRegion ? '' : ' hidden') + '><p>确定删除「' + esc(regionName(rec)) + '」？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="region-delete-confirm">确认删除</button><button class="btn" type="button" data-action="region-delete-cancel">取消</button></div></div></div>' : '') +
+    '</form>';
+  }
+
+  function syncRegionFromForm(createIfNeeded) {
+    var route = state.page;
+    if (!route || route.name !== 'region-edit') return null;
+    var slice = getSlice(route.sliceId);
+    var nameEl = $('#regionName');
+    if (!slice || !nameEl) return null;
+    var rec = route.regionId ? getRegion(route.sliceId, route.regionId) : null;
+    if (!rec && !(createIfNeeded && nameEl.value.trim())) return null;
+    if (!Array.isArray(slice.regions)) slice.regions = [];
+    if (!rec) {
+      rec = { id: uid('reg'), createdAt: isoNow(), updatedAt: isoNow(), name: '', summary: '' };
+      slice.regions.push(rec);
+      route.regionId = rec.id;
+    }
+    rec.name = nameEl.value;
+    rec.summary = $('#regionSummary') ? $('#regionSummary').value : '';
+    rec.updatedAt = isoNow();
+    slice.updatedAt = isoNow();
+    scheduleSave();
+    return rec;
+  }
+
+  function saveRegionAndLeave() {
+    var nameEl = $('#regionName');
+    var errorEl = $('#regionError');
+    if (nameEl && !nameEl.value.trim()) {
+      if (errorEl) errorEl.hidden = false;
+      nameEl.focus({ preventScroll: true });
+      return;
+    }
+    if (!syncRegionFromForm(true)) return;
+    saveNow();
+    showToast('区域已保存');
+    goBack();
+  }
+
+  function resetStackAndShow(routes) {
+    state.stack = routes.slice();
+    state.page = state.stack[state.stack.length - 1];
+    showRoute(state.page, 'back');
+  }
+
+  /* ---------- 区域页 / 全局事件页：这个区域下的事件列表 ---------- */
+  function renderRegionPage(route) {
+    var story = getStory();
+    var isGlobal = route.regionId === GLOBAL_REGION;
+    var ids, slice = null, region = null;
+    if (isGlobal) {
+      ids = globalEventIds(story);
+    } else {
+      slice = getSlice(route.sliceId);
+      region = slice ? getRegion(route.sliceId, route.regionId) : null;
+      if (!slice || !region) {
+        return emptyWorkbench('找不到这个区域', '它所在的切片或区域可能已经被删除。事件没有丢，可以在「待归属」里重新安排。', '<button class="btn primary" type="button" data-action="orphan-open">查看待归属事件</button><button class="btn" type="button" data-action="world-open">回到世界</button>');
+      }
+      ids = eventIdsForRegion(story, slice.id, region.id);
+    }
+    var issues = storyIssues(story, data.items, data.slices);
+    var issueByNode = {};
+    issues.forEach(function (issue) {
+      if (!issue.nodeId) return;
+      (issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || []).push(issue);
+    });
+    var enabledCount = ids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+    var html = '';
+    if (isGlobal) {
+      route.title = '全局事件';
+      route.note = '不限制区域；在任何切片、任何区域都可能发生。';
+      if ($('#subTitle')) $('#subTitle').textContent = route.title;
+      if ($('#subNote')) $('#subNote').textContent = route.note;
+      html += '<div class="card wb-read"><div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">全局事件池</span>' +
+        '<p class="wb-summary' + (ids.length ? ' is-placeholder' : '') + '">' + (ids.length ? '这些事件不挑区域：不管是哪个切片、哪个区域，只要满足出现规则，它们都可能出现。' : '还没有全局事件。在这里新建的事件默认不挑区域；也可以把已有事件的「所属位置」改到全局。') + '</p></div></div>' +
+        (enabledCount ? '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩全局事件</button></div>' : '') +
+      '</div>';
+    } else {
+      route.title = regionName(region);
+      route.note = '在切片世界「' + sliceName(slice) + '」里 · 这个区域可能发生的事。';
+      if ($('#subTitle')) $('#subTitle').textContent = route.title;
+      if ($('#subNote')) $('#subNote').textContent = route.note;
+      var summary = String(region.summary || '').trim();
+      var gIds = globalEventIds(story);
+      html += '<div class="card wb-read"><div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界 · ' + esc(sliceName(slice)) + '</span>' +
+        (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">' + esc(regionName(region)) + '的简介还没写；不写也不影响放事件。</p>') +
+        '</div><button class="btn small wb-edit-btn" type="button" data-action="region-edit-open">编辑区域</button></div>' +
+        '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩这个区域</button>' +
+        (gIds.length ? '<span class="wb-play-hint">会把 ' + gIds.length + ' 件全局事件一起算进来</span>' : '') + '</div>' +
+      '</div>';
+    }
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">' + (isGlobal ? '全局事件' : '这个区域的事件') + '</h3><span class="wb-count">共 ' + ids.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
+    html += '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' + storyNoticeHtml();
+    html += '<div class="wb-events" id="regionEventList">';
+    if (!ids.length) {
+      html += '<div class="empty-state wb-empty"><div class="empty-title">' + (isGlobal ? '还没有全局事件' : '这里还没有事件') + '</div><p class="empty-text">' +
+        (isGlobal ? '全局事件不限制区域，在任何切片、任何区域都可能发生。' : '把会在「' + esc(regionName(region)) + '」里发生的小事件放进来，比如「桌椅挪动」。') +
+        '</p><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button></div>';
+    } else {
+      html += renderEventRows(ids, story, { issueByNode: issueByNode });
+    }
+    html += '</div>';
+    if (!isGlobal) {
+      var gAll = globalEventIds(story);
+      html += '<div class="wb-section-head"><h3 class="wb-section-title">也会出现在这里</h3><span class="wb-count">' + gAll.length + ' 件全局事件</span></div>' +
+        '<button class="wb-entry" type="button" data-action="global-open">' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">不挑区域；试玩这个区域时会按规则一起出现</span></span>' +
+          '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+    }
+    return html;
+  }
+
+  /* ---------- 事件工作台：全部事件的一张总表（手机优先，参考文字面包的工具栏思路） ---------- */
+  function renderStudio(route) {
+    var story = getStory();
+    var nodes = story.nodes;
+    var allIds = Object.keys(nodes);
+    var filter = STUDIO_FILTERS.some(function (f) { return f.id === route.filter; }) ? route.filter : 'all';
+    route.filter = filter;
+    var issues = storyIssues(story, data.items, data.slices);
+    var issueByNode = {};
+    issues.forEach(function (issue) {
+      if (!issue.nodeId) return;
+      (issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || []).push(issue);
+    });
+    var ids;
+    if (filter === 'enabled') ids = allIds.filter(function (id) { return eventEnabled(nodes[id]); });
+    else if (filter === 'unfinished') ids = allIds.filter(function (id) { return nodes[id].done !== true; });
+    else if (filter === 'issues') ids = allIds.filter(function (id) { return !!issueByNode[id]; });
+    else if (filter === 'orphans') ids = orphanEventIds(story);
+    else ids = allIds.slice();
+    var enabledCount = allIds.filter(function (id) { return eventEnabled(nodes[id]); }).length;
+    var unfinishedCount = allIds.filter(function (id) { return nodes[id].done !== true; }).length;
+    var issueCount = allIds.filter(function (id) { return !!issueByNode[id]; }).length;
+    var orphanCount = orphanEventIds(story).length;
+    var filterCounts = { all: allIds.length, enabled: enabledCount, unfinished: unfinishedCount, issues: issueCount, orphans: orphanCount };
+    var html = '<div class="card">' +
+      '<h2 class="card-title">事件工作台</h2>' +
+      '<div class="story-summary"><span>事件总数<b>' + allIds.length + '</b></span><span>已启用<b>' + enabledCount + '</b></span><span>未完成<b>' + unfinishedCount + '</b></span></div>' +
+      '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' +
+      '<p class="hint">这里新建的事件默认是全局事件，进编辑页可以移动。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置/出现规则会保留本机设置；本机独有事件也会保留。</p>' +
+      storyNoticeHtml() +
+    '</div>';
+    html += '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索事件名、正文、选项或所属区域…" value="' + esc(route.query || '') + '" aria-label="搜索事件">';
+    html += '<div class="filter-row" role="group" aria-label="筛选事件">' + STUDIO_FILTERS.map(function (f) {
+      return '<button class="filter-chip" type="button" data-action="story-filter" data-filter="' + f.id + '" aria-pressed="' + (filter === f.id) + '">' + f.label + ' ' + (filterCounts[f.id] || 0) + '</button>';
+    }).join('') + '</div>';
+    html += '<p class="list-count" id="storyVisibleCount">当前显示 ' + ids.length + ' / ' + ids.length + ' 个事件</p>';
+    html += '<div class="wb-events" id="studioEvents">';
+    if (!ids.length) {
+      var title = !allIds.length ? '还没有事件' : filter === 'orphans' ? '没有待归属的事件' : '这个筛选下没有事件';
+      var text = !allIds.length ? '从一个区域里新建事件，或者直接新建一个全局事件。事件可以是「桌椅挪动」这样的一件小事，里面写内容和分支选项。' : filter === 'orphans' ? '所有事件都有明确的位置：要么属于某个切片里的区域，要么是全局事件。' : '换一个筛选看看；停用或已完成的事件仍保留在「全部」里。';
+      html += '<div class="empty-state wb-empty"><div class="empty-title">' + esc(title) + '</div><p class="empty-text">' + esc(text) + '</p>' + (!allIds.length ? '<button class="btn primary" type="button" data-action="story-new">＋ 新事件</button>' : '') + '</div>';
+    } else {
+      html += renderEventRows(ids, story, { issueByNode: issueByNode, showLocation: true });
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- 检查：事件编辑的错漏提醒 ---------- */
+  function storyIssues(story, writingItems, slices) {
     var issues = [];
     var storyItems = story.items && typeof story.items === 'object' && !Array.isArray(story.items) ? story.items : {};
     var writingNames = {};
@@ -2810,7 +3632,7 @@
     function checkItemRef(nodeId, name, path) {
       var hasStoryItem = Object.prototype.hasOwnProperty.call(storyItems, name);
       if (hasStoryItem || writingNames[name.trim()]) return;
-      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在剧情物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。');
+      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。');
     }
     function checkRequire(nodeId, value, label) {
       if (value === undefined) return;
@@ -2837,24 +3659,42 @@
     function checkAdvancedTarget(nodeId, target, path) {
       if (target === undefined || target === null || target === '') return;
       if (typeof target !== 'string') {
-        add(nodeId, 'advanced-target-type', 'error', path + ' 必须是场景 ID 文字。');
+        add(nodeId, 'advanced-target-type', 'error', path + ' 必须是事件 ID 文字。');
       } else if (!story.nodes[target]) {
         add(nodeId, 'advanced-target-missing', 'error', path + ' 指向的 ' + target + ' 不存在；这是高级字段，可导出 JSON 修改后再导入。');
       }
     }
-    if (!story.start) add('', 'start-empty', 'error', '还没有设置开场场景。');
-    else if (!story.nodes[story.start]) add('', 'start-missing', 'error', '开场场景 ' + story.start + ' 不存在。');
     Object.keys(story.nodes).forEach(function (id) {
       var node = story.nodes[id];
+      if (!node) return;
       var choices = Array.isArray(node.choices) ? node.choices : [];
+      if (Array.isArray(slices) && eventScopeOf(node) === 'region') {
+        var slice = null;
+        for (var si = 0; si < slices.length; si++) if (slices[si] && slices[si].id === node.sliceId) { slice = slices[si]; break; }
+        var region = null;
+        if (slice && Array.isArray(slice.regions)) {
+          for (var ri = 0; ri < slice.regions.length; ri++) if (slice.regions[ri] && slice.regions[ri].id === node.regionId) { region = slice.regions[ri]; break; }
+        }
+        if (!slice || !region) add(id, 'place-missing', 'warning', '这条事件所属的切片或区域已经不存在，试玩时不会出现在任何区域；请到编辑页的「所属位置」重新选。', 'place');
+      }
+      var mode = eventShowMode(node);
+      var req = conditionEvents(node, 'requireEvents');
+      var forbid = conditionEvents(node, 'forbidEvents');
+      if (mode === 'condition' && !req.length && !forbid.length) {
+        add(id, 'condition-empty', 'warning', '设成了条件出现，但还没添加任何条件；现在会一直出现。', 'conditions');
+      }
+      req.concat(forbid).forEach(function (dep) {
+        if (!Object.prototype.hasOwnProperty.call(story.nodes, dep)) {
+          add(id, 'cond-missing', 'warning', '出现条件里的事件「' + dep + '」不见了。', 'conditions');
+        }
+      });
       if (typeof node.next === 'string' && node.next && !story.nodes[node.next]) {
         add(id, 'next-missing', 'error', '“继续”指向的 ' + node.next + ' 不存在。', 'next');
       }
       checkRequire(id, node.nextRequire, 'nextRequire');
       choices.forEach(function (choice, index) {
         var label = '选项 ' + (index + 1);
-        if (!choice.to) add(id, 'choice-to-empty', 'error', '选项 ' + (index + 1) + ' 还没有选择跳转场景。', 'choice:' + index + ':to');
-        else if (!story.nodes[choice.to]) add(id, 'choice-to-missing', 'error', '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。', 'choice:' + index + ':to');
+        if (choice.to && !story.nodes[choice.to]) add(id, 'choice-to-missing', 'error', '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。', 'choice:' + index + ':to');
         if (typeof choice.t !== 'string' || !choice.t.trim()) {
           add(id, 'choice-text-empty', 'error', '选项 ' + (index + 1) + ' 的按钮文字是空的；正式游戏里可能会显示空白按钮。', 'choice:' + index + ':t');
         }
@@ -2881,93 +3721,55 @@
         else checkAdvancedTarget(id, node.tune.ok, 'tune.ok');
       }
       if (node.to !== undefined) {
-        if (!node.to || typeof node.to !== 'object' || Array.isArray(node.to)) add(id, 'phase-to-shape', 'error', '阶段分流 to 必须是“阶段 → 场景 ID”对象。');
+        if (!node.to || typeof node.to !== 'object' || Array.isArray(node.to)) add(id, 'phase-to-shape', 'error', '阶段分流 to 必须是“阶段 → 事件 ID”对象。');
         else Object.keys(node.to).forEach(function (phase) { checkAdvancedTarget(id, node.to[phase], 'to.' + phase); });
       }
       var hasText = Array.isArray(node.text) && node.text.some(function (line) { return String(line || '').trim(); });
       var hasSpecial = node.end || node.ask || node.tune || node.focus || node.settle || node.chat || node.sit;
       if (!hasText && !choices.length && !node.next && !hasSpecial) {
-        add(id, 'scene-empty', 'warning', '这个场景没有正文、选项或继续跳转；如果是故意留空的结尾，可以忽略。', 'text');
+        add(id, 'scene-empty', 'warning', '这个事件还没有正文、分支或继续跳转；如果是故意留空的结尾，可以忽略。', 'text');
       }
     });
     return issues;
   }
 
-  function storyTargetOptions(selected, nodes) {
+  function storyTargetOptions(selected, nodes, emptyLabel, excludeId) {
     var ids = Object.keys(nodes);
     if (selected && ids.indexOf(selected) < 0) ids.push(selected);
-    return '<option value="">不跳转 / 由其他设置继续</option>' + ids.map(function (id) {
+    return '<option value="">' + esc(emptyLabel || '不跳转 / 结束这件事') + '</option>' + ids.filter(function (id) { return id !== excludeId; }).map(function (id) {
       var missing = !nodes[id] ? '（缺失）' : '';
-      return '<option value="' + esc(id) + '"' + (selected === id ? ' selected' : '') + '>' + esc(id + missing) + '</option>';
+      var label = nodes[id] ? storyNodeTitle(nodes[id]) : id;
+      return '<option value="' + esc(id) + '"' + (selected === id ? ' selected' : '') + '>' + esc(label + ' · ' + id + missing) + '</option>';
     }).join('');
   }
 
-  function renderStoryList(route) {
-    var story = getStory();
-    var ids = Object.keys(story.nodes);
-    var issues = storyIssues(story, data.items);
-    var issueByNode = {};
-    issues.forEach(function (issue) {
-      if (!issue.nodeId) return;
-      issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || [];
-      issueByNode[issue.nodeId].push(issue);
-    });
-    var globalIssues = issues.filter(function (issue) { return !issue.nodeId; });
-    var globalIssueHtml = globalIssues.length ? '<div class="story-notice error">' + globalIssues.map(function (issue) {
-      return esc(issue.message) + ' 在任意场景卡片上点“设为开场”即可修复。';
-    }).join('<br>') + '</div>' : '';
-    var query = String(route.query || '').trim().toLocaleLowerCase();
-    var visible = ids.filter(function (id) {
-      if (route.filter === 'issues' && !issueByNode[id]) return false;
-      if (query && storySearchText(id, story.nodes[id]).indexOf(query) < 0) return false;
-      return true;
-    });
-    var notice = storyNotice ? '<div class="story-notice ' + esc(storyNotice.type) + '" id="storyNotice">' + esc(storyNotice.text) + '</div>' : '';
-    var chips = '<div class="filter-row">' +
-      '<button class="filter-chip" type="button" data-action="story-filter" data-filter="all" aria-pressed="' + (route.filter !== 'issues') + '">全部 ' + ids.length + '</button>' +
-      '<button class="filter-chip" type="button" data-action="story-filter" data-filter="issues" aria-pressed="' + (route.filter === 'issues') + '">需要检查 ' + Object.keys(issueByNode).length + '</button>' +
-    '</div>';
-    var rows = visible.map(function (id) {
-      var node = story.nodes[id];
-      var isStart = story.start === id;
-      var nodeIssueList = issueByNode[id] || [];
-      var messages = nodeIssueList.map(function (issue) { return issue.message; });
-      var firstField = nodeIssueList.length ? nodeIssueList[0].field : '';
-      var locateButton = firstField ? '<button class="btn small" type="button" data-action="story-edit-issue" data-id="' + esc(id) + '" data-issue-key="' + esc(firstField) + '">定位问题</button>' : '';
-      return '<article class="record" data-story-row data-id="' + esc(id) + '">' +
-        '<button class="record-main" type="button" data-action="story-edit" data-id="' + esc(id) + '">' +
-          '<span class="story-node-id' + (isStart ? ' is-start' : '') + '">' + esc(id) + (isStart ? ' · 开场' : '') + '</span>' +
-          '<span class="record-title">' + esc(storyNodeTitle(node)) + '</span>' +
-          '<span class="record-excerpt">' + esc(storyPreview(node).slice(0, 180) || '还没有台词或正文') + '</span>' +
-          (messages.length ? '<span class="story-node-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个问题）' : '') + '</span>' : '') +
-        '</button>' +
-        '<div class="record-actions">' + locateButton + '<button class="btn small" type="button" data-action="story-play" data-id="' + esc(id) + '">试玩</button><button class="btn small" type="button" data-action="story-set-start" data-id="' + esc(id) + '"' + (isStart ? ' disabled' : '') + '>' + (isStart ? '已是开场' : '设为开场') + '</button></div>' +
-      '</article>';
+  /* ---------- 事件编辑页：名、出现规则、位置、内容、分支 ---------- */
+  function renderCondPicker(field, label, node, story, route) {
+    var selected = conditionEvents(node, field);
+    var allIds = Object.keys(story.nodes);
+    var chips = selected.length ? selected.map(function (id) {
+      var exists = !!story.nodes[id];
+      return '<span class="wb-cond-chip">' + esc(exists ? storyNodeTitle(story.nodes[id]) : id + '（不存在）') + '<button type="button" data-action="story-cond-remove" data-field="' + field + '" data-id="' + esc(id) + '" aria-label="移除这个条件">×</button></span>';
+    }).join('') : '<span class="wb-cond-empty">还没有选。</span>';
+    var options = allIds.filter(function (id) { return id !== route.id; }).map(function (id) {
+      return '<label class="wb-cond-option"><input type="checkbox" data-cond-toggle data-cond-field="' + field + '" data-cond-id="' + esc(id) + '"' + (selected.indexOf(id) >= 0 ? ' checked' : '') + '><span>' + esc(storyNodeTitle(story.nodes[id])) + ' <small>' + esc(id) + '</small></span></label>';
     }).join('');
-    var empty = !ids.length ?
-      '<div class="empty-state"><div class="empty-title">从第一个场景开始</div><p class="empty-text">可以新建场景，也可以导入 Eden 的剧情 JSON 或正式 data.js。场景里的台词按行保存，选项可以跳到其他场景。</p><button class="btn primary" type="button" data-action="story-new">新建第一个场景</button></div>' :
-      (!visible.length ? '<div class="empty-state"><div class="empty-title">没有符合条件的场景</div><p class="empty-text">换个关键词，或切回“全部”。</p></div>' : '');
-    return '<div class="card">' +
-      '<h2 class="card-title">剧情草稿</h2>' +
-      '<div class="story-summary"><span>场景<b>' + ids.length + '</b></span><span>开场<b style="font-size:12px">' + esc(story.start || '未设置') + '</b></span><span>待检查<b>' + issues.length + '</b></span></div>' +
-      '<div class="button-row"><button class="btn primary" type="button" data-action="story-new">+ 新场景</button><button class="btn" type="button" data-action="story-import">导入 JSON/JS</button><button class="btn" type="button" data-action="story-export">导出 JSON</button></div>' +
-      '<p class="hint">导入会按场景 ID 合并：同 ID 以文件为准，本机额外场景保留。天数、条件、音效等暂时不能在手机上编辑的字段会原样保留。</p>' + notice +
-    '</div>' +
-    globalIssueHtml +
-    '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索场景 ID、台词、选项或跳转…" value="' + esc(route.query || '') + '" aria-label="搜索剧情场景">' +
-    chips +
-    '<p class="list-count" id="storyVisibleCount">当前显示 ' + visible.length + ' / ' + ids.length + ' 个场景</p>' +
-    (rows || empty);
+    var open = route.openCondField === field ? ' open' : '';
+    return '<div class="wb-cond-block" data-issue-key="conditions">' +
+      '<div class="field-label">' + esc(label) + '（可多选）</div>' +
+      '<div class="wb-cond-chips">' + chips + '</div>' +
+      (allIds.filter(function (id) { return id !== route.id; }).length ? '<details class="wb-cond-details" data-cond-details="' + field + '"' + open + '><summary>＋ 选择事件</summary><div class="wb-cond-list">' + options + '</div></details>' : '<p class="field-help">还没有别的事件可以当条件。</p>') +
+    '</div>';
   }
 
   function renderStoryEditor(route) {
     var story = getStory();
     var node = getStoryNode(route.id);
     if (!node) {
-      return '<div class="empty-state"><div class="empty-title">找不到这个场景</div><p class="empty-text">它可能已经被删除；其他场景没有受影响。</p><button class="btn primary" type="button" data-action="story-back-list">返回场景列表</button></div>';
+      return emptyWorkbench('找不到这个事件', '它可能已经被删除；其他事件没有受影响。', '<button class="btn primary" type="button" data-action="story-back-list">返回事件列表</button>');
     }
     var choices = Array.isArray(node.choices) ? node.choices : [];
-    var nodeIssues = storyIssues(story, data.items).filter(function (issue) { return issue.nodeId === route.id; });
+    var nodeIssues = storyIssues(story, data.items, data.slices).filter(function (issue) { return issue.nodeId === route.id; });
     var issueKeys = {};
     nodeIssues.forEach(function (issue) {
       if (!issue.field) return;
@@ -2976,121 +3778,81 @@
     function fieldClass(key) {
       return 'field' + (issueKeys[key] ? ' has-' + issueKeys[key] : '');
     }
+    var mode = eventShowMode(node);
+    var place = eventPlacement(node);
+    var placeLabel = eventLocationLabel(node);
     var issueHtml = nodeIssues.length ? '<div class="story-notice story-issue-panel" id="storyIssuePanel">' + nodeIssues.map(function (issue) {
       var locate = issue.field ? '<button class="btn small" type="button" data-action="story-focus-issue" data-issue-key="' + esc(issue.field) + '">定位到字段</button>' : '';
       return '<div class="story-issue-line is-' + esc(issue.level) + '"><span>' + esc(issue.message) + '</span>' + locate + '</div>';
     }).join('') + '</div>' : '';
+
+    var chips = '<div class="wb-mode-row" role="group" aria-label="出现规则">' + EVENT_MODES.map(function (m) {
+      return '<button class="filter-chip" type="button" data-action="story-mode" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>';
+    }).join('') + '</div>';
+    var ruleBox = '';
+    if (mode === 'random') {
+      ruleBox = '<div class="wb-rule-box"><label class="field"><span class="field-label">出现权重（1–99，越大越容易被抽中）</span><input class="input" id="storyWeight" type="number" inputmode="numeric" min="1" max="99" step="1" value="' + eventWeight(node) + '"></label><p class="field-help">每次进入区域（或试玩时点「换个场合」），会在所有可抽的随机事件里按权重抽 1 个出现。</p></div>';
+    } else if (mode === 'condition') {
+      ruleBox = '<div class="wb-rule-box"><p class="field-help">选中的「前置事件」都发生过，并且选中的「排除事件」都还没发生过，这条事件才会出现。条件看的是本次试玩里经历过的事。</p>' +
+        renderCondPicker('requireEvents', '必须先发生过的事件', node, story, route) +
+        renderCondPicker('forbidEvents', '必须还没发生过的事件', node, story, route) + '</div>';
+    } else {
+      ruleBox = '<div class="wb-rule-box"><p class="field-help">只要这条事件处于启用状态，每次进入它所在的区域都会出现。</p></div>';
+    }
+
+    var placeBox = '';
+    if (data.slices.length) {
+      var curSliceId = place.global ? '' : (node.sliceId || '');
+      var curRegionId = place.global ? '' : (node.regionId || '');
+      var sliceOpts = '<option value="">全局（不限制区域）</option>' + data.slices.map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (curSliceId === s.id ? ' selected' : '') + '>' + esc(sliceName(s)) + '</option>';
+      }).join('');
+      var curSlice = curSliceId ? getSlice(curSliceId) : null;
+      var regions = curSlice && Array.isArray(curSlice.regions) ? curSlice.regions : [];
+      var regionOpts = '<option value="">选择区域…</option>' + regions.map(function (r) {
+        return '<option value="' + esc(r.id) + '"' + (curRegionId === r.id ? ' selected' : '') + '>' + esc(regionName(r)) + '</option>';
+      }).join('');
+      placeBox = '<details class="wb-place-details" data-issue-key="place"><summary>所属位置：' + esc(placeLabel) + '（点此移动）</summary>' +
+        '<div class="wb-place-grid"><label class="field"><span class="field-label">切片世界</span><select class="input" id="storyPlaceSlice">' + sliceOpts + '</select></label>' +
+        '<label class="field"><span class="field-label">区域</span><select class="input" id="storyPlaceRegion"' + (curSliceId && regions.length ? '' : ' disabled') + '>' + regionOpts + '</select></label></div>' +
+        '<p class="field-help">选一个切片里已建好的区域；想看全局事件，把切片改回「全局」。切片里还没有区域的话，要先到切片页新建区域。</p></details>';
+    } else {
+      placeBox = '<p class="field-help wb-place-hint">所属位置：全局事件。现在还没有切片世界；到「世界」里新建切片和区域后，可以把这条事件移进去。</p>';
+    }
+
     var choicesHtml = choices.map(function (choice, index) {
       var confirming = route.confirmChoice === index;
       return '<section class="story-choice" data-choice-index="' + index + '">' +
         '<div class="story-choice-head"><strong>选项 ' + (index + 1) + '</strong><button class="btn danger small" type="button" data-action="story-delete-choice-start" data-index="' + index + '">删除选项</button></div>' +
-        '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="比如：推开那扇门"></label>' +
-        '<label class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">跳到哪个场景</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story.nodes) + '</select></label>' +
+        '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="比如：伸手去挪那把椅子"></label>' +
+        '<label class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">选了之后跳到哪个事件（可不填）</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story.nodes, '结束这件事（不跳转）', route.id) + '</select></label>' +
         (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？保存后不能撤销。</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
       '</section>';
     }).join('');
+
     var deleteConfirm = route.confirmDeleteNode ?
-      '<div id="storyNodeDeleteConfirm"><p>确定删除场景 <b>' + esc(route.id) + '</b>？指向它的入口会留下断链，不会自动改写到别的场景。</p><div class="button-row"><button class="btn danger" type="button" data-action="story-delete-node-confirm">确认删除场景</button><button class="btn" type="button" data-action="story-delete-node-cancel">取消</button></div></div>' :
-      '<div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-node-start">删除这个场景</button></div>';
+      '<div id="storyNodeDeleteConfirm"><p>确定删除事件「' + esc(storyNodeTitle(node)) + '」？指向它的事件会留下断链，不会自动改写到别的事件。</p><div class="button-row"><button class="btn danger" type="button" data-action="story-delete-node-confirm">确认删除事件</button><button class="btn" type="button" data-action="story-delete-node-cancel">取消</button></div></div>' :
+      '<div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-node-start">删除这个事件</button></div>';
+
     return '<form id="storyForm" data-id="' + esc(route.id) + '" autocomplete="off">' +
       '<div class="card">' +
-        '<span class="story-node-id' + (story.start === route.id ? ' is-start' : '') + '">场景 ID：' + esc(route.id) + (story.start === route.id ? ' · 开场' : '') + '</span>' +
+        '<div class="wb-event-meta"><span class="badge loc' + (place.global ? ' global' : '') + '" data-issue-key="place">' + esc(placeLabel) + '</span><span class="story-node-id">事件 ID：' + esc(route.id) + '</span></div>' +
+        issueHtml +
+        '<label class="' + fieldClass('title') + '" data-issue-key="title"><span class="field-label">事件名</span><input class="input" id="storyTitle" maxlength="200" value="' + esc(node.title || '') + '" placeholder="比如：桌椅挪动"></label>' +
+        '<div class="field"><span class="field-label">出现规则</span>' + chips + ruleBox + '</div>' +
+        placeBox +
+        '<div class="check-row"><label class="check-label"><input type="checkbox" id="storyEnabled"' + (node.enabled !== false ? ' checked' : '') + '> 启用这条事件</label><label class="check-label"><input type="checkbox" id="storyDone"' + (node.done === true ? ' checked' : '') + '> 编写完成</label></div>' +
+        '<p class="field-help">改动会自动保存。旧剧情里的天数、条件、音效等暂时不能在手机上编辑的高级字段不会因为手机编辑而被删掉。</p>' +
+        '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="story-done">保存并返回</button><button class="btn" type="button" data-action="story-play-current">试玩这件事</button><button class="btn" type="button" data-action="story-cancel">返回列表</button></div>' +
+      '</div>' +
+      '<div class="card"><h2 class="card-title">内容</h2>' +
         '<label class="field"><span class="field-label">说话人（可留空）</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(node.speaker || '') + '" placeholder="比如：阿遥"></label>' +
-        '<label class="' + fieldClass('text') + '" data-issue-key="text"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下场景描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
-        '<label class="' + fieldClass('next') + '" data-issue-key="next"><span class="field-label">没有选项时，继续跳到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes) + '</select></label>' +
-        '<p class="field-help">改动会自动保存。已有条件、天数变化、音效等高级字段不会因为手机编辑而被删掉。</p>' + issueHtml +
-        '<div class="button-row"><button class="btn primary" type="button" data-action="story-done">完成并返回</button><button class="btn" type="button" data-action="story-play-current">试玩本场景</button><button class="btn" type="button" data-action="story-cancel">返回列表</button>' + (story.start === route.id ? '' : '<button class="btn" type="button" data-action="story-set-start" data-id="' + esc(route.id) + '">设为开场</button>') + '</div>' +
+        '<label class="' + fieldClass('text') + '" data-issue-key="text"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下这件事的描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
+        '<label class="' + fieldClass('next') + '" data-issue-key="next"><span class="field-label">没有分支选项时，结束后继续到（可不填）</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes, '不设置（这件事到这里结束）', route.id) + '</select></label>' +
       '</div>' +
-      '<div class="card"><h2 class="card-title">选项与跳转</h2><p class="hint">玩家会先看到这些按钮；不填跳转目标会在检查里显示为问题。</p>' + choicesHtml + '<button class="btn" type="button" data-action="story-add-choice">+ 添加选项</button></div>' +
-      '<div class="card danger-zone"><h2 class="card-title">删除场景</h2>' + deleteConfirm + '</div>' +
+      '<div class="card"><h2 class="card-title">分支选项</h2><p class="hint">玩家看完正文后可以选的分支。选一个「跳到哪个事件」就能接到下一件事；不填就是这件事告一段落，回到区域里。手机暂时只改按钮文字和跳转，旧选项里的条件/天数/物品效果原样保留。</p>' + choicesHtml + '<button class="btn" type="button" data-action="story-add-choice">＋ 添加选项</button></div>' +
+      '<div class="card danger-zone"><h2 class="card-title">删除事件</h2>' + deleteConfirm + '</div>' +
     '</form>';
-  }
-
-  function storyPlayRoute(id, originId) {
-    return {
-      name: 'story-play', id: id, originId: originId || id, trail: [], missing: '',
-      title: '场景试玩', icon: 'book', tone: 'violet',
-      note: '看台词、选项和跳转；不结算正式游戏数值。',
-      tab: state.page && state.page.tab || 'home'
-    };
-  }
-
-  function renderStoryPlay(route) {
-    var story = getStory();
-    var node = getStoryNode(route.id);
-    if (!node) {
-      return '<div class="empty-state"><div class="empty-title">场景不存在</div><p class="empty-text">场景 ' + esc(route.id || '未填写') + ' 可能已被删除。可以返回上一场景，或去列表修复跳转。</p><div class="button-row"><button class="btn primary" type="button" data-action="story-play-back">返回</button><button class="btn" type="button" data-action="story-play-exit">结束试玩</button></div></div>';
-    }
-    var paragraphs = Array.isArray(node.text) ? node.text : [];
-    var textHtml = paragraphs.length ? paragraphs.map(function (line) {
-      return '<p>' + esc(line) + '</p>';
-    }).join('') : '<p class="is-empty">（这个场景没有正文）</p>';
-    var choices = Array.isArray(node.choices) ? node.choices : [];
-    var routeButtons = '';
-    if (node.end) {
-      routeButtons = '<div class="story-play-end">' + esc(node.endnote || '第一章 · 完') + '<br>结尾场景不会继续普通跳转。</div>';
-    } else if (choices.length) {
-      routeButtons = choices.map(function (choice, index) {
-        var to = choice && choice.to || '';
-        return '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(to) + '"><span>' + esc(choice && choice.t || ('选项 ' + (index + 1))) + '</span><small>' + esc(to || '未设置跳转') + '</small></button>';
-      }).join('');
-    } else if (typeof node.next === 'string' && node.next) {
-      routeButtons = '<button class="btn primary story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(node.next) + '"><span>继续</span><small>' + esc(node.next) + '</small></button>';
-    } else {
-      routeButtons = '<p class="hint">这个场景没有继续跳转。可以重开，或返回编辑补一条出口。</p>';
-    }
-    var special = node.ask || node.tune || node.focus || node.settle || node.chat || node.sit ?
-      '<p class="story-play-hint">这个场景还带问答、收音机、专注或互动结算；当前试玩只展示普通文本和跳转。</p>' : '';
-    var missing = route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：场景不存在。请返回编辑修改目标。</div>' : '';
-    return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '">' +
-      '<span class="story-node-id' + (story.start === route.id ? ' is-start' : '') + '">场景 ID：' + esc(route.id) + (story.start === route.id ? ' · 开场' : '') + '</span>' +
-      '<p class="story-play-hint">基础试玩会显示全部选项，不判定条件，也不结算天数、物品或选项效果。</p>' + special + missing +
-      (node.speaker ? '<div class="story-play-speaker">' + esc(node.speaker) + '</div>' : '') +
-      '<div class="story-play-text">' + textHtml + '</div>' +
-      '<div class="story-play-choices">' + routeButtons + '</div>' +
-      '<div class="button-row story-play-tools">' +
-        '<button class="btn small" type="button" data-action="story-play-back">上一场景 / 返回</button>' +
-        '<button class="btn small" type="button" data-action="story-play-restart">从本次起点重开</button>' +
-        '<button class="btn small" type="button" data-action="story-play-edit">编辑这个场景</button>' +
-        '<button class="btn small" type="button" data-action="story-play-exit">结束试玩</button>' +
-      '</div>' +
-    '</div>';
-  }
-
-  function storyPlayGo(to) {
-    var route = state.page;
-    if (!route || route.name !== 'story-play') return;
-    if (!to || !getStoryNode(to)) {
-      route.missing = to || '';
-      fillCurrentRoute();
-      mainEl.scrollTop = 0;
-      return;
-    }
-    if (!Array.isArray(route.trail)) route.trail = [];
-    route.trail.push(route.id);
-    route.id = to;
-    route.missing = '';
-    fillCurrentRoute();
-    mainEl.scrollTop = 0;
-  }
-
-  function storyPlayBack() {
-    var route = state.page;
-    if (!route || route.name !== 'story-play' || !Array.isArray(route.trail) || !route.trail.length) return false;
-    route.id = route.trail.pop();
-    route.missing = '';
-    fillCurrentRoute();
-    mainEl.scrollTop = 0;
-    return true;
-  }
-
-  function exitStoryPlay() {
-    if (state.stack.length > 1) {
-      state.stack.pop();
-      showRoute(state.stack[state.stack.length - 1], 'back');
-    } else {
-      openPage(storyListRoute());
-    }
   }
 
   function syncStoryFromForm() {
@@ -3098,12 +3860,19 @@
     if (!route || route.name !== 'story-edit') return null;
     var node = getStoryNode(route.id);
     if (!node || !$('#storyText')) return null;
+    if ($('#storyTitle')) node.title = $('#storyTitle').value;
     node.speaker = $('#storySpeaker') ? $('#storySpeaker').value : '';
     var text = $('#storyText').value;
     node.text = text ? text.split(/\r?\n/) : [];
     var next = $('#storyNext') ? $('#storyNext').value : '';
     if (next) node.next = next;
     else delete node.next;
+    if ($('#storyWeight')) {
+      var w = Number($('#storyWeight').value);
+      node.weight = isFinite(w) ? Math.min(99, Math.max(1, Math.round(w))) : 1;
+    }
+    if ($('#storyEnabled')) node.enabled = $('#storyEnabled').checked;
+    if ($('#storyDone')) node.done = $('#storyDone').checked;
     $$('[data-choice-field]').forEach(function (input) {
       var index = Number(input.dataset.index);
       if (!Array.isArray(node.choices) || !node.choices[index]) return;
@@ -3114,21 +3883,18 @@
   }
 
   function saveStoryAndLeave() {
-    syncStoryFromForm();
+    var node = syncStoryFromForm();
+    if (!node) return;
     saveNow();
-    showToast('剧情已保存');
+    showToast('事件已保存');
     if (state.stack.length > 1) goBack();
-    else openPage(storyListRoute());
+    else openPage(studioRoute());
   }
 
   function newStoryNodeId(story) {
     var index = 1;
     while (Object.prototype.hasOwnProperty.call(story.nodes, 'u' + index)) index++;
     return 'u' + index;
-  }
-
-  function storyEditorRoute(id, isNew) {
-    return { name: 'story-edit', id: id, title: isNew ? '新场景' : '编辑场景', icon: 'book', tone: 'violet', note: '台词、选项和跳转会自动保存。', tab: state.page && state.page.tab || 'home' };
   }
 
   function focusStoryIssue(key) {
@@ -3144,70 +3910,309 @@
     target.scrollIntoView({ block: 'center', behavior: 'auto' });
   }
 
-  function handleStoryAction(action, el) {
-    var story = getStory();
-    if (action === 'story-open') {
-      pushPage(storyListRoute());
-      return;
+  /* ---------- 试玩：单事件 / 区域事件池 ---------- */
+  function isWorkbenchRoute(route) {
+    return !!route && (route.name === 'studio' || route.name === 'story' || route.name === 'region');
+  }
+
+  function playHelpText(mode) {
+    if (mode === 'region') {
+      return '这是基础试玩。区域里会列出此刻可能出现的事件：总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入区域或点「换个场合」时按权重抽 1 个。事件看完回到这里继续。试玩只显示正文、分支和跳转，不结算正式游戏的天数、物品、旗标数值，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
     }
-    if (action === 'story-play' || action === 'story-play-current') {
-      var playId = el.dataset.id;
-      if (action === 'story-play-current') {
-        syncStoryFromForm();
-        saveNow();
-        playId = state.page && state.page.id;
+    return '这是基础试玩：只显示这条事件的正文、分支和跳转，不结算正式游戏的天数、物品或选项效果，也不模拟问答、收音机、专注或互动结算等特殊玩法。带这些高级字段的事件只展示普通文本。';
+  }
+
+  function playToolsHtml(route, editLabel) {
+    var backLabel = route.mode === 'region' && !route.id ? '换个场合' : '上一场景';
+    var backAction = route.mode === 'region' && !route.id ? 'story-play-redraw' : 'story-play-back';
+    var backDisabled = route.mode === 'region' && !route.id && route.__noRandom ? ' disabled' : '';
+    return '<div class="button-row story-play-tools">' +
+      '<button class="btn small" type="button" data-action="' + backAction + '"' + backDisabled + '>' + backLabel + '</button>' +
+      '<button class="btn small" type="button" data-action="story-play-restart"><span class="wide-label">从本次起点重开</span><span class="short-label">重新开始</span></button>' +
+      '<button class="btn small" type="button" data-action="story-play-edit">' + esc(editLabel) + '</button>' +
+      '<button class="btn small" type="button" data-action="story-play-exit">结束试玩</button>' +
+    '</div>';
+  }
+
+  function playHelpButtonHtml(route) {
+    return '<button class="wb-help-btn" type="button" data-action="story-play-help" aria-expanded="' + (route.helpOpen ? 'true' : 'false') + '" aria-label="试玩说明">?</button>';
+  }
+  function eventSceneHtml(route, story, node, opts) {
+    var options = opts || {};
+    var paragraphs = Array.isArray(node.text) ? node.text : [];
+    var special = node.ask || node.tune || node.focus || node.settle || node.chat || node.sit ?
+      '<p class="story-play-hint">这件事还带问答、收音机、专注或互动结算；当前试玩只展示普通文本和跳转，详细说明看右上角 ?。</p>' : '';
+    var missing = route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：这个事件不存在。请返回编辑修改目标。</div>' : '';
+    var speaker = node.speaker ? '<div class="story-play-speaker">' + esc(node.speaker) + '</div>' : '';
+    var badges = options.badges || '';
+    return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '">' +
+      '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(options.crumb || '') + '</span><h2 class="wb-play-title">' + esc(options.title || '事件') + '</h2>' + (badges ? '<div class="wb-badges">' + badges + '</div>' : '') + '</div>' + playHelpButtonHtml(route) + '</div>' +
+      '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('event')) + '</div>' +
+      special + missing +
+      '<div class="story-play-text">' + (paragraphs.length ? paragraphs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') : '<p class="is-empty">（这件事还没有正文）</p>') + '</div>' +
+      '<div class="story-play-choices">' + (route.ended ? '<div class="story-play-end">这件事到此结束。<br>可以重开，或返回编辑补一个分支或下一步。</div>' : node.end ? '<div class="story-play-end">' + esc(node.endnote || '这件事到此结束。') + '<br>结尾事件不会继续普通跳转。</div>' : Array.isArray(node.choices) && node.choices.length ? node.choices.map(function (choice, index) {
+        return '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(choice && choice.to || '') + '"><span>' + esc(choice && choice.t || ('选项 ' + (index + 1))) + '</span></button>';
+      }).join('') : typeof node.next === 'string' && node.next ? '<button class="btn primary story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(node.next) + '"><span>继续</span></button>' : '<p class="hint">这件事没有下一步。可以重开，或返回编辑补一个分支或下一步。</p>') + '</div>' +
+      options.tools +
+    '</div>';
+  }
+
+  function renderRegionPlay(route, story) {
+    var isGlobal = route.regionId === GLOBAL_REGION;
+    var slice = isGlobal ? null : getSlice(route.sliceId);
+    var region = isGlobal ? null : getRegion(route.sliceId, route.regionId);
+    if (!isGlobal && (!slice || !region)) {
+      return emptyWorkbench('找不到这个区域', '它可能已经被删除。事件没有丢，可以在待归属里重新安排。', '<button class="btn primary" type="button" data-action="story-play-exit">结束试玩</button>');
+    }
+    var occurred = occurredMap(route.occurred);
+    var draw = drawRegionEvents(story, { sliceId: route.sliceId, regionId: route.regionId, occurred: occurred, randomId: route.randomId });
+    route.randomId = draw.pickedRandom || '';
+    route.__noRandom = !draw.random.length;
+    var enabledPool = Object.keys(story.nodes).filter(function (id) {
+      var node = story.nodes[id];
+      if (!node || node.enabled === false) return false;
+      if (isGlobal) return eventScopeOf(node) === 'global';
+      return eventScopeOf(node) === 'global' || (node.sliceId === route.sliceId && node.regionId === route.regionId);
+    }).length;
+    if (route.id) {
+      var node = story.nodes[route.id];
+      if (!node) {
+        return emptyWorkbench('这件事不存在了', '它可能刚被删除。返回区域事件列表继续试玩。', '<button class="btn primary" type="button" data-action="story-play-list">回到事件列表</button>');
       }
-      if (!getStoryNode(playId)) return;
-      pushPage(storyPlayRoute(playId, playId));
+      var place = eventPlacement(node);
+      var crumb = isGlobal ? '全局事件池 · 试玩中' : (sliceName(slice) + ' · ' + regionName(region) + ' · 试玩中');
+      var badges = eventDisplayBadgesHtml(node, isGlobal);
+      return eventSceneHtml(route, story, node, {
+        crumb: crumb,
+        title: eventDisplay(node).title,
+        badges: badges,
+        tools: playToolsHtml(route, '编辑事件')
+      });
+    }
+    var title = isGlobal ? '全局事件池' : regionName(region);
+    var crumb = isGlobal ? '区域试玩 · 不限制区域' : ('区域试玩 · ' + sliceName(slice));
+    var visible = draw.visible;
+    var listHtml = visible.map(function (id) {
+      var node = story.nodes[id];
+      var info = eventDisplay(node);
+      var mode = eventShowMode(node);
+      var badges = '';
+      if (!isGlobal && eventPlacement(node).global) badges += '<span class="badge loc global">全局</span>';
+      if (mode === 'random') badges += '<span class="badge mode-random">随机抽中</span>';
+      else if (mode === 'condition') badges += '<span class="badge mode-cond">条件达成</span>';
+      if (occurred[id]) badges += '<span class="badge on">已发生</span>';
+      return '<button class="wb-play-event" type="button" data-action="story-play-pick" data-id="' + esc(id) + '">' +
+        (badges ? '<span class="wb-badges">' + badges + '</span>' : '') +
+        '<span class="wb-play-event-title">' + esc(info.title) + '</span>' +
+        (info.excerpt ? '<span class="wb-play-event-excerpt">' + esc(info.excerpt.slice(0, 140)) + '</span>' : '') +
+      '</button>';
+    }).join('');
+    var empty = !visible.length ? '<div class="empty-state wb-empty"><div class="empty-title">现在没有会发生的事</div><p class="empty-text">' +
+      (enabledPool ? '可能是条件还没满足，或者随机事件还没抽到。可以点左下角「换个场合」重抽随机事件；也可以先玩玩别的事件，让前置事件发生。' : (isGlobal ? '这里还没有启用的全局事件。返回编辑新建或启用一条。' : '这个区域还没有启用的事件。返回编辑新建或启用一条；全局事件也会出现在这里。')) +
+      '</p></div>' : '';
+    var occurredCount = Array.isArray(route.occurred) ? route.occurred.length : 0;
+    var stateLine = '<p class="wb-region-state">点一件事看看；看完会回到这里。本次已经历 ' + occurredCount + ' 件事。</p>';
+    return '<div class="card story-play-scene wb-region-play" id="storyPlayScene" data-region="' + esc(isGlobal ? GLOBAL_REGION : route.regionId) + '">' +
+      '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(crumb) + '</span><h2 class="wb-play-title">' + esc(title) + '</h2></div>' + playHelpButtonHtml(route) + '</div>' +
+      '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('region')) + '</div>' +
+      (route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：这个事件不存在。</div>' : '') +
+      stateLine +
+      '<div class="wb-play-events" id="regionPlayEvents">' + (listHtml || empty) + '</div>' +
+      playToolsHtml(route, isGlobal ? '编辑全局' : '编辑区域') +
+    '</div>';
+  }
+
+  function eventDisplayBadgesHtml(node, isGlobal) {
+    var badges = '';
+    if (!isGlobal && eventPlacement(node).global) badges += '<span class="badge loc global">全局</span>';
+    var mode = eventShowMode(node);
+    if (mode === 'random') badges += '<span class="badge mode-random">随机出现</span>';
+    else if (mode === 'condition') badges += '<span class="badge mode-cond">条件出现</span>';
+    return badges;
+  }
+
+  function renderStoryPlay(route) {
+    var story = getStory();
+    if (route.mode === 'region') return renderRegionPlay(route, story);
+    var node = getStoryNode(route.id);
+    if (!node) {
+      return emptyWorkbench('事件不存在', '事件 ' + (route.id || '未填写') + ' 可能已被删除。可以返回上一页，或去事件工作台修复跳转。', '<div class="button-row"><button class="btn primary" type="button" data-action="story-play-back">返回</button><button class="btn" type="button" data-action="story-play-exit">结束试玩</button></div>');
+    }
+    var info = eventDisplay(node);
+    return eventSceneHtml(route, story, node, {
+      crumb: '事件试玩 · ' + eventLocationLabel(node),
+      title: info.title,
+      tools: playToolsHtml(route, '编辑事件')
+    });
+  }
+
+  function storyPlayGo(to) {
+    var route = state.page;
+    if (!route || route.name !== 'story-play') return;
+    if (!to) {
+      if (route.mode === 'region') {
+        route.id = '';
+        route.trail = [];
+        route.missing = '';
+        route.ended = false;
+        route.helpOpen = false;
+        fillCurrentRoute();
+        mainEl.scrollTop = 0;
+        showToast('这件事告一段落');
+      } else {
+        route.ended = true;
+        route.missing = '';
+        fillCurrentRoute();
+      }
       return;
     }
-    if (action === 'story-play-go') {
-      storyPlayGo(el.dataset.to || '');
-      return;
-    }
-    if (action === 'story-play-back') {
-      goBack();
-      return;
-    }
-    if (action === 'story-play-restart') {
-      if (!state.page || state.page.name !== 'story-play') return;
-      state.page.id = state.page.originId || state.page.id;
-      state.page.trail = [];
-      state.page.missing = '';
+    if (!getStoryNode(to)) {
+      route.missing = to;
+      route.ended = false;
       fillCurrentRoute();
       mainEl.scrollTop = 0;
       return;
     }
-    if (action === 'story-play-edit') {
-      if (!state.page || state.page.name !== 'story-play' || !getStoryNode(state.page.id)) return;
-      pushPage(storyEditorRoute(state.page.id, false));
-      return;
-    }
-    if (action === 'story-play-exit') {
-      exitStoryPlay();
-      return;
-    }
-    if (action === 'story-filter') {
-      if (!state.page || state.page.name !== 'story') return;
-      state.page.filter = el.dataset.filter;
+    if (!Array.isArray(route.trail)) route.trail = [];
+    route.trail.push(route.id);
+    route.id = to;
+    route.missing = '';
+    route.ended = false;
+    route.helpOpen = false;
+    if (route.mode === 'region') markOccurred(route, to);
+    fillCurrentRoute();
+    mainEl.scrollTop = 0;
+  }
+
+  function storyPlayBack() {
+    var route = state.page;
+    if (!route || route.name !== 'story-play') return false;
+    if (route.mode === 'region') {
+      if (!route.id) return false;
+      if (Array.isArray(route.trail) && route.trail.length) route.id = route.trail.pop();
+      else route.id = '';
+      route.missing = '';
+      route.ended = false;
+      route.helpOpen = false;
       fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return true;
+    }
+    if (!Array.isArray(route.trail) || !route.trail.length) return false;
+    route.id = route.trail.pop();
+    route.missing = '';
+    route.ended = false;
+    route.helpOpen = false;
+    fillCurrentRoute();
+    mainEl.scrollTop = 0;
+    return true;
+  }
+
+  function exitStoryPlay() {
+    if (state.stack.length > 1) {
+      state.stack.pop();
+      showRoute(state.stack[state.stack.length - 1], 'back');
+    } else {
+      openPage(studioRoute());
+    }
+  }
+
+  function handleStoryAction(action, el) {
+    var story = getStory();
+    var route = state.page;
+    var dataset = (el && el.dataset) || {};
+
+    /* ---- 世界 / 切片 / 区域 ---- */
+    if (action === 'world-open') { openPage(worldRoute()); return; }
+    if (action === 'world-edit-open') { pushPage(worldEditRoute()); return; }
+    if (action === 'world-done') { syncWorldFromForm(); saveNow(); showToast('世界设定已保存'); goBack(); return; }
+    if (action === 'world-cancel') { goBack(); return; }
+    if (action === 'world-open-slices') { openPage(worldRoute()); return; }
+    if (action === 'studio-open') { pushPage(studioRoute('all', '事件工作台')); return; }
+    if (action === 'orphan-open') { pushPage(studioRoute('orphans', '待归属事件')); return; }
+    if (action === 'global-open') { pushPage(regionRoute(null, GLOBAL_REGION)); return; }
+
+    if (action === 'slice-new') { pushPage(sliceEditRoute(null)); return; }
+    if (action === 'slice-open') { pushPage(sliceRoute(dataset.id)); return; }
+    if (action === 'slice-edit-open') {
+      if (!route || route.name !== 'slice' || !getSlice(route.sliceId)) return;
+      pushPage(sliceEditRoute(route.sliceId));
       return;
     }
+    if (action === 'slice-save') { saveSliceAndLeave(); return; }
+    if (action === 'slice-cancel') { goBack(); return; }
+    if (action === 'slice-delete-start') { if (route) { route.confirmDeleteSlice = true; fillCurrentRoute(); } return; }
+    if (action === 'slice-delete-cancel') { if (route) { route.confirmDeleteSlice = false; fillCurrentRoute(); } return; }
+    if (action === 'slice-delete-confirm' && route && route.name === 'slice-edit' && route.id) {
+      var removingSlice = getSlice(route.id);
+      var removingName = sliceName(removingSlice);
+      data.slices = data.slices.filter(function (s) { return s.id !== route.id; });
+      saveNow();
+      renderHome();
+      showToast('切片「' + removingName + '」已删除；里面的事件留在待归属');
+      resetStackAndShow([worldRoute()]);
+      return;
+    }
+
+    if (action === 'region-new') {
+      var newRegionSliceId = dataset.sliceId || (route && route.sliceId) || '';
+      if (!getSlice(newRegionSliceId)) return;
+      pushPage(regionEditRoute(newRegionSliceId, null));
+      return;
+    }
+    if (action === 'region-open') { pushPage(regionRoute(dataset.sliceId, dataset.id)); return; }
+    if (action === 'region-edit-open') {
+      if (!route || route.name !== 'region' || route.regionId === GLOBAL_REGION) return;
+      pushPage(regionEditRoute(route.sliceId, route.regionId));
+      return;
+    }
+    if (action === 'region-save') { saveRegionAndLeave(); return; }
+    if (action === 'region-cancel') { goBack(); return; }
+    if (action === 'region-delete-start') { if (route) { route.confirmDeleteRegion = true; fillCurrentRoute(); } return; }
+    if (action === 'region-delete-cancel') { if (route) { route.confirmDeleteRegion = false; fillCurrentRoute(); } return; }
+    if (action === 'region-delete-confirm' && route && route.name === 'region-edit' && route.regionId) {
+      var hostSlice = getSlice(route.sliceId);
+      if (!hostSlice) { resetStackAndShow([worldRoute()]); return; }
+      var removedName = '';
+      hostSlice.regions = (hostSlice.regions || []).filter(function (r) { if (r.id === route.regionId) { removedName = regionName(r); return false; } return true; });
+      hostSlice.updatedAt = isoNow();
+      saveNow();
+      renderHome();
+      showToast('区域「' + removedName + '」已删除；里面的事件留在待归属');
+      resetStackAndShow([worldRoute(), sliceRoute(hostSlice.id)]);
+      return;
+    }
+    if (action === 'region-play') {
+      if (!route || route.name !== 'region') return;
+      if (route.regionId !== GLOBAL_REGION && !getRegion(route.sliceId, route.regionId)) return;
+      pushPage(regionPlayRoute(route.sliceId || '', route.regionId));
+      return;
+    }
+
+    /* ---- 事件列表与编辑 ---- */
+    if (action === 'story-open') { pushPage(studioRoute('all', '事件工作台')); return; }
     if (action === 'story-new') {
+      var scope = 'global', sliceId = '', regionId = '';
+      if (route && route.name === 'region' && route.regionId && route.regionId !== GLOBAL_REGION && getRegion(route.sliceId, route.regionId)) {
+        scope = 'region'; sliceId = route.sliceId; regionId = route.regionId;
+      }
       var id = newStoryNodeId(story);
-      story.nodes[id] = { text: [] };
+      var newNode = { title: '', text: [], choices: [], scope: scope, showMode: 'always', enabled: true, done: false, createdAt: isoNow(), updatedAt: isoNow() };
+      if (scope === 'region') { newNode.sliceId = sliceId; newNode.regionId = regionId; }
+      story.nodes[id] = newNode;
       if (!story.start) story.start = id;
       saveNow();
       pushPage(storyEditorRoute(id, true));
       return;
     }
     if (action === 'story-edit') {
-      pushPage(storyEditorRoute(el.dataset.id, false));
+      if (!getStoryNode(dataset.id)) return;
+      pushPage(storyEditorRoute(dataset.id, false));
       return;
     }
     if (action === 'story-edit-issue') {
-      var issueRoute = storyEditorRoute(el.dataset.id, false);
-      issueRoute.focusIssue = el.dataset.issueKey || '';
+      var issueRoute = storyEditorRoute(dataset.id, false);
+      issueRoute.focusIssue = dataset.issueKey || '';
       pushPage(issueRoute);
       if (issueRoute.focusIssue) {
         setTimeout(function () {
@@ -3216,76 +4221,71 @@
       }
       return;
     }
-    if (action === 'story-focus-issue') {
-      focusStoryIssue(el.dataset.issueKey || '');
-      return;
-    }
+    if (action === 'story-focus-issue') { focusStoryIssue(dataset.issueKey || ''); return; }
     if (action === 'story-back-list' || action === 'story-cancel') {
       if (state.stack.length > 1) goBack();
-      else openPage(storyListRoute());
+      else openPage(studioRoute());
       return;
     }
-    if (action === 'story-done') {
-      saveStoryAndLeave();
+    if (action === 'story-done') { saveStoryAndLeave(); return; }
+    if (action === 'story-mode') {
+      var modeNode = syncStoryFromForm();
+      if (!modeNode) return;
+      modeNode.showMode = dataset.mode === 'random' || dataset.mode === 'condition' ? dataset.mode : 'always';
+      if (modeNode.showMode === 'random' && modeNode.weight === undefined) modeNode.weight = 1;
+      route.openCondField = '';
+      scheduleSave();
+      fillCurrentRoute();
       return;
     }
-    if (action === 'story-set-start') {
-      if (state.page && state.page.name === 'story-edit') syncStoryFromForm();
-      if (!getStoryNode(el.dataset.id)) return;
-      story.start = el.dataset.id;
-      saveNow();
-      showToast('开场已设为 ' + story.start);
+    if (action === 'story-cond-remove') {
+      var condNode = syncStoryFromForm();
+      var condField = dataset.field === 'forbidEvents' ? 'forbidEvents' : 'requireEvents';
+      if (!condNode) return;
+      condNode[condField] = conditionEvents(condNode, condField).filter(function (x) { return x !== dataset.id; });
+      scheduleSave();
       fillCurrentRoute();
       return;
     }
     if (action === 'story-add-choice') {
       syncStoryFromForm();
-      var node = getStoryNode(state.page.id);
-      if (!node) return;
-      if (!Array.isArray(node.choices)) node.choices = [];
-      node.choices.push({ t: '', to: '' });
+      var addNode = getStoryNode(route.id);
+      if (!addNode) return;
+      if (!Array.isArray(addNode.choices)) addNode.choices = [];
+      addNode.choices.push({ t: '', to: '' });
       saveNow();
       fillCurrentRoute();
       return;
     }
-    if (action === 'story-delete-choice-start') {
-      state.page.confirmChoice = Number(el.dataset.index);
-      fillCurrentRoute();
-      return;
-    }
-    if (action === 'story-delete-choice-cancel') {
-      state.page.confirmChoice = null;
-      fillCurrentRoute();
-      return;
-    }
+    if (action === 'story-delete-choice-start') { if (route) { route.confirmChoice = Number(dataset.index); fillCurrentRoute(); } return; }
+    if (action === 'story-delete-choice-cancel') { if (route) { route.confirmChoice = null; fillCurrentRoute(); } return; }
     if (action === 'story-delete-choice-confirm') {
       syncStoryFromForm();
-      var current = getStoryNode(state.page.id);
-      var index = Number(el.dataset.index);
-      if (current && Array.isArray(current.choices)) current.choices.splice(index, 1);
-      state.page.confirmChoice = null;
+      var choiceNode = getStoryNode(route.id);
+      var ci = Number(dataset.index);
+      if (choiceNode && Array.isArray(choiceNode.choices)) choiceNode.choices.splice(ci, 1);
+      route.confirmChoice = null;
       saveNow();
       fillCurrentRoute();
       return;
     }
-    if (action === 'story-delete-node-start') {
-      state.page.confirmDeleteNode = true;
-      fillCurrentRoute();
-      return;
-    }
-    if (action === 'story-delete-node-cancel') {
-      state.page.confirmDeleteNode = false;
-      fillCurrentRoute();
-      return;
-    }
+    if (action === 'story-delete-node-start') { if (route) { route.confirmDeleteNode = true; fillCurrentRoute(); } return; }
+    if (action === 'story-delete-node-cancel') { if (route) { route.confirmDeleteNode = false; fillCurrentRoute(); } return; }
     if (action === 'story-delete-node-confirm') {
-      var deletingId = state.page.id;
+      var deletingId = route.id;
       delete story.nodes[deletingId];
       if (story.start === deletingId) story.start = Object.keys(story.nodes)[0] || '';
       saveNow();
-      showToast('场景已删除，指向它的入口会显示断链');
+      renderHome();
+      showToast('事件已删除，指向它的入口会显示断链');
       if (state.stack.length > 1) goBack();
-      else openPage(storyListRoute());
+      else openPage(studioRoute());
+      return;
+    }
+    if (action === 'story-filter') {
+      if (!route || route.name !== 'studio') return;
+      route.filter = dataset.filter || 'all';
+      fillCurrentRoute();
       return;
     }
     if (action === 'story-import') {
@@ -3297,9 +4297,100 @@
       $('#storyImportFile').click();
       return;
     }
-    if (action === 'story-export') {
-      exportStory();
+    if (action === 'story-export') { exportStory(); return; }
+
+    /* ---- 试玩 ---- */
+    if (action === 'story-play' || action === 'story-play-current') {
+      var playId = dataset.id;
+      if (action === 'story-play-current') {
+        syncStoryFromForm();
+        saveNow();
+        playId = state.page && state.page.id;
+      }
+      if (!getStoryNode(playId)) return;
+      pushPage(storyPlayRoute(playId, playId));
+      return;
     }
+    if (action === 'story-play-pick') {
+      if (!route || route.name !== 'story-play' || route.mode !== 'region' || route.id) return;
+      if (!getStoryNode(dataset.id)) return;
+      route.trail = [];
+      route.id = dataset.id;
+      route.missing = '';
+      route.ended = false;
+      route.helpOpen = false;
+      markOccurred(route, dataset.id);
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return;
+    }
+    if (action === 'story-play-go') { storyPlayGo(dataset.to || ''); return; }
+    if (action === 'story-play-back') { goBack(); return; }
+    if (action === 'story-play-redraw') {
+      if (!route || route.name !== 'story-play' || route.mode !== 'region' || route.id) return;
+      var redraw = drawRegionEvents(story, { sliceId: route.sliceId, regionId: route.regionId, occurred: occurredMap(route.occurred), randomId: '' });
+      route.randomId = redraw.pickedRandom || '';
+      route.missing = '';
+      route.helpOpen = false;
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      showToast(redraw.random.length ? '随机事件重新抽过了' : '这里没有随机出现的事件');
+      return;
+    }
+    if (action === 'story-play-list') {
+      if (!route || route.name !== 'story-play' || route.mode !== 'region') return;
+      route.id = '';
+      route.trail = [];
+      route.missing = '';
+      route.ended = false;
+      route.helpOpen = false;
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return;
+    }
+    if (action === 'story-play-restart') {
+      if (!route || route.name !== 'story-play') return;
+      if (route.mode === 'region') {
+        route.id = '';
+        route.trail = [];
+        route.occurred = [];
+        route.missing = '';
+        route.ended = false;
+        route.helpOpen = false;
+        var fresh = drawRegionEvents(story, { sliceId: route.sliceId, regionId: route.regionId, occurred: {}, randomId: '' });
+        route.randomId = fresh.pickedRandom || '';
+      } else {
+        route.id = route.originId || route.id;
+        route.trail = [];
+        route.missing = '';
+        route.ended = false;
+        route.helpOpen = false;
+      }
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return;
+    }
+    if (action === 'story-play-help') {
+      if (!route || route.name !== 'story-play') return;
+      route.helpOpen = !route.helpOpen;
+      var panel = $('#storyPlayHelp');
+      var btn = document.querySelector('[data-action="story-play-help"]');
+      if (panel) panel.hidden = !route.helpOpen;
+      if (btn) btn.setAttribute('aria-expanded', route.helpOpen ? 'true' : 'false');
+      return;
+    }
+    if (action === 'story-play-edit') {
+      if (!route || route.name !== 'story-play') return;
+      if (route.mode === 'region' && !route.id) {
+        if (route.regionId === GLOBAL_REGION) pushPage(regionRoute(null, GLOBAL_REGION));
+        else pushPage(regionEditRoute(route.sliceId, route.regionId));
+        return;
+      }
+      if (!getStoryNode(route.id)) return;
+      pushPage(storyEditorRoute(route.id, false));
+      return;
+    }
+    if (action === 'story-play-exit') { exitStoryPlay(); return; }
   }
 
   function exportStory() {
@@ -3311,18 +4402,18 @@
         try {
           pendingAndroidExport = 'story';
           if (bridge.saveBackup(filename, text) !== false) {
-            showToast('请选择剧情 JSON 的保存位置');
+            showToast('请选择事件 JSON 的保存位置');
             return true;
           }
         } catch (bridgeError) { /* 老外壳异常时走浏览器下载 */ }
       }
       downloadText(filename, text);
-      storyNotice = { type: 'ok', text: '剧情 JSON 已开始下载。这个文件包含场景、选项和手机上保留的高级字段。' };
+      storyNotice = { type: 'ok', text: '事件 JSON 已开始下载。这个文件包含事件、选项、所属切片/区域、出现规则和手机上保留的高级字段。' };
       fillCurrentRoute();
-      showToast('剧情 JSON 已导出');
+      showToast('事件 JSON 已导出');
       return true;
     } catch (e) {
-      storyNotice = { type: 'error', text: '导出剧情失败：' + (e.message || e) };
+      storyNotice = { type: 'error', text: '导出事件失败：' + (e.message || e) };
       fillCurrentRoute();
       return false;
     }
@@ -3331,7 +4422,7 @@
   async function handleStoryImportFile(file) {
     if (!file) return;
     if (file.size > 12 * 1024 * 1024) {
-      storyNotice = { type: 'error', text: '剧情文件超过 12MB，为避免手机卡死已停止导入。' };
+      storyNotice = { type: 'error', text: '事件文件超过 12MB，为避免手机卡死已停止导入。' };
       fillCurrentRoute();
       return;
     }
@@ -3340,18 +4431,28 @@
       var isJs = /\.js$/i.test(file.name || '') || (/javascript/i.test(file.type || '') && !/json/i.test(file.type || ''));
       var incoming = isJs ? normalizeStory(await readEdenDataJs(text)) : parseStoryText(text);
       var before = getStory().nodes;
-      var added = 0, updated = 0;
+      var addedIds = [], updated = 0;
       Object.keys(incoming.nodes).forEach(function (id) {
         if (Object.prototype.hasOwnProperty.call(before, id)) updated++;
-        else added++;
+        else addedIds.push(id);
       });
       data.story = mergeStory(data.story, incoming);
-      storyNotice = { type: 'ok', text: '剧情导入完成：新增 ' + added + ' 个场景，更新 ' + updated + ' 个；本机独有场景已保留。' };
+      if (isJs) {
+        // 正式游戏里的旧节点本来就是写完的剧情，导进来标成编写完成，不把首页「未完成」刷成一大串。
+        addedIds.forEach(function (id) {
+          var importedNode = data.story.nodes[id];
+          if (!importedNode) return;
+          importedNode.done = true;
+          if (importedNode.enabled === undefined) importedNode.enabled = true;
+        });
+      }
+      storyNotice = { type: 'ok', text: '事件导入完成：新增 ' + addedIds.length + ' 个事件，更新 ' + updated + ' 个；本机独有事件已保留。' };
       saveNow();
-      if (state.page && state.page.name === 'story') fillCurrentRoute();
-      showToast('剧情已导入');
+      renderHome();
+      if (isWorkbenchRoute(state.page)) fillCurrentRoute();
+      showToast('事件已导入');
     } catch (e) {
-      storyNotice = { type: 'error', text: '剧情没有导入：' + (e.message || e) + '。本机原有剧情没有被替换。' };
+      storyNotice = { type: 'error', text: '事件没有导入：' + (e.message || e) + '。本机原有事件没有被替换。' };
       fillCurrentRoute();
     } finally {
       $('#storyImportFile').value = '';
@@ -3362,17 +4463,18 @@
     var counts = statsFromData(data);
     var c = countRecords(data);
     var notice = settingsNotice ? '<div class="notice ' + (settingsNotice.type === 'error' ? 'error' : '') + '" id="settingsNotice">' + esc(settingsNotice.text) + '</div>' : '';
-    var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片、许愿和剧情草稿都会从这台设备删除。已经导出的备份或剧情 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
+    var storyCount = Object.keys(getStory().nodes).length;
+    var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片世界、许愿和事件的高级字段都会从这台设备删除。已经导出的备份或事件 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
     return '<div class="card">' +
       '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
       '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
-      '<div class="data-counts"><span>事件<b>' + data.events.length + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span><span>剧情场景<b>' + Object.keys(getStory().nodes).length + '</b></span></div>' +
-      '<div class="card"><h2 class="card-title">Eden 剧情草稿</h2><p>在手机上改场景、台词、选项和跳转；可以导入完整剧情 JSON 或正式 data.js，也可以导出给正式版或工作台继续处理。</p><div class="button-row"><button class="btn primary" type="button" data-action="story-open">打开剧情编辑</button></div></div>' +
+      '<div class="data-counts"><span>事件<b>' + storyCount + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
+      '<div class="card"><h2 class="card-title">事件工作台</h2><p>剧情不再是独立的一整条线，而是切片世界、区域里的零散事件。可以导入完整事件 JSON 或正式 data.js，也可以导出给正式版继续处理。</p><div class="button-row"><button class="btn primary" type="button" data-action="story-open">打开事件工作台</button></div></div>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
       '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份只含文字数据，不含 APK 或图片。</p>' + notice +
     '</div>' + confirm +
     '<div class="card"><h2 class="card-title">清空数据</h2><p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button></div></div>' +
-    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（夜班功能版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>当前没有接入云端、账号或 AI 服务。</div>';
+    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>当前没有接入云端、账号或 AI 服务。</div>';
   }
 
   function clearPageTimer() {
@@ -3390,6 +4492,7 @@
   function showHome() {
     state.page = null;
     state.stack.length = 0;
+    renderHome();
     clearPageTimer();
     mainEl.scrollTop = 0;
     setTab('home');
@@ -3530,16 +4633,16 @@
   function onAndroidExportResult(status) {
     if (pendingAndroidExport === 'story') {
       if (status === 'saved') {
-        storyNotice = { type: 'ok', text: '剧情 JSON 已保存。可以把它交给正式版或 Eden 草稿工作台继续检查、合并。' };
-        showToast('剧情 JSON 已保存');
+        storyNotice = { type: 'ok', text: '事件 JSON 已保存。可以把它交给正式版或事件工作台继续检查、合并。' };
+        showToast('事件 JSON 已保存');
       } else if (status === 'cancelled') {
-        storyNotice = { type: 'ok', text: '已取消保存，本机剧情没有变化。' };
+        storyNotice = { type: 'ok', text: '已取消保存，本机事件没有变化。' };
         showToast('已取消保存');
       } else {
-        storyNotice = { type: 'error', text: '剧情没有保存成功。请换一个保存位置再试，或改用浏览器打开写作台后导出。' };
-        showToast('剧情保存失败');
+        storyNotice = { type: 'error', text: '事件没有保存成功。请换一个保存位置再试，或改用浏览器打开写作台后导出。' };
+        showToast('事件保存失败');
       }
-      if (state.page && state.page.name === 'story') fillCurrentRoute();
+      if (isWorkbenchRoute(state.page)) fillCurrentRoute();
       return;
     }
     if (status === 'saved') {
@@ -3558,14 +4661,16 @@
   function importBackupText(text) {
     var incoming = parseBackupText(text);
     var before = countRecords(data);
+    var beforeNodes = Object.keys(getStory().nodes).length;
     data = mergeData(data, incoming);
-    var added = countRecords(data) - before;
+    var addedStory = Object.keys(getStory().nodes).length - beforeNodes;
+    var added = countRecords(data) - before + addedStory;
     clearConfirm = false;
     var ok = saveNow();
     renderHome();
     if (state.page) fillCurrentRoute();
     if (ok) {
-      settingsNotice = { type: 'ok', text: '导入完成：新增 ' + added + ' 条，同 ID 的旧记录已按备份更新，本机独有内容已保留。' };
+      settingsNotice = { type: 'ok', text: '导入完成：新增 ' + added + ' 条（含事件），同 ID 的旧记录已按备份更新，本机独有内容已保留。' };
       fillCurrentRoute();
       showToast('备份已导入');
     }
@@ -3601,14 +4706,15 @@
   }
 
   function handleAction(action, el) {
-    if (action.indexOf('story-') === 0) {
+    if (/^(story|studio|world|slice|region|global|orphan)-/.test(action)) {
       handleStoryAction(action, el);
       return;
     }
-    if (action === 'name-style' || action === 'name-count') {
+    if (action === 'name-style' || action === 'name-count' || action === 'name-culture') {
       if (!state.page || state.page.name !== 'names') return;
       syncNameForm();
       if (action === 'name-style') state.page.style = el.dataset.style;
+      else if (action === 'name-culture') state.page.culture = el.dataset.culture;
       else state.page.count = Number(el.dataset.count);
       generateNamesFromForm();
       return;
@@ -3844,38 +4950,65 @@
     if (!terms.length) return { query: '', total: 0, results: [], truncated: false };
     var matches = [];
 
-    function add(type, typeLabel, rec, title, body) {
+    function add(type, typeLabel, rec, title, body, extra) {
       title = String(title || '');
       body = String(body || '');
       var haystack = (title + '\n' + body).toLocaleLowerCase();
       if (!terms.every(function (term) { return haystack.indexOf(term) >= 0; })) return;
-      matches.push({
+      var item = {
         type: type,
         typeLabel: typeLabel,
         id: rec.id || 'world',
         title: title || '未命名',
         excerpt: searchExcerpt(body, title, terms),
         updatedAt: rec.updatedAt || ''
-      });
+      };
+      if (extra) Object.keys(extra).forEach(function (key) { item[key] = extra[key]; });
+      matches.push(item);
     }
 
     add('world', '世界', src.world, searchTitle(src.world, '世界设定'), src.world.summary);
     var groups = [
-      { type: 'note', label: '便签', list: src.notes, fallback: '无标题便签' },
-      { type: 'event', label: '事件', list: src.events, fallback: '未命名事件' },
-      { type: 'char', label: '人物', list: src.chars, fallback: '未命名人物' },
-      { type: 'item', label: '物品', list: src.items, fallback: '未命名物品' },
-      { type: 'slice', label: '切片', list: src.slices, fallback: '未命名切片' },
-      { type: 'wish', label: '愿望', list: src.wishes, fallback: '未填写愿望' }
+      { type: 'note', label: '便签', list: src.notes || [], fallback: '无标题便签' },
+      { type: 'char', label: '人物', list: src.chars || [], fallback: '未命名人物' },
+      { type: 'item', label: '物品', list: src.items || [], fallback: '未命名物品' },
+      { type: 'slice', label: '切片', list: src.slices || [], fallback: '未命名切片' },
+      { type: 'wish', label: '愿望', list: src.wishes || [], fallback: '未填写愿望' }
     ];
-    groups.forEach(function (group) {
+    function addGroup(group) {
       group.list.slice().sort(function (a, b) {
         return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
       }).forEach(function (rec) {
         var body = group.type === 'wish' ? rec.body : ((rec.summary || '') + (rec.body ? '\n' + rec.body : ''));
         add(group.type, group.label, rec, searchTitle(rec, group.fallback), body);
       });
+    }
+    // 顺序：笔记 → 事件 → 人物 → 物品 → 切片 → 区域 → 愿望（与世界常常只有一条在最前）
+    addGroup(groups[0]);
+    var nodes = src.story && src.story.nodes ? src.story.nodes : {};
+    Object.keys(nodes).sort(function (a, b) {
+      return String((nodes[b] && nodes[b].updatedAt) || '').localeCompare(String((nodes[a] && nodes[a].updatedAt) || ''));
+    }).forEach(function (id) {
+      var node = nodes[id];
+      if (!node) return;
+      var choices = Array.isArray(node.choices) ? node.choices : [];
+      var title = explicitEventTitle(node) || storyNodeTitle(node);
+      var body = [storyPreview(node), choices.map(function (c) { return c && c.t; }).filter(Boolean).join(' / ')].filter(Boolean).join('\n');
+      add('event', '事件', { id: id, updatedAt: node.updatedAt || '' }, title, body);
     });
+    addGroup(groups[1]);
+    addGroup(groups[2]);
+    addGroup(groups[3]);
+    var regions = [];
+    (src.slices || []).forEach(function (slice) {
+      (slice.regions || []).forEach(function (region) {
+        regions.push({ id: region.id, title: region.name, body: region.summary, updatedAt: region.updatedAt || '', sliceId: slice.id });
+      });
+    });
+    regions.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }).forEach(function (region) {
+      add('region', '区域', region, searchTitle(region, '未命名区域'), region.body, { sliceId: region.sliceId });
+    });
+    addGroup(groups[4]);
     return {
       query: q,
       total: matches.length,
@@ -3887,7 +5020,7 @@
   function renderSearchResults() {
     if (!searchInput.value.trim()) {
       lastSearchResults = [];
-      $('#searchTip').textContent = '输入关键词，搜本机的世界、便签、事件、人物、物品、切片和愿望。多个关键词用空格隔开。';
+      $('#searchTip').textContent = '输入关键词，搜本机的世界、便签、事件、人物、物品、切片、区域和愿望。多个关键词用空格隔开。';
       $('#searchResults').innerHTML = '';
       return;
     }
@@ -3916,25 +5049,21 @@
   }
 
   function searchListRoute(type) {
-    if (type === 'world') return rootRoute('tab:world');
+    if (type === 'world' || type === 'slice' || type === 'region') return worldRoute();
     if (type === 'note') return rootRoute('quick:note');
-    if (type === 'event') return rootRoute('stat:events');
+    if (type === 'event') return studioRoute('all', '事件工作台');
     if (type === 'wish') return rootRoute('stat:wishes');
-    if (type === 'slice') return rootRoute('stat:slices');
     return rootRoute('tab:' + type + 's');
   }
 
   function searchEditRoute(item) {
+    if (item.type === 'world') return worldEditRoute();
+    if (item.type === 'event') return storyEditorRoute(item.id, false);
+    if (item.type === 'slice') return sliceRoute(item.id);
+    if (item.type === 'region') return regionRoute(item.sliceId, item.id);
     var list = searchListRoute(item.type);
-    if (item.type === 'world') {
-      list.fromHero = false;
-      list.title = '世界';
-      return list;
-    }
     if (item.type === 'note') {
       list.name = 'note-edit'; list.id = item.id; list.title = '编辑便签';
-    } else if (item.type === 'event') {
-      list.name = 'event-edit'; list.id = item.id; list.title = '编辑事件';
     } else if (item.type === 'wish') {
       list.name = 'wish-edit'; list.id = item.id; list.title = '编辑愿望';
     } else {
@@ -3949,13 +5078,14 @@
     if (!item) return;
     var target = searchEditRoute(item);
     closeSearch();
-    if (item.type === 'world') {
-      state.stack = [target];
-    } else {
-      var list = searchListRoute(item.type);
-      if (item.type === 'event') list.filter = 'all';
-      state.stack = [list, target];
-    }
+    var stack;
+    if (item.type === 'world') stack = [worldRoute(), target];
+    else if (item.type === 'event') stack = [studioRoute('all', '事件工作台'), target];
+    else if (item.type === 'slice') stack = [worldRoute(), target];
+    else if (item.type === 'region') stack = [worldRoute(), sliceRoute(item.sliceId), target];
+    else stack = [searchListRoute(item.type), target];
+    state.stack = stack;
+    state.page = target;
     showRoute(target, 'forward');
   }
 
@@ -4051,7 +5181,6 @@
       if (openEl) {
         var key = openEl.dataset.open;
         var route = rootRoute(key);
-        if (key === 'hero') route.title = '继续编辑 · ' + worldName();
         openPage(route);
       }
     });
@@ -4065,17 +5194,18 @@
     document.addEventListener('input', function (e) {
       var target = e.target;
       if (target && target.id === 'storySearch') {
-        if (state.page && state.page.name === 'story') state.page.query = target.value;
+        if (state.page && (state.page.name === 'studio' || state.page.name === 'story')) state.page.query = target.value;
         var q = target.value.trim().toLocaleLowerCase();
         var shown = 0;
-        $$('[data-story-row]').forEach(function (row) {
+        var storyRows = $$('[data-story-row]');
+        storyRows.forEach(function (row) {
           var node = getStoryNode(row.dataset.id);
           var matches = !q || storySearchText(row.dataset.id, node).indexOf(q) >= 0;
           row.hidden = !matches;
           if (matches) shown++;
         });
         var count = $('#storyVisibleCount');
-        if (count) count.textContent = '当前显示 ' + shown + ' / ' + Object.keys(getStory().nodes).length + ' 个场景';
+        if (count) count.textContent = '当前显示 ' + shown + ' / ' + storyRows.length + ' 个事件';
       } else if (target && target.closest && target.closest('#storyForm')) {
         syncStoryFromForm();
       } else if (target && target.closest && target.closest('#noteForm')) {
@@ -4103,10 +5233,77 @@
       }
     });
 
+    document.addEventListener('change', function (e) {
+      var target = e.target;
+      if (!target) return;
+      if (target.matches && target.matches('[data-cond-toggle]')) {
+        var condNode = syncStoryFromForm();
+        if (!condNode) return;
+        var field = target.dataset.condField === 'forbidEvents' ? 'forbidEvents' : 'requireEvents';
+        var condId = target.dataset.condId;
+        var list = conditionEvents(condNode, field).slice();
+        if (target.checked) { if (list.indexOf(condId) < 0) list.push(condId); }
+        else list = list.filter(function (x) { return x !== condId; });
+        condNode[field] = list;
+        if (state.page) state.page.openCondField = field;
+        saveNow();
+        fillCurrentRoute();
+        return;
+      }
+      if (target.id === 'storyPlaceSlice') {
+        var placeNode = syncStoryFromForm();
+        if (!placeNode) return;
+        if (!target.value) {
+          placeNode.scope = 'global';
+          delete placeNode.sliceId;
+          delete placeNode.regionId;
+        } else {
+          var chosenSlice = getSlice(target.value);
+          if (!chosenSlice || !Array.isArray(chosenSlice.regions) || !chosenSlice.regions.length) {
+            showToast('这个切片还没有区域，先去切片页新建区域');
+            fillCurrentRoute();
+            return;
+          }
+          placeNode.scope = 'region';
+          placeNode.sliceId = chosenSlice.id;
+          placeNode.regionId = chosenSlice.regions[0].id;
+        }
+        saveNow();
+        renderHome();
+        fillCurrentRoute();
+        return;
+      }
+      if (target.id === 'storyPlaceRegion') {
+        var placeNode2 = syncStoryFromForm();
+        if (!placeNode2) return;
+        var sliceSelect = $('#storyPlaceSlice');
+        var chosenSliceId = sliceSelect ? sliceSelect.value : '';
+        if (chosenSliceId && target.value) {
+          placeNode2.scope = 'region';
+          placeNode2.sliceId = chosenSliceId;
+          placeNode2.regionId = target.value;
+        } else {
+          placeNode2.scope = 'global';
+          delete placeNode2.sliceId;
+          delete placeNode2.regionId;
+        }
+        saveNow();
+        renderHome();
+        fillCurrentRoute();
+        return;
+      }
+    });
+
     document.addEventListener('submit', function (e) {
       if (e.target && e.target.id === 'storyForm') {
         e.preventDefault();
         saveStoryAndLeave();
+      } else if (e.target && e.target.id === 'sliceForm') {
+        e.preventDefault();
+        saveSliceAndLeave();
+      } else if (e.target && e.target.id === 'regionForm') {
+        e.preventDefault();
+        saveRegionAndLeave();
       } else if (e.target && e.target.id === 'eventForm') {
         e.preventDefault();
         saveEventAndLeave();
@@ -4176,6 +5373,16 @@
       parseStoryText: parseStoryText,
       storyIssues: storyIssues,
       getStoryNode: getStoryNode,
+      storyNodeTitle: storyNodeTitle,
+      eventScopeOf: eventScopeOf,
+      eventEnabled: eventEnabled,
+      eventShowMode: eventShowMode,
+      eventWeight: eventWeight,
+      eventIdsForRegion: eventIdsForRegion,
+      globalEventIds: globalEventIds,
+      orphanEventIds: orphanEventIds,
+      drawRegionEvents: drawRegionEvents,
+      GLOBAL_REGION: GLOBAL_REGION,
       statsFromData: statsFromData,
       countRecords: countRecords,
       eventsForFilter: eventsForFilter,
@@ -4186,9 +5393,13 @@
       wordPoolForCategory: wordPoolForCategory,
       recentWordSet: recentWordSet,
       drawWords: drawWords,
-      NAME_GIVEN: NAME_GIVEN,
-      NAME_SURNAMES: NAME_SURNAMES,
+      NAME_BOOKS: NAME_BOOKS,
+      NAME_CULTURES: NAME_CULTURES,
+      NAME_COUNTS: NAME_COUNTS,
+      WORD_COUNTS: WORD_COUNTS,
+      nameCultureLabel: nameCultureLabel,
       namePoolForStyle: namePoolForStyle,
+      drawNamesForCulture: drawNamesForCulture,
       drawNames: drawNames,
       buildWishPrompt: buildWishPrompt,
       searchLocalData: searchLocalData,
