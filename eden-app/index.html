@@ -1207,7 +1207,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.9.0';
+  var APP_VERSION = '0.9.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1525,6 +1525,10 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function androidFileBridge() {
+    return window.EdenAndroid && typeof window.EdenAndroid.saveBackup === 'function' ? window.EdenAndroid : null;
   }
 
   /* ============================================================
@@ -2664,14 +2668,45 @@
   function exportBackup() {
     try {
       var backup = makeBackup(data);
-      downloadText('eden-backup-' + dateStamp() + '.json', JSON.stringify(backup, null, 2));
-      settingsNotice = { type: 'ok', text: '备份文件已生成。请把它存到安全的地方；换设备或清理浏览器后可以用它恢复。' };
+      var filename = 'eden-backup-' + dateStamp() + '.json';
+      var text = JSON.stringify(backup, null, 2);
+      var bridge = androidFileBridge();
+      if (bridge) {
+        try {
+          if (bridge.saveBackup(filename, text) !== false) {
+            settingsNotice = { type: 'ok', text: '备份已生成。请在系统保存窗口里选择下载目录或其他位置；看到“已保存”后才算完成。' };
+            if (state.page && state.page.name === 'settings') fillCurrentRoute();
+            showToast('请选择备份保存位置');
+            return true;
+          }
+        } catch (bridgeError) {
+          // 老版本外壳或桥接异常时，仍走浏览器下载，不让按钮变成死路。
+        }
+      }
+      downloadText(filename, text);
+      settingsNotice = { type: 'ok', text: '备份文件已生成并开始下载。请把它存到安全的地方；换设备或清理浏览器后可以用它恢复。' };
       if (state.page && state.page.name === 'settings') fillCurrentRoute();
-      showToast('备份已导出');
+      showToast('备份已开始下载');
+      return true;
     } catch (e) {
       settingsNotice = { type: 'error', text: '导出失败：' + (e.message || e) };
       fillCurrentRoute();
+      return false;
     }
+  }
+
+  function onAndroidExportResult(status) {
+    if (status === 'saved') {
+      settingsNotice = { type: 'ok', text: '备份文件已保存。请记住保存位置；换设备或清理 App 数据后，可以用这个 JSON 文件合并恢复。' };
+      showToast('备份已保存');
+    } else if (status === 'cancelled') {
+      settingsNotice = { type: 'ok', text: '已取消保存，本机原有数据没有变化。需要时可以再次点“导出备份文件”。' };
+      showToast('已取消保存');
+    } else {
+      settingsNotice = { type: 'error', text: '备份没有保存成功。请换一个保存位置再试，或改用浏览器打开写作台后导出。' };
+      showToast('备份保存失败');
+    }
+    if (state.page && state.page.name === 'settings') fillCurrentRoute();
   }
 
   function importBackupText(text) {
@@ -3288,6 +3323,8 @@
     fillCurrentRoute: fillCurrentRoute,
     renderHome: renderHome,
     saveNow: saveNow,
+    exportBackup: exportBackup,
+    onAndroidExportResult: onAndroidExportResult,
     importBackupText: importBackupText,
     fitHeroArt: fitHeroArt,
     handleBack: handleBack
