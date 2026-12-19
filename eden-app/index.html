@@ -477,6 +477,13 @@
   .word-history-row:first-child { border-top: 0; }
   .word-history-words { margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: #d8cff2; overflow-wrap: anywhere; }
   .word-history-row .btn { min-height: 34px; }
+
+  .name-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+  .name-card { min-width: 0; padding: 12px; background: #1a143b; border: 2px solid var(--line-soft); border-radius: 10px; box-shadow: 3px 3px 0 var(--shadow); }
+  .name-value { margin: 0 0 4px; font-size: 21px; line-height: 1.35; color: #fff4cf; overflow-wrap: anywhere; }
+  .name-style { display: block; margin-bottom: 9px; font-size: 12px; color: var(--muted); }
+  .name-card .btn { width: 100%; }
+  .name-options { margin: 12px 0; }
   .editor-error { margin-top: 10px; padding: 8px 10px; font-size: 13px; color: #ffd3e2; background: rgba(140, 48, 82, .2); border: 1px solid #8b4964; border-radius: 8px; }
   .danger-zone { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #5b3654; }
   .danger-zone .button-row { margin-top: 10px; }
@@ -1192,7 +1199,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.5.0';
+  var APP_VERSION = '0.6.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1639,6 +1646,7 @@
     else if (route.name === 'notes') content.innerHTML = renderNotes();
     else if (route.name === 'note-edit') content.innerHTML = renderNoteEditor(route);
     else if (route.name === 'words') content.innerHTML = renderWords(route);
+    else if (route.name === 'names') content.innerHTML = renderNames(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -1646,7 +1654,6 @@
   function renderSoon(route) {
     var text = route.name === 'slices' ? '切片清单正在接入；先到「世界」里建立世界设定。' :
       route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
-      route.name === 'names' ? '本地取名组合正在接入。' :
       route.name === 'world' ? '世界编辑页正在接入。' :
       route.name === 'items' ? '物品清单正在接入。' :
       route.name === 'chars' ? '人物清单正在接入。' :
@@ -1961,6 +1968,138 @@
       '<div class="card"><div class="list-count">' + (current ? '这一组 · ' + esc(fmtDate(current.updatedAt)) : '还没有抽取记录') + '</div>' + wordGrid + currentButtons + '<p class="field-help">分类和词数只影响下一次抽取；最近两组用过的词会尽量避开，词不够时允许重复。</p></div>' + history;
   }
 
+  var NAME_STYLES = [
+    { id: 'all', label: '全部' },
+    { id: 'cold', label: '清冷' },
+    { id: 'warm', label: '温柔' },
+    { id: 'lively', label: '灵动' },
+    { id: 'steady', label: '沉稳' }
+  ];
+  var NAME_GIVEN = {
+    cold: ['见月', '雪辞', '霜序', '清砚', '寒舟', '疏桐', '云栖', '镜秋', '冷然', '汀兰', '夜白', '孤鸿', '微澜', '砚冰', '松雪', '遥川'],
+    warm: ['知夏', '晚晴', '念安', '温言', '禾宁', '灯暖', '亦柔', '欣然', '雨桐', '嘉禾', '听澜', '舒月', '清和', '依依', '南枝', '小满'],
+    lively: ['灵犀', '笑语', '追风', '跃然', '青禾', '阿灿', '星野', '小鹿', '雀儿', '叮当', '闪闪', '飞飞', '小满', '流萤', '铃铛', '跳跳'],
+    steady: ['景行', '承宇', '守拙', '知行', '砚秋', '重山', '既白', '远舟', '松岩', '定安', '百川', '怀瑾', '慎之', '云峥', '岳川', '敦厚']
+  };
+  var NAME_SURNAMES = ['李', '王', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗', '梁', '宋', '郑', '谢', '韩', '唐', '冯', '董', '萧', '程', '沈', '苏', '陆', '顾', '江', '秦', '许', '叶', '夏', '方'];
+  var NAME_COUNTS = [6, 9];
+
+  function namePoolForStyle(style) {
+    if (style && style !== 'all' && NAME_GIVEN[style]) return NAME_GIVEN[style].slice();
+    var all = [];
+    Object.keys(NAME_GIVEN).forEach(function (key) { all = all.concat(NAME_GIVEN[key]); });
+    return all;
+  }
+
+  function nameStyleLabel(style) {
+    for (var i = 0; i < NAME_STYLES.length; i++) if (NAME_STYLES[i].id === style) return NAME_STYLES[i].label;
+    return '全部';
+  }
+
+  function drawNames(surnames, givenNames, count, options) {
+    var opts = options || {};
+    var given = givenNames.filter(function (name, index) { return givenNames.indexOf(name) === index && name; });
+    var rand = typeof opts.randomFn === 'function' ? opts.randomFn : Math.random;
+    for (var i = given.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = given[i];
+      given[i] = given[j];
+      given[j] = tmp;
+    }
+    var result = [];
+    var total = Math.min(count, given.length);
+    for (var k = 0; k < total; k++) {
+      var prefix = '';
+      if (opts.withSurname !== false) {
+        if (opts.fixedSurname) prefix = opts.fixedSurname;
+        else if (surnames.length) {
+          var si = Math.min(surnames.length - 1, Math.floor(rand() * surnames.length));
+          prefix = surnames[si];
+        }
+      }
+      result.push(prefix + given[k]);
+    }
+    return result;
+  }
+
+  function syncNameForm() {
+    var route = state.page;
+    if (!route || route.name !== 'names') return route;
+    var surnameEl = $('#nameSurname');
+    var onlyEl = $('#nameOnlyGiven');
+    if (surnameEl) route.surname = surnameEl.value.trim().slice(0, 8);
+    if (onlyEl) route.onlyGiven = onlyEl.checked;
+    return route;
+  }
+
+  function generateNamesFromForm() {
+    var route = syncNameForm();
+    if (!route || route.name !== 'names') return;
+    route.candidates = drawNames(NAME_SURNAMES, namePoolForStyle(route.style), route.count || 6, {
+      fixedSurname: route.surname,
+      withSurname: !route.onlyGiven
+    });
+    fillCurrentRoute();
+  }
+
+  function saveNameToNote(index) {
+    var route = syncNameForm();
+    if (!route || !route.candidates) return;
+    var name = route.candidates[index];
+    if (!name) return;
+    pushPage({
+      name: 'note-edit', id: null,
+      title: '收藏名字', icon: 'book', tone: 'violet',
+      note: '名字和风格已经放进便签，可以继续补人物设定。',
+      tab: 'home', prefillTitle: name,
+      prefillBody: '取名风格：' + nameStyleLabel(route.style) + '\n\n'
+    });
+  }
+
+  function saveNameGroupToNote() {
+    var route = syncNameForm();
+    if (!route || !route.candidates || !route.candidates.length) return;
+    pushPage({
+      name: 'note-edit', id: null,
+      title: '收藏整组名字', icon: 'book', tone: 'violet',
+      note: '整组候选已经放进便签，可以删掉不喜欢的。',
+      tab: 'home', prefillTitle: '取名候选 · ' + nameStyleLabel(route.style),
+      prefillBody: route.candidates.join('\n') + '\n\n'
+    });
+  }
+
+  function renderNames(route) {
+    route.style = NAME_STYLES.some(function (s) { return s.id === route.style; }) ? route.style : 'all';
+    route.count = NAME_COUNTS.some(function (n) { return n === route.count; }) ? route.count : 6;
+    route.surname = typeof route.surname === 'string' ? route.surname : '';
+    route.onlyGiven = !!route.onlyGiven;
+    if (!Array.isArray(route.candidates)) route.candidates = [];
+    var styleChips = '<div class="filter-row" role="group" aria-label="名字风格">' + NAME_STYLES.map(function (s) {
+      return '<button class="filter-chip" type="button" data-action="name-style" data-style="' + s.id + '" aria-pressed="' + (route.style === s.id) + '">' + s.label + '</button>';
+    }).join('') + '</div>';
+    var countChips = '<div class="filter-row" role="group" aria-label="候选数量">' + NAME_COUNTS.map(function (n) {
+      return '<button class="filter-chip" type="button" data-action="name-count" data-count="' + n + '" aria-pressed="' + (route.count === n) + '">' + n + ' 个</button>';
+    }).join('') + '</div>';
+    var controls = '<form id="nameForm" autocomplete="off">' +
+      '<div class="card name-options">' +
+        '<label class="field"><span class="field-label">指定姓氏（可留空）</span><input class="input" id="nameSurname" maxlength="8" placeholder="留空则随机搭配姓氏" value="' + esc(route.surname) + '"></label>' +
+        '<label class="check-label"><input type="checkbox" id="nameOnlyGiven"' + (route.onlyGiven ? ' checked' : '') + '> 只生成名，不带姓氏</label>' +
+      '</div>' + styleChips + countChips +
+      '<div class="button-row"><button class="btn primary" type="button" data-action="name-draw">' + (route.candidates.length ? '换一组名字' : '生成一组名字') + '</button>' +
+      (route.candidates.length ? '<button class="btn" type="button" data-action="name-save-group">整组存成便签</button>' : '') + '</div>' +
+      '<p class="field-help">本地字库随机组合，不联网。候选只保留在当前页面；喜欢的名字存成便签后才会进入本机备份。</p>' +
+    '</form>';
+    var results = '';
+    if (route.candidates.length) {
+      results = '<div class="name-grid" id="nameResults" aria-live="polite">' + route.candidates.map(function (name, index) {
+        return '<article class="name-card"><p class="name-value">' + esc(name) + '</p><span class="name-style">' + esc(nameStyleLabel(route.style)) + '</span><button class="btn small" type="button" data-action="name-save-one" data-index="' + index + '">存成便签</button></article>';
+      }).join('') + '</div>';
+    } else {
+      results = '<div class="empty-state"><div class="empty-title">给角色取个名字</div><p class="empty-text">可以指定姓氏，也可以随机搭配；选一种感觉，生成后把喜欢的名字存进便签。</p></div>';
+    }
+    return controls + results;
+  }
+
   function renderSettings() {
     var counts = statsFromData(data);
     var c = countRecords(data);
@@ -2152,6 +2291,17 @@
   }
 
   function handleAction(action, el) {
+    if (action === 'name-style' || action === 'name-count') {
+      if (!state.page || state.page.name !== 'names') return;
+      syncNameForm();
+      if (action === 'name-style') state.page.style = el.dataset.style;
+      else state.page.count = Number(el.dataset.count);
+      generateNamesFromForm();
+      return;
+    }
+    if (action === 'name-draw') { generateNamesFromForm(); return; }
+    if (action === 'name-save-one') { saveNameToNote(Number(el.dataset.index)); return; }
+    if (action === 'name-save-group') { saveNameGroupToNote(); return; }
     if (action === 'word-category' || action === 'word-count') {
       if (!state.page || state.page.name !== 'words') return;
       if (action === 'word-category') state.page.category = el.dataset.category;
@@ -2435,6 +2585,9 @@
       } else if (e.target && e.target.id === 'noteForm') {
         e.preventDefault();
         saveNoteAndLeave();
+      } else if (e.target && e.target.id === 'nameForm') {
+        e.preventDefault();
+        generateNamesFromForm();
       }
     });
   }
@@ -2483,6 +2636,10 @@
       wordPoolForCategory: wordPoolForCategory,
       recentWordSet: recentWordSet,
       drawWords: drawWords,
+      NAME_GIVEN: NAME_GIVEN,
+      NAME_SURNAMES: NAME_SURNAMES,
+      namePoolForStyle: namePoolForStyle,
+      drawNames: drawNames,
       makeBackup: makeBackup,
       parseBackupText: parseBackupText
     },
