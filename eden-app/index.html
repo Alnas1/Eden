@@ -1173,7 +1173,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.3.0';
+  var APP_VERSION = '0.4.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1585,7 +1585,7 @@
       return route;
     }
     if (quick) {
-      return { name: quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: quick.id === 'ask' ? '不假装 AI 已接入；先把问题和愿望存成文字。' : '内容保存在本机，刷新后还在。', tab: 'home' };
+      return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: quick.id === 'ask' ? '不假装 AI 已接入；先把问题和愿望存成文字。' : '内容保存在本机，刷新后还在。', tab: 'home' };
     }
     if (tab) {
       var notes = {
@@ -1617,6 +1617,8 @@
     var content = $('#pageContent');
     if (route.name === 'events') content.innerHTML = renderEvents(route);
     else if (route.name === 'event-edit') content.innerHTML = renderEventEditor(route);
+    else if (route.name === 'notes') content.innerHTML = renderNotes();
+    else if (route.name === 'note-edit') content.innerHTML = renderNoteEditor(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -1750,6 +1752,110 @@
     }
     if (syncEventFromForm(true)) saveNow();
     showToast('事件已保存');
+    goBack();
+  }
+
+  function noteDisplayTitle(rec) {
+    var explicit = (rec.title || '').trim();
+    if (explicit) return explicit;
+    var first = (rec.body || '').trim().split(/\r?\n/)[0] || '';
+    if (!first) return '无标题便签';
+    return first.length > 28 ? first.slice(0, 28) + '…' : first;
+  }
+
+  function notePreview(rec) {
+    var body = (rec.body || '').trim();
+    if ((rec.title || '').trim()) return body;
+    var lines = body.split(/\r?\n/);
+    lines.shift();
+    return lines.join('\n').trim();
+  }
+
+  function getNote(id) {
+    for (var i = 0; i < data.notes.length; i++) if (data.notes[i].id === id) return data.notes[i];
+    return null;
+  }
+
+  function renderNotes() {
+    var list = data.notes.slice().sort(function (a, b) {
+      if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+      return String(b.updatedAt).localeCompare(String(a.updatedAt));
+    });
+    var toolbar = '<div class="list-toolbar"><span class="list-count">共 ' + list.length + ' 条便签 · 置顶优先</span><button class="btn primary small" type="button" data-action="note-new">+ 写便签</button></div>';
+    var body;
+    if (!list.length) {
+      body = '<div class="empty-state"><div class="empty-title">随手记一点</div><p class="empty-text">台词、画面、灵感片段都可以。标题可留空，正文会自动取第一行当标题。</p><button class="btn primary" type="button" data-action="note-new">写第一条便签</button></div>';
+    } else {
+      body = list.map(function (rec) {
+        var title = noteDisplayTitle(rec);
+        var preview = notePreview(rec);
+        return '<article class="record" data-note-id="' + esc(rec.id) + '">' +
+          '<button class="record-main" type="button" data-action="note-edit" data-id="' + esc(rec.id) + '" aria-label="编辑便签：' + esc(title) + '">' +
+            '<div class="record-title' + (rec.pinned ? ' pinned' : '') + '">' + esc(title) + '</div>' +
+            (preview ? '<div class="record-preview">' + esc(preview) + '</div>' : '') +
+            '<div class="record-meta">' + (rec.pinned ? '<span class="badge gold">已置顶</span>' : '<span class="badge">普通</span>') + '<span>更新于 ' + esc(fmtDate(rec.updatedAt)) + '</span></div>' +
+          '</button>' +
+          '<div class="record-actions"><button class="btn small" type="button" data-action="note-toggle-pin" data-id="' + esc(rec.id) + '" aria-pressed="' + !!rec.pinned + '">' + (rec.pinned ? '取消置顶' : '置顶') + '</button></div>' +
+        '</article>';
+      }).join('');
+    }
+    return toolbar + body;
+  }
+
+  function renderNoteEditor(route) {
+    var rec = route.id ? getNote(route.id) : null;
+    if (route.id && !rec) {
+      return '<div class="empty-state"><div class="empty-title">找不到这条便签</div><p class="empty-text">它可能已经被删除；其他本机内容没有受影响。</p><button class="btn primary" type="button" data-action="note-back-list">返回便签列表</button></div>';
+    }
+    var title = rec ? rec.title : (route.prefillTitle || '');
+    var body = rec ? rec.body : (route.prefillBody || '');
+    var pinned = rec ? rec.pinned : false;
+    return '<form id="noteForm" data-id="' + esc(route.id || '') + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">标题（可留空）</span><input class="input" id="noteTitle" name="title" maxlength="200" placeholder="给这个片段起个名字" value="' + esc(title) + '"></label>' +
+        '<label class="field"><span class="field-label">正文</span><textarea class="textarea" id="noteBody" name="body" maxlength="500000" placeholder="想到什么就写什么……">' + esc(body) + '</textarea></label>' +
+        '<div class="check-row"><label class="check-label"><input type="checkbox" id="notePinned"' + (pinned ? ' checked' : '') + '> 置顶这条便签</label></div>' +
+        '<p class="field-help">标题或正文有内容后会自动保存。标题留空时，列表用正文第一行当标题。</p>' +
+        '<div class="editor-error" id="noteError" hidden>写一个标题或一点正文，再完成。</div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="note-done">完成并返回</button><button class="btn" type="button" data-action="note-cancel">返回列表</button></div>' +
+      '</div>' +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这条便签</h2><p>删除后会从本机列表移除；已经导出的备份不受影响。</p><div class="button-row"><button class="btn danger small" type="button" data-action="note-delete-start">删除便签</button></div><div id="noteDeleteConfirm" hidden><p>确定删除「' + esc(noteDisplayTitle(rec)) + '」？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="note-delete-confirm" data-id="' + esc(rec.id) + '">确认删除</button><button class="btn" type="button" data-action="note-delete-cancel">取消</button></div></div></div>' : '') +
+    '</form>';
+  }
+
+  function syncNoteFromForm(createIfNeeded) {
+    var route = state.page;
+    if (!route || route.name !== 'note-edit') return null;
+    var titleEl = $('#noteTitle');
+    var bodyEl = $('#noteBody');
+    if (!titleEl || !bodyEl) return null;
+    var rec = route.id ? getNote(route.id) : null;
+    if (!rec && !createIfNeeded && !titleEl.value.trim() && !bodyEl.value.trim()) return null;
+    if (!rec) {
+      rec = { id: uid('note'), createdAt: isoNow(), updatedAt: isoNow(), title: '', body: '', pinned: false };
+      data.notes.unshift(rec);
+      route.id = rec.id;
+    }
+    rec.title = titleEl.value;
+    rec.body = bodyEl.value;
+    rec.pinned = $('#notePinned') ? $('#notePinned').checked : false;
+    rec.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+    return rec;
+  }
+
+  function saveNoteAndLeave() {
+    var titleEl = $('#noteTitle');
+    var bodyEl = $('#noteBody');
+    var errorEl = $('#noteError');
+    if ((!titleEl || !titleEl.value.trim()) && (!bodyEl || !bodyEl.value.trim())) {
+      if (errorEl) errorEl.hidden = false;
+      if (bodyEl) bodyEl.focus({ preventScroll: true });
+      return;
+    }
+    if (syncNoteFromForm(true)) saveNow();
+    showToast('便签已保存');
     goBack();
   }
 
@@ -1944,6 +2050,49 @@
   }
 
   function handleAction(action, el) {
+    if (action === 'note-new' || action === 'note-edit') {
+      var noteId = action === 'note-edit' ? el.dataset.id : null;
+      pushPage({ name: 'note-edit', id: noteId || null, title: noteId ? '编辑便签' : '写便签', icon: 'book', tone: 'violet', note: '灵感片段会自动保存在本机。', tab: 'home' });
+      return;
+    }
+    if (action === 'note-back-list') {
+      if (state.stack.length > 1) goBack();
+      else openPage(rootRoute('quick:note'));
+      return;
+    }
+    if (action === 'note-toggle-pin') {
+      var note = getNote(el.dataset.id);
+      if (!note) return;
+      note.pinned = !note.pinned;
+      note.updatedAt = isoNow();
+      scheduleSave();
+      fillCurrentRoute();
+      showToast(note.pinned ? '已置顶' : '已取消置顶');
+      return;
+    }
+    if (action === 'note-done') { saveNoteAndLeave(); return; }
+    if (action === 'note-cancel') { goBack(); return; }
+    if (action === 'note-delete-start') {
+      var noteConfirm = $('#noteDeleteConfirm');
+      if (noteConfirm) noteConfirm.hidden = false;
+      el.hidden = true;
+      return;
+    }
+    if (action === 'note-delete-cancel') {
+      var noteBox = $('#noteDeleteConfirm');
+      if (noteBox) noteBox.hidden = true;
+      var noteStart = document.querySelector('[data-action="note-delete-start"]');
+      if (noteStart) noteStart.hidden = false;
+      return;
+    }
+    if (action === 'note-delete-confirm') {
+      data.notes = data.notes.filter(function (n) { return n.id !== el.dataset.id; });
+      saveNow();
+      showToast('便签已删除');
+      if (state.stack.length > 1) goBack();
+      else openPage(rootRoute('quick:note'));
+      return;
+    }
     if (action === 'event-new' || action === 'event-edit') {
       var id = action === 'event-edit' ? el.dataset.id : null;
       var current = state.page;
@@ -2134,7 +2283,11 @@
 
     document.addEventListener('input', function (e) {
       var target = e.target;
-      if (target && target.closest && target.closest('#eventForm')) {
+      if (target && target.closest && target.closest('#noteForm')) {
+        syncNoteFromForm(false);
+        var noteError = $('#noteError');
+        if (noteError) noteError.hidden = true;
+      } else if (target && target.closest && target.closest('#eventForm')) {
         syncEventFromForm(false);
         var errorEl = $('#eventError');
         if (errorEl) errorEl.hidden = true;
@@ -2145,6 +2298,9 @@
       if (e.target && e.target.id === 'eventForm') {
         e.preventDefault();
         saveEventAndLeave();
+      } else if (e.target && e.target.id === 'noteForm') {
+        e.preventDefault();
+        saveNoteAndLeave();
       }
     });
   }
@@ -2187,6 +2343,8 @@
       countRecords: countRecords,
       eventsForFilter: eventsForFilter,
       getEvent: getEvent,
+      getNote: getNote,
+      noteDisplayTitle: noteDisplayTitle,
       makeBackup: makeBackup,
       parseBackupText: parseBackupText
     },
