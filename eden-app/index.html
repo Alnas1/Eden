@@ -698,6 +698,16 @@
   .story-notice { margin: 10px 0; padding: 10px 12px; font-size: 12px; line-height: 1.8; border: 2px solid var(--line); border-radius: 9px; }
   .story-notice.ok { color: var(--mint); border-color: #397a68; background: rgba(139, 233, 193, .08); }
   .story-notice.error { color: var(--pink); border-color: #8d4264; background: rgba(255, 158, 203, .08); }
+  .story-notice.warning { color: var(--gold); border-color: #8a6d3b; background: rgba(255, 230, 166, .07); }
+  .story-issue-panel { display: grid; gap: 8px; color: var(--text); }
+  .story-issue-line { display: flex; align-items: flex-start; gap: 8px; font-family: var(--font-text); font-size: 12px; line-height: 1.7; }
+  .story-issue-line > span { flex: 1; min-width: 0; }
+  .story-issue-line.is-error > span { color: var(--pink); }
+  .story-issue-line.is-warning > span { color: var(--gold); }
+  .story-issue-line .btn { flex: 0 0 auto; min-height: 34px; padding: 4px 9px; font-size: 11px; box-shadow: none; }
+  .field.has-error .input { border-color: var(--pink); }
+  .field.has-warning .input { border-color: var(--gold); }
+  .field.issue-focus .input { box-shadow: 0 0 0 3px rgba(255, 230, 166, .2); }
   .story-play-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
   .story-play-scene { min-height: 280px; }
   .story-play-speaker { margin: 14px 0 6px; color: var(--gold); font-size: 14px; }
@@ -1261,7 +1271,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.9.4';
+  var APP_VERSION = '0.9.5';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2786,20 +2796,98 @@
     })).join('\n').toLocaleLowerCase();
   }
 
-  function storyIssues(story) {
+  function storyIssues(story, writingItems) {
     var issues = [];
-    if (!story.start) issues.push({ nodeId: '', message: '还没有设置开场场景。' });
-    else if (!story.nodes[story.start]) issues.push({ nodeId: '', message: '开场场景 ' + story.start + ' 不存在。' });
+    var storyItems = story.items && typeof story.items === 'object' && !Array.isArray(story.items) ? story.items : {};
+    var writingNames = {};
+    (Array.isArray(writingItems) ? writingItems : []).forEach(function (item) {
+      var name = item && (item.name || item.title);
+      if (typeof name === 'string' && name.trim()) writingNames[name.trim()] = true;
+    });
+    function add(nodeId, code, level, message, field) {
+      issues.push({ nodeId: nodeId, code: code, level: level, message: message, field: field || '' });
+    }
+    function checkItemRef(nodeId, name, path) {
+      var hasStoryItem = Object.prototype.hasOwnProperty.call(storyItems, name);
+      if (hasStoryItem || writingNames[name.trim()]) return;
+      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在剧情物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。');
+    }
+    function checkRequire(nodeId, value, label) {
+      if (value === undefined) return;
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        add(nodeId, 'require-shape', 'error', label + ' 必须是物品条件对象。');
+        return;
+      }
+      ['allItems', 'anyItems', 'noneItems'].forEach(function (field) {
+        var names = value[field];
+        if (names === undefined) return;
+        if (!Array.isArray(names)) {
+          add(nodeId, 'require-shape', 'error', label + '.' + field + ' 必须是物品名称数组。');
+          return;
+        }
+        names.forEach(function (name, index) {
+          var path = label + '.' + field + '[' + index + ']';
+          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', path + ' 必须是物品名称文字。');
+          else checkItemRef(nodeId, name, path);
+        });
+      });
+      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', label + '.hide 必须是 true 或 false。');
+      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', label + '.lockedText 必须是文字。');
+    }
+    function checkAdvancedTarget(nodeId, target, path) {
+      if (target === undefined || target === null || target === '') return;
+      if (typeof target !== 'string') {
+        add(nodeId, 'advanced-target-type', 'error', path + ' 必须是场景 ID 文字。');
+      } else if (!story.nodes[target]) {
+        add(nodeId, 'advanced-target-missing', 'error', path + ' 指向的 ' + target + ' 不存在；这是高级字段，可导出 JSON 修改后再导入。');
+      }
+    }
+    if (!story.start) add('', 'start-empty', 'error', '还没有设置开场场景。');
+    else if (!story.nodes[story.start]) add('', 'start-missing', 'error', '开场场景 ' + story.start + ' 不存在。');
     Object.keys(story.nodes).forEach(function (id) {
       var node = story.nodes[id];
+      var choices = Array.isArray(node.choices) ? node.choices : [];
       if (typeof node.next === 'string' && node.next && !story.nodes[node.next]) {
-        issues.push({ nodeId: id, message: '“继续”指向的 ' + node.next + ' 不存在。' });
+        add(id, 'next-missing', 'error', '“继续”指向的 ' + node.next + ' 不存在。', 'next');
       }
-      if (Array.isArray(node.choices)) {
-        node.choices.forEach(function (choice, index) {
-          if (!choice.to) issues.push({ nodeId: id, message: '选项 ' + (index + 1) + ' 还没有选择跳转场景。' });
-          else if (!story.nodes[choice.to]) issues.push({ nodeId: id, message: '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。' });
+      checkRequire(id, node.nextRequire, 'nextRequire');
+      choices.forEach(function (choice, index) {
+        var label = '选项 ' + (index + 1);
+        if (!choice.to) add(id, 'choice-to-empty', 'error', '选项 ' + (index + 1) + ' 还没有选择跳转场景。', 'choice:' + index + ':to');
+        else if (!story.nodes[choice.to]) add(id, 'choice-to-missing', 'error', '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。', 'choice:' + index + ':to');
+        if (typeof choice.t !== 'string' || !choice.t.trim()) {
+          add(id, 'choice-text-empty', 'error', '选项 ' + (index + 1) + ' 的按钮文字是空的；正式游戏里可能会显示空白按钮。', 'choice:' + index + ':t');
+        }
+        if (choice.need !== undefined && typeof choice.need !== 'string') add(id, 'need-type', 'error', label + ' 的 need 必须是旗标条件文字；它不是物品条件。');
+        if (choice.dt !== undefined && (typeof choice.dt !== 'number' || !Number.isFinite(choice.dt))) add(id, 'dt-type', 'error', label + ' 的 dt 必须是有限天数数字。');
+        checkRequire(id, choice.require, 'choices[' + index + '].require');
+      });
+      if (node.gain !== undefined) {
+        if (!Array.isArray(node.gain)) add(id, 'gain-shape', 'error', 'gain 必须是获得物品名称数组。');
+        else node.gain.forEach(function (name, index) {
+          if (typeof name !== 'string') add(id, 'gain-item-type', 'error', 'gain[' + index + '] 必须是物品名称文字。');
+          else checkItemRef(id, name, 'gain[' + index + ']');
         });
+      }
+      if (node.focus !== undefined) {
+        if (!node.focus || typeof node.focus !== 'object' || Array.isArray(node.focus)) add(id, 'focus-shape', 'error', 'focus 必须是对象。');
+        else {
+          checkAdvancedTarget(id, node.focus.ok, 'focus.ok');
+          checkAdvancedTarget(id, node.focus.no, 'focus.no');
+        }
+      }
+      if (node.tune !== undefined) {
+        if (!node.tune || typeof node.tune !== 'object' || Array.isArray(node.tune)) add(id, 'tune-shape', 'error', 'tune 必须是对象。');
+        else checkAdvancedTarget(id, node.tune.ok, 'tune.ok');
+      }
+      if (node.to !== undefined) {
+        if (!node.to || typeof node.to !== 'object' || Array.isArray(node.to)) add(id, 'phase-to-shape', 'error', '阶段分流 to 必须是“阶段 → 场景 ID”对象。');
+        else Object.keys(node.to).forEach(function (phase) { checkAdvancedTarget(id, node.to[phase], 'to.' + phase); });
+      }
+      var hasText = Array.isArray(node.text) && node.text.some(function (line) { return String(line || '').trim(); });
+      var hasSpecial = node.end || node.ask || node.tune || node.focus || node.settle || node.chat || node.sit;
+      if (!hasText && !choices.length && !node.next && !hasSpecial) {
+        add(id, 'scene-empty', 'warning', '这个场景没有正文、选项或继续跳转；如果是故意留空的结尾，可以忽略。', 'text');
       }
     });
     return issues;
@@ -2817,13 +2905,17 @@
   function renderStoryList(route) {
     var story = getStory();
     var ids = Object.keys(story.nodes);
-    var issues = storyIssues(story);
+    var issues = storyIssues(story, data.items);
     var issueByNode = {};
     issues.forEach(function (issue) {
       if (!issue.nodeId) return;
       issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || [];
-      issueByNode[issue.nodeId].push(issue.message);
+      issueByNode[issue.nodeId].push(issue);
     });
+    var globalIssues = issues.filter(function (issue) { return !issue.nodeId; });
+    var globalIssueHtml = globalIssues.length ? '<div class="story-notice error">' + globalIssues.map(function (issue) {
+      return esc(issue.message) + ' 在任意场景卡片上点“设为开场”即可修复。';
+    }).join('<br>') + '</div>' : '';
     var query = String(route.query || '').trim().toLocaleLowerCase();
     var visible = ids.filter(function (id) {
       if (route.filter === 'issues' && !issueByNode[id]) return false;
@@ -2833,12 +2925,15 @@
     var notice = storyNotice ? '<div class="story-notice ' + esc(storyNotice.type) + '" id="storyNotice">' + esc(storyNotice.text) + '</div>' : '';
     var chips = '<div class="filter-row">' +
       '<button class="filter-chip" type="button" data-action="story-filter" data-filter="all" aria-pressed="' + (route.filter !== 'issues') + '">全部 ' + ids.length + '</button>' +
-      '<button class="filter-chip" type="button" data-action="story-filter" data-filter="issues" aria-pressed="' + (route.filter === 'issues') + '">有跳转问题 ' + Object.keys(issueByNode).length + '</button>' +
+      '<button class="filter-chip" type="button" data-action="story-filter" data-filter="issues" aria-pressed="' + (route.filter === 'issues') + '">需要检查 ' + Object.keys(issueByNode).length + '</button>' +
     '</div>';
     var rows = visible.map(function (id) {
       var node = story.nodes[id];
       var isStart = story.start === id;
-      var messages = issueByNode[id] || [];
+      var nodeIssueList = issueByNode[id] || [];
+      var messages = nodeIssueList.map(function (issue) { return issue.message; });
+      var firstField = nodeIssueList.length ? nodeIssueList[0].field : '';
+      var locateButton = firstField ? '<button class="btn small" type="button" data-action="story-edit-issue" data-id="' + esc(id) + '" data-issue-key="' + esc(firstField) + '">定位问题</button>' : '';
       return '<article class="record" data-story-row data-id="' + esc(id) + '">' +
         '<button class="record-main" type="button" data-action="story-edit" data-id="' + esc(id) + '">' +
           '<span class="story-node-id' + (isStart ? ' is-start' : '') + '">' + esc(id) + (isStart ? ' · 开场' : '') + '</span>' +
@@ -2846,7 +2941,7 @@
           '<span class="record-excerpt">' + esc(storyPreview(node).slice(0, 180) || '还没有台词或正文') + '</span>' +
           (messages.length ? '<span class="story-node-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个问题）' : '') + '</span>' : '') +
         '</button>' +
-        '<div class="record-actions"><button class="btn small" type="button" data-action="story-play" data-id="' + esc(id) + '">试玩</button><button class="btn small" type="button" data-action="story-set-start" data-id="' + esc(id) + '"' + (isStart ? ' disabled' : '') + '>' + (isStart ? '已是开场' : '设为开场') + '</button></div>' +
+        '<div class="record-actions">' + locateButton + '<button class="btn small" type="button" data-action="story-play" data-id="' + esc(id) + '">试玩</button><button class="btn small" type="button" data-action="story-set-start" data-id="' + esc(id) + '"' + (isStart ? ' disabled' : '') + '>' + (isStart ? '已是开场' : '设为开场') + '</button></div>' +
       '</article>';
     }).join('');
     var empty = !ids.length ?
@@ -2854,10 +2949,11 @@
       (!visible.length ? '<div class="empty-state"><div class="empty-title">没有符合条件的场景</div><p class="empty-text">换个关键词，或切回“全部”。</p></div>' : '');
     return '<div class="card">' +
       '<h2 class="card-title">剧情草稿</h2>' +
-      '<div class="story-summary"><span>场景<b>' + ids.length + '</b></span><span>开场<b style="font-size:12px">' + esc(story.start || '未设置') + '</b></span><span>跳转问题<b>' + issues.length + '</b></span></div>' +
+      '<div class="story-summary"><span>场景<b>' + ids.length + '</b></span><span>开场<b style="font-size:12px">' + esc(story.start || '未设置') + '</b></span><span>待检查<b>' + issues.length + '</b></span></div>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="story-new">+ 新场景</button><button class="btn" type="button" data-action="story-import">导入 JSON/JS</button><button class="btn" type="button" data-action="story-export">导出 JSON</button></div>' +
       '<p class="hint">导入会按场景 ID 合并：同 ID 以文件为准，本机额外场景保留。天数、条件、音效等暂时不能在手机上编辑的字段会原样保留。</p>' + notice +
     '</div>' +
+    globalIssueHtml +
     '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索场景 ID、台词、选项或跳转…" value="' + esc(route.query || '') + '" aria-label="搜索剧情场景">' +
     chips +
     '<p class="list-count" id="storyVisibleCount">当前显示 ' + visible.length + ' / ' + ids.length + ' 个场景</p>' +
@@ -2871,14 +2967,25 @@
       return '<div class="empty-state"><div class="empty-title">找不到这个场景</div><p class="empty-text">它可能已经被删除；其他场景没有受影响。</p><button class="btn primary" type="button" data-action="story-back-list">返回场景列表</button></div>';
     }
     var choices = Array.isArray(node.choices) ? node.choices : [];
-    var nodeIssues = storyIssues(story).filter(function (issue) { return issue.nodeId === route.id; });
-    var issueHtml = nodeIssues.length ? '<div class="story-notice error">' + nodeIssues.map(function (issue) { return esc(issue.message); }).join('<br>') + '</div>' : '';
+    var nodeIssues = storyIssues(story, data.items).filter(function (issue) { return issue.nodeId === route.id; });
+    var issueKeys = {};
+    nodeIssues.forEach(function (issue) {
+      if (!issue.field) return;
+      if (issue.level === 'error' || !issueKeys[issue.field]) issueKeys[issue.field] = issue.level;
+    });
+    function fieldClass(key) {
+      return 'field' + (issueKeys[key] ? ' has-' + issueKeys[key] : '');
+    }
+    var issueHtml = nodeIssues.length ? '<div class="story-notice story-issue-panel" id="storyIssuePanel">' + nodeIssues.map(function (issue) {
+      var locate = issue.field ? '<button class="btn small" type="button" data-action="story-focus-issue" data-issue-key="' + esc(issue.field) + '">定位到字段</button>' : '';
+      return '<div class="story-issue-line is-' + esc(issue.level) + '"><span>' + esc(issue.message) + '</span>' + locate + '</div>';
+    }).join('') + '</div>' : '';
     var choicesHtml = choices.map(function (choice, index) {
       var confirming = route.confirmChoice === index;
       return '<section class="story-choice" data-choice-index="' + index + '">' +
         '<div class="story-choice-head"><strong>选项 ' + (index + 1) + '</strong><button class="btn danger small" type="button" data-action="story-delete-choice-start" data-index="' + index + '">删除选项</button></div>' +
-        '<label class="field"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="比如：推开那扇门"></label>' +
-        '<label class="field"><span class="field-label">跳到哪个场景</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story.nodes) + '</select></label>' +
+        '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="比如：推开那扇门"></label>' +
+        '<label class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">跳到哪个场景</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story.nodes) + '</select></label>' +
         (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？保存后不能撤销。</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
       '</section>';
     }).join('');
@@ -2889,8 +2996,8 @@
       '<div class="card">' +
         '<span class="story-node-id' + (story.start === route.id ? ' is-start' : '') + '">场景 ID：' + esc(route.id) + (story.start === route.id ? ' · 开场' : '') + '</span>' +
         '<label class="field"><span class="field-label">说话人（可留空）</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(node.speaker || '') + '" placeholder="比如：阿遥"></label>' +
-        '<label class="field"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下场景描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
-        '<label class="field"><span class="field-label">没有选项时，继续跳到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes) + '</select></label>' +
+        '<label class="' + fieldClass('text') + '" data-issue-key="text"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下场景描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
+        '<label class="' + fieldClass('next') + '" data-issue-key="next"><span class="field-label">没有选项时，继续跳到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes) + '</select></label>' +
         '<p class="field-help">改动会自动保存。已有条件、天数变化、音效等高级字段不会因为手机编辑而被删掉。</p>' + issueHtml +
         '<div class="button-row"><button class="btn primary" type="button" data-action="story-done">完成并返回</button><button class="btn" type="button" data-action="story-play-current">试玩本场景</button><button class="btn" type="button" data-action="story-cancel">返回列表</button>' + (story.start === route.id ? '' : '<button class="btn" type="button" data-action="story-set-start" data-id="' + esc(route.id) + '">设为开场</button>') + '</div>' +
       '</div>' +
@@ -3024,6 +3131,19 @@
     return { name: 'story-edit', id: id, title: isNew ? '新场景' : '编辑场景', icon: 'book', tone: 'violet', note: '台词、选项和跳转会自动保存。', tab: state.page && state.page.tab || 'home' };
   }
 
+  function focusStoryIssue(key) {
+    if (!key || !state.page || state.page.name !== 'story-edit') return;
+    var target = null;
+    var fields = document.querySelectorAll('[data-issue-key]');
+    Array.prototype.forEach.call(fields, function (field) {
+      field.classList.remove('issue-focus');
+      if (field.dataset.issueKey === key) target = field;
+    });
+    if (!target) return;
+    target.classList.add('issue-focus');
+    target.scrollIntoView({ block: 'center', behavior: 'auto' });
+  }
+
   function handleStoryAction(action, el) {
     var story = getStory();
     if (action === 'story-open') {
@@ -3083,6 +3203,21 @@
     }
     if (action === 'story-edit') {
       pushPage(storyEditorRoute(el.dataset.id, false));
+      return;
+    }
+    if (action === 'story-edit-issue') {
+      var issueRoute = storyEditorRoute(el.dataset.id, false);
+      issueRoute.focusIssue = el.dataset.issueKey || '';
+      pushPage(issueRoute);
+      if (issueRoute.focusIssue) {
+        setTimeout(function () {
+          if (state.page === issueRoute) focusStoryIssue(issueRoute.focusIssue);
+        }, 60);
+      }
+      return;
+    }
+    if (action === 'story-focus-issue') {
+      focusStoryIssue(el.dataset.issueKey || '');
       return;
     }
     if (action === 'story-back-list' || action === 'story-cancel') {
