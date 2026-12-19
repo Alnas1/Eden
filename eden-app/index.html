@@ -458,6 +458,25 @@
   .filter-chip:hover { border-color: var(--line-hi); color: #fff; }
   .filter-chip.is-down, .filter-chip:active { box-shadow: 0 0 0 var(--shadow); border-color: var(--gold); }
   .filter-chip[aria-pressed="true"] { color: #1b1430; background: var(--gold); border-color: #ffe6a6; }
+  .word-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 16px; }
+  .word-chip {
+    display: inline-block;
+    padding: 9px 12px;
+    color: #fff4cf;
+    background: #2b2154;
+    border: 2px solid #6552a0;
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    font-size: 17px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .word-chip:nth-child(3n+2) { color: #d9f8ff; border-color: #477d9c; }
+  .word-chip:nth-child(3n) { color: #ffe0ef; border-color: #965779; }
+  .word-history-row { padding: 11px 0; border-top: 1px dashed #49376f; }
+  .word-history-row:first-child { border-top: 0; }
+  .word-history-words { margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: #d8cff2; overflow-wrap: anywhere; }
+  .word-history-row .btn { min-height: 34px; }
   .editor-error { margin-top: 10px; padding: 8px 10px; font-size: 13px; color: #ffd3e2; background: rgba(140, 48, 82, .2); border: 1px solid #8b4964; border-radius: 8px; }
   .danger-zone { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #5b3654; }
   .danger-zone .button-row { margin-top: 10px; }
@@ -1173,7 +1192,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.4.0';
+  var APP_VERSION = '0.5.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1619,6 +1638,7 @@
     else if (route.name === 'event-edit') content.innerHTML = renderEventEditor(route);
     else if (route.name === 'notes') content.innerHTML = renderNotes();
     else if (route.name === 'note-edit') content.innerHTML = renderNoteEditor(route);
+    else if (route.name === 'words') content.innerHTML = renderWords(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -1626,8 +1646,6 @@
   function renderSoon(route) {
     var text = route.name === 'slices' ? '切片清单正在接入；先到「世界」里建立世界设定。' :
       route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
-      route.name === 'note' ? '便签编辑器正在接入，很快就能随手记下灵感。' :
-      route.name === 'words' ? '随机词库和抽取功能正在接入。' :
       route.name === 'names' ? '本地取名组合正在接入。' :
       route.name === 'world' ? '世界编辑页正在接入。' :
       route.name === 'items' ? '物品清单正在接入。' :
@@ -1859,6 +1877,90 @@
     goBack();
   }
 
+  var WORD_CATEGORIES = [
+    { id: 'all', label: '全部' },
+    { id: 'scene', label: '场景' },
+    { id: 'object', label: '物件' },
+    { id: 'action', label: '动作' },
+    { id: 'mood', label: '情绪' },
+    { id: 'image', label: '意象' }
+  ];
+  var WORD_BANK = {
+    scene: ['废弃车站', '午夜灯塔', '无人街道', '雨停的屋檐', '旧书店', '雾中的桥', '站台尽头', '地下通道', '天台', '海边栈道', '凌晨便利店', '森林入口', '老城钟楼', '河边石阶', '雪夜车窗', '陌生巷口'],
+    object: ['旧车票', '铜钥匙', '褪色照片', '坏掉的收音机', '玻璃罐', '手写的信', '银色打火机', '半张地图', '停止的怀表', '红色雨伞', '空瓶子', '旧行李箱', '录音带', '纸飞机', '一枚硬币', '灯塔模型'],
+    action: ['回头', '停住', '伸手', '藏起', '等待', '追逐', '拆开', '点亮', '交换', '忘记', '认出', '告别', '寻找', '敲门', '记下', '醒来'],
+    mood: ['犹豫', '期待', '失落', '释然', '紧张', '温柔', '孤独', '怀疑', '雀跃', '不安', '怀念', '勇敢', '疲惫', '好奇', '委屈', '平静'],
+    image: ['回声', '雨声', '灯光', '影子', '风', '灰尘', '气味', '脚步声', '电流声', '星光', '雾气', '潮汐', '心跳', '沉默', '遥远的汽笛', '一闪而过的人脸']
+  };
+  var WORD_COUNTS = [3, 6, 9];
+
+  function wordPoolForCategory(category) {
+    if (category && category !== 'all' && WORD_BANK[category]) return WORD_BANK[category].slice();
+    var all = [];
+    Object.keys(WORD_BANK).forEach(function (key) { all = all.concat(WORD_BANK[key]); });
+    return all;
+  }
+
+  function recentWordSet(history, groups) {
+    var used = Object.create(null);
+    history.slice(0, groups).forEach(function (rec) {
+      rec.words.forEach(function (word) { used[word] = true; });
+    });
+    return used;
+  }
+
+  function drawWords(pool, count, recent, randomFn) {
+    var unique = pool.filter(function (word, index) { return pool.indexOf(word) === index; });
+    var available = unique.filter(function (word) { return !recent || !recent[word]; });
+    if (available.length < count) available = unique.slice();
+    var rand = typeof randomFn === 'function' ? randomFn : Math.random;
+    for (var i = available.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = available[i];
+      available[i] = available[j];
+      available[j] = tmp;
+    }
+    return available.slice(0, Math.min(count, available.length));
+  }
+
+  function getWordHistory(id) {
+    for (var i = 0; i < data.wordHistory.length; i++) if (data.wordHistory[i].id === id) return data.wordHistory[i];
+    return null;
+  }
+
+  function wordFilterChips(route) {
+    var chips = '<div class="filter-row" role="group" aria-label="词汇分类">' + WORD_CATEGORIES.map(function (c) {
+      return '<button class="filter-chip" type="button" data-action="word-category" data-category="' + c.id + '" aria-pressed="' + (route.category === c.id) + '">' + c.label + '</button>';
+    }).join('') + '</div>';
+    chips += '<div class="filter-row" role="group" aria-label="每组词数">' + WORD_COUNTS.map(function (n) {
+      return '<button class="filter-chip" type="button" data-action="word-count" data-count="' + n + '" aria-pressed="' + (route.count === n) + '">' + n + ' 个词</button>';
+    }).join('') + '</div>';
+    return chips;
+  }
+
+  function renderWords(route) {
+    route.category = WORD_CATEGORIES.some(function (c) { return c.id === route.category; }) ? route.category : 'all';
+    route.count = WORD_COUNTS.some(function (n) { return n === route.count; }) ? route.count : 6;
+    var current = route.currentDrawId ? getWordHistory(route.currentDrawId) : data.wordHistory[0];
+    var currentWords = current ? current.words : [];
+    var wordGrid = currentWords.length ?
+      '<div class="word-grid" id="wordResults" aria-live="polite">' + currentWords.map(function (word) { return '<span class="word-chip">' + esc(word) + '</span>'; }).join('') + '</div>' :
+      '<div class="empty-state"><div class="empty-title">抽一组写作火种</div><p class="empty-text">从场景、物件、动作、情绪和意象里抽几个词。先挑一个有感觉的，再把它写成便签。</p></div>';
+    var currentButtons = '<div class="button-row">' +
+      '<button class="btn primary" type="button" data-action="word-draw">' + (current ? '换一组' : '抽第一组') + '</button>' +
+      (current ? '<button class="btn" type="button" data-action="word-save-note" data-id="' + esc(current.id) + '">这组存成便签</button>' : '') +
+    '</div>';
+    var previous = data.wordHistory.filter(function (rec) { return !current || rec.id !== current.id; }).slice(0, 4);
+    var history = '';
+    if (previous.length) {
+      history = '<div class="card"><h2 class="card-title">上几组</h2>' + previous.map(function (rec) {
+        return '<div class="word-history-row"><p class="word-history-words">' + esc(rec.words.join(' · ')) + '</p><button class="btn small" type="button" data-action="word-save-note" data-id="' + esc(rec.id) + '">存成便签</button></div>';
+      }).join('') + '</div>';
+    }
+    return wordFilterChips(route) +
+      '<div class="card"><div class="list-count">' + (current ? '这一组 · ' + esc(fmtDate(current.updatedAt)) : '还没有抽取记录') + '</div>' + wordGrid + currentButtons + '<p class="field-help">分类和词数只影响下一次抽取；最近两组用过的词会尽量避开，词不够时允许重复。</p></div>' + history;
+  }
+
   function renderSettings() {
     var counts = statsFromData(data);
     var c = countRecords(data);
@@ -2050,6 +2152,38 @@
   }
 
   function handleAction(action, el) {
+    if (action === 'word-category' || action === 'word-count') {
+      if (!state.page || state.page.name !== 'words') return;
+      if (action === 'word-category') state.page.category = el.dataset.category;
+      else state.page.count = Number(el.dataset.count);
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'word-draw') {
+      if (!state.page || state.page.name !== 'words') return;
+      var words = drawWords(wordPoolForCategory(state.page.category), state.page.count || 6, recentWordSet(data.wordHistory, 2));
+      if (!words.length) { showToast('词库还是空的'); return; }
+      var draw = { id: uid('word'), createdAt: isoNow(), updatedAt: isoNow(), words: words };
+      data.wordHistory.unshift(draw);
+      if (data.wordHistory.length > 100) data.wordHistory.length = 100;
+      state.page.currentDrawId = draw.id;
+      saveNow();
+      fillCurrentRoute();
+      showToast('新词组已抽好');
+      return;
+    }
+    if (action === 'word-save-note') {
+      var drawToSave = getWordHistory(el.dataset.id);
+      if (!drawToSave) return;
+      pushPage({
+        name: 'note-edit', id: null,
+        title: '存成便签', icon: 'book', tone: 'violet',
+        note: '词组已经放进正文，可以继续修改。',
+        tab: 'home', prefillTitle: '随机词汇',
+        prefillBody: drawToSave.words.join(' / ') + '\n\n'
+      });
+      return;
+    }
     if (action === 'note-new' || action === 'note-edit') {
       var noteId = action === 'note-edit' ? el.dataset.id : null;
       pushPage({ name: 'note-edit', id: noteId || null, title: noteId ? '编辑便签' : '写便签', icon: 'book', tone: 'violet', note: '灵感片段会自动保存在本机。', tab: 'home' });
@@ -2345,6 +2479,10 @@
       getEvent: getEvent,
       getNote: getNote,
       noteDisplayTitle: noteDisplayTitle,
+      WORD_BANK: WORD_BANK,
+      wordPoolForCategory: wordPoolForCategory,
+      recentWordSet: recentWordSet,
+      drawWords: drawWords,
       makeBackup: makeBackup,
       parseBackupText: parseBackupText
     },
