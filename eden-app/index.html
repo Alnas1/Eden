@@ -1531,6 +1531,20 @@
     return window.EdenAndroid && typeof window.EdenAndroid.saveBackup === 'function' ? window.EdenAndroid : null;
   }
 
+  function needsAndroidFileUpdate(search) {
+    var match = String(search || '').match(/[?&]app=(\d+)/);
+    return !!match && Number(match[1]) < 12;
+  }
+
+  function showAndroidUpdateRequired() {
+    settingsNotice = {
+      type: 'error',
+      text: '当前 App 版本还不能选择或保存文件。请覆盖安装 0.1.2 或更新版（不要卸载，避免清空本机数据），再回来导出或导入。'
+    };
+    if (state.page && state.page.name === 'settings') fillCurrentRoute();
+    showToast('请先更新 App');
+  }
+
   /* ============================================================
    * 4. 首页与底栏渲染
    * ============================================================ */
@@ -2683,6 +2697,10 @@
           // 老版本外壳或桥接异常时，仍走浏览器下载，不让按钮变成死路。
         }
       }
+      if (needsAndroidFileUpdate(location.search)) {
+        showAndroidUpdateRequired();
+        return false;
+      }
       downloadText(filename, text);
       settingsNotice = { type: 'ok', text: '备份文件已生成并开始下载。请把它存到安全的地方；换设备或清理浏览器后可以用它恢复。' };
       if (state.page && state.page.name === 'settings') fillCurrentRoute();
@@ -2921,7 +2939,11 @@
       return;
     }
     if (action === 'export-backup') { exportBackup(); return; }
-    if (action === 'import-backup') { $('#importFile').click(); return; }
+    if (action === 'import-backup') {
+      if (needsAndroidFileUpdate(location.search)) { showAndroidUpdateRequired(); return; }
+      $('#importFile').click();
+      return;
+    }
     if (action === 'clear-data-start') { clearConfirm = true; fillCurrentRoute(); return; }
     if (action === 'clear-data-cancel') { clearConfirm = false; fillCurrentRoute(); return; }
     if (action === 'clear-data-confirm') {
@@ -3324,6 +3346,7 @@
     renderHome: renderHome,
     saveNow: saveNow,
     exportBackup: exportBackup,
+    needsAndroidFileUpdate: needsAndroidFileUpdate,
     onAndroidExportResult: onAndroidExportResult,
     importBackupText: importBackupText,
     fitHeroArt: fitHeroArt,
