@@ -608,7 +608,7 @@
 
   /* ---------- 搜索层 ---------- */
   .search-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; display: flex; flex-direction: column; padding: 10px 10px 0; background: rgba(6, 4, 18, .82); }
-  .search-panel { padding: 10px; background: #171233; border: 2px solid var(--line); border-radius: 13px; box-shadow: 6px 6px 0 rgba(0, 0, 0, .4); }
+  .search-panel { display: flex; flex: none; flex-direction: column; max-height: calc(100% - 10px); padding: 10px; background: #171233; border: 2px solid var(--line); border-radius: 13px; box-shadow: 6px 6px 0 rgba(0, 0, 0, .4); }
   .search-row { display: flex; align-items: center; gap: 8px; }
   .search-field {
     flex: 1;
@@ -647,7 +647,15 @@
   .search-cancel { flex: none; height: 44px; padding: 0 10px; font-size: 24px; font-weight: normal; color: var(--accent); border: 2px solid transparent; border-radius: 9px; transition: border-color .12s ease, background .12s ease, box-shadow .12s ease; }
   .search-cancel:hover { border-color: var(--line); }
   .search-cancel.is-down, .search-cancel:active { background: rgba(182, 162, 255, .18); border-color: var(--line-hi); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .3); transition-duration: .04s; }
-  .search-tip { margin: 12px 4px 4px; font-size: 12px; font-weight: normal; line-height: 2; color: var(--muted); }
+  .search-tip { flex: none; margin: 10px 4px 6px; font-size: 12px; font-weight: normal; line-height: 1.8; color: var(--muted); }
+  .search-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 2px 12px; }
+  .search-group-title { position: sticky; top: 0; z-index: 1; margin: 10px 0 6px; padding: 3px 5px; font-size: 12px; font-weight: normal; letter-spacing: 1px; color: var(--gold); background: #171233; }
+  .search-result { display: block; width: 100%; margin: 7px 0; padding: 10px 11px; text-align: left; color: var(--text); background: #211a48; border: 2px solid var(--line-soft); border-radius: 9px; box-shadow: 2px 2px 0 rgba(4, 2, 16, .5); }
+  .search-result:hover { border-color: var(--line-hi); background: #282058; }
+  .search-result.is-down, .search-result:active { box-shadow: 0 0 0 rgba(4, 2, 16, .5); border-color: var(--gold); background: #2d2562; }
+  .search-result-title { display: block; font-size: 14px; line-height: 1.5; color: #eee8ff; overflow-wrap: anywhere; }
+  .search-result-excerpt { display: block; margin-top: 4px; font-family: var(--font-text); font-size: 12px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+  .search-empty { padding: 20px 8px 26px; text-align: center; font-size: 13px; line-height: 1.9; color: var(--muted); }
 
   @media (max-width: 350px) {
     .tile { padding: 11px 10px 10px; }
@@ -906,7 +914,7 @@
         </label>
         <button class="search-cancel" id="searchCancel" type="button">取消</button>
       </div>
-      <p class="search-tip" id="searchTip">搜索还没接上——先把输入的样子做出来给你看看。</p>
+      <p class="search-tip" id="searchTip">输入关键词，搜本机的世界、便签、事件、人物、物品、切片和愿望。</p>
       <div class="search-results" id="searchResults"></div>
     </div>
   </div>
@@ -1199,7 +1207,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.8.0';
+  var APP_VERSION = '0.9.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2915,8 +2923,156 @@
     }
   }
 
+  var lastSearchResults = [];
+
+  function searchTitle(rec, fallback) {
+    var title = rec && (rec.name || rec.title);
+    if (!title && rec && rec.body) title = String(rec.body).split(/\r?\n/)[0].trim();
+    return title ? String(title).slice(0, 120) : fallback;
+  }
+
+  function searchExcerpt(body, title, terms) {
+    var text = String(body || '').replace(/\s+/g, ' ').trim();
+    if (!text || text === String(title || '').trim()) return '';
+    var lower = text.toLocaleLowerCase();
+    var pos = -1;
+    terms.some(function (term) {
+      pos = lower.indexOf(term);
+      return pos >= 0;
+    });
+    if (pos < 0) pos = 0;
+    var start = Math.max(0, pos - 24);
+    var end = Math.min(text.length, start + 110);
+    if (start > 0) start = Math.max(0, start - 8);
+    return (start > 0 ? '…' : '') + text.slice(start, end).trim() + (end < text.length ? '…' : '');
+  }
+
+  function searchLocalData(sourceData, query, limit) {
+    var src = sourceData || data;
+    var q = String(query == null ? '' : query).trim();
+    var terms = q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    var max = Number.isInteger(limit) && limit > 0 ? Math.min(100, limit) : 40;
+    if (!terms.length) return { query: '', total: 0, results: [], truncated: false };
+    var matches = [];
+
+    function add(type, typeLabel, rec, title, body) {
+      title = String(title || '');
+      body = String(body || '');
+      var haystack = (title + '\n' + body).toLocaleLowerCase();
+      if (!terms.every(function (term) { return haystack.indexOf(term) >= 0; })) return;
+      matches.push({
+        type: type,
+        typeLabel: typeLabel,
+        id: rec.id || 'world',
+        title: title || '未命名',
+        excerpt: searchExcerpt(body, title, terms),
+        updatedAt: rec.updatedAt || ''
+      });
+    }
+
+    add('world', '世界', src.world, searchTitle(src.world, '世界设定'), src.world.summary);
+    var groups = [
+      { type: 'note', label: '便签', list: src.notes, fallback: '无标题便签' },
+      { type: 'event', label: '事件', list: src.events, fallback: '未命名事件' },
+      { type: 'char', label: '人物', list: src.chars, fallback: '未命名人物' },
+      { type: 'item', label: '物品', list: src.items, fallback: '未命名物品' },
+      { type: 'slice', label: '切片', list: src.slices, fallback: '未命名切片' },
+      { type: 'wish', label: '愿望', list: src.wishes, fallback: '未填写愿望' }
+    ];
+    groups.forEach(function (group) {
+      group.list.slice().sort(function (a, b) {
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      }).forEach(function (rec) {
+        var body = group.type === 'wish' ? rec.body : ((rec.summary || '') + (rec.body ? '\n' + rec.body : ''));
+        add(group.type, group.label, rec, searchTitle(rec, group.fallback), body);
+      });
+    });
+    return {
+      query: q,
+      total: matches.length,
+      results: matches.slice(0, max),
+      truncated: matches.length > max
+    };
+  }
+
+  function renderSearchResults() {
+    if (!searchInput.value.trim()) {
+      lastSearchResults = [];
+      $('#searchTip').textContent = '输入关键词，搜本机的世界、便签、事件、人物、物品、切片和愿望。多个关键词用空格隔开。';
+      $('#searchResults').innerHTML = '';
+      return;
+    }
+    var found = searchLocalData(data, searchInput.value, 40);
+    lastSearchResults = found.results;
+    var tip = $('#searchTip');
+    if (!found.total) {
+      tip.textContent = '没有找到“' + found.query + '”。换个更短的关键词，或检查有没有写错字。';
+      $('#searchResults').innerHTML = '<div class="search-empty">只搜索已经保存在这台设备上的内容；<br>随机词历史和设置项暂不参与搜索。</div>';
+      return;
+    }
+    tip.textContent = '找到 ' + found.total + ' 条' + (found.truncated ? '，先显示前 ' + found.results.length + ' 条；请输入更具体的关键词。' : '；点结果可直接进入编辑。');
+    var html = '';
+    var currentType = '';
+    found.results.forEach(function (item, index) {
+      if (item.type !== currentType) {
+        currentType = item.type;
+        html += '<h3 class="search-group-title">' + esc(item.typeLabel) + '</h3>';
+      }
+      html += '<button class="search-result" type="button" data-search-index="' + index + '" aria-label="打开' + esc(item.typeLabel) + '：' + esc(item.title) + '">' +
+        '<span class="search-result-title">' + esc(item.title) + '</span>' +
+        (item.excerpt ? '<span class="search-result-excerpt">' + esc(item.excerpt) + '</span>' : '') +
+      '</button>';
+    });
+    $('#searchResults').innerHTML = html;
+  }
+
+  function searchListRoute(type) {
+    if (type === 'world') return rootRoute('tab:world');
+    if (type === 'note') return rootRoute('quick:note');
+    if (type === 'event') return rootRoute('stat:events');
+    if (type === 'wish') return rootRoute('stat:wishes');
+    if (type === 'slice') return rootRoute('stat:slices');
+    return rootRoute('tab:' + type + 's');
+  }
+
+  function searchEditRoute(item) {
+    var list = searchListRoute(item.type);
+    if (item.type === 'world') {
+      list.fromHero = false;
+      list.title = '世界';
+      return list;
+    }
+    if (item.type === 'note') {
+      list.name = 'note-edit'; list.id = item.id; list.title = '编辑便签';
+    } else if (item.type === 'event') {
+      list.name = 'event-edit'; list.id = item.id; list.title = '编辑事件';
+    } else if (item.type === 'wish') {
+      list.name = 'wish-edit'; list.id = item.id; list.title = '编辑愿望';
+    } else {
+      list.name = 'record-edit'; list.id = item.id; list.kind = item.type === 'char' ? 'chars' : item.type + 's';
+      list.title = '编辑' + item.typeLabel;
+    }
+    return list;
+  }
+
+  function openSearchResult(index) {
+    var item = lastSearchResults[index];
+    if (!item) return;
+    var target = searchEditRoute(item);
+    closeSearch();
+    if (item.type === 'world') {
+      state.stack = [target];
+    } else {
+      var list = searchListRoute(item.type);
+      if (item.type === 'event') list.filter = 'all';
+      state.stack = [list, target];
+    }
+    showRoute(target, 'forward');
+  }
+
   function openSearch() {
     searchLayer.hidden = false;
+    renderSearchResults();
     requestAnimationFrame(function () { searchInput.focus({ preventScroll: true }); });
   }
   function closeSearch() {
@@ -2978,6 +3134,17 @@
     scrim.addEventListener('click', closeDrawer);
     $('#btnSearch').addEventListener('click', openSearch);
     $('#searchCancel').addEventListener('click', closeSearch);
+    searchInput.addEventListener('input', renderSearchResults);
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && lastSearchResults.length) {
+        e.preventDefault();
+        openSearchResult(0);
+      }
+    });
+    $('#searchResults').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-search-index]');
+      if (btn) openSearchResult(Number(btn.dataset.searchIndex));
+    });
     searchLayer.addEventListener('click', function (e) { if (e.target === searchLayer) closeSearch(); });
     $('#backBtn').addEventListener('click', goBack);
     $('#importFile').addEventListener('change', function () { handleImportFile(this.files && this.files[0]); });
@@ -3104,6 +3271,7 @@
       namePoolForStyle: namePoolForStyle,
       drawNames: drawNames,
       buildWishPrompt: buildWishPrompt,
+      searchLocalData: searchLocalData,
       makeBackup: makeBackup,
       parseBackupText: parseBackupText
     },
