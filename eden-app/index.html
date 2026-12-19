@@ -7,6 +7,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>EDEN · 写作工作台</title>
+<script>
+  // 安卓壳启动诊断：页面脚本出错时把具体原因显示到原生加载层，避免只剩黑屏。
+  (function () {
+    function reportBootError(message) {
+      try {
+        if (window.EdenAndroid && window.EdenAndroid.onBootError) {
+          window.EdenAndroid.onBootError(String(message || '未知启动错误').slice(0, 700));
+        }
+      } catch (_) { }
+    }
+    window.__edenReportBootError = reportBootError;
+    window.addEventListener('error', function (event) {
+      if (window.__edenApp) return;
+      var source = String(event.filename || '').replace(/^https?:\/\/[^/]+/, '');
+      reportBootError((event.message || '脚本加载失败') + ' [' + source + ':' + (event.lineno || 0) + ']');
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      if (window.__edenApp) return;
+      var reason = event.reason;
+      reportBootError('启动异步错误：' + ((reason && (reason.stack || reason.message)) || reason || 'unknown'));
+    });
+  })();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23130f2c'/%3E%3Crect x='7' y='2' width='2' height='12' fill='%23ffd479'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%23ffd479'/%3E%3C/svg%3E">
 <style>
   /* 像素字体：缝合像素字体 Fusion Pixel Font 12px（zh_hans），SIL OFL 1.1，作者 TakWolf
@@ -1207,7 +1230,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.9.1';
+  var APP_VERSION = '0.9.2';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -3289,12 +3312,19 @@
   /* ============================================================
    * 8. 启动与测试钩子
    * ============================================================ */
-  hydrateStatics();
-  renderHome();
-  renderTabs();
-  bindEvents();
-  bindPressFeedback();
-  fitHeroArt();
+  try {
+    hydrateStatics();
+    renderHome();
+    renderTabs();
+    bindEvents();
+    bindPressFeedback();
+    fitHeroArt();
+  } catch (startupError) {
+    if (window.__edenReportBootError) {
+      window.__edenReportBootError((startupError && (startupError.stack || startupError.message)) || startupError);
+    }
+    throw startupError;
+  }
   window.addEventListener('resize', fitHeroArt);
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', function () {
@@ -3352,6 +3382,9 @@
     fitHeroArt: fitHeroArt,
     handleBack: handleBack
   };
+  try {
+    if (window.EdenAndroid && window.EdenAndroid.onAppReady) window.EdenAndroid.onAppReady();
+  } catch (_) { }
 })();
 
 </script>
