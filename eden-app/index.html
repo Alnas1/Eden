@@ -680,6 +680,25 @@
   .search-result-excerpt { display: block; margin-top: 4px; font-family: var(--font-text); font-size: 12px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
   .search-empty { padding: 20px 8px 26px; text-align: center; font-size: 13px; line-height: 1.9; color: var(--muted); }
 
+  .story-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .story-summary span { padding: 9px 6px; text-align: center; font-size: 12px; color: var(--muted); background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 9px; }
+  .story-summary b { display: block; margin-top: 3px; font-size: 18px; font-weight: normal; color: var(--text); }
+  .story-node-id { display: inline-block; margin-bottom: 4px; font-size: 11px; color: var(--sky); overflow-wrap: anywhere; }
+  .story-node-id.is-start { color: var(--gold); }
+  .story-node-issue { margin: 5px 0 0; font-family: var(--font-text); font-size: 12px; line-height: 1.6; color: var(--pink); }
+  .story-search { width: 100%; height: 46px; margin: 10px 0; padding: 0 12px; color: var(--text); font: inherit; font-family: var(--font-text); font-size: 15px; background: var(--panel-2); border: 2px solid var(--line); border-radius: 9px; outline: none; }
+  .story-search:focus { border-color: var(--line-hi); box-shadow: 0 0 0 2px rgba(182, 162, 255, .16); }
+  .story-choice { margin: 12px 0; padding: 12px; background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 12px; }
+  .story-choice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .story-choice-head strong { font-size: 13px; font-weight: normal; color: var(--gold); }
+  .story-choice .field { margin-top: 10px; }
+  .story-target-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+  .story-target-row .field { min-width: 0; }
+  .story-advanced { padding: 10px 12px; font-size: 12px; line-height: 1.8; color: var(--muted); background: rgba(159, 220, 255, .07); border-left: 3px solid var(--sky); }
+  .story-notice { margin: 10px 0; padding: 10px 12px; font-size: 12px; line-height: 1.8; border: 2px solid var(--line); border-radius: 9px; }
+  .story-notice.ok { color: var(--mint); border-color: #397a68; background: rgba(139, 233, 193, .08); }
+  .story-notice.error { color: var(--pink); border-color: #8d4264; background: rgba(255, 158, 203, .08); }
+
   @media (max-width: 350px) {
     .tile { padding: 11px 10px 10px; }
     .tile-top { gap: 6px; }
@@ -943,6 +962,7 @@
   </div>
 
   <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <input id="storyImportFile" type="file" accept="application/json,text/javascript,application/javascript,.json,.js" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 </div>
@@ -1230,7 +1250,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.9.2';
+  var APP_VERSION = '0.9.3';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1277,9 +1297,153 @@
       items: [],
       chars: [],
       wordHistory: [],
+      story: createEmptyStory(),
       settings: {},
       meta: { createdAt: t, updatedAt: t }
     };
+  }
+
+  function createEmptyStory() {
+    return { format: 'eden-story', version: 5, start: '', nodes: {}, worlds: {}, items: {} };
+  }
+
+  function isStoryMap(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function safeStoryKey(key) {
+    return key && key !== '__proto__' && key !== 'prototype' && key !== 'constructor';
+  }
+
+  function cloneStoryValue(value, depth) {
+    if (depth > 50) throw new Error('剧情 JSON 嵌套层数太深');
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) throw new Error('剧情里有无效数字');
+      return value;
+    }
+    if (Array.isArray(value)) return value.map(function (item) { return cloneStoryValue(item, depth + 1); });
+    if (typeof value === 'object') {
+      var out = {};
+      Object.keys(value).forEach(function (key) {
+        if (!safeStoryKey(key)) return;
+        out[key] = cloneStoryValue(value[key], depth + 1);
+      });
+      return out;
+    }
+    return null;
+  }
+
+  function normalizeStory(raw) {
+    if (raw === undefined || raw === null) return createEmptyStory();
+    if (!isStoryMap(raw)) throw new Error('剧情必须是一个 JSON 对象');
+    if (!isStoryMap(raw.nodes)) throw new Error('剧情里缺少 nodes（场景列表）');
+    var ids = Object.keys(raw.nodes);
+    if (ids.length > 3000) throw new Error('场景数量超过 3000，暂时无法在手机上安全编辑');
+    var story = cloneStoryValue(raw, 0);
+    story.format = 'eden-story';
+    story.version = Number.isInteger(raw.version) && raw.version > 0 ? raw.version : 5;
+    story.start = typeof raw.start === 'string' ? raw.start : '';
+    ['worlds', 'items'].forEach(function (key) {
+      if (raw[key] === undefined) story[key] = {};
+      else if (!isStoryMap(raw[key])) throw new Error('剧情里的 ' + key + ' 必须是对象');
+    });
+    ids.forEach(function (id) {
+      if (!safeStoryKey(id) || id.length > 200) throw new Error('剧情场景 ID 无效或过长：' + id);
+      var node = story.nodes[id];
+      if (!isStoryMap(node)) throw new Error('场景 ' + id + ' 的内容必须是对象');
+      if (node.text !== undefined) {
+        if (typeof node.text === 'string') node.text = node.text ? node.text.split(/\r?\n/) : [];
+        else if (!Array.isArray(node.text) || node.text.some(function (line) { return typeof line !== 'string'; })) {
+          throw new Error('场景 ' + id + ' 的 text 必须是文字或逐段文字数组');
+        }
+      }
+      if (node.choices !== undefined) {
+        if (!Array.isArray(node.choices) || node.choices.length > 100) throw new Error('场景 ' + id + ' 的选项列表无效');
+        node.choices.forEach(function (choice) {
+          if (!isStoryMap(choice)) throw new Error('场景 ' + id + ' 里有无效选项');
+        });
+      }
+    });
+    return story;
+  }
+
+  function mergeStory(baseRaw, incomingRaw) {
+    var base = normalizeStory(baseRaw);
+    var incoming = normalizeStory(incomingRaw);
+    ['nodes', 'worlds', 'items'].forEach(function (group) {
+      Object.keys(incoming[group]).forEach(function (id) {
+        base[group][id] = incoming[group][id];
+      });
+    });
+    if (incoming.start) base.start = incoming.start;
+    Object.keys(incoming).forEach(function (key) {
+      if (['nodes', 'worlds', 'items', 'start', 'format', 'version'].indexOf(key) < 0) base[key] = incoming[key];
+    });
+    return normalizeStory(base);
+  }
+
+  function parseStoryText(text) {
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) { throw new Error('这不是有效的剧情 JSON 文件'); }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('剧情文件内容为空');
+    if (parsed.app === BACKUP_APP) {
+      if (!parsed.data || !parsed.data.story) throw new Error('这个写作台备份里还没有剧情草稿');
+      parsed = parsed.data.story;
+    } else if (parsed.data && parsed.data.story && !parsed.nodes) {
+      parsed = parsed.data.story;
+    } else if (parsed.story && !parsed.nodes) {
+      parsed = parsed.story;
+    }
+    return normalizeStory(parsed);
+  }
+
+  // 正式 data.js 是声明式脚本。放进独立 Worker 执行：能读取 EDEN_DATA，但碰不到页面 DOM、
+  // localStorage 和本机存档；超时可直接 terminate，避免坏脚本一直占着手机。
+  function readEdenDataJs(text) {
+    return new Promise(function (resolve, reject) {
+      var worker;
+      var url;
+      var settled = false;
+      var timer;
+      function cleanup() {
+        if (timer) clearTimeout(timer);
+        if (worker) worker.terminate();
+        if (url) URL.revokeObjectURL(url);
+      }
+      function finish(error, data) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error); else resolve(data);
+      }
+      var source = 'var window=self;try{\n' + text + '\n;' +
+        'var edenData=window.EDEN_DATA;' +
+        'if(!edenData&&typeof EDEN_DATA!=="undefined")edenData=EDEN_DATA;' +
+        'if(!edenData)throw new Error("文件里没有找到 window.EDEN_DATA");' +
+        'self.postMessage({ok:true,data:edenData});' +
+        '}catch(e){try{self.postMessage({ok:false,error:String(e&&e.message||e)});}catch(postError){' +
+        'self.postMessage({ok:false,error:"剧情数据里包含无法传递的内容，请只保留文字、数组和普通对象"});}}';
+      try {
+        url = URL.createObjectURL(new Blob([source], { type: 'text/javascript;charset=utf-8' }));
+        worker = new Worker(url);
+      } catch (e) {
+        finish(new Error('当前 App 外壳不能读取 data.js，请先导出为 JSON'));
+        return;
+      }
+      worker.onmessage = function (event) {
+        var result = event.data || {};
+        if (result.ok) finish(null, result.data);
+        else finish(new Error(result.error || '无法读取这个 data.js'));
+      };
+      worker.onerror = function (event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        finish(new Error('data.js 无法执行，请确认它是 Eden 的正式剧情文件'));
+      };
+      timer = setTimeout(function () {
+        finish(new Error('读取 data.js 超时，已停止这个文件；本机剧情没有改动'));
+      }, 15000);
+    });
   }
 
   function readString(obj, key, max, required) {
@@ -1364,6 +1528,8 @@
       out[kind] = list.map(function (rec) { return normalizeRecord(rec, kind); });
     });
 
+    out.story = normalizeStory(raw.story);
+
     var settings = raw.settings || {};
     if (typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings 必须是对象');
     Object.keys(settings).slice(0, 100).forEach(function (key) {
@@ -1401,6 +1567,7 @@
     // 合并备份时，空的世界字段不覆盖本机已有内容。
     if (incoming.world.name.trim()) base.world.name = incoming.world.name;
     if (incoming.world.summary.trim()) base.world.summary = incoming.world.summary;
+    base.story = mergeStory(base.story, incoming.story);
     Object.keys(incoming.settings).forEach(function (key) { base.settings[key] = incoming.settings[key]; });
     base.meta.updatedAt = isoNow();
     return normalizeData(base);
@@ -1465,6 +1632,8 @@
   var saveState = 'saved';
   var settingsNotice = loadWarning ? { type: 'error', text: loadWarning } : null;
   var clearConfirm = false;
+  var storyNotice = null;
+  var pendingAndroidExport = 'backup';
   var toastTimer = null;
 
   function setSaveState(next) {
@@ -1702,6 +1871,8 @@
     else if (route.name === 'wishes') content.innerHTML = renderWishes(route);
     else if (route.name === 'wish-edit') content.innerHTML = renderWishEditor(route);
     else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
+    else if (route.name === 'story') content.innerHTML = renderStoryList(route);
+    else if (route.name === 'story-edit') content.innerHTML = renderStoryEditor(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -2187,7 +2358,7 @@
         '<p class="field-help">输入会自动保存在这台设备；名称留空时，首页显示「未命名世界」。</p>' +
         '<div class="button-row"><button class="btn primary" type="button" data-action="world-done">完成并返回</button></div>' +
       '</div>' +
-      '<div class="card"><h2 class="card-title">世界里的内容</h2><div class="data-counts"><span>切片<b>' + data.slices.length + '</b></span><span>事件<b>' + data.events.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span><span>物品<b>' + data.items.length + '</b></span></div><div class="button-row"><button class="btn" type="button" data-action="world-open-slices">管理世界切片</button></div></div>' +
+      '<div class="card"><h2 class="card-title">世界里的内容</h2><div class="data-counts"><span>切片<b>' + data.slices.length + '</b></span><span>事件<b>' + data.events.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span><span>物品<b>' + data.items.length + '</b></span></div><div class="button-row"><button class="btn" type="button" data-action="world-open-slices">管理世界切片</button><button class="btn primary" type="button" data-action="story-open">编辑 Eden 剧情</button></div></div>' +
     '</form>';
   }
 
@@ -2570,15 +2741,362 @@
     }
   }
 
+  function storyListRoute() {
+    return { name: 'story', title: 'Eden 剧情', icon: 'book', tone: 'violet', note: '场景、台词和选项会自动保存在本机。', tab: state.page && state.page.tab || 'home', query: '', filter: 'all' };
+  }
+
+  function getStory() {
+    if (!data.story) data.story = createEmptyStory();
+    return data.story;
+  }
+
+  function getStoryNode(id) {
+    var nodes = getStory().nodes;
+    return id && Object.prototype.hasOwnProperty.call(nodes, id) ? nodes[id] : null;
+  }
+
+  function storyPreview(node) {
+    if (!node || !Array.isArray(node.text)) return '';
+    return node.text.join(' / ').replace(/\s+/g, ' ').trim();
+  }
+
+  function storyNodeTitle(node) {
+    var preview = storyPreview(node);
+    if (preview) return preview.slice(0, 56) + (preview.length > 56 ? '…' : '');
+    if (node && Array.isArray(node.choices) && node.choices.length) return '只有选项的场景';
+    return '空场景';
+  }
+
+  function storySearchText(id, node) {
+    var choices = node && Array.isArray(node.choices) ? node.choices : [];
+    return [id, node && node.speaker, storyPreview(node)].concat(choices.map(function (c) {
+      return [c && c.t, c && c.to].join(' ');
+    })).join('\n').toLocaleLowerCase();
+  }
+
+  function storyIssues(story) {
+    var issues = [];
+    if (!story.start) issues.push({ nodeId: '', message: '还没有设置开场场景。' });
+    else if (!story.nodes[story.start]) issues.push({ nodeId: '', message: '开场场景 ' + story.start + ' 不存在。' });
+    Object.keys(story.nodes).forEach(function (id) {
+      var node = story.nodes[id];
+      if (typeof node.next === 'string' && node.next && !story.nodes[node.next]) {
+        issues.push({ nodeId: id, message: '“继续”指向的 ' + node.next + ' 不存在。' });
+      }
+      if (Array.isArray(node.choices)) {
+        node.choices.forEach(function (choice, index) {
+          if (!choice.to) issues.push({ nodeId: id, message: '选项 ' + (index + 1) + ' 还没有选择跳转场景。' });
+          else if (!story.nodes[choice.to]) issues.push({ nodeId: id, message: '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。' });
+        });
+      }
+    });
+    return issues;
+  }
+
+  function storyTargetOptions(selected, nodes) {
+    var ids = Object.keys(nodes);
+    if (selected && ids.indexOf(selected) < 0) ids.push(selected);
+    return '<option value="">不跳转 / 由其他设置继续</option>' + ids.map(function (id) {
+      var missing = !nodes[id] ? '（缺失）' : '';
+      return '<option value="' + esc(id) + '"' + (selected === id ? ' selected' : '') + '>' + esc(id + missing) + '</option>';
+    }).join('');
+  }
+
+  function renderStoryList(route) {
+    var story = getStory();
+    var ids = Object.keys(story.nodes);
+    var issues = storyIssues(story);
+    var issueByNode = {};
+    issues.forEach(function (issue) {
+      if (!issue.nodeId) return;
+      issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || [];
+      issueByNode[issue.nodeId].push(issue.message);
+    });
+    var query = String(route.query || '').trim().toLocaleLowerCase();
+    var visible = ids.filter(function (id) {
+      if (route.filter === 'issues' && !issueByNode[id]) return false;
+      if (query && storySearchText(id, story.nodes[id]).indexOf(query) < 0) return false;
+      return true;
+    });
+    var notice = storyNotice ? '<div class="story-notice ' + esc(storyNotice.type) + '" id="storyNotice">' + esc(storyNotice.text) + '</div>' : '';
+    var chips = '<div class="filter-row">' +
+      '<button class="filter-chip" type="button" data-action="story-filter" data-filter="all" aria-pressed="' + (route.filter !== 'issues') + '">全部 ' + ids.length + '</button>' +
+      '<button class="filter-chip" type="button" data-action="story-filter" data-filter="issues" aria-pressed="' + (route.filter === 'issues') + '">有跳转问题 ' + Object.keys(issueByNode).length + '</button>' +
+    '</div>';
+    var rows = visible.map(function (id) {
+      var node = story.nodes[id];
+      var isStart = story.start === id;
+      var messages = issueByNode[id] || [];
+      return '<article class="record" data-story-row data-id="' + esc(id) + '">' +
+        '<button class="record-main" type="button" data-action="story-edit" data-id="' + esc(id) + '">' +
+          '<span class="story-node-id' + (isStart ? ' is-start' : '') + '">' + esc(id) + (isStart ? ' · 开场' : '') + '</span>' +
+          '<span class="record-title">' + esc(storyNodeTitle(node)) + '</span>' +
+          '<span class="record-excerpt">' + esc(storyPreview(node).slice(0, 180) || '还没有台词或正文') + '</span>' +
+          (messages.length ? '<span class="story-node-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个问题）' : '') + '</span>' : '') +
+        '</button>' +
+        '<div class="record-actions"><button class="btn small" type="button" data-action="story-set-start" data-id="' + esc(id) + '"' + (isStart ? ' disabled' : '') + '>' + (isStart ? '已是开场' : '设为开场') + '</button></div>' +
+      '</article>';
+    }).join('');
+    var empty = !ids.length ?
+      '<div class="empty-state"><div class="empty-title">从第一个场景开始</div><p class="empty-text">可以新建场景，也可以导入 Eden 的剧情 JSON 或正式 data.js。场景里的台词按行保存，选项可以跳到其他场景。</p><button class="btn primary" type="button" data-action="story-new">新建第一个场景</button></div>' :
+      (!visible.length ? '<div class="empty-state"><div class="empty-title">没有符合条件的场景</div><p class="empty-text">换个关键词，或切回“全部”。</p></div>' : '');
+    return '<div class="card">' +
+      '<h2 class="card-title">剧情草稿</h2>' +
+      '<div class="story-summary"><span>场景<b>' + ids.length + '</b></span><span>开场<b style="font-size:12px">' + esc(story.start || '未设置') + '</b></span><span>跳转问题<b>' + issues.length + '</b></span></div>' +
+      '<div class="button-row"><button class="btn primary" type="button" data-action="story-new">+ 新场景</button><button class="btn" type="button" data-action="story-import">导入 JSON/JS</button><button class="btn" type="button" data-action="story-export">导出 JSON</button></div>' +
+      '<p class="hint">导入会按场景 ID 合并：同 ID 以文件为准，本机额外场景保留。天数、条件、音效等暂时不能在手机上编辑的字段会原样保留。</p>' + notice +
+    '</div>' +
+    '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索场景 ID、台词、选项或跳转…" value="' + esc(route.query || '') + '" aria-label="搜索剧情场景">' +
+    chips +
+    '<p class="list-count" id="storyVisibleCount">当前显示 ' + visible.length + ' / ' + ids.length + ' 个场景</p>' +
+    (rows || empty);
+  }
+
+  function renderStoryEditor(route) {
+    var story = getStory();
+    var node = getStoryNode(route.id);
+    if (!node) {
+      return '<div class="empty-state"><div class="empty-title">找不到这个场景</div><p class="empty-text">它可能已经被删除；其他场景没有受影响。</p><button class="btn primary" type="button" data-action="story-back-list">返回场景列表</button></div>';
+    }
+    var choices = Array.isArray(node.choices) ? node.choices : [];
+    var nodeIssues = storyIssues(story).filter(function (issue) { return issue.nodeId === route.id; });
+    var issueHtml = nodeIssues.length ? '<div class="story-notice error">' + nodeIssues.map(function (issue) { return esc(issue.message); }).join('<br>') + '</div>' : '';
+    var choicesHtml = choices.map(function (choice, index) {
+      var confirming = route.confirmChoice === index;
+      return '<section class="story-choice" data-choice-index="' + index + '">' +
+        '<div class="story-choice-head"><strong>选项 ' + (index + 1) + '</strong><button class="btn danger small" type="button" data-action="story-delete-choice-start" data-index="' + index + '">删除选项</button></div>' +
+        '<label class="field"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="比如：推开那扇门"></label>' +
+        '<label class="field"><span class="field-label">跳到哪个场景</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story.nodes) + '</select></label>' +
+        (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？保存后不能撤销。</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
+      '</section>';
+    }).join('');
+    var deleteConfirm = route.confirmDeleteNode ?
+      '<div id="storyNodeDeleteConfirm"><p>确定删除场景 <b>' + esc(route.id) + '</b>？指向它的入口会留下断链，不会自动改写到别的场景。</p><div class="button-row"><button class="btn danger" type="button" data-action="story-delete-node-confirm">确认删除场景</button><button class="btn" type="button" data-action="story-delete-node-cancel">取消</button></div></div>' :
+      '<div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-node-start">删除这个场景</button></div>';
+    return '<form id="storyForm" data-id="' + esc(route.id) + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<span class="story-node-id' + (story.start === route.id ? ' is-start' : '') + '">场景 ID：' + esc(route.id) + (story.start === route.id ? ' · 开场' : '') + '</span>' +
+        '<label class="field"><span class="field-label">说话人（可留空）</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(node.speaker || '') + '" placeholder="比如：阿遥"></label>' +
+        '<label class="field"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下场景描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
+        '<label class="field"><span class="field-label">没有选项时，继续跳到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes) + '</select></label>' +
+        '<p class="field-help">改动会自动保存。已有条件、天数变化、音效等高级字段不会因为手机编辑而被删掉。</p>' + issueHtml +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="story-done">完成并返回</button><button class="btn" type="button" data-action="story-cancel">返回列表</button>' + (story.start === route.id ? '' : '<button class="btn" type="button" data-action="story-set-start" data-id="' + esc(route.id) + '">设为开场</button>') + '</div>' +
+      '</div>' +
+      '<div class="card"><h2 class="card-title">选项与跳转</h2><p class="hint">玩家会先看到这些按钮；不填跳转目标会在检查里显示为问题。</p>' + choicesHtml + '<button class="btn" type="button" data-action="story-add-choice">+ 添加选项</button></div>' +
+      '<div class="card danger-zone"><h2 class="card-title">删除场景</h2>' + deleteConfirm + '</div>' +
+    '</form>';
+  }
+
+  function syncStoryFromForm() {
+    var route = state.page;
+    if (!route || route.name !== 'story-edit') return null;
+    var node = getStoryNode(route.id);
+    if (!node || !$('#storyText')) return null;
+    node.speaker = $('#storySpeaker') ? $('#storySpeaker').value : '';
+    var text = $('#storyText').value;
+    node.text = text ? text.split(/\r?\n/) : [];
+    var next = $('#storyNext') ? $('#storyNext').value : '';
+    if (next) node.next = next;
+    else delete node.next;
+    $$('[data-choice-field]').forEach(function (input) {
+      var index = Number(input.dataset.index);
+      if (!Array.isArray(node.choices) || !node.choices[index]) return;
+      node.choices[index][input.dataset.choiceField] = input.value;
+    });
+    scheduleSave();
+    return node;
+  }
+
+  function saveStoryAndLeave() {
+    syncStoryFromForm();
+    saveNow();
+    showToast('剧情已保存');
+    if (state.stack.length > 1) goBack();
+    else openPage(storyListRoute());
+  }
+
+  function newStoryNodeId(story) {
+    var index = 1;
+    while (Object.prototype.hasOwnProperty.call(story.nodes, 'u' + index)) index++;
+    return 'u' + index;
+  }
+
+  function storyEditorRoute(id, isNew) {
+    return { name: 'story-edit', id: id, title: isNew ? '新场景' : '编辑场景', icon: 'book', tone: 'violet', note: '台词、选项和跳转会自动保存。', tab: state.page && state.page.tab || 'home' };
+  }
+
+  function handleStoryAction(action, el) {
+    var story = getStory();
+    if (action === 'story-open') {
+      pushPage(storyListRoute());
+      return;
+    }
+    if (action === 'story-filter') {
+      if (!state.page || state.page.name !== 'story') return;
+      state.page.filter = el.dataset.filter;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-new') {
+      var id = newStoryNodeId(story);
+      story.nodes[id] = { text: [] };
+      if (!story.start) story.start = id;
+      saveNow();
+      pushPage(storyEditorRoute(id, true));
+      return;
+    }
+    if (action === 'story-edit') {
+      pushPage(storyEditorRoute(el.dataset.id, false));
+      return;
+    }
+    if (action === 'story-back-list' || action === 'story-cancel') {
+      if (state.stack.length > 1) goBack();
+      else openPage(storyListRoute());
+      return;
+    }
+    if (action === 'story-done') {
+      saveStoryAndLeave();
+      return;
+    }
+    if (action === 'story-set-start') {
+      if (state.page && state.page.name === 'story-edit') syncStoryFromForm();
+      if (!getStoryNode(el.dataset.id)) return;
+      story.start = el.dataset.id;
+      saveNow();
+      showToast('开场已设为 ' + story.start);
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-add-choice') {
+      syncStoryFromForm();
+      var node = getStoryNode(state.page.id);
+      if (!node) return;
+      if (!Array.isArray(node.choices)) node.choices = [];
+      node.choices.push({ t: '', to: '' });
+      saveNow();
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-choice-start') {
+      state.page.confirmChoice = Number(el.dataset.index);
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-choice-cancel') {
+      state.page.confirmChoice = null;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-choice-confirm') {
+      syncStoryFromForm();
+      var current = getStoryNode(state.page.id);
+      var index = Number(el.dataset.index);
+      if (current && Array.isArray(current.choices)) current.choices.splice(index, 1);
+      state.page.confirmChoice = null;
+      saveNow();
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-node-start') {
+      state.page.confirmDeleteNode = true;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-node-cancel') {
+      state.page.confirmDeleteNode = false;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-node-confirm') {
+      var deletingId = state.page.id;
+      delete story.nodes[deletingId];
+      if (story.start === deletingId) story.start = Object.keys(story.nodes)[0] || '';
+      saveNow();
+      showToast('场景已删除，指向它的入口会显示断链');
+      if (state.stack.length > 1) goBack();
+      else openPage(storyListRoute());
+      return;
+    }
+    if (action === 'story-import') {
+      if (needsAndroidFileUpdate(location.search)) {
+        storyNotice = { type: 'error', text: '当前 App 版本不能选择文件。请覆盖安装最新版 App，不要卸载，避免清空本机数据。' };
+        fillCurrentRoute();
+        return;
+      }
+      $('#storyImportFile').click();
+      return;
+    }
+    if (action === 'story-export') {
+      exportStory();
+    }
+  }
+
+  function exportStory() {
+    try {
+      var text = JSON.stringify(getStory(), null, 2);
+      var filename = 'eden-story-' + dateStamp() + '.json';
+      var bridge = androidFileBridge();
+      if (bridge) {
+        try {
+          pendingAndroidExport = 'story';
+          if (bridge.saveBackup(filename, text) !== false) {
+            showToast('请选择剧情 JSON 的保存位置');
+            return true;
+          }
+        } catch (bridgeError) { /* 老外壳异常时走浏览器下载 */ }
+      }
+      downloadText(filename, text);
+      storyNotice = { type: 'ok', text: '剧情 JSON 已开始下载。这个文件包含场景、选项和手机上保留的高级字段。' };
+      fillCurrentRoute();
+      showToast('剧情 JSON 已导出');
+      return true;
+    } catch (e) {
+      storyNotice = { type: 'error', text: '导出剧情失败：' + (e.message || e) };
+      fillCurrentRoute();
+      return false;
+    }
+  }
+
+  async function handleStoryImportFile(file) {
+    if (!file) return;
+    if (file.size > 12 * 1024 * 1024) {
+      storyNotice = { type: 'error', text: '剧情文件超过 12MB，为避免手机卡死已停止导入。' };
+      fillCurrentRoute();
+      return;
+    }
+    try {
+      var text = await readFileText(file);
+      var isJs = /\.js$/i.test(file.name || '') || (/javascript/i.test(file.type || '') && !/json/i.test(file.type || ''));
+      var incoming = isJs ? normalizeStory(await readEdenDataJs(text)) : parseStoryText(text);
+      var before = getStory().nodes;
+      var added = 0, updated = 0;
+      Object.keys(incoming.nodes).forEach(function (id) {
+        if (Object.prototype.hasOwnProperty.call(before, id)) updated++;
+        else added++;
+      });
+      data.story = mergeStory(data.story, incoming);
+      storyNotice = { type: 'ok', text: '剧情导入完成：新增 ' + added + ' 个场景，更新 ' + updated + ' 个；本机独有场景已保留。' };
+      saveNow();
+      if (state.page && state.page.name === 'story') fillCurrentRoute();
+      showToast('剧情已导入');
+    } catch (e) {
+      storyNotice = { type: 'error', text: '剧情没有导入：' + (e.message || e) + '。本机原有剧情没有被替换。' };
+      fillCurrentRoute();
+    } finally {
+      $('#storyImportFile').value = '';
+    }
+  }
+
   function renderSettings() {
     var counts = statsFromData(data);
     var c = countRecords(data);
     var notice = settingsNotice ? '<div class="notice ' + (settingsNotice.type === 'error' ? 'error' : '') + '" id="settingsNotice">' + esc(settingsNotice.text) + '</div>' : '';
-    var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片和许愿都会从这台设备删除。已经导出的备份文件不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
+    var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片、许愿和剧情草稿都会从这台设备删除。已经导出的备份或剧情 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
     return '<div class="card">' +
       '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
       '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
-      '<div class="data-counts"><span>事件<b>' + data.events.length + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
+      '<div class="data-counts"><span>事件<b>' + data.events.length + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span><span>剧情场景<b>' + Object.keys(getStory().nodes).length + '</b></span></div>' +
+      '<div class="card"><h2 class="card-title">Eden 剧情草稿</h2><p>在手机上改场景、台词、选项和跳转；可以导入完整剧情 JSON 或正式 data.js，也可以导出给正式版或工作台继续处理。</p><div class="button-row"><button class="btn primary" type="button" data-action="story-open">打开剧情编辑</button></div></div>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
       '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份只含文字数据，不含 APK 或图片。</p>' + notice +
     '</div>' + confirm +
@@ -2704,6 +3222,7 @@
    * ============================================================ */
   function exportBackup() {
     try {
+      pendingAndroidExport = 'backup';
       var backup = makeBackup(data);
       var filename = 'eden-backup-' + dateStamp() + '.json';
       var text = JSON.stringify(backup, null, 2);
@@ -2737,6 +3256,20 @@
   }
 
   function onAndroidExportResult(status) {
+    if (pendingAndroidExport === 'story') {
+      if (status === 'saved') {
+        storyNotice = { type: 'ok', text: '剧情 JSON 已保存。可以把它交给正式版或 Eden 草稿工作台继续检查、合并。' };
+        showToast('剧情 JSON 已保存');
+      } else if (status === 'cancelled') {
+        storyNotice = { type: 'ok', text: '已取消保存，本机剧情没有变化。' };
+        showToast('已取消保存');
+      } else {
+        storyNotice = { type: 'error', text: '剧情没有保存成功。请换一个保存位置再试，或改用浏览器打开写作台后导出。' };
+        showToast('剧情保存失败');
+      }
+      if (state.page && state.page.name === 'story') fillCurrentRoute();
+      return;
+    }
     if (status === 'saved') {
       settingsNotice = { type: 'ok', text: '备份文件已保存。请记住保存位置；换设备或清理 App 数据后，可以用这个 JSON 文件合并恢复。' };
       showToast('备份已保存');
@@ -2796,6 +3329,10 @@
   }
 
   function handleAction(action, el) {
+    if (action.indexOf('story-') === 0) {
+      handleStoryAction(action, el);
+      return;
+    }
     if (action === 'name-style' || action === 'name-count') {
       if (!state.page || state.page.name !== 'names') return;
       syncNameForm();
@@ -3228,6 +3765,7 @@
     searchLayer.addEventListener('click', function (e) { if (e.target === searchLayer) closeSearch(); });
     $('#backBtn').addEventListener('click', goBack);
     $('#importFile').addEventListener('change', function () { handleImportFile(this.files && this.files[0]); });
+    $('#storyImportFile').addEventListener('change', function () { handleStoryImportFile(this.files && this.files[0]); });
 
     document.addEventListener('click', function (e) {
       var actionEl = e.target.closest('[data-action]');
@@ -3254,7 +3792,21 @@
 
     document.addEventListener('input', function (e) {
       var target = e.target;
-      if (target && target.closest && target.closest('#noteForm')) {
+      if (target && target.id === 'storySearch') {
+        if (state.page && state.page.name === 'story') state.page.query = target.value;
+        var q = target.value.trim().toLocaleLowerCase();
+        var shown = 0;
+        $$('[data-story-row]').forEach(function (row) {
+          var node = getStoryNode(row.dataset.id);
+          var matches = !q || storySearchText(row.dataset.id, node).indexOf(q) >= 0;
+          row.hidden = !matches;
+          if (matches) shown++;
+        });
+        var count = $('#storyVisibleCount');
+        if (count) count.textContent = '当前显示 ' + shown + ' / ' + Object.keys(getStory().nodes).length + ' 个场景';
+      } else if (target && target.closest && target.closest('#storyForm')) {
+        syncStoryFromForm();
+      } else if (target && target.closest && target.closest('#noteForm')) {
         syncNoteFromForm(false);
         var noteError = $('#noteError');
         if (noteError) noteError.hidden = true;
@@ -3280,7 +3832,10 @@
     });
 
     document.addEventListener('submit', function (e) {
-      if (e.target && e.target.id === 'eventForm') {
+      if (e.target && e.target.id === 'storyForm') {
+        e.preventDefault();
+        saveStoryAndLeave();
+      } else if (e.target && e.target.id === 'eventForm') {
         e.preventDefault();
         saveEventAndLeave();
       } else if (e.target && e.target.id === 'noteForm') {
@@ -3343,6 +3898,12 @@
       createEmptyData: createEmptyData,
       normalizeData: normalizeData,
       mergeData: mergeData,
+      createEmptyStory: createEmptyStory,
+      normalizeStory: normalizeStory,
+      mergeStory: mergeStory,
+      parseStoryText: parseStoryText,
+      storyIssues: storyIssues,
+      getStoryNode: getStoryNode,
       statsFromData: statsFromData,
       countRecords: countRecords,
       eventsForFilter: eventsForFilter,
@@ -3379,6 +3940,8 @@
     needsAndroidFileUpdate: needsAndroidFileUpdate,
     onAndroidExportResult: onAndroidExportResult,
     importBackupText: importBackupText,
+    importStoryFile: handleStoryImportFile,
+    exportStory: exportStory,
     fitHeroArt: fitHeroArt,
     handleBack: handleBack
   };
