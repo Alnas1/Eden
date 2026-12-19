@@ -26,7 +26,7 @@
     --line-soft: #2e2760;
     --line-hi: #6c5bd0;
     --text: #f1ecff;
-    --muted: #a79ed6;
+    --muted: #b6addb;
     --accent: #b6a2ff;
     --gold: #ffd479;
     --pink: #ff9ecb;
@@ -408,7 +408,7 @@
   .record-title { font-size: 18px; line-height: 1.45; color: #fff; overflow-wrap: anywhere; }
   .record-title.done { color: #8f86b8; text-decoration: line-through; }
   .record-preview { display: -webkit-box; margin-top: 5px; overflow: hidden; font-family: var(--font-text); font-size: 14px; line-height: 1.65; color: #c6bde8; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-  .record-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 12px; color: #8f86bd; }
+  .record-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
   .record-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px; }
   .record-actions .btn { min-height: 36px; padding: 5px 9px; font-size: 12px; box-shadow: none; }
   .badge { display: inline-block; padding: 2px 6px; font-size: 11px; line-height: 1.5; color: var(--accent); border: 1px solid #4d428c; border-radius: 4px; }
@@ -434,7 +434,7 @@
   .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(182, 162, 255, .14); }
   .textarea { min-height: 180px; resize: vertical; }
   .textarea.small { min-height: 96px; }
-  .field-help { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #837ab0; }
+  .field-help { margin-top: 6px; font-size: 12px; line-height: 1.7; color: var(--muted); }
   .check-row { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; }
   .check-label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: #d8cffb; }
   .check-label input { width: 20px; height: 20px; accent-color: var(--gold); }
@@ -1199,7 +1199,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.7.0';
+  var APP_VERSION = '0.8.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1650,13 +1650,15 @@
     else if (route.name === 'world') content.innerHTML = renderWorldEditor();
     else if (route.name === 'items' || route.name === 'chars' || route.name === 'slices') content.innerHTML = renderRecordList(route.name);
     else if (route.name === 'record-edit') content.innerHTML = renderRecordEditor(route);
+    else if (route.name === 'wishes') content.innerHTML = renderWishes(route);
+    else if (route.name === 'wish-edit') content.innerHTML = renderWishEditor(route);
+    else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
 
   function renderSoon(route) {
-    var text = route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
-      '这一块还在夜班计划中，当前不会放一个假按钮骗你。';
+    var text = '这一块还在夜班计划中，当前不会放一个假按钮骗你。';
     return '<div class="empty-state"><div class="empty-title">这块还在施工</div><p class="empty-text">' + esc(text) + '</p></div>';
   }
 
@@ -2294,6 +2296,231 @@
     }
   }
 
+  var WISH_FILTERS = [
+    { id: 'all', label: '全部' },
+    { id: 'unfinished', label: '未完成' },
+    { id: 'done', label: '已完成' }
+  ];
+
+  function wishesForFilter(wishes, filter) {
+    if (filter === 'unfinished') return wishes.filter(function (w) { return !w.done; });
+    if (filter === 'done') return wishes.filter(function (w) { return w.done; });
+    return wishes.slice();
+  }
+
+  function getWish(id) {
+    for (var i = 0; i < data.wishes.length; i++) if (data.wishes[i].id === id) return data.wishes[i];
+    return null;
+  }
+
+  function buildWishPrompt(body, world, includeWorld) {
+    var parts = ['你是我的 Eden 写作助手。请帮我推进下面这个创作愿望；如果信息不够，先问我最关键的一个问题。'];
+    if (includeWorld && world) {
+      parts.push('【世界名称】\n' + (world.name.trim() || '未命名世界'));
+      if (world.summary.trim()) {
+        var summary = world.summary.trim();
+        var truncated = summary.length > 4000;
+        parts.push('【世界设定】\n' + summary.slice(0, 4000) + (truncated ? '\n……（设定过长，这里只附带前 4000 字）' : ''));
+      }
+    }
+    parts.push('【本次愿望】\n' + body.trim());
+    return parts.join('\n\n');
+  }
+
+  function renderWishes(route) {
+    var filter = WISH_FILTERS.some(function (f) { return f.id === route.filter; }) ? route.filter : 'all';
+    var list = wishesForFilter(data.wishes, filter).sort(function (a, b) {
+      return String(b.updatedAt).localeCompare(String(a.updatedAt));
+    });
+    var chips = '<div class="filter-row" role="group" aria-label="筛选愿望">' + WISH_FILTERS.map(function (f) {
+      return '<button class="filter-chip" type="button" data-action="wish-filter" data-filter="' + f.id + '" aria-pressed="' + (filter === f.id) + '">' + f.label + '</button>';
+    }).join('') + '</div>';
+    var toolbar = '<div class="list-toolbar"><span class="list-count">当前 ' + list.length + ' 条 · 共 ' + data.wishes.length + ' 条</span><button class="btn primary small" type="button" data-action="wish-new">+ 新愿望</button></div>';
+    var body;
+    if (!list.length) {
+      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '例如：帮我给回声站写一段开场。当前没有接入 AI，也不会假装回复；写好后可以复制提示词，带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
+    } else {
+      body = list.map(function (rec) {
+        return '<article class="record" data-wish-id="' + esc(rec.id) + '">' +
+          '<button class="record-main" type="button" data-action="wish-edit" data-id="' + esc(rec.id) + '" aria-label="编辑愿望">' +
+            '<div class="record-preview' + (rec.done ? ' done' : '') + '">' + esc(rec.body) + '</div>' +
+            '<div class="record-meta"><span class="badge ' + (rec.done ? 'gold' : '') + '">' + (rec.done ? '已完成' : '未完成') + '</span><span>更新于 ' + esc(fmtDate(rec.updatedAt)) + '</span></div>' +
+          '</button>' +
+          '<div class="record-actions">' +
+            '<button class="btn small" type="button" data-action="wish-prompt" data-id="' + esc(rec.id) + '">复制提示词</button>' +
+            '<button class="btn small" type="button" data-action="wish-toggle-done" data-id="' + esc(rec.id) + '" aria-pressed="' + !!rec.done + '">' + (rec.done ? '标为未完成' : '标记完成') + '</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+    return chips + toolbar + body;
+  }
+
+  function renderWishEditor(route) {
+    var rec = route.id ? getWish(route.id) : null;
+    if (route.id && !rec) return '<div class="empty-state"><div class="empty-title">找不到这条愿望</div><button class="btn primary" type="button" data-action="wish-back-list">返回愿望清单</button></div>';
+    var body = rec ? rec.body : '';
+    var done = rec ? rec.done : false;
+    return '<form id="wishForm" data-id="' + esc(route.id || '') + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">想让 AI 帮你做什么</span><textarea class="textarea" id="wishBody" maxlength="20000" placeholder="比如：帮我写一段回声站的开场，要有雾、灯光和末班车。">' + esc(body) + '</textarea></label>' +
+        '<label class="check-label"><input type="checkbox" id="wishDone"' + (done ? ' checked' : '') + '> 这个愿望已经完成</label>' +
+        '<p class="field-help">正文填写后自动保存。这里只记录愿望和生成提示词，不会真的调用 AI。</p>' +
+        '<div class="editor-error" id="wishError" hidden>先写下愿望内容，再点完成。</div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="wish-done">完成并返回</button><button class="btn" type="button" data-action="wish-cancel">返回清单</button></div>' +
+      '</div>' +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这条愿望</h2><p>删除后会从本机清单和统计中消失；已经导出的备份不受影响。</p><div class="button-row"><button class="btn danger small" type="button" data-action="wish-delete-start">删除愿望</button></div><div id="wishDeleteConfirm" hidden><p>确定删除这条愿望？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="wish-delete-confirm">确认删除</button><button class="btn" type="button" data-action="wish-delete-cancel">取消</button></div></div></div>' : '') +
+    '</form>';
+  }
+
+  function renderWishPrompt(route) {
+    var includeWorld = route.includeWorld !== false;
+    var prompt = buildWishPrompt(route.wishBody || '', data.world, includeWorld);
+    return '<div class="card">' +
+      '<p class="hint">网页没有接入 AI，也不会替你发送。下面是可复制的提示词；复制后粘贴到任意 AI 对话即可。</p>' +
+      (data.world.name || data.world.summary ? '<label class="check-label"><input type="checkbox" id="promptIncludeWorld"' + (includeWorld ? ' checked' : '') + '> 附上当前世界名称与设定（最多 4000 字）</label>' : '') +
+      '<label class="field"><span class="field-label">提示词</span><textarea class="textarea" id="promptText" readonly>' + esc(prompt) + '</textarea></label>' +
+      '<div class="button-row"><button class="btn primary" type="button" data-action="wish-copy-prompt">复制提示词</button></div>' +
+      '<p class="field-help" id="promptCopyHelp">如果浏览器不允许自动复制，长按文本框全选后手动复制。</p>' +
+    '</div>';
+  }
+
+  function syncWishFromForm(createIfNeeded) {
+    var route = state.page;
+    if (!route || route.name !== 'wish-edit') return null;
+    var bodyEl = $('#wishBody');
+    if (!bodyEl) return null;
+    var rec = route.id ? getWish(route.id) : null;
+    if (!rec && !createIfNeeded && !bodyEl.value.trim()) return null;
+    if (!rec) {
+      rec = { id: uid('wish'), createdAt: isoNow(), updatedAt: isoNow(), body: '', done: false };
+      data.wishes.unshift(rec);
+      route.id = rec.id;
+    }
+    rec.body = bodyEl.value;
+    rec.done = $('#wishDone') ? $('#wishDone').checked : false;
+    rec.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+    return rec;
+  }
+
+  function saveWishAndLeave() {
+    var bodyEl = $('#wishBody');
+    var errorEl = $('#wishError');
+    if (bodyEl && !bodyEl.value.trim()) {
+      if (errorEl) errorEl.hidden = false;
+      bodyEl.focus({ preventScroll: true });
+      return;
+    }
+    if (syncWishFromForm(true)) saveNow();
+    showToast('愿望已保存');
+    goBack();
+  }
+
+  function legacyCopyText(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    area.style.top = '0';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyPromptText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopyText(text); });
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  function openWishList() {
+    if (state.stack.length > 1) goBack();
+    else openPage(rootRoute('stat:wishes'));
+  }
+
+  function handleWishAction(action, el) {
+    var route = state.page;
+    if (action === 'wish-filter') {
+      if (!route || route.name !== 'wishes') return;
+      route.filter = el.dataset.filter;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'wish-new') {
+      pushPage({ name: 'wish-edit', id: null, title: '新愿望', icon: 'sparkle', tone: 'pink', note: '写下想让 AI 帮忙的事；不会自动发送。', tab: 'home' });
+      return;
+    }
+    if (action === 'wish-edit') {
+      var rec = getWish(el.dataset.id);
+      if (!rec) return;
+      pushPage({ name: 'wish-edit', id: rec.id, title: '编辑愿望', icon: 'sparkle', tone: 'pink', note: '改动会自动保存在本机。', tab: 'home' });
+      return;
+    }
+    if (action === 'wish-back-list' || action === 'wish-cancel') { openWishList(); return; }
+    if (action === 'wish-done') { saveWishAndLeave(); return; }
+    if (action === 'wish-toggle-done') {
+      var wish = getWish(el.dataset.id);
+      if (!wish) return;
+      wish.done = !wish.done;
+      wish.updatedAt = isoNow();
+      saveNow();
+      renderHome();
+      fillCurrentRoute();
+      showToast(wish.done ? '已标记完成' : '已标为未完成');
+      return;
+    }
+    if (action === 'wish-prompt') {
+      var promptWish = getWish(el.dataset.id);
+      if (!promptWish) return;
+      pushPage({ name: 'wish-prompt', wishBody: promptWish.body, includeWorld: !!(data.world.name || data.world.summary), title: '复制提示词', icon: 'sparkle', tone: 'pink', note: '不联网、不发送，由你自己选择 AI。', tab: 'home' });
+      return;
+    }
+    if (action === 'wish-copy-prompt') {
+      var promptEl = $('#promptText');
+      if (!promptEl) return;
+      copyPromptText(promptEl.value).then(function (ok) {
+        var help = $('#promptCopyHelp');
+        if (ok) {
+          showToast('提示词已复制');
+          if (help) help.textContent = '已复制。去任意 AI 对话里粘贴即可。';
+        } else {
+          if (help) help.textContent = '自动复制被浏览器拦住了：长按上面的文本框，全选后手动复制。';
+          promptEl.focus();
+          promptEl.select();
+        }
+      });
+      return;
+    }
+    if (action === 'wish-delete-start') {
+      var box = $('#wishDeleteConfirm');
+      if (box) box.hidden = false;
+      el.hidden = true;
+      return;
+    }
+    if (action === 'wish-delete-cancel') {
+      var confirmBox = $('#wishDeleteConfirm');
+      if (confirmBox) confirmBox.hidden = true;
+      var startBtn = document.querySelector('[data-action="wish-delete-start"]');
+      if (startBtn) startBtn.hidden = false;
+      return;
+    }
+    if (action === 'wish-delete-confirm' && route && route.id) {
+      data.wishes = data.wishes.filter(function (w) { return w.id !== route.id; });
+      saveNow();
+      renderHome();
+      showToast('愿望已删除');
+      openWishList();
+    }
+  }
+
   function renderSettings() {
     var counts = statsFromData(data);
     var c = countRecords(data);
@@ -2642,6 +2869,10 @@
       pushPage(rootRoute('stat:slices'));
       return;
     }
+    if (action.indexOf('wish-') === 0) {
+      handleWishAction(action, el);
+      return;
+    }
     if (action.indexOf('record-') === 0) {
       handleRecordAction(action, el);
       return;
@@ -2784,6 +3015,14 @@
         syncEventFromForm(false);
         var errorEl = $('#eventError');
         if (errorEl) errorEl.hidden = true;
+      } else if (target && target.id === 'promptIncludeWorld') {
+        state.page.includeWorld = target.checked;
+        var promptArea = $('#promptText');
+        if (promptArea) promptArea.value = buildWishPrompt(state.page.wishBody || '', data.world, target.checked);
+      } else if (target && target.closest && target.closest('#wishForm')) {
+        syncWishFromForm(false);
+        var wishError = $('#wishError');
+        if (wishError) wishError.hidden = true;
       } else if (target && target.closest && target.closest('#worldForm')) {
         syncWorldFromForm();
       } else if (target && target.closest && target.closest('#recordForm')) {
@@ -2809,6 +3048,9 @@
       } else if (e.target && e.target.id === 'recordForm') {
         e.preventDefault();
         saveRecordAndLeave();
+      } else if (e.target && e.target.id === 'wishForm') {
+        e.preventDefault();
+        saveWishAndLeave();
       }
     });
   }
@@ -2861,6 +3103,7 @@
       NAME_SURNAMES: NAME_SURNAMES,
       namePoolForStyle: namePoolForStyle,
       drawNames: drawNames,
+      buildWishPrompt: buildWishPrompt,
       makeBackup: makeBackup,
       parseBackupText: parseBackupText
     },
