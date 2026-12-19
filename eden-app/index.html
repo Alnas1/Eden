@@ -1199,7 +1199,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.6.0';
+  var APP_VERSION = '0.7.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1623,7 +1623,7 @@
       return { name: tab.key, title: tab.label, icon: tab.icon, tone: tab.key === 'settings' ? 'mint' : 'violet', note: notes[tab.key] || '', tab: tab.key };
     }
     if (key === 'hero') {
-      return { name: 'world', title: '继续编辑 · ' + worldName(), icon: 'home', tone: 'gold', note: '世界名称和简介会自动保存在本机。', tab: 'world' };
+      return { name: 'world', fromHero: true, title: '继续编辑 · ' + worldName(), icon: 'home', tone: 'gold', note: '世界名称和简介会自动保存在本机。', tab: 'world' };
     }
     return { name: 'soon', title: '还没接上', icon: 'sparkle', tone: 'violet', note: '这个入口还没有实际功能。', tab: 'home' };
   }
@@ -1647,16 +1647,15 @@
     else if (route.name === 'note-edit') content.innerHTML = renderNoteEditor(route);
     else if (route.name === 'words') content.innerHTML = renderWords(route);
     else if (route.name === 'names') content.innerHTML = renderNames(route);
+    else if (route.name === 'world') content.innerHTML = renderWorldEditor();
+    else if (route.name === 'items' || route.name === 'chars' || route.name === 'slices') content.innerHTML = renderRecordList(route.name);
+    else if (route.name === 'record-edit') content.innerHTML = renderRecordEditor(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
 
   function renderSoon(route) {
-    var text = route.name === 'slices' ? '切片清单正在接入；先到「世界」里建立世界设定。' :
-      route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
-      route.name === 'world' ? '世界编辑页正在接入。' :
-      route.name === 'items' ? '物品清单正在接入。' :
-      route.name === 'chars' ? '人物清单正在接入。' :
+    var text = route.name === 'wishes' ? '许愿清单正在接入。之后可以把愿望复制成给 AI 的提示词。' :
       '这一块还在夜班计划中，当前不会放一个假按钮骗你。';
     return '<div class="empty-state"><div class="empty-title">这块还在施工</div><p class="empty-text">' + esc(text) + '</p></div>';
   }
@@ -2100,6 +2099,201 @@
     return controls + results;
   }
 
+  var RECORD_TYPES = {
+    chars: {
+      singular: '人物', title: '人物', nameLabel: '人物名', namePlaceholder: '比如：阿灯',
+      bodyLabel: '身份、关系与小传', bodyPlaceholder: 'TA 是谁？从哪里来？和世界里的其他人有什么关系？',
+      emptyTitle: '还没有人物', emptyText: '先写下一个角色的名字；身份、关系和故事可以之后慢慢补。',
+      icon: 'person', prefix: 'char'
+    },
+    items: {
+      singular: '物品', title: '物品', nameLabel: '物品名', namePlaceholder: '比如：铜钥匙',
+      bodyLabel: '描述、来历与用法', bodyPlaceholder: '它长什么样？谁用过？打开过哪扇门？',
+      emptyTitle: '还没有物品', emptyText: '关键道具、随身物件和重要地点物品都可以记在这里。',
+      icon: 'box', prefix: 'item'
+    },
+    slices: {
+      singular: '切片', title: '可进入切片', nameLabel: '切片名', namePlaceholder: '比如：01 · 回声车站',
+      bodyLabel: '场景与入口简介', bodyPlaceholder: '这是哪里？从哪里进入？里面正在发生什么？',
+      emptyTitle: '还没有切片', emptyText: '把世界里的一个地点或一段剧情建成切片，首页的切片统计会跟着更新。',
+      icon: 'globe', prefix: 'slice'
+    }
+  };
+
+  function recordConfig(kind) { return RECORD_TYPES[kind] || null; }
+
+  function getGenericRecord(kind, id) {
+    if (!RECORD_TYPES[kind] || !Array.isArray(data[kind])) return null;
+    for (var i = 0; i < data[kind].length; i++) if (data[kind][i].id === id) return data[kind][i];
+    return null;
+  }
+
+  function renderWorldEditor() {
+    return '<form id="worldForm" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">世界名称</span><input class="input" id="worldNameInput" maxlength="120" placeholder="比如：回声站" value="' + esc(data.world.name) + '"></label>' +
+        '<label class="field"><span class="field-label">世界简介与规则</span><textarea class="textarea" id="worldSummaryInput" maxlength="500000" placeholder="这是一个怎样的世界？有哪些基调、规则和尚未解开的谜？">' + esc(data.world.summary) + '</textarea></label>' +
+        '<p class="field-help">输入会自动保存在这台设备；名称留空时，首页显示「未命名世界」。</p>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="world-done">完成并返回</button></div>' +
+      '</div>' +
+      '<div class="card"><h2 class="card-title">世界里的内容</h2><div class="data-counts"><span>切片<b>' + data.slices.length + '</b></span><span>事件<b>' + data.events.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span><span>物品<b>' + data.items.length + '</b></span></div><div class="button-row"><button class="btn" type="button" data-action="world-open-slices">管理世界切片</button></div></div>' +
+    '</form>';
+  }
+
+  function syncWorldFromForm() {
+    var nameEl = $('#worldNameInput');
+    var summaryEl = $('#worldSummaryInput');
+    if (!nameEl || !summaryEl) return;
+    data.world.name = nameEl.value;
+    data.world.summary = summaryEl.value;
+    data.meta.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+    var route = state.page;
+    if (route && route.fromHero) {
+      route.title = '继续编辑 · ' + worldName();
+      $('#subTitle').textContent = route.title;
+    }
+  }
+
+  function renderRecordList(kind) {
+    var cfg = recordConfig(kind);
+    if (!cfg) return '<div class="empty-state"><div class="empty-title">未知清单</div></div>';
+    var list = data[kind].slice().sort(function (a, b) {
+      return String(b.updatedAt).localeCompare(String(a.updatedAt));
+    });
+    var toolbar = '<div class="list-toolbar"><span class="list-count">共 ' + list.length + ' 条</span><button class="btn primary small" type="button" data-action="record-new">+ 新增' + cfg.singular + '</button></div>';
+    var body;
+    if (!list.length) {
+      body = '<div class="empty-state"><div class="empty-title">' + cfg.emptyTitle + '</div><p class="empty-text">' + esc(cfg.emptyText) + '</p><button class="btn primary" type="button" data-action="record-new">新增' + cfg.singular + '</button></div>';
+    } else {
+      body = list.map(function (rec) {
+        var title = recordName(rec);
+        var preview = recordBody(rec).trim();
+        return '<article class="record" data-record-id="' + esc(rec.id) + '">' +
+          '<button class="record-main" type="button" data-action="record-edit" data-kind="' + kind + '" data-id="' + esc(rec.id) + '" aria-label="编辑' + cfg.singular + '：' + esc(title) + '">' +
+            '<div class="record-title">' + esc(title) + '</div>' +
+            (preview ? '<div class="record-preview">' + esc(preview) + '</div>' : '') +
+            '<div class="record-meta"><span>更新于 ' + esc(fmtDate(rec.updatedAt)) + '</span></div>' +
+          '</button>' +
+        '</article>';
+      }).join('');
+    }
+    return toolbar + body;
+  }
+
+  function renderRecordEditor(route) {
+    var cfg = recordConfig(route.kind);
+    if (!cfg) return '<div class="empty-state"><div class="empty-title">未知记录类型</div><button class="btn primary" type="button" data-action="record-back-list">返回列表</button></div>';
+    var rec = route.id ? getGenericRecord(route.kind, route.id) : null;
+    if (route.id && !rec) {
+      return '<div class="empty-state"><div class="empty-title">找不到这条' + cfg.singular + '</div><p class="empty-text">它可能已经被删除；其他本机内容没有受影响。</p><button class="btn primary" type="button" data-action="record-back-list">返回列表</button></div>';
+    }
+    var name = rec ? rec.name : '';
+    var summary = rec ? rec.summary : '';
+    return '<form id="recordForm" data-kind="' + route.kind + '" data-id="' + esc(route.id || '') + '" autocomplete="off">' +
+      '<div class="card">' +
+        '<label class="field"><span class="field-label">' + cfg.nameLabel + '</span><input class="input" id="recordName" maxlength="200" placeholder="' + esc(cfg.namePlaceholder) + '" value="' + esc(name) + '"></label>' +
+        '<label class="field"><span class="field-label">' + cfg.bodyLabel + '</span><textarea class="textarea" id="recordSummary" maxlength="500000" placeholder="' + esc(cfg.bodyPlaceholder) + '">' + esc(summary) + '</textarea></label>' +
+        '<p class="field-help">已有记录的改动会自动保存。新记录填写名称后也会自动保存；名称是必填项。</p>' +
+        '<div class="editor-error" id="recordError" hidden>先写一个名称，再点完成。</div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="record-done">完成并返回</button><button class="btn" type="button" data-action="record-cancel">返回列表</button></div>' +
+      '</div>' +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这条' + cfg.singular + '</h2><p>删除后会从本机列表和统计中消失；已经导出的备份不受影响。</p><div class="button-row"><button class="btn danger small" type="button" data-action="record-delete-start">删除记录</button></div><div id="recordDeleteConfirm" hidden><p>确定删除「' + esc(recordName(rec)) + '」？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="record-delete-confirm">确认删除</button><button class="btn" type="button" data-action="record-delete-cancel">取消</button></div></div></div>' : '') +
+    '</form>';
+  }
+
+  function syncRecordFromForm(createIfNeeded) {
+    var route = state.page;
+    if (!route || route.name !== 'record-edit' || !recordConfig(route.kind)) return null;
+    var nameEl = $('#recordName');
+    if (!nameEl) return null;
+    var rec = route.id ? getGenericRecord(route.kind, route.id) : null;
+    if (!rec && !createIfNeeded && !nameEl.value.trim()) return null;
+    if (!rec) {
+      var cfg = recordConfig(route.kind);
+      rec = { id: uid(cfg.prefix), createdAt: isoNow(), updatedAt: isoNow(), name: '', summary: '' };
+      data[route.kind].unshift(rec);
+      route.id = rec.id;
+    }
+    rec.name = nameEl.value;
+    rec.summary = $('#recordSummary') ? $('#recordSummary').value : '';
+    rec.updatedAt = isoNow();
+    scheduleSave();
+    renderHome();
+    return rec;
+  }
+
+  function saveRecordAndLeave() {
+    var nameEl = $('#recordName');
+    var errorEl = $('#recordError');
+    if (nameEl && !nameEl.value.trim()) {
+      if (errorEl) errorEl.hidden = false;
+      nameEl.focus({ preventScroll: true });
+      return;
+    }
+    if (syncRecordFromForm(true)) saveNow();
+    showToast('已保存');
+    goBack();
+  }
+
+  function openRecordList(kind) {
+    if (state.stack.length > 1) goBack();
+    else openPage(kind === 'slices' ? rootRoute('stat:slices') : rootRoute('tab:' + kind));
+  }
+
+  function handleRecordAction(action, el) {
+    var route = state.page;
+    if (action === 'record-new') {
+      var kind = route && RECORD_TYPES[route.name] ? route.name : null;
+      if (!kind) return;
+      var cfg = recordConfig(kind);
+      pushPage({
+        name: 'record-edit', kind: kind, id: null,
+        title: '新增' + cfg.singular, icon: cfg.icon, tone: 'violet',
+        note: '名称和简介会自动保存在本机。', tab: kind === 'slices' ? 'world' : kind
+      });
+      return;
+    }
+    if (action === 'record-edit') {
+      var editKind = el.dataset.kind;
+      var editCfg = recordConfig(editKind);
+      if (!editCfg || !getGenericRecord(editKind, el.dataset.id)) return;
+      pushPage({
+        name: 'record-edit', kind: editKind, id: el.dataset.id,
+        title: '编辑' + editCfg.singular, icon: editCfg.icon, tone: 'violet',
+        note: '名称和简介会自动保存在本机。', tab: editKind === 'slices' ? 'world' : editKind
+      });
+      return;
+    }
+    if (action === 'record-back-list' || action === 'record-cancel') {
+      if (route && route.kind) openRecordList(route.kind);
+      else goBack();
+      return;
+    }
+    if (action === 'record-done') { saveRecordAndLeave(); return; }
+    if (action === 'record-delete-start') {
+      var confirmBox = $('#recordDeleteConfirm');
+      if (confirmBox) confirmBox.hidden = false;
+      el.hidden = true;
+      return;
+    }
+    if (action === 'record-delete-cancel') {
+      var box = $('#recordDeleteConfirm');
+      if (box) box.hidden = true;
+      var startBtn = document.querySelector('[data-action="record-delete-start"]');
+      if (startBtn) startBtn.hidden = false;
+      return;
+    }
+    if (action === 'record-delete-confirm' && route && route.kind && route.id) {
+      data[route.kind] = data[route.kind].filter(function (rec) { return rec.id !== route.id; });
+      saveNow();
+      renderHome();
+      showToast('已删除');
+      openRecordList(route.kind);
+    }
+  }
+
   function renderSettings() {
     var counts = statsFromData(data);
     var c = countRecords(data);
@@ -2437,6 +2631,21 @@
       else openPage(rootRoute('stat:events'));
       return;
     }
+    if (action === 'world-done') {
+      syncWorldFromForm();
+      saveNow();
+      showToast('世界设定已保存');
+      goBack();
+      return;
+    }
+    if (action === 'world-open-slices') {
+      pushPage(rootRoute('stat:slices'));
+      return;
+    }
+    if (action.indexOf('record-') === 0) {
+      handleRecordAction(action, el);
+      return;
+    }
     if (action === 'export-backup') { exportBackup(); return; }
     if (action === 'import-backup') { $('#importFile').click(); return; }
     if (action === 'clear-data-start') { clearConfirm = true; fillCurrentRoute(); return; }
@@ -2575,6 +2784,12 @@
         syncEventFromForm(false);
         var errorEl = $('#eventError');
         if (errorEl) errorEl.hidden = true;
+      } else if (target && target.closest && target.closest('#worldForm')) {
+        syncWorldFromForm();
+      } else if (target && target.closest && target.closest('#recordForm')) {
+        syncRecordFromForm(false);
+        var recordError = $('#recordError');
+        if (recordError) recordError.hidden = true;
       }
     });
 
@@ -2588,6 +2803,12 @@
       } else if (e.target && e.target.id === 'nameForm') {
         e.preventDefault();
         generateNamesFromForm();
+      } else if (e.target && e.target.id === 'worldForm') {
+        e.preventDefault();
+        syncWorldFromForm();
+      } else if (e.target && e.target.id === 'recordForm') {
+        e.preventDefault();
+        saveRecordAndLeave();
       }
     });
   }
