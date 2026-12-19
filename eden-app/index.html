@@ -698,6 +698,17 @@
   .story-notice { margin: 10px 0; padding: 10px 12px; font-size: 12px; line-height: 1.8; border: 2px solid var(--line); border-radius: 9px; }
   .story-notice.ok { color: var(--mint); border-color: #397a68; background: rgba(139, 233, 193, .08); }
   .story-notice.error { color: var(--pink); border-color: #8d4264; background: rgba(255, 158, 203, .08); }
+  .story-play-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+  .story-play-scene { min-height: 280px; }
+  .story-play-speaker { margin: 14px 0 6px; color: var(--gold); font-size: 14px; }
+  .story-play-text { font-family: var(--font-text); font-size: 17px; line-height: 1.95; color: #eee8ff; }
+  .story-play-text p { margin: 0 0 14px; overflow-wrap: anywhere; }
+  .story-play-text .is-empty { color: var(--muted); font-size: 14px; }
+  .story-play-choices { display: grid; gap: 10px; margin-top: 22px; }
+  .story-play-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; }
+  .story-play-choice small { flex: none; max-width: 38%; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+  .story-play-end { margin-top: 20px; padding: 14px; color: var(--mint); text-align: center; line-height: 1.8; border: 2px solid #397a68; border-radius: 10px; }
+  .story-play-tools { margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--line-soft); }
 
   @media (max-width: 350px) {
     .tile { padding: 11px 10px 10px; }
@@ -1250,7 +1261,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.9.3';
+  var APP_VERSION = '0.9.4';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1873,6 +1884,7 @@
     else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
     else if (route.name === 'story') content.innerHTML = renderStoryList(route);
     else if (route.name === 'story-edit') content.innerHTML = renderStoryEditor(route);
+    else if (route.name === 'story-play') content.innerHTML = renderStoryPlay(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -2834,7 +2846,7 @@
           '<span class="record-excerpt">' + esc(storyPreview(node).slice(0, 180) || '还没有台词或正文') + '</span>' +
           (messages.length ? '<span class="story-node-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个问题）' : '') + '</span>' : '') +
         '</button>' +
-        '<div class="record-actions"><button class="btn small" type="button" data-action="story-set-start" data-id="' + esc(id) + '"' + (isStart ? ' disabled' : '') + '>' + (isStart ? '已是开场' : '设为开场') + '</button></div>' +
+        '<div class="record-actions"><button class="btn small" type="button" data-action="story-play" data-id="' + esc(id) + '">试玩</button><button class="btn small" type="button" data-action="story-set-start" data-id="' + esc(id) + '"' + (isStart ? ' disabled' : '') + '>' + (isStart ? '已是开场' : '设为开场') + '</button></div>' +
       '</article>';
     }).join('');
     var empty = !ids.length ?
@@ -2880,11 +2892,98 @@
         '<label class="field"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下场景描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
         '<label class="field"><span class="field-label">没有选项时，继续跳到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes) + '</select></label>' +
         '<p class="field-help">改动会自动保存。已有条件、天数变化、音效等高级字段不会因为手机编辑而被删掉。</p>' + issueHtml +
-        '<div class="button-row"><button class="btn primary" type="button" data-action="story-done">完成并返回</button><button class="btn" type="button" data-action="story-cancel">返回列表</button>' + (story.start === route.id ? '' : '<button class="btn" type="button" data-action="story-set-start" data-id="' + esc(route.id) + '">设为开场</button>') + '</div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="story-done">完成并返回</button><button class="btn" type="button" data-action="story-play-current">试玩本场景</button><button class="btn" type="button" data-action="story-cancel">返回列表</button>' + (story.start === route.id ? '' : '<button class="btn" type="button" data-action="story-set-start" data-id="' + esc(route.id) + '">设为开场</button>') + '</div>' +
       '</div>' +
       '<div class="card"><h2 class="card-title">选项与跳转</h2><p class="hint">玩家会先看到这些按钮；不填跳转目标会在检查里显示为问题。</p>' + choicesHtml + '<button class="btn" type="button" data-action="story-add-choice">+ 添加选项</button></div>' +
       '<div class="card danger-zone"><h2 class="card-title">删除场景</h2>' + deleteConfirm + '</div>' +
     '</form>';
+  }
+
+  function storyPlayRoute(id, originId) {
+    return {
+      name: 'story-play', id: id, originId: originId || id, trail: [], missing: '',
+      title: '场景试玩', icon: 'book', tone: 'violet',
+      note: '看台词、选项和跳转；不结算正式游戏数值。',
+      tab: state.page && state.page.tab || 'home'
+    };
+  }
+
+  function renderStoryPlay(route) {
+    var story = getStory();
+    var node = getStoryNode(route.id);
+    if (!node) {
+      return '<div class="empty-state"><div class="empty-title">场景不存在</div><p class="empty-text">场景 ' + esc(route.id || '未填写') + ' 可能已被删除。可以返回上一场景，或去列表修复跳转。</p><div class="button-row"><button class="btn primary" type="button" data-action="story-play-back">返回</button><button class="btn" type="button" data-action="story-play-exit">结束试玩</button></div></div>';
+    }
+    var paragraphs = Array.isArray(node.text) ? node.text : [];
+    var textHtml = paragraphs.length ? paragraphs.map(function (line) {
+      return '<p>' + esc(line) + '</p>';
+    }).join('') : '<p class="is-empty">（这个场景没有正文）</p>';
+    var choices = Array.isArray(node.choices) ? node.choices : [];
+    var routeButtons = '';
+    if (node.end) {
+      routeButtons = '<div class="story-play-end">' + esc(node.endnote || '第一章 · 完') + '<br>结尾场景不会继续普通跳转。</div>';
+    } else if (choices.length) {
+      routeButtons = choices.map(function (choice, index) {
+        var to = choice && choice.to || '';
+        return '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(to) + '"><span>' + esc(choice && choice.t || ('选项 ' + (index + 1))) + '</span><small>' + esc(to || '未设置跳转') + '</small></button>';
+      }).join('');
+    } else if (typeof node.next === 'string' && node.next) {
+      routeButtons = '<button class="btn primary story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(node.next) + '"><span>继续</span><small>' + esc(node.next) + '</small></button>';
+    } else {
+      routeButtons = '<p class="hint">这个场景没有继续跳转。可以重开，或返回编辑补一条出口。</p>';
+    }
+    var special = node.ask || node.tune || node.focus || node.settle || node.chat || node.sit ?
+      '<p class="story-play-hint">这个场景还带问答、收音机、专注或互动结算；当前试玩只展示普通文本和跳转。</p>' : '';
+    var missing = route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：场景不存在。请返回编辑修改目标。</div>' : '';
+    return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '">' +
+      '<span class="story-node-id' + (story.start === route.id ? ' is-start' : '') + '">场景 ID：' + esc(route.id) + (story.start === route.id ? ' · 开场' : '') + '</span>' +
+      '<p class="story-play-hint">基础试玩会显示全部选项，不判定条件，也不结算天数、物品或选项效果。</p>' + special + missing +
+      (node.speaker ? '<div class="story-play-speaker">' + esc(node.speaker) + '</div>' : '') +
+      '<div class="story-play-text">' + textHtml + '</div>' +
+      '<div class="story-play-choices">' + routeButtons + '</div>' +
+      '<div class="button-row story-play-tools">' +
+        '<button class="btn small" type="button" data-action="story-play-back">上一场景 / 返回</button>' +
+        '<button class="btn small" type="button" data-action="story-play-restart">从本次起点重开</button>' +
+        '<button class="btn small" type="button" data-action="story-play-edit">编辑这个场景</button>' +
+        '<button class="btn small" type="button" data-action="story-play-exit">结束试玩</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function storyPlayGo(to) {
+    var route = state.page;
+    if (!route || route.name !== 'story-play') return;
+    if (!to || !getStoryNode(to)) {
+      route.missing = to || '';
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return;
+    }
+    if (!Array.isArray(route.trail)) route.trail = [];
+    route.trail.push(route.id);
+    route.id = to;
+    route.missing = '';
+    fillCurrentRoute();
+    mainEl.scrollTop = 0;
+  }
+
+  function storyPlayBack() {
+    var route = state.page;
+    if (!route || route.name !== 'story-play' || !Array.isArray(route.trail) || !route.trail.length) return false;
+    route.id = route.trail.pop();
+    route.missing = '';
+    fillCurrentRoute();
+    mainEl.scrollTop = 0;
+    return true;
+  }
+
+  function exitStoryPlay() {
+    if (state.stack.length > 1) {
+      state.stack.pop();
+      showRoute(state.stack[state.stack.length - 1], 'back');
+    } else {
+      openPage(storyListRoute());
+    }
   }
 
   function syncStoryFromForm() {
@@ -2929,6 +3028,43 @@
     var story = getStory();
     if (action === 'story-open') {
       pushPage(storyListRoute());
+      return;
+    }
+    if (action === 'story-play' || action === 'story-play-current') {
+      var playId = el.dataset.id;
+      if (action === 'story-play-current') {
+        syncStoryFromForm();
+        saveNow();
+        playId = state.page && state.page.id;
+      }
+      if (!getStoryNode(playId)) return;
+      pushPage(storyPlayRoute(playId, playId));
+      return;
+    }
+    if (action === 'story-play-go') {
+      storyPlayGo(el.dataset.to || '');
+      return;
+    }
+    if (action === 'story-play-back') {
+      goBack();
+      return;
+    }
+    if (action === 'story-play-restart') {
+      if (!state.page || state.page.name !== 'story-play') return;
+      state.page.id = state.page.originId || state.page.id;
+      state.page.trail = [];
+      state.page.missing = '';
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return;
+    }
+    if (action === 'story-play-edit') {
+      if (!state.page || state.page.name !== 'story-play' || !getStoryNode(state.page.id)) return;
+      pushPage(storyEditorRoute(state.page.id, false));
+      return;
+    }
+    if (action === 'story-play-exit') {
+      exitStoryPlay();
       return;
     }
     if (action === 'story-filter') {
@@ -3203,6 +3339,7 @@
   }
 
   function goBack() {
+    if (storyPlayBack()) return;
     if (state.stack.length > 1) {
       state.stack.pop();
       showRoute(state.stack[state.stack.length - 1], 'back');
