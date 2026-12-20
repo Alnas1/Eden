@@ -862,6 +862,206 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
   }
+
+  /* ---------- 0.10.2 紧凑排版：字号、留白收小，一屏能看更多 ---------- */
+  .subpage { padding: 8px 12px 22px; }
+  .back-btn { height: 36px; padding: 0 9px 0 2px; font-size: 18px; letter-spacing: .3px; border-radius: 8px; box-shadow: 2px 2px 0 var(--shadow); }
+  .sub-body { margin-top: 8px; padding: 0; }
+  .sub-head { gap: 8px; margin-bottom: 10px; }
+  .sub-icon { width: 38px; height: 38px; border-radius: 9px; box-shadow: 2px 2px 0 var(--shadow); }
+  .sub-title { font-size: 19px; letter-spacing: .5px; }
+  .sub-note { margin-top: 3px; font-size: 11px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub-note:empty { display: none; }
+
+  .card, .record { border-radius: 10px; box-shadow: 2px 2px 0 var(--shadow); }
+  .card { padding: 10px 11px; }
+  .card + .card, .record + .record { margin-top: 8px; }
+  .card-title { margin-bottom: 6px; font-size: 15px; }
+  .card p { margin-top: 5px; font-size: 12px; line-height: 1.6; }
+  .hint { font-size: 11px !important; line-height: 1.55 !important; }
+  .btn { min-height: 36px; padding: 6px 11px; font-size: 13px; letter-spacing: .2px; border-radius: 8px; box-shadow: 2px 2px 0 var(--shadow); }
+  .btn.small { min-height: 30px; padding: 4px 8px; font-size: 11px; box-shadow: 1px 1px 0 var(--shadow); }
+  .button-row { gap: 7px; margin-top: 8px; }
+  .empty-state { padding: 18px 12px; border-radius: 10px; }
+  .empty-title { font-size: 15px; }
+  .empty-text { margin-top: 5px; font-size: 12px; line-height: 1.6; }
+  .empty-state .btn { margin-top: 10px; }
+
+  .field { margin-top: 9px; }
+  .field-label { margin-bottom: 4px; font-size: 12px; }
+  .input, .textarea, .select { padding: 7px 9px; font-size: 14px; line-height: 1.5; border-radius: 7px; }
+  .textarea { min-height: 116px; }
+  .textarea.small { min-height: 68px; }
+  .field-help { margin-top: 4px; font-size: 11px; line-height: 1.5; }
+  .check-row { gap: 6px 14px; margin-top: 8px; }
+  .check-label { gap: 6px; min-height: 32px; font-size: 12px; }
+  .check-label input { width: 17px; height: 17px; }
+  .editor-error { margin-top: 6px; padding: 6px 8px; font-size: 11px; border-radius: 7px; }
+  .filter-row { gap: 6px; margin-bottom: 9px; }
+  .filter-chip { min-height: 30px; padding: 4px 9px; font-size: 12px; border-radius: 7px; box-shadow: 1px 1px 0 var(--shadow); }
+  .list-count, .list-toolbar { font-size: 11px; }
+  .list-toolbar { margin-bottom: 8px; }
+
+  /* 世界 / 切片 / 区域入口与只读设定 */
+  .wb-read { padding: 9px 11px; }
+  .wb-kicker { margin-bottom: 2px; font-size: 10px; letter-spacing: .6px; }
+  .wb-title { font-size: 17px; letter-spacing: .5px; }
+  .wb-summary { margin-top: 5px; font-size: 12px; line-height: 1.6; -webkit-line-clamp: 3; }
+  .wb-summary.is-placeholder { font-size: 11px; }
+  .wb-section-head { margin: 11px 2px 5px; }
+  .wb-section-first { margin-top: 0; }
+  .wb-section-title { font-size: 12px; letter-spacing: .5px; }
+  .wb-count { font-size: 11px; }
+  .wb-entry { gap: 8px; margin-top: 7px; padding: 9px 10px 9px 11px; border-radius: 9px; box-shadow: 2px 2px 0 var(--shadow); }
+  .wb-entry-title { font-size: 15px; line-height: 1.35; }
+  .wb-entry-sub { margin-top: 2px; font-size: 11px; line-height: 1.5; }
+  .wb-entry-num { font-size: 17px; }
+  .wb-entry-num small { font-size: 9px; }
+  .wb-entry-arrow { width: 18px; height: 18px; }
+  .wb-empty { margin-top: 6px; padding: 16px 10px; }
+  .wb-play-row { gap: 6px 10px; margin-top: 8px; }
+  .wb-play-hint { font-size: 11px; }
+  .wb-toolbar { gap: 6px; margin-top: 8px; }
+  .wb-toolbar .btn { min-height: 34px; padding: 4px 3px; font-size: 12px; letter-spacing: 0; box-shadow: 2px 2px 0 var(--shadow); }
+  .wb-toolbar-top { margin: 0 0 7px; }
+  .wb-places { margin-top: 8px; }
+  .wb-mode-row { gap: 6px; }
+  .wb-rule-box { margin-top: 7px; padding: 7px 8px; border-radius: 8px; }
+  .wb-rule-box .field { margin-top: 5px; }
+  .wb-rule-box .field-label { margin-bottom: 4px; font-size: 11px; }
+  .wb-cond-block { margin-top: 7px; }
+  .wb-cond-chips { gap: 4px; margin-top: 4px; }
+  .wb-cond-chip { padding: 1px 1px 1px 7px; font-size: 11px; border-radius: 6px; }
+  .wb-cond-chip button { width: 26px; height: 24px; font-size: 15px; }
+  .wb-cond-empty { font-size: 11px; }
+  .wb-cond-details, .wb-place-details { margin-top: 6px; border-radius: 8px; }
+  .wb-cond-details > summary, .wb-place-details > summary { min-height: 32px; padding: 6px 9px; font-size: 12px; }
+  .wb-cond-list { max-height: 180px; margin: 0 6px 6px; padding: 2px 6px; }
+  .wb-cond-option { gap: 6px; min-height: 31px; padding: 2px 0; font-size: 12px; }
+  .wb-cond-option input { width: 16px; height: 16px; }
+  .wb-cond-option small { font-size: 10px; }
+  .wb-place-grid { gap: 6px; padding: 0 8px 8px; }
+  .wb-place-grid .field-label { font-size: 11px; margin-bottom: 3px; }
+  .wb-place-grid .input { padding: 6px 7px; font-size: 13px; }
+  .wb-event-meta { gap: 4px 8px; margin-bottom: 6px; }
+  .badge { padding: 1px 4px; font-size: 10px; line-height: 1.45; border-radius: 3px; }
+  .badge.scenes { color: var(--mint); border-color: #3f7764; }
+
+  /* 列表卡片：紧凑；整张卡片都能点开，只有卡片里的按钮各做各的事 */
+  .record { padding: 0; overflow: hidden; position: relative; }
+  .record-main { padding: 9px 10px 6px; }
+  .record .record-main::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .record-title { font-size: 15px; line-height: 1.4; }
+  .record-preview { margin-top: 3px; font-size: 12px; line-height: 1.5; }
+  .record-meta { gap: 4px 8px; margin-top: 5px; font-size: 11px; }
+  .record-actions { position: relative; z-index: 2; gap: 6px; padding: 0 9px 8px; pointer-events: none; }
+  .record-actions .btn { pointer-events: auto; }
+  .record-actions .btn { min-height: 28px; padding: 3px 8px; font-size: 11px; box-shadow: 1px 1px 0 var(--shadow); }
+  .wb-events .record + .record { margin-top: 7px; }
+  .wb-event .record-main { padding-bottom: 5px; }
+  .wb-badges { margin-bottom: 3px; line-height: 1.6; }
+  .wb-badges .badge { margin: 0 3px 2px 0; }
+  .record-excerpt { margin-top: 3px; font-size: 12px; line-height: 1.5; }
+  .story-node-id { margin-bottom: 2px; font-size: 10px; }
+  .story-node-issue { margin-top: 3px; font-size: 11px; line-height: 1.45; }
+
+  /* 事件工作台总表、条件、校验 */
+  .story-summary { gap: 6px; margin: 8px 0; }
+  .story-summary span { padding: 5px 4px; font-size: 11px; border-radius: 7px; }
+  .story-summary b { margin-top: 1px; font-size: 15px; }
+  .story-search { height: 36px; margin: 6px 0; padding: 0 9px; font-size: 13px; border-radius: 7px; }
+  .story-choice { margin: 6px 0; padding: 8px; border-radius: 9px; }
+  .story-choice-head { gap: 6px; margin-bottom: 4px; }
+  .story-choice-head strong { font-size: 11px; }
+  .story-choice .field { margin-top: 6px; }
+  .story-notice { margin: 6px 0; padding: 6px 8px; font-size: 11px; line-height: 1.55; border-radius: 7px; }
+  .story-issue-panel { gap: 5px; }
+  .story-issue-line { gap: 6px; font-size: 11px; line-height: 1.5; }
+  .story-issue-line .btn { min-height: 26px; padding: 2px 7px; font-size: 10px; }
+  .danger-zone { margin-top: 12px; padding-top: 9px; }
+
+  /* 试玩：正文保留舒适阅读，界面标题和工具收小 */
+  .wb-play-row .btn, .story-play-tools .btn { min-height: 32px; }
+  .wb-play-title { font-size: 18px; letter-spacing: .5px; }
+  .wb-play-crumb { margin-bottom: 2px; font-size: 11px; line-height: 1.45; }
+  .wb-play-events { gap: 7px; margin-top: 8px; }
+  .wb-play-event { padding: 9px 10px; border-radius: 8px; box-shadow: 2px 2px 0 var(--shadow); }
+  .wb-play-event-title { font-size: 15px; line-height: 1.35; }
+  .wb-play-event-excerpt { margin-top: 2px; font-size: 12px; line-height: 1.5; }
+  .wb-region-state { font-size: 11px; line-height: 1.5; }
+  .wb-help-btn { width: 32px; height: 32px; font-size: 16px; box-shadow: 1px 1px 0 var(--shadow); }
+  .wb-help-panel { margin-top: 7px; padding: 7px 9px; font-size: 12px; line-height: 1.65; border-radius: 8px; }
+  .story-play-scene { min-height: 220px; }
+  .story-play-speaker { margin: 10px 0 4px; font-size: 13px; }
+  .story-play-text { font-size: 16px; line-height: 1.85; }
+  .story-play-text p { margin-bottom: 10px; }
+  .story-play-choices { gap: 8px; margin-top: 16px; }
+  .story-play-end { margin-top: 14px; padding: 10px; font-size: 13px; line-height: 1.65; }
+  .story-play-tools { margin-top: 12px; padding-top: 10px; }
+  .story-play-tools .btn { min-height: 34px; padding: 5px 1px; font-size: 11px; }
+
+  /* 提示改到上方，不再遮住下方的按钮与表单 */
+  .toast { top: 66px; bottom: auto; z-index: 130; max-width: calc(100% - 36px); padding: 6px 11px; font-size: 12px; line-height: 1.5; border-radius: 8px; box-shadow: 2px 2px 0 rgba(4, 2, 16, .55); }
+  .studio-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .studio-head .card-title { margin-bottom: 6px; }
+  #studioHelp { margin: 0 0 7px; }
+
+  /* ---------- 事件编辑：紧凑填表式 ---------- */
+  .ed-card { padding: 10px 11px; }
+  .ed-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .ed-card-head .wb-event-meta { flex: 1; min-width: 0; margin-bottom: 0; }
+  .ed-help-btn { flex: none; box-shadow: 1px 1px 0 var(--shadow); }
+  #storyEditorHelp { margin: 0 0 7px; }
+  .ed-form .field { margin-top: 9px; }
+  .ed-form .field-label { font-size: 12px; }
+  .ed-mode-field .wb-mode-row { gap: 6px; }
+  .ed-checks { align-items: center; gap: 2px 16px; margin-top: 8px; }
+  .ed-checks .check-label { min-height: 28px; font-size: 12px; }
+  .ed-form .wb-place-details { margin-top: 8px; }
+  .ed-form .wb-place-details > summary { min-height: 32px; padding: 6px 9px; font-size: 12px; }
+  .ed-form .wb-place-grid { gap: 6px; padding: 0 8px 8px; }
+  .ed-form .wb-place-grid .field { margin-top: 0; }
+  .ed-form .wb-place-grid .input { height: 34px; padding: 4px 7px; font-size: 13px; }
+  .ed-form .wb-rule-box { margin-top: 7px; padding: 7px 8px; }
+  .ed-form .wb-rule-box .field { margin-top: 4px; }
+  .ed-form .wb-cond-block { margin-top: 6px; }
+  .ed-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .ed-sec-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: normal; color: #fff; letter-spacing: .5px; }
+  .ed-scene-total { display: inline-grid; place-items: center; min-width: 20px; height: 18px; padding: 0 5px; font-size: 11px; color: var(--gold); background: #1a143b; border: 1px solid #6552a0; border-radius: 8px; }
+  .ed-scene-tabs { display: flex; gap: 5px; padding: 2px 0 6px; overflow-x: auto; scrollbar-width: none; }
+  .ed-scene-tabs::-webkit-scrollbar { display: none; }
+  .ed-scene-tab { flex: none; min-height: 30px; padding: 4px 10px; font-size: 12px; color: #c8bff0; white-space: nowrap; background: #171233; border: 2px solid var(--line-soft); border-radius: 7px; box-shadow: 2px 2px 0 var(--shadow); }
+  .ed-scene-tab.is-active { color: #1b1430; background: var(--gold); border-color: #ffe6a6; }
+  .ed-tab-count { display: inline-grid; place-items: center; min-width: 15px; height: 15px; margin-left: 4px; padding: 0 3px; font-size: 9px; color: #fff; background: #a24269; border-radius: 8px; vertical-align: 1px; }
+  .ed-scene-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 7px; }
+  .ed-scene-grid .field { margin-top: 0; min-width: 0; }
+  .ed-speaker-field .input, .ed-next-field .select { height: 34px; padding: 4px 7px; font-size: 13px; }
+  .ed-story-text { height: 112px; min-height: 112px !important; padding: 7px 9px; font-size: 14px; line-height: 1.55; resize: vertical; }
+  .ed-scene-panel > .field { margin-top: 8px; }
+  .ed-form .field-label small { margin-left: 4px; font-size: 10px; color: var(--muted); }
+  .ed-choice-head { display: flex; align-items: center; justify-content: space-between; margin: 9px 0 3px; }
+  .ed-choice-head .field-label { margin: 0; font-size: 12px; }
+  .ed-choice-count { font-size: 10px; color: var(--muted); }
+  .ed-choices .story-choice { margin: 5px 0; padding: 7px 8px; background: rgba(15, 11, 37, .5); border-width: 1px; border-radius: 8px; }
+  .ed-choices .story-choice-head { margin-bottom: 2px; }
+  .ed-choices .story-choice-head strong { font-size: 11px; }
+  .ed-choices .story-choice .field { margin-top: 5px; }
+  .ed-choices .field-label { margin-bottom: 3px; font-size: 11px; }
+  .ed-choices .input, .ed-choices .select { padding: 6px 8px; font-size: 13px; line-height: 1.45; }
+  .ed-link-danger { min-height: 24px !important; padding: 2px 6px !important; font-size: 10px !important; color: #ffb7cf !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  .ed-add-choice { width: 100%; margin-top: 4px; }
+  .ed-scene-foot { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line-soft); }
+  .ed-scene-delete { min-height: 28px !important; }
+  .ed-actions { margin-top: 10px; gap: 6px; }
+  .ed-actions .btn { min-height: 36px; font-size: 12px; }
+  .ed-danger { margin-top: 8px; border: 1px solid #4d355f; border-radius: 8px; background: rgba(25, 14, 40, .35); }
+  .ed-danger > summary { padding: 6px 9px; font-size: 11px; line-height: 1.5; color: #b692b8; cursor: pointer; list-style: none; }
+  .ed-danger > summary::-webkit-details-marker { display: none; }
+  .ed-danger > summary::before { content: "▸ "; color: var(--pink); }
+  .ed-danger[open] > summary::before { content: "▾ "; }
+  .ed-danger p { margin: 0 9px 6px; font-size: 11px; line-height: 1.55; color: #e4c8dc; }
+  .ed-danger > .btn { margin: 0 9px 8px; }
+  .ed-danger .button-row { margin: 0 9px 8px; }
 </style>
 </head>
 <body>
@@ -1399,7 +1599,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.10.1';
+  var APP_VERSION = '0.11.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -1408,7 +1608,7 @@
 
   var DATA = {
     stats: [
-      { id: 'events',     icon: 'bolt',     num: '0', label: '已启用事件',   tone: 'gold',   note: '这里统计已启用的故事事件；停用的事件仍保留在世界里。' },
+      { id: 'events',     icon: 'bolt',     num: '0', label: '已启用事件',   tone: 'gold',   note: '' },
       { id: 'slices',     icon: 'globe',    num: '0', label: '可进入切片',   tone: 'sky',    note: '这里统计你建立的世界切片。' },
       { id: 'unfinished', icon: 'question', num: '0', label: '未完成',       tone: 'violet', note: '还没在事件编辑页勾选「编写完成」的事件都会计入未完成。' },
       { id: 'wishes',     icon: 'sparkle',  num: '0', label: '向AI大人许愿', tone: 'pink',   note: '先把想让 AI 帮忙的事情记下来；当前没有接入 AI，不会假装回复。' }
@@ -1485,7 +1685,22 @@
 
   // 事件（原来的「剧情场景」）额外带的可选摆放与出现规则。没有这些字段的正式剧情节点
   // 一律按「全局事件、总是出现、启用」对待，所以旧 data.js 和旧备份仍然能原样导入。
-  var EVENT_LOCAL_FIELDS = ['title', 'scope', 'sliceId', 'regionId', 'enabled', 'done', 'showMode', 'weight', 'requireEvents', 'forbidEvents'];
+  var EVENT_LOCAL_FIELDS = ['title', 'scope', 'sliceId', 'regionId', 'enabled', 'done', 'showMode', 'weight', 'requireEvents', 'forbidEvents', 'scenes'];
+
+  function normalizeSceneContent(scene, label) {
+    if (scene.text !== undefined) {
+      if (typeof scene.text === 'string') scene.text = scene.text ? scene.text.split(/\r?\n/) : [];
+      else if (!Array.isArray(scene.text) || scene.text.some(function (line) { return typeof line !== 'string'; })) {
+        throw new Error(label + ' 的 text 必须是文字或逐段文字数组');
+      }
+    }
+    if (scene.choices !== undefined) {
+      if (!Array.isArray(scene.choices) || scene.choices.length > 100) throw new Error(label + ' 的选项列表无效');
+      scene.choices.forEach(function (choice) {
+        if (!isStoryMap(choice)) throw new Error(label + ' 里有无效选项');
+      });
+    }
+  }
 
   function normalizeEventFields(id, node) {
     if (node.title !== undefined) {
@@ -1510,6 +1725,24 @@
       }
       node[key] = node[key].filter(function (v, index, arr) { return arr.indexOf(v) === index; });
     });
+    // 事件内额外的场景。第 1 个场景就是事件节点本身（沿用旧数据与正式剧情的 node 字段），
+    // node.scenes 只存第 2 个起的场景；没有 scenes 的事件天然就是「只有 1 个场景」。
+    if (node.scenes !== undefined) {
+      if (!Array.isArray(node.scenes) || node.scenes.length > 99) throw new Error('事件 ' + id + ' 的 scenes 必须是场景数组（最多 99 个）');
+      if (!node.scenes.length) {
+        delete node.scenes;
+      } else {
+        var localSceneIds = {};
+        node.scenes.forEach(function (scene, index) {
+          if (!isStoryMap(scene)) throw new Error('事件 ' + id + ' 的第 ' + (index + 2) + ' 个场景必须是对象');
+          if (scene.id === undefined || scene.id === '') scene.id = uid('scn');
+          if (typeof scene.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(scene.id)) throw new Error('事件 ' + id + ' 里有无效场景 id');
+          if (scene.id === id || localSceneIds[scene.id]) throw new Error('事件 ' + id + ' 里的场景 id 重复或与事件 id 相同：' + scene.id);
+          localSceneIds[scene.id] = true;
+          normalizeSceneContent(scene, '事件 ' + id + ' 的场景 ' + scene.id);
+        });
+      }
+    }
   }
 
   function normalizeStory(raw) {
@@ -1530,19 +1763,16 @@
       if (!safeStoryKey(id) || id.length > 200) throw new Error('剧情场景 ID 无效或过长：' + id);
       var node = story.nodes[id];
       if (!isStoryMap(node)) throw new Error('场景 ' + id + ' 的内容必须是对象');
-      if (node.text !== undefined) {
-        if (typeof node.text === 'string') node.text = node.text ? node.text.split(/\r?\n/) : [];
-        else if (!Array.isArray(node.text) || node.text.some(function (line) { return typeof line !== 'string'; })) {
-          throw new Error('场景 ' + id + ' 的 text 必须是文字或逐段文字数组');
-        }
-      }
-      if (node.choices !== undefined) {
-        if (!Array.isArray(node.choices) || node.choices.length > 100) throw new Error('场景 ' + id + ' 的选项列表无效');
-        node.choices.forEach(function (choice) {
-          if (!isStoryMap(choice)) throw new Error('场景 ' + id + ' 里有无效选项');
-        });
-      }
+      normalizeSceneContent(node, '场景 ' + id);
       normalizeEventFields(id, node);
+    });
+    var sceneOwner = {};
+    ids.forEach(function (id) { sceneOwner[id] = true; });
+    ids.forEach(function (id) {
+      (story.nodes[id].scenes || []).forEach(function (scene) {
+        if (sceneOwner[scene.id]) throw new Error('场景 id 与其他事件或场景重复：' + scene.id + '（可导出 JSON 改一个不重复的 id 再导入）');
+        sceneOwner[scene.id] = true;
+      });
     });
     return story;
   }
@@ -3052,7 +3282,7 @@
     return { name: 'world-edit', title: '编辑世界设定', icon: 'globe', tone: 'sky', note: '名称和简介会保存在本机。写好后平时只看不改。', tab: 'world' };
   }
   function studioRoute(filter, title) {
-    return { name: 'studio', title: title || '事件工作台', icon: 'book', tone: 'violet', note: '所有事件都在这张总表里：搜索、筛选、检查、导入导出。', tab: 'world', filter: filter || 'all', query: '' };
+    return { name: 'studio', title: title || '事件工作台', icon: 'book', tone: 'violet', note: '', tab: 'world', filter: filter || 'all', query: '' };
   }
   function sliceRoute(id) {
     return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '选一个区域，或看看全局事件。', tab: 'world' };
@@ -3068,14 +3298,14 @@
     return { name: 'region-edit', sliceId: sliceId, regionId: regionId || null, title: regionId ? '编辑区域' : '新区域', icon: 'book', tone: 'violet', note: '区域是切片里的一个地点，比如客厅、卧室。', tab: 'world' };
   }
   function storyEditorRoute(id, isNew) {
-    return { name: 'story-edit', id: id, title: isNew ? '新事件' : '编辑事件', icon: 'book', tone: 'violet', note: '事件名、出现规则、正文和分支会自动保存。', tab: state.page && state.page.tab || 'world' };
+    return { name: 'story-edit', id: id, title: isNew ? '新事件' : '编辑事件', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
   }
   function storyPlayRoute(id, originId) {
-    return { name: 'story-play', mode: 'event', id: id, originId: originId || id, trail: [], missing: '', ended: false, helpOpen: false, title: '事件试玩', icon: 'book', tone: 'violet', note: '看这件事的正文、分支和跳转。', tab: state.page && state.page.tab || 'world' };
+    return { name: 'story-play', mode: 'event', id: id, sceneId: id, originId: originId || id, trail: [], missing: '', ended: false, helpOpen: false, title: '事件试玩', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
   }
   function regionPlayRoute(sliceId, regionId) {
     var route = {
-      name: 'story-play', mode: 'region', sliceId: sliceId || '', regionId: regionId, id: '', originId: '',
+      name: 'story-play', mode: 'region', sliceId: sliceId || '', regionId: regionId, id: '', sceneId: '', originId: '',
       trail: [], occurred: [], randomId: '', missing: '', ended: false, helpOpen: false,
       title: '区域试玩', icon: 'book', tone: 'violet', note: '看这个区域里可能发生什么。', tab: state.page && state.page.tab || 'world'
     };
@@ -3092,6 +3322,41 @@
     var nodes = getStory().nodes;
     return id && Object.prototype.hasOwnProperty.call(nodes, id) ? nodes[id] : null;
   }
+  // 一个事件由 1 个或多个场景组成：第 1 个场景就是事件节点本身（id 与事件相同，兼容旧数据与正式剧情），
+  // 其余场景放在 node.scenes 数组里。这里统一列出某个事件的全部场景。
+  function eventSceneList(eventNode, eventId) {
+    var list = [{ id: eventId, node: eventNode, main: true, index: 0, label: '场景 1' }];
+    var extras = eventNode && Array.isArray(eventNode.scenes) ? eventNode.scenes : [];
+    extras.forEach(function (scene, index) {
+      if (!scene || !scene.id) return;
+      list.push({ id: scene.id, node: scene, main: false, index: index + 1, label: '场景 ' + (index + 2) });
+    });
+    return list;
+  }
+  // 把任意「事件 id 或场景 id」解析成它所在的事件与场景。
+  function resolveStoryScene(story, sceneId) {
+    if (!story || !sceneId) return null;
+    var nodes = story.nodes || {};
+    if (Object.prototype.hasOwnProperty.call(nodes, sceneId)) {
+      return { eventId: sceneId, sceneId: sceneId, eventNode: nodes[sceneId], sceneNode: nodes[sceneId], main: true, index: 0, label: '场景 1' };
+    }
+    var eventIds = Object.keys(nodes);
+    for (var i = 0; i < eventIds.length; i++) {
+      var eventNode = nodes[eventIds[i]];
+      var extras = eventNode && Array.isArray(eventNode.scenes) ? eventNode.scenes : [];
+      for (var j = 0; j < extras.length; j++) {
+        if (extras[j] && extras[j].id === sceneId) {
+          return { eventId: eventIds[i], sceneId: sceneId, eventNode: eventNode, sceneNode: extras[j], main: false, index: j + 1, label: '场景 ' + (j + 2) };
+        }
+      }
+    }
+    return null;
+  }
+  function newSceneId(story) {
+    var id;
+    do { id = uid('scn'); } while (resolveStoryScene(story, id));
+    return id;
+  }
   function getSlice(id) {
     if (!id) return null;
     for (var i = 0; i < data.slices.length; i++) if (data.slices[i].id === id) return data.slices[i];
@@ -3107,8 +3372,13 @@
   function sliceName(slice) { return slice ? ((slice.name || '').trim() || '未命名切片') : '未命名切片'; }
 
   function storyPreview(node) {
-    if (!node || !Array.isArray(node.text)) return '';
-    return node.text.join(' / ').replace(/\s+/g, ' ').trim();
+    if (!node) return '';
+    var scenes = [node].concat(Array.isArray(node.scenes) ? node.scenes : []);
+    for (var i = 0; i < scenes.length; i++) {
+      var text = scenes[i] && Array.isArray(scenes[i].text) ? scenes[i].text.join(' / ').replace(/\s+/g, ' ').trim() : '';
+      if (text) return text;
+    }
+    return '';
   }
   function explicitEventTitle(node) {
     return node && typeof node.title === 'string' ? node.title.trim() : '';
@@ -3123,15 +3393,20 @@
   }
   function eventDisplay(node) {
     var title = explicitEventTitle(node);
-    if (!title) {
-      var preview = storyPreview(node);
-      return { title: preview ? preview.slice(0, 24) + (preview.length > 24 ? '…' : '') : '未命名事件', excerpt: '' };
+    var sceneList = [node].concat(Array.isArray(node.scenes) ? node.scenes : []);
+    var firstTextScene = node;
+    for (var si = 0; si < sceneList.length; si++) {
+      if (sceneList[si] && Array.isArray(sceneList[si].text) && sceneList[si].text.some(function (line) { return String(line || '').trim(); })) { firstTextScene = sceneList[si]; break; }
     }
-    var lines = Array.isArray(node.text) ? node.text.map(function (line) { return String(line || '').trim(); }).filter(Boolean) : [];
+    if (!title) {
+      var preview = storyPreview(firstTextScene);
+      return { title: preview ? preview.slice(0, 24) + (preview.length > 24 ? '…' : '') : '未命名事件', excerpt: '', sceneCount: sceneList.length };
+    }
+    var lines = Array.isArray(firstTextScene.text) ? firstTextScene.text.map(function (line) { return String(line || '').trim(); }).filter(Boolean) : [];
     if (lines.length && lines[0] === title) lines.shift();
     var excerpt = lines.join(' / ').replace(/\s+/g, ' ');
     if (excerpt.length > 220) excerpt = excerpt.slice(0, 220) + '…';
-    return { title: title, excerpt: excerpt };
+    return { title: title, excerpt: excerpt, sceneCount: sceneList.length };
   }
   function eventScopeOf(node) { return node && node.scope === 'region' ? 'region' : 'global'; }
   function eventEnabled(node) { return !!node && node.enabled !== false; }
@@ -3192,10 +3467,16 @@
     if (id && route.occurred.indexOf(id) < 0) route.occurred.push(id);
   }
   function storySearchText(id, node) {
-    var choices = node && Array.isArray(node.choices) ? node.choices : [];
-    return [id, explicitEventTitle(node), eventLocationLabel(node), node && node.speaker, storyPreview(node)].concat(choices.map(function (c) {
-      return [c && c.t, c && c.to].join(' ');
-    })).join('\n').toLocaleLowerCase();
+    var parts = [id, explicitEventTitle(node), eventLocationLabel(node), storyPreview(node)];
+    eventSceneList(node, id).forEach(function (scene) {
+      var sn = scene.node || {};
+      parts.push(scene.id, sn.speaker);
+      if (Array.isArray(sn.text)) parts.push(sn.text.join(' / '));
+      (Array.isArray(sn.choices) ? sn.choices : []).forEach(function (choice) {
+        parts.push([choice && choice.t, choice && choice.to].join(' '));
+      });
+    });
+    return parts.filter(function (x) { return x !== undefined && x !== null; }).join('\n').toLocaleLowerCase();
   }
   function conditionEvents(node, field) {
     return node && Array.isArray(node[field]) ? node[field] : [];
@@ -3258,6 +3539,7 @@
       var badges = '';
       if (opts.showLocation) badges += '<span class="badge loc' + (eventPlacement(node).global ? ' global' : '') + '">' + esc(eventLocationLabel(node)) + '</span>';
       badges += '<span class="badge mode-' + mode + '">' + esc(mode === 'random' ? '随机 · 权重 ' + eventWeight(node) : mode === 'condition' ? '条件出现' : '总是出现') + '</span>';
+      if (info.sceneCount > 1) badges += '<span class="badge scenes">' + info.sceneCount + ' 个场景</span>';
       if (node.enabled === false) badges += '<span class="badge off">已停用</span>';
       var nodeIssues = issueByNode[id] || [];
       if (nodeIssues.length) badges += '<span class="badge warn">待检查 ' + nodeIssues.length + '</span>';
@@ -3285,15 +3567,8 @@
   function renderWorldHome() {
     var story = getStory();
     var allIds = Object.keys(story.nodes);
-    var world = data.world;
-    var summary = String(world.summary || '').trim();
-    var html = '<div class="card wb-read" id="worldReadCard">' +
-      '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">世界设定</span><h2 class="wb-title">' + esc(world.name.trim() || '未命名世界') + '</h2></div>' +
-      '<button class="btn small wb-edit-btn" type="button" data-action="world-edit-open">编辑设定</button></div>' +
-      (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">还没有写下世界的简介和规则。写好后平时不用展开大表单，点右上角「编辑设定」再看或改。</p>') +
-    '</div>';
-
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">切片世界</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
+    // 顶层的「世界」只负责浏览切片世界；可编辑的设定在世界里的切片世界（如闹鬼别墅）自己身上。
+    var html = '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">切片世界</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
     if (!data.slices.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">还没有切片世界</div><p class="empty-text">切片就是一个完整的小世界，比如一座闹鬼别墅。建好切片，再在里面划出客厅、卧室这些区域，把事件放进去。</p><button class="btn primary" type="button" data-action="slice-new">新建第一个切片</button></div>';
     } else {
@@ -3321,9 +3596,6 @@
         '<span class="wb-entry-main"><span class="wb-entry-title">待归属事件</span><span class="wb-entry-sub">原来所在的切片或区域不在了，事件没丢，等你重新安排</span></span>' +
         '<span class="wb-entry-num">' + orphanCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     }
-    html += '<button class="wb-entry wb-entry-studio" type="button" data-action="studio-open" aria-label="打开事件工作台">' +
-      '<span class="wb-entry-main"><span class="wb-entry-title">事件工作台</span><span class="wb-entry-sub">全部事件一张总表：搜索、筛选、检查、导入导出</span></span>' +
-      '<span class="wb-entry-num">' + allIds.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     return html;
   }
 
@@ -3595,10 +3867,10 @@
     var orphanCount = orphanEventIds(story).length;
     var filterCounts = { all: allIds.length, enabled: enabledCount, unfinished: unfinishedCount, issues: issueCount, orphans: orphanCount };
     var html = '<div class="card">' +
-      '<h2 class="card-title">事件工作台</h2>' +
+      '<div class="studio-head"><h2 class="card-title">事件工作台</h2><button class="wb-help-btn ed-help-btn" type="button" data-action="studio-help" aria-expanded="' + (route.helpOpen ? 'true' : 'false') + '" aria-label="事件工作台说明">?</button></div>' +
+      '<div class="wb-help-panel" id="studioHelp"' + (route.helpOpen ? '' : ' hidden') + '>改动自动保存。新建的事件默认是全局事件，进编辑页可移动；也可以从切片世界的区域里新建。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置、出现规则和场景保留本机设置，本机独有事件也保留。</div>' +
       '<div class="story-summary"><span>事件总数<b>' + allIds.length + '</b></span><span>已启用<b>' + enabledCount + '</b></span><span>未完成<b>' + unfinishedCount + '</b></span></div>' +
       '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' +
-      '<p class="hint">这里新建的事件默认是全局事件，进编辑页可以移动。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置/出现规则会保留本机设置；本机独有事件也会保留。</p>' +
       storyNoticeHtml() +
     '</div>';
     html += '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索事件名、正文、选项或所属区域…" value="' + esc(route.query || '') + '" aria-label="搜索事件">';
@@ -3627,48 +3899,47 @@
       var name = item && (item.name || item.title);
       if (typeof name === 'string' && name.trim()) writingNames[name.trim()] = true;
     });
-    function add(nodeId, code, level, message, field) {
-      issues.push({ nodeId: nodeId, code: code, level: level, message: message, field: field || '' });
+    function add(nodeId, code, level, message, field, sceneId) {
+      issues.push({ nodeId: nodeId, code: code, level: level, message: message, field: field || '', sceneId: sceneId || '' });
     }
-    function checkItemRef(nodeId, name, path) {
+    function checkItemRef(nodeId, name, path, sceneId) {
       var hasStoryItem = Object.prototype.hasOwnProperty.call(storyItems, name);
       if (hasStoryItem || writingNames[name.trim()]) return;
-      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。');
+      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。', '', sceneId);
     }
-    function checkRequire(nodeId, value, label) {
+    function checkRequire(nodeId, value, label, sceneId) {
       if (value === undefined) return;
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        add(nodeId, 'require-shape', 'error', label + ' 必须是物品条件对象。');
+        add(nodeId, 'require-shape', 'error', label + ' 必须是物品条件对象。', '', sceneId);
         return;
       }
       ['allItems', 'anyItems', 'noneItems'].forEach(function (field) {
         var names = value[field];
         if (names === undefined) return;
         if (!Array.isArray(names)) {
-          add(nodeId, 'require-shape', 'error', label + '.' + field + ' 必须是物品名称数组。');
+          add(nodeId, 'require-shape', 'error', label + '.' + field + ' 必须是物品名称数组。', '', sceneId);
           return;
         }
         names.forEach(function (name, index) {
           var path = label + '.' + field + '[' + index + ']';
-          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', path + ' 必须是物品名称文字。');
-          else checkItemRef(nodeId, name, path);
+          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', path + ' 必须是物品名称文字。', '', sceneId);
+          else checkItemRef(nodeId, name, path, sceneId);
         });
       });
-      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', label + '.hide 必须是 true 或 false。');
-      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', label + '.lockedText 必须是文字。');
+      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', label + '.hide 必须是 true 或 false。', '', sceneId);
+      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', label + '.lockedText 必须是文字。', '', sceneId);
     }
-    function checkAdvancedTarget(nodeId, target, path) {
+    function checkAdvancedTarget(nodeId, target, path, sceneId) {
       if (target === undefined || target === null || target === '') return;
       if (typeof target !== 'string') {
-        add(nodeId, 'advanced-target-type', 'error', path + ' 必须是事件 ID 文字。');
-      } else if (!story.nodes[target]) {
-        add(nodeId, 'advanced-target-missing', 'error', path + ' 指向的 ' + target + ' 不存在；这是高级字段，可导出 JSON 修改后再导入。');
+        add(nodeId, 'advanced-target-type', 'error', path + ' 必须是事件 ID 文字。', '', sceneId);
+      } else if (!resolveStoryScene(story, target)) {
+        add(nodeId, 'advanced-target-missing', 'error', path + ' 指向的 ' + target + ' 不存在；这是高级字段，可导出 JSON 修改后再导入。', '', sceneId);
       }
     }
     Object.keys(story.nodes).forEach(function (id) {
       var node = story.nodes[id];
       if (!node) return;
-      var choices = Array.isArray(node.choices) ? node.choices : [];
       if (Array.isArray(slices) && eventScopeOf(node) === 'region') {
         var slice = null;
         for (var si = 0; si < slices.length; si++) if (slices[si] && slices[si].id === node.sliceId) { slice = slices[si]; break; }
@@ -3689,59 +3960,74 @@
           add(id, 'cond-missing', 'warning', '出现条件里的事件「' + dep + '」不见了。', 'conditions');
         }
       });
-      if (typeof node.next === 'string' && node.next && !story.nodes[node.next]) {
-        add(id, 'next-missing', 'error', '“继续”指向的 ' + node.next + ' 不存在。', 'next');
-      }
-      checkRequire(id, node.nextRequire, 'nextRequire');
-      choices.forEach(function (choice, index) {
-        var label = '选项 ' + (index + 1);
-        if (choice.to && !story.nodes[choice.to]) add(id, 'choice-to-missing', 'error', '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。', 'choice:' + index + ':to');
-        if (typeof choice.t !== 'string' || !choice.t.trim()) {
-          add(id, 'choice-text-empty', 'error', '选项 ' + (index + 1) + ' 的按钮文字是空的；正式游戏里可能会显示空白按钮。', 'choice:' + index + ':t');
+      eventSceneList(node, id).forEach(function (scene) {
+        var sn = scene.node;
+        var where = scene.main ? '' : scene.label + ' · ';
+        var sid = scene.id;
+        var choices = Array.isArray(sn.choices) ? sn.choices : [];
+        if (typeof sn.next === 'string' && sn.next && !resolveStoryScene(story, sn.next)) {
+          add(id, 'next-missing', 'error', where + '“继续”指向的 ' + sn.next + ' 不存在。', 'next', sid);
         }
-        if (choice.need !== undefined && typeof choice.need !== 'string') add(id, 'need-type', 'error', label + ' 的 need 必须是旗标条件文字；它不是物品条件。');
-        if (choice.dt !== undefined && (typeof choice.dt !== 'number' || !Number.isFinite(choice.dt))) add(id, 'dt-type', 'error', label + ' 的 dt 必须是有限天数数字。');
-        checkRequire(id, choice.require, 'choices[' + index + '].require');
-      });
-      if (node.gain !== undefined) {
-        if (!Array.isArray(node.gain)) add(id, 'gain-shape', 'error', 'gain 必须是获得物品名称数组。');
-        else node.gain.forEach(function (name, index) {
-          if (typeof name !== 'string') add(id, 'gain-item-type', 'error', 'gain[' + index + '] 必须是物品名称文字。');
-          else checkItemRef(id, name, 'gain[' + index + ']');
+        checkRequire(id, sn.nextRequire, 'nextRequire', sid);
+        choices.forEach(function (choice, index) {
+          var label = '选项 ' + (index + 1);
+          if (choice.to && !resolveStoryScene(story, choice.to)) add(id, 'choice-to-missing', 'error', where + '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。', 'choice:' + index + ':to', sid);
+          if (typeof choice.t !== 'string' || !choice.t.trim()) {
+            add(id, 'choice-text-empty', 'error', where + '选项 ' + (index + 1) + ' 的按钮文字是空的；正式游戏里可能会显示空白按钮。', 'choice:' + index + ':t', sid);
+          }
+          if (choice.need !== undefined && typeof choice.need !== 'string') add(id, 'need-type', 'error', where + label + ' 的 need 必须是旗标条件文字；它不是物品条件。', '', sid);
+          if (choice.dt !== undefined && (typeof choice.dt !== 'number' || !Number.isFinite(choice.dt))) add(id, 'dt-type', 'error', where + label + ' 的 dt 必须是有限天数数字。', '', sid);
+          checkRequire(id, choice.require, 'choices[' + index + '].require', sid);
         });
-      }
-      if (node.focus !== undefined) {
-        if (!node.focus || typeof node.focus !== 'object' || Array.isArray(node.focus)) add(id, 'focus-shape', 'error', 'focus 必须是对象。');
-        else {
-          checkAdvancedTarget(id, node.focus.ok, 'focus.ok');
-          checkAdvancedTarget(id, node.focus.no, 'focus.no');
+        if (sn.gain !== undefined) {
+          if (!Array.isArray(sn.gain)) add(id, 'gain-shape', 'error', where + 'gain 必须是获得物品名称数组。', '', sid);
+          else sn.gain.forEach(function (name, index) {
+            if (typeof name !== 'string') add(id, 'gain-item-type', 'error', where + 'gain[' + index + '] 必须是物品名称文字。', '', sid);
+            else checkItemRef(id, name, 'gain[' + index + ']', sid);
+          });
         }
-      }
-      if (node.tune !== undefined) {
-        if (!node.tune || typeof node.tune !== 'object' || Array.isArray(node.tune)) add(id, 'tune-shape', 'error', 'tune 必须是对象。');
-        else checkAdvancedTarget(id, node.tune.ok, 'tune.ok');
-      }
-      if (node.to !== undefined) {
-        if (!node.to || typeof node.to !== 'object' || Array.isArray(node.to)) add(id, 'phase-to-shape', 'error', '阶段分流 to 必须是“阶段 → 事件 ID”对象。');
-        else Object.keys(node.to).forEach(function (phase) { checkAdvancedTarget(id, node.to[phase], 'to.' + phase); });
-      }
-      var hasText = Array.isArray(node.text) && node.text.some(function (line) { return String(line || '').trim(); });
-      var hasSpecial = node.end || node.ask || node.tune || node.focus || node.settle || node.chat || node.sit;
-      if (!hasText && !choices.length && !node.next && !hasSpecial) {
-        add(id, 'scene-empty', 'warning', '这个事件还没有正文、分支或继续跳转；如果是故意留空的结尾，可以忽略。', 'text');
-      }
+        if (sn.focus !== undefined) {
+          if (!sn.focus || typeof sn.focus !== 'object' || Array.isArray(sn.focus)) add(id, 'focus-shape', 'error', where + 'focus 必须是对象。', '', sid);
+          else {
+            checkAdvancedTarget(id, sn.focus.ok, 'focus.ok', sid);
+            checkAdvancedTarget(id, sn.focus.no, 'focus.no', sid);
+          }
+        }
+        if (sn.tune !== undefined) {
+          if (!sn.tune || typeof sn.tune !== 'object' || Array.isArray(sn.tune)) add(id, 'tune-shape', 'error', where + 'tune 必须是对象。', '', sid);
+          else checkAdvancedTarget(id, sn.tune.ok, 'tune.ok', sid);
+        }
+        if (sn.to !== undefined) {
+          if (!sn.to || typeof sn.to !== 'object' || Array.isArray(sn.to)) add(id, 'phase-to-shape', 'error', where + '阶段分流 to 必须是“阶段 → 事件 ID”对象。', '', sid);
+          else Object.keys(sn.to).forEach(function (phase) { checkAdvancedTarget(id, sn.to[phase], 'to.' + phase, sid); });
+        }
+        var hasText = Array.isArray(sn.text) && sn.text.some(function (line) { return String(line || '').trim(); });
+        var hasSpecial = sn.end || sn.ask || sn.tune || sn.focus || sn.settle || sn.chat || sn.sit;
+        if (!hasText && !choices.length && !sn.next && !hasSpecial) {
+          add(id, 'scene-empty', 'warning', where + (scene.main ? '这个事件' : '这个场景') + '还没有正文、分支或继续跳转；如果是故意留空的结尾，可以忽略。', 'text', sid);
+        }
+      });
     });
     return issues;
   }
 
-  function storyTargetOptions(selected, nodes, emptyLabel, excludeId) {
-    var ids = Object.keys(nodes);
-    if (selected && ids.indexOf(selected) < 0) ids.push(selected);
-    return '<option value="">' + esc(emptyLabel || '不跳转 / 结束这件事') + '</option>' + ids.filter(function (id) { return id !== excludeId; }).map(function (id) {
-      var missing = !nodes[id] ? '（缺失）' : '';
-      var label = nodes[id] ? storyNodeTitle(nodes[id]) : id;
-      return '<option value="' + esc(id) + '"' + (selected === id ? ' selected' : '') + '>' + esc(label + ' · ' + id + missing) + '</option>';
+  // 选项/继续的跳转目标：默认只列本事件里的场景（场景 1 是开头），选空=结束回到区域。
+  // 旧数据里指向其他事件的跳转原样保留在下拉里，不会因为改版丢失。
+  function storyTargetOptions(selected, story, eventId, emptyLabel) {
+    var eventNode = story.nodes[eventId];
+    var scenes = eventNode ? eventSceneList(eventNode, eventId) : [];
+    var html = '<option value="">' + esc(emptyLabel || '不跳转') + '</option>' + scenes.map(function (scene) {
+      var preview = storyPreview(scene.node);
+      var tail = preview ? ' · ' + preview.slice(0, 12) + (preview.length > 12 ? '…' : '') : ' · 还没有正文';
+      var label = scene.main ? '场景 1（开头）' : scene.label;
+      return '<option value="' + esc(scene.id) + '"' + (selected === scene.id ? ' selected' : '') + '>' + esc(label + tail) + '</option>';
     }).join('');
+    if (selected && !scenes.some(function (scene) { return scene.id === selected; })) {
+      var legacy = resolveStoryScene(story, selected);
+      html += legacy ? '<optgroup label="已有跳转：其他事件"><option value="' + esc(selected) + '" selected>' + esc('跳到「' + eventDisplay(legacy.eventNode).title + '」') + '</option></optgroup>'
+        : '<optgroup label="断链"><option value="' + esc(selected) + '" selected>' + esc(selected + '（不存在）') + '</option></optgroup>';
+    }
+    return html;
   }
 
   /* ---------- 事件编辑页：名、出现规则、位置、内容、分支 ---------- */
@@ -3763,16 +4049,29 @@
     '</div>';
   }
 
+  function activeEditorScene(route) {
+    var story = getStory();
+    var ctx = route && route.name === 'story-edit' ? resolveStoryScene(story, route.sceneId || route.id) : null;
+    if (!ctx || ctx.eventId !== route.id) ctx = resolveStoryScene(story, route && route.id);
+    return ctx;
+  }
+
   function renderStoryEditor(route) {
     var story = getStory();
     var node = getStoryNode(route.id);
     if (!node) {
-      return emptyWorkbench('找不到这个事件', '它可能已经被删除；其他事件没有受影响。', '<button class="btn primary" type="button" data-action="story-back-list">返回事件列表</button>');
+      return emptyWorkbench('找不到这个事件', '它可能已被删除；其他事件没有受影响。', '<button class="btn primary" type="button" data-action="story-back-list">返回事件列表</button>');
     }
-    var choices = Array.isArray(node.choices) ? node.choices : [];
-    var nodeIssues = storyIssues(story, data.items, data.slices).filter(function (issue) { return issue.nodeId === route.id; });
+    var active = activeEditorScene(route);
+    if (!active) { route.sceneId = route.id; active = activeEditorScene(route); }
+    route.sceneId = active.sceneId;
+    var activeNode = active.sceneNode;
+    var scenes = eventSceneList(node, route.id);
+    var choices = Array.isArray(activeNode.choices) ? activeNode.choices : [];
+    var allNodeIssues = storyIssues(story, data.items, data.slices).filter(function (issue) { return issue.nodeId === route.id; });
+    var activeIssues = allNodeIssues.filter(function (issue) { return !issue.sceneId || issue.sceneId === active.sceneId; });
     var issueKeys = {};
-    nodeIssues.forEach(function (issue) {
+    activeIssues.forEach(function (issue) {
       if (!issue.field) return;
       if (issue.level === 'error' || !issueKeys[issue.field]) issueKeys[issue.field] = issue.level;
     });
@@ -3782,30 +4081,33 @@
     var mode = eventShowMode(node);
     var place = eventPlacement(node);
     var placeLabel = eventLocationLabel(node);
-    var issueHtml = nodeIssues.length ? '<div class="story-notice story-issue-panel" id="storyIssuePanel">' + nodeIssues.map(function (issue) {
-      var locate = issue.field ? '<button class="btn small" type="button" data-action="story-focus-issue" data-issue-key="' + esc(issue.field) + '">定位到字段</button>' : '';
+    var issueHtml = allNodeIssues.length ? '<div class="story-notice story-issue-panel" id="storyIssuePanel">' + allNodeIssues.map(function (issue) {
+      var locate = issue.field ? '<button class="btn small" type="button" data-action="story-focus-issue" data-issue-key="' + esc(issue.field) + '" data-issue-scene="' + esc(issue.sceneId || '') + '">定位</button>' : '';
       return '<div class="story-issue-line is-' + esc(issue.level) + '"><span>' + esc(issue.message) + '</span>' + locate + '</div>';
     }).join('') + '</div>' : '';
+
+    var editorHelp = '改动会自动保存；点「保存并返回」离开编辑页。' +
+      '出现规则：总是出现=每次都列出；随机出现=每次进入区域按权重抽 1 个；条件出现=按本次试玩里经历过的事件判断。' +
+      '一个事件可以有很多场景：点场景标签切换，点「添加场景」新增。场景 1 是开头。' +
+      '选项的「跳到」可选本事件内的某个场景；留空=结束事件、回到区域。之前的旧跳转和高级字段会原样保留。';
 
     var chips = '<div class="wb-mode-row" role="group" aria-label="出现规则">' + EVENT_MODES.map(function (m) {
       return '<button class="filter-chip" type="button" data-action="story-mode" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>';
     }).join('') + '</div>';
     var ruleBox = '';
     if (mode === 'random') {
-      ruleBox = '<div class="wb-rule-box"><label class="field"><span class="field-label">出现权重（1–99，越大越容易被抽中）</span><input class="input" id="storyWeight" type="number" inputmode="numeric" min="1" max="99" step="1" value="' + eventWeight(node) + '"></label><p class="field-help">每次进入区域（或试玩时点「换个场合」），会在所有可抽的随机事件里按权重抽 1 个出现。</p></div>';
+      ruleBox = '<div class="wb-rule-box"><label class="field"><span class="field-label">出现权重（1–99）</span><input class="input" id="storyWeight" type="number" inputmode="numeric" min="1" max="99" step="1" value="' + eventWeight(node) + '"></label></div>';
     } else if (mode === 'condition') {
-      ruleBox = '<div class="wb-rule-box"><p class="field-help">选中的「前置事件」都发生过，并且选中的「排除事件」都还没发生过，这条事件才会出现。条件看的是本次试玩里经历过的事。</p>' +
-        renderCondPicker('requireEvents', '必须先发生过的事件', node, story, route) +
-        renderCondPicker('forbidEvents', '必须还没发生过的事件', node, story, route) + '</div>';
-    } else {
-      ruleBox = '<div class="wb-rule-box"><p class="field-help">只要这条事件处于启用状态，每次进入它所在的区域都会出现。</p></div>';
+      ruleBox = '<div class="wb-rule-box">' +
+        renderCondPicker('requireEvents', '先发生过', node, story, route) +
+        renderCondPicker('forbidEvents', '还没发生过', node, story, route) + '</div>';
     }
 
     var placeBox = '';
     if (data.slices.length) {
       var curSliceId = place.global ? '' : (node.sliceId || '');
       var curRegionId = place.global ? '' : (node.regionId || '');
-      var sliceOpts = '<option value="">全局（不限制区域）</option>' + data.slices.map(function (s) {
+      var sliceOpts = '<option value="">全局</option>' + data.slices.map(function (s) {
         return '<option value="' + esc(s.id) + '"' + (curSliceId === s.id ? ' selected' : '') + '>' + esc(sliceName(s)) + '</option>';
       }).join('');
       var curSlice = curSliceId ? getSlice(curSliceId) : null;
@@ -3813,46 +4115,70 @@
       var regionOpts = '<option value="">选择区域…</option>' + regions.map(function (r) {
         return '<option value="' + esc(r.id) + '"' + (curRegionId === r.id ? ' selected' : '') + '>' + esc(regionName(r)) + '</option>';
       }).join('');
-      placeBox = '<details class="wb-place-details" data-issue-key="place"><summary>所属位置：' + esc(placeLabel) + '（点此移动）</summary>' +
+      placeBox = '<details class="wb-place-details" data-issue-key="place"' + (route.placeOpen ? ' open' : '') + '><summary>所属位置：' + esc(placeLabel) + '（点此移动）</summary>' +
         '<div class="wb-place-grid"><label class="field"><span class="field-label">切片世界</span><select class="input" id="storyPlaceSlice">' + sliceOpts + '</select></label>' +
-        '<label class="field"><span class="field-label">区域</span><select class="input" id="storyPlaceRegion"' + (curSliceId && regions.length ? '' : ' disabled') + '>' + regionOpts + '</select></label></div>' +
-        '<p class="field-help">选一个切片里已建好的区域；想看全局事件，把切片改回「全局」。切片里还没有区域的话，要先到切片页新建区域。</p></details>';
+        '<label class="field"><span class="field-label">区域</span><select class="input" id="storyPlaceRegion"' + (curSliceId && regions.length ? '' : ' disabled') + '>' + regionOpts + '</select></label></div></details>';
     } else {
-      placeBox = '<p class="field-help wb-place-hint">所属位置：全局事件。现在还没有切片世界；到「世界」里新建切片和区域后，可以把这条事件移进去。</p>';
+      placeBox = '<p class="field-help wb-place-hint" data-issue-key="place">所属位置：全局事件</p>';
     }
 
     var choicesHtml = choices.map(function (choice, index) {
       var confirming = route.confirmChoice === index;
       return '<section class="story-choice" data-choice-index="' + index + '">' +
-        '<div class="story-choice-head"><strong>选项 ' + (index + 1) + '</strong><button class="btn danger small" type="button" data-action="story-delete-choice-start" data-index="' + index + '">删除选项</button></div>' +
-        '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="比如：伸手去挪那把椅子"></label>' +
-        '<label class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">选了之后跳到哪个事件（可不填）</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story.nodes, '结束这件事（不跳转）', route.id) + '</select></label>' +
-        (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？保存后不能撤销。</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
+        '<div class="story-choice-head"><strong>选项 ' + (index + 1) + '</strong><button class="btn danger small ed-link-danger" type="button" data-action="story-delete-choice-start" data-index="' + index + '">删除</button></div>' +
+        '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="玩家点的话，比如：走近看看"></label>' +
+        '<label class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">选了之后去</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story, route.id, '结束事件，回到区域') + '</select></label>' +
+        (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
       '</section>';
     }).join('');
 
-    var deleteConfirm = route.confirmDeleteNode ?
-      '<div id="storyNodeDeleteConfirm"><p>确定删除事件「' + esc(storyNodeTitle(node)) + '」？指向它的事件会留下断链，不会自动改写到别的事件。</p><div class="button-row"><button class="btn danger" type="button" data-action="story-delete-node-confirm">确认删除事件</button><button class="btn" type="button" data-action="story-delete-node-cancel">取消</button></div></div>' :
-      '<div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-node-start">删除这个事件</button></div>';
+    var sceneTabs = scenes.map(function (scene) {
+      var count = allNodeIssues.filter(function (issue) { return issue.sceneId === scene.id; }).length;
+      var selected = scene.id === active.sceneId;
+      return '<button class="ed-scene-tab' + (selected ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (selected ? 'true' : 'false') + '" data-action="story-scene-select" data-scene-id="' + esc(scene.id) + '">' + esc(scene.label) +
+        (count ? '<span class="ed-tab-count">' + count + '</span>' : '') + '</button>';
+    }).join('');
 
-    return '<form id="storyForm" data-id="' + esc(route.id) + '" autocomplete="off">' +
-      '<div class="card">' +
-        '<div class="wb-event-meta"><span class="badge loc' + (place.global ? ' global' : '') + '" data-issue-key="place">' + esc(placeLabel) + '</span><span class="story-node-id">事件 ID：' + esc(route.id) + '</span></div>' +
+    var extraDelete = '';
+    if (!active.main) {
+      var confirmingScene = route.confirmDeleteScene === active.sceneId;
+      extraDelete = confirmingScene ?
+        '<div class="story-notice error"><p>删除' + esc(active.label) + '？其他场景里指向它的选项会变成断链。</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-scene-confirm">确认删除场景</button><button class="btn small" type="button" data-action="story-delete-scene-cancel">取消</button></div></div>' :
+        '<div class="ed-scene-foot"><button class="btn danger small ed-scene-delete" type="button" data-action="story-delete-scene-start">删除这个场景</button></div>';
+    }
+
+    var deleteConfirm = route.confirmDeleteNode ?
+      '<div id="storyNodeDeleteConfirm"><p>确定删除事件「' + esc(storyNodeTitle(node)) + '」？其他事件里指向它的跳转会变成断链。</p><div class="button-row"><button class="btn danger" type="button" data-action="story-delete-node-confirm">确认删除事件</button><button class="btn" type="button" data-action="story-delete-node-cancel">取消</button></div></div>' :
+      '<button class="btn danger small" type="button" data-action="story-delete-node-start">删除这个事件</button>';
+
+    return '<form id="storyForm" class="ed-form" data-id="' + esc(route.id) + '" autocomplete="off">' +
+      '<div class="card ed-card">' +
+        '<div class="ed-card-head"><div class="wb-event-meta"><span class="badge loc' + (place.global ? ' global' : '') + '">' + esc(placeLabel) + '</span><span class="story-node-id">ID：' + esc(route.id) + '</span></div>' +
+          '<button class="wb-help-btn ed-help-btn" type="button" data-action="story-editor-help" aria-expanded="' + (route.editorHelpOpen ? 'true' : 'false') + '" aria-label="编辑说明">?</button></div>' +
+        '<div class="wb-help-panel" id="storyEditorHelp"' + (route.editorHelpOpen ? '' : ' hidden') + '>' + esc(editorHelp) + '</div>' +
         issueHtml +
-        '<label class="' + fieldClass('title') + '" data-issue-key="title"><span class="field-label">事件名</span><input class="input" id="storyTitle" maxlength="200" value="' + esc(node.title || '') + '" placeholder="比如：桌椅挪动"></label>' +
-        '<div class="field"><span class="field-label">出现规则</span>' + chips + ruleBox + '</div>' +
+        '<label class="' + fieldClass('title') + '" data-issue-key="title"><span class="field-label">事件名</span><input class="input" id="storyTitle" maxlength="200" value="' + esc(node.title || '') + '" placeholder="比如：和查理对话"></label>' +
+        '<div class="field ed-mode-field"><span class="field-label">出现规则</span>' + chips + ruleBox + '</div>' +
         placeBox +
-        '<div class="check-row"><label class="check-label"><input type="checkbox" id="storyEnabled"' + (node.enabled !== false ? ' checked' : '') + '> 启用这条事件</label><label class="check-label"><input type="checkbox" id="storyDone"' + (node.done === true ? ' checked' : '') + '> 编写完成</label></div>' +
-        '<p class="field-help">改动会自动保存。旧剧情里的天数、条件、音效等暂时不能在手机上编辑的高级字段不会因为手机编辑而被删掉。</p>' +
-        '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="story-done">保存并返回</button><button class="btn" type="button" data-action="story-play-current">试玩这件事</button><button class="btn" type="button" data-action="story-cancel">返回列表</button></div>' +
+        '<div class="check-row ed-checks"><label class="check-label"><input type="checkbox" id="storyEnabled"' + (node.enabled !== false ? ' checked' : '') + '> 启用事件</label><label class="check-label"><input type="checkbox" id="storyDone"' + (node.done === true ? ' checked' : '') + '> 编写完成</label></div>' +
       '</div>' +
-      '<div class="card"><h2 class="card-title">内容</h2>' +
-        '<label class="field"><span class="field-label">说话人（可留空）</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(node.speaker || '') + '" placeholder="比如：阿遥"></label>' +
-        '<label class="' + fieldClass('text') + '" data-issue-key="text"><span class="field-label">台词 / 正文（一段一行）</span><textarea class="textarea" id="storyText" rows="9" placeholder="写下这件事的描述或台词。每换一行，就是游戏里的一段。">' + esc(Array.isArray(node.text) ? node.text.join('\n') : '') + '</textarea></label>' +
-        '<label class="' + fieldClass('next') + '" data-issue-key="next"><span class="field-label">没有分支选项时，结束后继续到（可不填）</span><select class="input" id="storyNext">' + storyTargetOptions(typeof node.next === 'string' ? node.next : '', story.nodes, '不设置（这件事到这里结束）', route.id) + '</select></label>' +
+      '<div class="card ed-card ed-scenes-card">' +
+        '<div class="ed-sec-head"><h2 class="ed-sec-title">场景<span class="ed-scene-total">' + scenes.length + '</span></h2><button class="btn primary small" type="button" data-action="story-add-scene">＋ 添加场景</button></div>' +
+        '<div class="ed-scene-tabs" role="tablist" aria-label="事件里的场景">' + sceneTabs + '</div>' +
+        '<div class="ed-scene-panel" data-ed-scene="' + esc(active.sceneId) + '">' +
+          '<div class="ed-scene-grid">' +
+            '<label class="field ed-speaker-field"><span class="field-label">说话人</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(activeNode.speaker || '') + '" placeholder="可留空"></label>' +
+            '<label class="field ed-next-field"><span class="field-label">无选项时继续到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof activeNode.next === 'string' ? activeNode.next : '', story, route.id, '不继续') + '</select></label>' +
+          '</div>' +
+          '<label class="' + fieldClass('text') + '" data-issue-key="text"><span class="field-label">台词 / 正文 <small>一段一行</small></span><textarea class="textarea ed-story-text" id="storyText" rows="6" placeholder="写下这个场景的描述或台词。">' + esc(Array.isArray(activeNode.text) ? activeNode.text.join('\n') : '') + '</textarea></label>' +
+          '<div class="ed-choice-head"><span class="field-label">分支选项</span><span class="ed-choice-count">' + choices.length + ' 个</span></div>' +
+          '<div class="ed-choices">' + choicesHtml + '</div>' +
+          '<button class="btn small ed-add-choice" type="button" data-action="story-add-choice">＋ 添加选项</button>' +
+          extraDelete +
+        '</div>' +
       '</div>' +
-      '<div class="card"><h2 class="card-title">分支选项</h2><p class="hint">玩家看完正文后可以选的分支。选一个「跳到哪个事件」就能接到下一件事；不填就是这件事告一段落，回到区域里。手机暂时只改按钮文字和跳转，旧选项里的条件/天数/物品效果原样保留。</p>' + choicesHtml + '<button class="btn" type="button" data-action="story-add-choice">＋ 添加选项</button></div>' +
-      '<div class="card danger-zone"><h2 class="card-title">删除事件</h2>' + deleteConfirm + '</div>' +
+      '<div class="wb-toolbar ed-actions"><button class="btn primary" type="button" data-action="story-done">保存并返回</button><button class="btn" type="button" data-action="story-play-current">试玩这件事</button><button class="btn" type="button" data-action="story-cancel">返回列表</button></div>' +
+      '<details class="ed-danger"' + (route.confirmDeleteNode ? ' open' : '') + '><summary>删除事件</summary>' + deleteConfirm + '</details>' +
     '</form>';
   }
 
@@ -3861,23 +4187,26 @@
     if (!route || route.name !== 'story-edit') return null;
     var node = getStoryNode(route.id);
     if (!node || !$('#storyText')) return null;
+    var active = activeEditorScene(route);
+    if (!active) return null;
     if ($('#storyTitle')) node.title = $('#storyTitle').value;
-    node.speaker = $('#storySpeaker') ? $('#storySpeaker').value : '';
-    var text = $('#storyText').value;
-    node.text = text ? text.split(/\r?\n/) : [];
-    var next = $('#storyNext') ? $('#storyNext').value : '';
-    if (next) node.next = next;
-    else delete node.next;
     if ($('#storyWeight')) {
       var w = Number($('#storyWeight').value);
       node.weight = isFinite(w) ? Math.min(99, Math.max(1, Math.round(w))) : 1;
     }
     if ($('#storyEnabled')) node.enabled = $('#storyEnabled').checked;
     if ($('#storyDone')) node.done = $('#storyDone').checked;
+    var scene = active.sceneNode;
+    scene.speaker = $('#storySpeaker') ? $('#storySpeaker').value : '';
+    var text = $('#storyText').value;
+    scene.text = text ? text.split(/\r?\n/) : [];
+    var next = $('#storyNext') ? $('#storyNext').value : '';
+    if (next) scene.next = next;
+    else delete scene.next;
     $$('[data-choice-field]').forEach(function (input) {
       var index = Number(input.dataset.index);
-      if (!Array.isArray(node.choices) || !node.choices[index]) return;
-      node.choices[index][input.dataset.choiceField] = input.value;
+      if (!Array.isArray(scene.choices) || !scene.choices[index]) return;
+      scene.choices[index][input.dataset.choiceField] = input.value;
     });
     scheduleSave();
     return node;
@@ -3893,9 +4222,11 @@
   }
 
   function newStoryNodeId(story) {
-    var index = 1;
-    while (Object.prototype.hasOwnProperty.call(story.nodes, 'u' + index)) index++;
-    return 'u' + index;
+    // 不再用 u1/u2 这种顺序短号：新建、删除后再建很容易和导入的旧 ID 撞车。
+    // 默认给「evt_ + 时间戳36进制 + 随机串」的复杂 ID，并确认不重复。
+    var id;
+    do { id = uid('evt'); } while (Object.prototype.hasOwnProperty.call(story.nodes, id) || resolveStoryScene(story, id));
+    return id;
   }
 
   function focusStoryIssue(key) {
@@ -3946,10 +4277,10 @@
     var missing = route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：这个事件不存在。请返回编辑修改目标。</div>' : '';
     var speaker = node.speaker ? '<div class="story-play-speaker">' + esc(node.speaker) + '</div>' : '';
     var badges = options.badges || '';
-    return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '">' +
+    return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '" data-scene="' + esc(route.sceneId || route.id) + '">' +
       '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(options.crumb || '') + '</span><h2 class="wb-play-title">' + esc(options.title || '事件') + '</h2>' + (badges ? '<div class="wb-badges">' + badges + '</div>' : '') + '</div>' + playHelpButtonHtml(route) + '</div>' +
       '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('event')) + '</div>' +
-      special + missing +
+      special + missing + speaker +
       '<div class="story-play-text">' + (paragraphs.length ? paragraphs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') : '<p class="is-empty">（这件事还没有正文）</p>') + '</div>' +
       '<div class="story-play-choices">' + (route.ended ? '<div class="story-play-end">这件事到此结束。<br>可以重开，或返回编辑补一个分支或下一步。</div>' : node.end ? '<div class="story-play-end">' + esc(node.endnote || '这件事到此结束。') + '<br>结尾事件不会继续普通跳转。</div>' : Array.isArray(node.choices) && node.choices.length ? node.choices.map(function (choice, index) {
         return '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(choice && choice.to || '') + '"><span>' + esc(choice && choice.t || ('选项 ' + (index + 1))) + '</span></button>';
@@ -3976,16 +4307,18 @@
       return eventScopeOf(node) === 'global' || (node.sliceId === route.sliceId && node.regionId === route.regionId);
     }).length;
     if (route.id) {
-      var node = story.nodes[route.id];
-      if (!node) {
+      var playCtx = resolveStoryScene(story, route.sceneId || route.id);
+      if (!playCtx) {
         return emptyWorkbench('这件事不存在了', '它可能刚被删除。返回区域事件列表继续试玩。', '<button class="btn primary" type="button" data-action="story-play-list">回到事件列表</button>');
       }
-      var place = eventPlacement(node);
+      var node = playCtx.eventNode;
+      var playInfo = eventDisplay(node);
       var crumb = isGlobal ? '全局事件池 · 试玩中' : (sliceName(slice) + ' · ' + regionName(region) + ' · 试玩中');
       var badges = eventDisplayBadgesHtml(node, isGlobal);
-      return eventSceneHtml(route, story, node, {
+      if (playInfo.sceneCount > 1) badges += '<span class="badge scenes">' + playInfo.sceneCount + ' 个场景</span>';
+      return eventSceneHtml(route, story, playCtx.sceneNode, {
         crumb: crumb,
-        title: eventDisplay(node).title,
+        title: playInfo.title,
         badges: badges,
         tools: playToolsHtml(route, '编辑事件')
       });
@@ -4001,6 +4334,7 @@
       if (!isGlobal && eventPlacement(node).global) badges += '<span class="badge loc global">全局</span>';
       if (mode === 'random') badges += '<span class="badge mode-random">随机抽中</span>';
       else if (mode === 'condition') badges += '<span class="badge mode-cond">条件达成</span>';
+      if (info.sceneCount > 1) badges += '<span class="badge scenes">' + info.sceneCount + ' 个场景</span>';
       if (occurred[id]) badges += '<span class="badge on">已发生</span>';
       return '<button class="wb-play-event" type="button" data-action="story-play-pick" data-id="' + esc(id) + '">' +
         (badges ? '<span class="wb-badges">' + badges + '</span>' : '') +
@@ -4035,13 +4369,13 @@
   function renderStoryPlay(route) {
     var story = getStory();
     if (route.mode === 'region') return renderRegionPlay(route, story);
-    var node = getStoryNode(route.id);
-    if (!node) {
+    var ctx = resolveStoryScene(story, route.sceneId || route.id);
+    if (!ctx) {
       return emptyWorkbench('事件不存在', '事件 ' + (route.id || '未填写') + ' 可能已被删除。可以返回上一页，或去事件工作台修复跳转。', '<div class="button-row"><button class="btn primary" type="button" data-action="story-play-back">返回</button><button class="btn" type="button" data-action="story-play-exit">结束试玩</button></div>');
     }
-    var info = eventDisplay(node);
-    return eventSceneHtml(route, story, node, {
-      crumb: '事件试玩 · ' + eventLocationLabel(node),
+    var info = eventDisplay(ctx.eventNode);
+    return eventSceneHtml(route, story, ctx.sceneNode, {
+      crumb: '事件试玩 · ' + eventLocationLabel(ctx.eventNode),
       title: info.title,
       tools: playToolsHtml(route, '编辑事件')
     });
@@ -4053,6 +4387,7 @@
     if (!to) {
       if (route.mode === 'region') {
         route.id = '';
+        route.sceneId = '';
         route.trail = [];
         route.missing = '';
         route.ended = false;
@@ -4067,7 +4402,8 @@
       }
       return;
     }
-    if (!getStoryNode(to)) {
+    var targetCtx = resolveStoryScene(getStory(), to);
+    if (!targetCtx) {
       route.missing = to;
       route.ended = false;
       fillCurrentRoute();
@@ -4075,12 +4411,13 @@
       return;
     }
     if (!Array.isArray(route.trail)) route.trail = [];
-    route.trail.push(route.id);
-    route.id = to;
+    route.trail.push(route.sceneId || route.id);
+    route.id = targetCtx.eventId;
+    route.sceneId = targetCtx.sceneId;
     route.missing = '';
     route.ended = false;
     route.helpOpen = false;
-    if (route.mode === 'region') markOccurred(route, to);
+    if (route.mode === 'region') markOccurred(route, targetCtx.eventId);
     fillCurrentRoute();
     mainEl.scrollTop = 0;
   }
@@ -4090,8 +4427,10 @@
     if (!route || route.name !== 'story-play') return false;
     if (route.mode === 'region') {
       if (!route.id) return false;
-      if (Array.isArray(route.trail) && route.trail.length) route.id = route.trail.pop();
-      else route.id = '';
+      var backId = Array.isArray(route.trail) && route.trail.length ? route.trail.pop() : '';
+      var backCtx = resolveStoryScene(getStory(), backId);
+      route.id = backCtx ? backCtx.eventId : '';
+      route.sceneId = backCtx ? backCtx.sceneId : '';
       route.missing = '';
       route.ended = false;
       route.helpOpen = false;
@@ -4100,7 +4439,10 @@
       return true;
     }
     if (!Array.isArray(route.trail) || !route.trail.length) return false;
-    route.id = route.trail.pop();
+    var prevCtx = resolveStoryScene(getStory(), route.trail.pop());
+    if (!prevCtx) return false;
+    route.id = prevCtx.eventId;
+    route.sceneId = prevCtx.sceneId;
     route.missing = '';
     route.ended = false;
     route.helpOpen = false;
@@ -4222,13 +4564,91 @@
       }
       return;
     }
-    if (action === 'story-focus-issue') { focusStoryIssue(dataset.issueKey || ''); return; }
+    if (action === 'story-focus-issue') {
+      var focusKey = dataset.issueKey || '';
+      var focusScene = dataset.issueScene || '';
+      var focusActive = activeEditorScene(route);
+      if (focusScene && route && focusActive && focusScene !== focusActive.sceneId) {
+        syncStoryFromForm();
+        route.sceneId = focusScene;
+        route.confirmChoice = null;
+        route.confirmDeleteScene = null;
+        saveNow();
+        fillCurrentRoute();
+        setTimeout(function () { if (state.page === route) focusStoryIssue(focusKey); }, 60);
+      } else {
+        focusStoryIssue(focusKey);
+      }
+      return;
+    }
     if (action === 'story-back-list' || action === 'story-cancel') {
       if (state.stack.length > 1) goBack();
       else openPage(studioRoute());
       return;
     }
     if (action === 'story-done') { saveStoryAndLeave(); return; }
+    if (action === 'studio-help') {
+      if (!route || route.name !== 'studio') return;
+      route.helpOpen = !route.helpOpen;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-editor-help') {
+      if (!route || route.name !== 'story-edit') return;
+      route.editorHelpOpen = !route.editorHelpOpen;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-add-scene') {
+      syncStoryFromForm();
+      var sceneEvent = getStoryNode(route && route.id);
+      if (!sceneEvent) return;
+      if (!Array.isArray(sceneEvent.scenes)) sceneEvent.scenes = [];
+      var addedSceneId = newSceneId(story);
+      sceneEvent.scenes.push({ id: addedSceneId, speaker: '', text: [], choices: [] });
+      route.sceneId = addedSceneId;
+      route.confirmChoice = null;
+      route.confirmDeleteScene = null;
+      route.editorHelpOpen = false;
+      saveNow();
+      fillCurrentRoute();
+      setTimeout(function () { if (state.page === route && $('#storyText')) $('#storyText').focus({ preventScroll: true }); }, 40);
+      return;
+    }
+    if (action === 'story-scene-select') {
+      if (!route || route.name !== 'story-edit') return;
+      syncStoryFromForm();
+      var wantedScene = resolveStoryScene(story, dataset.sceneId || '');
+      if (!wantedScene || wantedScene.eventId !== route.id) return;
+      route.sceneId = wantedScene.sceneId;
+      route.confirmChoice = null;
+      route.confirmDeleteScene = null;
+      saveNow();
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-scene-start') {
+      var delActive = activeEditorScene(route);
+      if (!route || !delActive || delActive.main) return;
+      route.confirmDeleteScene = delActive.sceneId;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-delete-scene-cancel') { if (route) { route.confirmDeleteScene = null; fillCurrentRoute(); } return; }
+    if (action === 'story-delete-scene-confirm') {
+      syncStoryFromForm();
+      var delSceneActive = activeEditorScene(route);
+      var delEvent = getStoryNode(route.id);
+      if (!delSceneActive || !delEvent || delSceneActive.main) return;
+      delEvent.scenes = (Array.isArray(delEvent.scenes) ? delEvent.scenes : []).filter(function (sc) { return sc.id !== delSceneActive.sceneId; });
+      if (!delEvent.scenes.length) delete delEvent.scenes;
+      route.sceneId = route.id;
+      route.confirmDeleteScene = null;
+      route.confirmChoice = null;
+      saveNow();
+      fillCurrentRoute();
+      return;
+    }
     if (action === 'story-mode') {
       var modeNode = syncStoryFromForm();
       if (!modeNode) return;
@@ -4250,10 +4670,10 @@
     }
     if (action === 'story-add-choice') {
       syncStoryFromForm();
-      var addNode = getStoryNode(route.id);
-      if (!addNode) return;
-      if (!Array.isArray(addNode.choices)) addNode.choices = [];
-      addNode.choices.push({ t: '', to: '' });
+      var addCtx = activeEditorScene(route);
+      if (!addCtx) return;
+      if (!Array.isArray(addCtx.sceneNode.choices)) addCtx.sceneNode.choices = [];
+      addCtx.sceneNode.choices.push({ t: '', to: '' });
       saveNow();
       fillCurrentRoute();
       return;
@@ -4262,9 +4682,9 @@
     if (action === 'story-delete-choice-cancel') { if (route) { route.confirmChoice = null; fillCurrentRoute(); } return; }
     if (action === 'story-delete-choice-confirm') {
       syncStoryFromForm();
-      var choiceNode = getStoryNode(route.id);
+      var choiceCtx = activeEditorScene(route);
       var ci = Number(dataset.index);
-      if (choiceNode && Array.isArray(choiceNode.choices)) choiceNode.choices.splice(ci, 1);
+      if (choiceCtx && Array.isArray(choiceCtx.sceneNode.choices)) choiceCtx.sceneNode.choices.splice(ci, 1);
       route.confirmChoice = null;
       saveNow();
       fillCurrentRoute();
@@ -4317,6 +4737,7 @@
       if (!getStoryNode(dataset.id)) return;
       route.trail = [];
       route.id = dataset.id;
+      route.sceneId = dataset.id;
       route.missing = '';
       route.ended = false;
       route.helpOpen = false;
@@ -4341,6 +4762,7 @@
     if (action === 'story-play-list') {
       if (!route || route.name !== 'story-play' || route.mode !== 'region') return;
       route.id = '';
+      route.sceneId = '';
       route.trail = [];
       route.missing = '';
       route.ended = false;
@@ -4353,6 +4775,7 @@
       if (!route || route.name !== 'story-play') return;
       if (route.mode === 'region') {
         route.id = '';
+        route.sceneId = '';
         route.trail = [];
         route.occurred = [];
         route.missing = '';
@@ -4362,6 +4785,7 @@
         route.randomId = fresh.pickedRandom || '';
       } else {
         route.id = route.originId || route.id;
+        route.sceneId = route.originId || route.id;
         route.trail = [];
         route.missing = '';
         route.ended = false;
@@ -4387,8 +4811,9 @@
         else pushPage(regionEditRoute(route.sliceId, route.regionId));
         return;
       }
-      if (!getStoryNode(route.id)) return;
-      pushPage(storyEditorRoute(route.id, false));
+      var editCtx = resolveStoryScene(getStory(), route.sceneId || route.id);
+      if (!editCtx) return;
+      pushPage(storyEditorRoute(editCtx.eventId, false));
       return;
     }
     if (action === 'story-play-exit') { exitStoryPlay(); return; }
@@ -4470,7 +4895,6 @@
       '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
       '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
       '<div class="data-counts"><span>事件<b>' + storyCount + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
-      '<div class="card"><h2 class="card-title">事件工作台</h2><p>剧情不再是独立的一整条线，而是切片世界、区域里的零散事件。可以导入完整事件 JSON 或正式 data.js，也可以导出给正式版继续处理。</p><div class="button-row"><button class="btn primary" type="button" data-action="story-open">打开事件工作台</button></div></div>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
       '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份只含文字数据，不含 APK 或图片。</p>' + notice +
     '</div>' + confirm +
@@ -4972,7 +5396,6 @@
       matches.push(item);
     }
 
-    add('world', '世界', src.world, searchTitle(src.world, '世界设定'), src.world.summary);
     var groups = [
       { type: 'note', label: '便签', list: src.notes || [], fallback: '无标题便签' },
       { type: 'char', label: '人物', list: src.chars || [], fallback: '未命名人物' },
@@ -4996,9 +5419,14 @@
     }).forEach(function (id) {
       var node = nodes[id];
       if (!node) return;
-      var choices = Array.isArray(node.choices) ? node.choices : [];
       var title = explicitEventTitle(node) || storyNodeTitle(node);
-      var body = [storyPreview(node), choices.map(function (c) { return c && c.t; }).filter(Boolean).join(' / ')].filter(Boolean).join('\n');
+      var bodyParts = [];
+      eventSceneList(node, id).forEach(function (scene) {
+        var sn = scene.node || {};
+        if (Array.isArray(sn.text) && sn.text.some(function (line) { return String(line || '').trim(); })) bodyParts.push(sn.text.join('\n'));
+        (Array.isArray(sn.choices) ? sn.choices : []).forEach(function (c) { if (c && c.t) bodyParts.push(c.t); });
+      });
+      var body = bodyParts.filter(Boolean).join('\n');
       add('event', '事件', { id: id, updatedAt: node.updatedAt || '' }, title, body);
     });
     addGroup(groups[1]);
@@ -5025,7 +5453,7 @@
   function renderSearchResults() {
     if (!searchInput.value.trim()) {
       lastSearchResults = [];
-      $('#searchTip').textContent = '输入关键词，搜本机的世界、便签、事件、人物、物品、切片、区域和愿望。多个关键词用空格隔开。';
+      $('#searchTip').textContent = '输入关键词，搜本机的便签、事件、人物、物品、切片世界、区域和愿望。多个关键词用空格隔开。';
       $('#searchResults').innerHTML = '';
       return;
     }
@@ -5054,7 +5482,7 @@
   }
 
   function searchListRoute(type) {
-    if (type === 'world' || type === 'slice' || type === 'region') return worldRoute();
+    if (type === 'slice' || type === 'region') return worldRoute();
     if (type === 'note') return rootRoute('quick:note');
     if (type === 'event') return studioRoute('all', '事件工作台');
     if (type === 'wish') return rootRoute('stat:wishes');
@@ -5062,7 +5490,7 @@
   }
 
   function searchEditRoute(item) {
-    if (item.type === 'world') return worldEditRoute();
+    if (item.type === 'world') return worldRoute();
     if (item.type === 'event') return storyEditorRoute(item.id, false);
     if (item.type === 'slice') return sliceRoute(item.id);
     if (item.type === 'region') return regionRoute(item.sliceId, item.id);
