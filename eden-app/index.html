@@ -317,8 +317,9 @@
   @keyframes page-out-back { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(18px); } }
   .home.page-enter, .subpage.page-enter { animation: page-in .42s cubic-bezier(.2, .8, .25, 1) both; }
   .home.page-enter-back, .subpage.page-enter-back { animation: page-in-back .42s cubic-bezier(.2, .8, .25, 1) both; }
-  .home.page-leave, .subpage.page-leave { position: absolute; top: 0; left: 0; right: 0; animation: page-out .14s ease-in both; pointer-events: none; }
-  .home.page-leave-back, .subpage.page-leave-back { position: absolute; top: 0; left: 0; right: 0; animation: page-out-back .14s ease-in both; pointer-events: none; }
+  /* 离场页保持普通文档流：不能抽成 absolute/top:0，否则在已经向下滚动时旧页会先跳回顶端再淡出。 */
+  .home.page-leave, .subpage.page-leave { animation: page-out .14s ease-in both; pointer-events: none; }
+  .home.page-leave-back, .subpage.page-leave-back { animation: page-out-back .14s ease-in both; pointer-events: none; }
 
   /* ---------- 子页面与通用内容组件 ---------- */
   .subpage { padding: 10px 14px 28px; }
@@ -1398,7 +1399,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.10.0';
+  var APP_VERSION = '0.10.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -4494,10 +4495,10 @@
     state.stack.length = 0;
     renderHome();
     clearPageTimer();
-    mainEl.scrollTop = 0;
     setTab('home');
     var fromSub = !subpageEl.hidden;
     if (fromSub) {
+      // 旧子页淡出的 140ms 里保持它当前看到的位置，等收走、首页上场时才回到顶端。
       playPageAnim(subpageEl, 'page-leave-back');
       pageTimer = setTimeout(function () {
         pageTimer = null;
@@ -4506,10 +4507,12 @@
         stripPageAnim(homeEl);
         homeEl.hidden = false;
         fitHeroArt();
+        mainEl.scrollTop = 0;
         playPageAnim(homeEl, 'page-enter-back');
       }, 140);
       return;
     }
+    mainEl.scrollTop = 0;
     stripPageAnim(homeEl);
     homeEl.hidden = false;
     fitHeroArt();
@@ -4521,7 +4524,6 @@
     if (route.tab) setTab(route.tab);
     else if (!homeEl.hidden) setTab('home');
     clearPageTimer();
-    mainEl.scrollTop = 0;
 
     var fromHome = !homeEl.hidden;
     var fromSub = !subpageEl.hidden;
@@ -4532,6 +4534,7 @@
         homeEl.hidden = true;
         stripPageAnim(homeEl);
         subpageEl.hidden = false;
+        mainEl.scrollTop = 0;
         fillCurrentRoute();
         playPageAnim(subpageEl, 'page-enter');
       }, 140);
@@ -4543,12 +4546,14 @@
         pageTimer = null;
         stripPageAnim(subpageEl);
         subpageEl.hidden = false;
+        mainEl.scrollTop = 0;
         fillCurrentRoute();
         playPageAnim(subpageEl, direction === 'back' ? 'page-enter-back' : 'page-enter');
       }, 140);
       return;
     }
     subpageEl.hidden = false;
+    mainEl.scrollTop = 0;
     fillCurrentRoute();
     playPageAnim(subpageEl, 'page-enter');
   }
