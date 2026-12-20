@@ -309,6 +309,19 @@
     filter: brightness(1.12);
     transition-duration: .04s;
   }
+  /* 空库引导：只在没有切片也没有事件时出现；紧凑一行，不挤掉灯塔主卡（fitHeroArt 会统一量） */
+  .home-start {
+    display: flex; align-items: center; gap: 8px;
+    margin: 8px 14px 0; padding: 4px 4px 4px 10px;
+    background: #1f1845; border: 2px solid var(--line); border-radius: 10px;
+    box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .home-start[hidden] { display: none !important; }
+  .home-start-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
+  .home-start-text b { font-size: 12px; font-weight: normal; color: #fff; }
+  .home-start-text span { margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .home-start .home-start-go { flex: none; min-height: 36px; padding: 4px 8px; font-size: 12px; white-space: nowrap; box-shadow: none; }
+  .home-start .home-start-close { flex: none; width: 36px; min-width: 36px; min-height: 36px; padding: 0; font-size: 16px; line-height: 1; box-shadow: none; }
 
   /* ---------- 页面切换过渡（旧页先淡出约 0.14s，新页再滑入淡入约 0.42s，两页不重叠） ---------- */
   @keyframes page-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
@@ -711,6 +724,7 @@
   .field.has-warning .input { border-color: var(--gold); }
   .field.issue-focus .input { box-shadow: 0 0 0 3px rgba(255, 230, 166, .2); }
   .story-play-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+  .story-play-from { margin: 8px 0 0; padding: 5px 8px; font-size: 12px; line-height: 1.65; color: var(--muted); background: rgba(20, 15, 46, .45); border-left: 2px solid var(--line-hi); border-radius: 0 6px 6px 0; overflow-wrap: anywhere; }
   .story-play-scene { min-height: 280px; }
   .story-play-speaker { margin: 14px 0 6px; color: var(--gold); font-size: 14px; }
   .story-play-text { font-family: var(--font-text); font-size: 17px; line-height: 1.95; color: #eee8ff; }
@@ -1184,6 +1198,14 @@
   html[data-skin="milktea"] .quick-btn:hover { border-color: var(--line-hi); background: #fffdf8; }
   html[data-skin="milktea"] .quick-btn.is-down,
   html[data-skin="milktea"] .quick-btn:active { background: #f1d8bd; border-color: var(--gold); color: #59301f; box-shadow: 0 0 0 var(--shadow), inset 0 3px 0 rgba(105, 68, 45, .2); filter: brightness(.99); }
+  html[data-skin="milktea"] .home-start { background: #fff8ee; border-color: var(--line-soft); box-shadow: 2px 2px 0 rgba(92, 58, 38, .16); }
+  html[data-skin="milktea"] .home-start-text b { color: #40271e; }
+  html[data-skin="milktea"] .home-start-text span { color: var(--muted); }
+  html[data-skin="milktea"] .home-start .home-start-close { color: var(--muted); background: #fff8ee; border-color: var(--line-soft); }
+  html[data-skin="milktea"] .home-start .home-start-close:hover { background: #fffaf3; border-color: var(--line-hi); }
+  html[data-skin="milktea"] .home-start .home-start-close.is-down,
+  html[data-skin="milktea"] .home-start .home-start-close:active { background: #f1d8bd; border-color: var(--gold); box-shadow: inset 0 2px 0 rgba(105, 68, 45, .16); }
+  html[data-skin="milktea"] .story-play-from { color: var(--muted); background: rgba(255, 250, 242, .62); border-left-color: #bca180; }
 
   html[data-skin="milktea"] .back-btn { color: #5b392b; background: #fff8ee; border-color: var(--line-soft); }
   html[data-skin="milktea"] .back-btn svg { color: var(--accent); }
@@ -1412,6 +1434,8 @@
   html[data-skin="milktea"] .skin-choice { background: #fff8ee; border-color: var(--line-soft); }
   html[data-skin="milktea"] .skin-choice.is-active { border-color: #96542e; }
   html[data-skin="milktea"] .skin-check { color: #96542e; }
+  /* 只在奶茶皮肤下把设置页的统计数字改成主题深棕；星夜紫仍沿用上面的白色。 */
+  html[data-skin="milktea"] .data-counts b { color: var(--text); }
 </style>
 </head>
 <body>
@@ -1611,6 +1635,14 @@
 
       <div class="stats" id="stats"></div>
       <div class="quick" id="quick"></div>
+      <section class="home-start" id="homeGuide" hidden aria-label="空库起步引导">
+        <div class="home-start-text">
+          <b>从零开始写故事</b>
+          <span>建切片世界 → 建区域 → 写事件并试玩</span>
+        </div>
+        <button class="btn primary small home-start-go" type="button" data-action="home-guide-start">建切片</button>
+        <button class="btn small home-start-close" type="button" data-action="home-guide-close" aria-label="收起空库引导">×</button>
+      </section>
     </section>
 
     <section class="subpage" id="subpage" hidden aria-live="polite">
@@ -1949,7 +1981,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.12.0';
+  var APP_VERSION = '0.12.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2662,6 +2694,15 @@
     $('#quick').innerHTML = DATA.quick.map(function (q) {
       return '<button class="quick-btn" type="button" data-open="quick:' + q.id + '" aria-label="' + q.title + '">' + q.label + '</button>';
     }).join('');
+    renderHomeGuide();
+  }
+
+  // 空库起步引导：只认「没有切片且没有事件」；关闭只影响本次打开，不写存档、不新增设置。
+  function renderHomeGuide() {
+    var guide = $('#homeGuide');
+    if (!guide) return;
+    var empty = data.slices.length === 0 && Object.keys(getStory().nodes).length === 0;
+    guide.hidden = !!homeGuideDismissed || !empty;
   }
 
   function renderTabs() {
@@ -2702,6 +2743,7 @@
   var drawer = $('#drawer'), scrim = $('#scrim');
   var searchLayer = $('#searchLayer'), searchInput = $('#searchInput');
   var state = { tab: 'home', page: null, stack: [] };
+  var homeGuideDismissed = false;
   var lastFocus = null;
   var pageTimer = null;
   var PAGE_ANIM_CLASSES = ['page-enter', 'page-enter-back', 'page-leave', 'page-leave-back'];
@@ -2725,7 +2767,9 @@
       return { name: stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: 'home' };
     }
     if (quick) {
-      return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: quick.id === 'ask' ? '不假装 AI 已接入；先把问题和愿望存成文字。' : '内容保存在本机，刷新后还在。', tab: 'home' };
+      // 「问AI」保留原名，直接落到真实的愿望 / 提问编辑页；fromHome 只决定返回哪一页，不是新数据字段。
+      if (quick.id === 'ask') return { name: 'wish-edit', id: null, fromHome: true, title: quick.title, icon: quick.icon, tone: 'violet', note: '只保存在本机；不接 AI、不联网发送。', tab: 'home' };
+      return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: '内容保存在本机，刷新后还在。', tab: 'home' };
     }
     if (tab) {
       var notes = {
@@ -3550,13 +3594,14 @@
     if (route.id && !rec) return '<div class="empty-state"><div class="empty-title">找不到这条愿望</div><button class="btn primary" type="button" data-action="wish-back-list">返回愿望清单</button></div>';
     var body = rec ? rec.body : '';
     var done = rec ? rec.done : false;
+    var fromHome = route.fromHome === true;
     return '<form id="wishForm" data-id="' + esc(route.id || '') + '" autocomplete="off">' +
       '<div class="card">' +
         '<label class="field"><span class="field-label">想让 AI 帮你做什么</span><textarea class="textarea" id="wishBody" maxlength="20000" placeholder="比如：帮我写一段回声站的开场，要有雾、灯光和末班车。">' + esc(body) + '</textarea></label>' +
         '<label class="check-label"><input type="checkbox" id="wishDone"' + (done ? ' checked' : '') + '> 这个愿望已经完成</label>' +
-        '<p class="field-help">正文填写后自动保存。这里只记录愿望和生成提示词，不会真的调用 AI。</p>' +
+        '<p class="field-help" id="wishLocalHelp">' + (fromHome ? '只保存在这台设备，不接 AI、不联网发送。写好保存后，到「向AI大人许愿」里复制提示词，再自己粘贴到别的 AI 对话。' : '正文填写后自动保存。这里只记录愿望和生成提示词，不会真的调用 AI；需要时到愿望清单里复制提示词，自己粘贴到别的 AI。') + '</p>' +
         '<div class="editor-error" id="wishError" hidden>先写下愿望内容，再点完成。</div>' +
-        '<div class="button-row"><button class="btn primary" type="button" data-action="wish-done">完成并返回</button><button class="btn" type="button" data-action="wish-cancel">返回清单</button></div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="wish-done">完成并返回</button><button class="btn" type="button" data-action="wish-cancel">' + (fromHome ? '返回首页' : '返回清单') + '</button></div>' +
       '</div>' +
       (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这条愿望</h2><p>删除后会从本机清单和统计中消失；已经导出的备份不受影响。</p><div class="button-row"><button class="btn danger small" type="button" data-action="wish-delete-start">删除愿望</button></div><div id="wishDeleteConfirm" hidden><p>确定删除这条愿望？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="wish-delete-confirm">确认删除</button><button class="btn" type="button" data-action="wish-delete-cancel">取消</button></div></div></div>' : '') +
     '</form>';
@@ -3595,6 +3640,7 @@
   }
 
   function saveWishAndLeave() {
+    var route = state.page;
     var bodyEl = $('#wishBody');
     var errorEl = $('#wishError');
     if (bodyEl && !bodyEl.value.trim()) {
@@ -3604,7 +3650,8 @@
     }
     if (syncWishFromForm(true)) saveNow();
     showToast('愿望已保存');
-    goBack();
+    if (route && route.name === 'wish-edit' && route.fromHome) showHome();
+    else goBack();
   }
 
   function legacyCopyText(text) {
@@ -3631,6 +3678,8 @@
   }
 
   function openWishList() {
+    var route = state.page;
+    if (route && route.name === 'wish-edit' && route.fromHome) { showHome(); return; }
     if (state.stack.length > 1) goBack();
     else openPage(rootRoute('stat:wishes'));
   }
@@ -3739,6 +3788,8 @@
    *    怎么出现。所有旧的高级字段原样保留。
    * ============================================================ */
   var GLOBAL_REGION = '__global__';
+  var GLOBAL_SCOPE_COPY = '不挑世界、不挑区域；在所有切片的任何区域里都可能发生。';
+  var GLOBAL_SCOPE_SHORT = '不挑世界、不挑区域';
   var EVENT_MODES = [
     { id: 'always', label: '总是出现' },
     { id: 'random', label: '随机出现' },
@@ -3769,7 +3820,7 @@
   }
   function regionRoute(sliceId, regionId) {
     var isGlobal = regionId === GLOBAL_REGION;
-    return { name: 'region', sliceId: sliceId || '', regionId: regionId || '', title: isGlobal ? '全局事件' : '区域', icon: isGlobal ? 'sparkle' : 'book', tone: isGlobal ? 'gold' : 'violet', note: isGlobal ? '不限制区域；在任何切片、任何区域都可能发生。' : '这个区域里可能发生的事。', tab: 'world' };
+    return { name: 'region', sliceId: sliceId || '', regionId: regionId || '', title: isGlobal ? '全局事件' : '区域', icon: isGlobal ? 'sparkle' : 'book', tone: isGlobal ? 'gold' : 'violet', note: isGlobal ? GLOBAL_SCOPE_COPY : '这个区域里可能发生的事。', tab: 'world' };
   }
   function regionEditRoute(sliceId, regionId) {
     return { name: 'region-edit', sliceId: sliceId, regionId: regionId || null, title: regionId ? '编辑区域' : '新区域', icon: 'book', tone: 'violet', note: '区域是切片里的一个地点，比如客厅、卧室。', tab: 'world' };
@@ -3828,6 +3879,32 @@
       }
     }
     return null;
+  }
+  // 试玩时给画面用：当前落在事件的第几个场景 + 上一跳来源。只读 route.trail，不改路径栈。
+  function eventPlayPositionInfo(story, route) {
+    if (!story || !route) return null;
+    var ctx = resolveStoryScene(story, route.sceneId || route.id);
+    if (!ctx) return null;
+    var scenes = eventSceneList(ctx.eventNode, ctx.eventId);
+    var current = -1;
+    scenes.forEach(function (scene, index) { if (scene.id === ctx.sceneId) current = index; });
+    var info = eventDisplay(ctx.eventNode);
+    var sourceText = '';
+    var source = null;
+    var trail = Array.isArray(route.trail) ? route.trail : [];
+    if (trail.length) {
+      var prev = resolveStoryScene(story, trail[trail.length - 1]);
+      if (prev) {
+        source = { eventId: prev.eventId, sceneId: prev.sceneId, title: eventDisplay(prev.eventNode).title, label: prev.label };
+        sourceText = '从：' + source.title + ' · ' + source.label;
+      }
+    }
+    return {
+      eventId: ctx.eventId, sceneId: ctx.sceneId, title: info.title,
+      sceneIndex: current + 1, sceneCount: scenes.length,
+      positionText: current >= 0 ? '当前场景 ' + (current + 1) + ' / 共 ' + scenes.length + ' 个' : '',
+      source: source, sourceText: sourceText
+    };
   }
   function newSceneId(story) {
     var id;
@@ -4292,7 +4369,7 @@
     var enabledCount = allIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
     html += '<div class="wb-section-head"><h3 class="wb-section-title">事件</h3><span class="wb-count">共 ' + allIds.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
     html += '<button class="wb-entry" type="button" data-action="global-open" aria-label="打开全局事件">' +
-      '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">不限制区域：在任何切片、任何区域都可能发生</span></span>' +
+      '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
       '<span class="wb-entry-num">' + globalCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     if (orphanCount) {
       html += '<button class="wb-entry wb-entry-warn" type="button" data-action="orphan-open" aria-label="处理待归属事件">' +
@@ -4353,7 +4430,7 @@
     var gCount = globalEventIds(story).length;
     html += '<div class="wb-section-head"><h3 class="wb-section-title">全局事件</h3><span class="wb-count">' + gCount + ' 件</span></div>' +
       '<button class="wb-entry" type="button" data-action="global-open">' +
-        '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">不挑区域；在这个切片的任何区域里都可能出现</span></span>' +
+        '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
         '<span class="wb-entry-num">' + gCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     return html;
   }
@@ -4507,11 +4584,11 @@
     var html = '';
     if (isGlobal) {
       route.title = '全局事件';
-      route.note = '不限制区域；在任何切片、任何区域都可能发生。';
+      route.note = GLOBAL_SCOPE_COPY;
       if ($('#subTitle')) $('#subTitle').textContent = route.title;
       if ($('#subNote')) $('#subNote').textContent = route.note;
       html += '<div class="card wb-read"><div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">全局事件池</span>' +
-        '<p class="wb-summary' + (ids.length ? ' is-placeholder' : '') + '">' + (ids.length ? '这些事件不挑区域：不管是哪个切片、哪个区域，只要满足出现规则，它们都可能出现。' : '还没有全局事件。在这里新建的事件默认不挑区域；也可以把已有事件的「所属位置」改到全局。') + '</p></div></div>' +
+        '<p class="wb-summary' + (ids.length ? ' is-placeholder' : '') + '">' + (ids.length ? '全局事件' + esc(GLOBAL_SCOPE_COPY) + '只要满足出现规则，它们都可能出现。' : '还没有全局事件。' + esc(GLOBAL_SCOPE_COPY) + '在这里新建的事件默认是全局事件；也可以把已有事件的「所属位置」改到全局。') + '</p></div></div>' +
         (enabledCount ? '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩全局事件</button></div>' : '') +
       '</div>';
     } else {
@@ -4535,7 +4612,7 @@
     html += '<div class="wb-events" id="regionEventList">';
     if (!ids.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">' + (isGlobal ? '还没有全局事件' : '这里还没有事件') + '</div><p class="empty-text">' +
-        (isGlobal ? '全局事件不限制区域，在任何切片、任何区域都可能发生。' : '把会在「' + esc(regionName(region)) + '」里发生的小事件放进来，比如「桌椅挪动」。') +
+        (isGlobal ? '全局事件' + esc(GLOBAL_SCOPE_COPY) : '把会在「' + esc(regionName(region)) + '」里发生的小事件放进来，比如「桌椅挪动」。') +
         '</p><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button></div>';
     } else {
       html += renderEventRows(ids, story, { issueByNode: issueByNode, confirmDeleteId: route.confirmDeleteEventId || '' });
@@ -4545,7 +4622,7 @@
       var gAll = globalEventIds(story);
       html += '<div class="wb-section-head"><h3 class="wb-section-title">也会出现在这里</h3><span class="wb-count">' + gAll.length + ' 件全局事件</span></div>' +
         '<button class="wb-entry" type="button" data-action="global-open">' +
-          '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">不挑区域；试玩这个区域时会按规则一起出现</span></span>' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '试玩这个区域时会按规则一起出现。</span></span>' +
           '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     }
     return html;
@@ -4726,8 +4803,8 @@
     var origin = eventPlacement(originNode);
     var dest = eventPlacement(destNode);
     if (dest.global) {
-      if (origin.global) return { key: 'global', label: '其他事件 · 全局事件（不挑世界）', order: 50 };
-      return { key: 'leave-world', label: '跳出世界 → 全局事件（不挑世界）', order: 50 };
+      if (origin.global) return { key: 'global', label: '其他事件 · 全局事件（' + GLOBAL_SCOPE_SHORT + '）', order: 50 };
+      return { key: 'leave-world', label: '跳出世界 → 全局事件（' + GLOBAL_SCOPE_SHORT + '）', order: 50 };
     }
     if (!dest.ok) return { key: 'orphan', label: '其他事件 · 待归属', order: 60 };
     var where = sliceName(dest.slice) + ' / ' + regionName(dest.region);
@@ -5058,13 +5135,14 @@
       '<p class="story-play-hint">这件事还带问答、收音机、专注或互动结算；当前试玩只展示普通文本和跳转，详细说明看右上角 ?。</p>' : '';
     var missing = route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：这个事件不存在。请返回编辑修改目标。</div>' : '';
     var speaker = node.speaker ? '<div class="story-play-speaker">' + esc(node.speaker) + '</div>' : '';
+    var fromSource = options.sourceText ? '<p class="story-play-from" data-play-from>' + esc(options.sourceText) + '</p>' : '';
     var badges = options.badges || '';
     var cover = options.eventNode ? coverHtml(options.eventNode, 'event', options.eventId || route.id, 'cover-banner cover-event', '事件配图') : '';
     return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '" data-scene="' + esc(route.sceneId || route.id) + '">' +
       cover +
       '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(options.crumb || '') + '</span><h2 class="wb-play-title">' + esc(options.title || '事件') + '</h2>' + (badges ? '<div class="wb-badges">' + badges + '</div>' : '') + '</div>' + playHelpButtonHtml(route) + '</div>' +
       '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('event')) + '</div>' +
-      special + missing + speaker +
+      special + missing + fromSource + speaker +
       '<div class="story-play-text">' + (paragraphs.length ? paragraphs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') : '<p class="is-empty">（这件事还没有正文）</p>') + '</div>' +
       '<div class="story-play-choices">' + (route.ended ? '<div class="story-play-end">这件事到此结束。<br>可以重开，或返回编辑补一个分支或下一步。</div>' : node.end ? '<div class="story-play-end">' + esc(node.endnote || '这件事到此结束。') + '<br>结尾事件不会继续普通跳转。</div>' : Array.isArray(node.choices) && node.choices.length ? node.choices.map(function (choice, index) {
         return '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(choice && choice.to || '') + '"><span>' + esc(choice && choice.t || ('选项 ' + (index + 1))) + '</span></button>';
@@ -5097,24 +5175,26 @@
       }
       var node = playCtx.eventNode;
       var playInfo = eventDisplay(node);
+      var posInfo = eventPlayPositionInfo(story, route);
       var trailLen = Array.isArray(route.trail) ? route.trail.length : 0;
       var crumb;
       if (trailLen) crumb = '跳转中 → ' + eventLocationLabel(node);
       else if (isGlobal) crumb = '全局事件池 · ' + eventLocationLabel(node);
       else crumb = '区域试玩 · ' + sliceName(slice) + ' · ' + regionName(region) + (eventPlacement(node).global ? ' · 全局事件' : '');
       var badges = eventDisplayBadgesHtml(node, isGlobal);
-      if (playInfo.sceneCount > 1) badges += '<span class="badge scenes">' + playInfo.sceneCount + ' 个场景</span>';
+      if (playInfo.sceneCount > 1 && posInfo) badges += '<span class="badge scenes" data-play-position>' + esc(posInfo.positionText) + '</span>';
       return eventSceneHtml(route, story, playCtx.sceneNode, {
         crumb: crumb,
         title: playInfo.title,
         badges: badges,
         eventNode: node,
         eventId: playCtx.eventId,
+        sourceText: posInfo ? posInfo.sourceText : '',
         tools: playToolsHtml(route, '编辑事件')
       });
     }
     var title = isGlobal ? '全局事件池' : regionName(region);
-    var crumb = isGlobal ? '区域试玩 · 不限制区域' : ('区域试玩 · ' + sliceName(slice));
+    var crumb = isGlobal ? '区域试玩 · ' + GLOBAL_SCOPE_SHORT : ('区域试玩 · ' + sliceName(slice));
     var visible = draw.visible;
     var listHtml = visible.map(function (id) {
       var node = story.nodes[id];
@@ -5167,12 +5247,16 @@
       return emptyWorkbench('事件不存在', '事件 ' + (route.id || '未填写') + ' 可能已被删除。可以返回上一页，或去事件工作台修复跳转。', '<div class="button-row"><button class="btn primary" type="button" data-action="story-play-back">返回</button><button class="btn" type="button" data-action="story-play-exit">结束试玩</button></div>');
     }
     var info = eventDisplay(ctx.eventNode);
+    var posInfo = eventPlayPositionInfo(story, route);
+    var playBadges = posInfo && posInfo.sceneCount > 1 ? '<span class="badge scenes" data-play-position>' + esc(posInfo.positionText) + '</span>' : '';
     var jumpCrumb = Array.isArray(route.trail) && route.trail.length ? '跳转中 → ' : '事件试玩 · ';
     return eventSceneHtml(route, story, ctx.sceneNode, {
       crumb: jumpCrumb + eventLocationLabel(ctx.eventNode),
       title: info.title,
+      badges: playBadges,
       eventNode: ctx.eventNode,
       eventId: ctx.eventId,
+      sourceText: posInfo ? posInfo.sourceText : '',
       tools: playToolsHtml(route, '编辑事件')
     });
   }
@@ -5985,6 +6069,13 @@
       handleStoryAction(action, el);
       return;
     }
+    if (action === 'home-guide-start') { pushPage(sliceEditRoute(null)); return; }
+    if (action === 'home-guide-close') {
+      homeGuideDismissed = true;
+      renderHomeGuide();
+      fitHeroArt();
+      return;
+    }
     if (action === 'name-style' || action === 'name-count' || action === 'name-culture') {
       if (!state.page || state.page.name !== 'names') return;
       syncNameForm();
@@ -6715,6 +6806,8 @@
       orphanEventIds: orphanEventIds,
       drawRegionEvents: drawRegionEvents,
       GLOBAL_REGION: GLOBAL_REGION,
+      GLOBAL_SCOPE_COPY: GLOBAL_SCOPE_COPY,
+      GLOBAL_SCOPE_SHORT: GLOBAL_SCOPE_SHORT,
       statsFromData: statsFromData,
       countRecords: countRecords,
       eventsForFilter: eventsForFilter,
@@ -6739,6 +6832,7 @@
       parseBackupText: parseBackupText,
       eventSceneList: eventSceneList,
       resolveStoryScene: resolveStoryScene,
+      eventPlayPositionInfo: eventPlayPositionInfo,
       COVER_PALETTE: COVER_PALETTE,
       COVER_DATA_URL_MAX: COVER_DATA_URL_MAX,
       COVER_TOTAL_CHARS_MAX: COVER_TOTAL_CHARS_MAX,
