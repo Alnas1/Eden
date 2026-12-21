@@ -1669,6 +1669,503 @@
   html[data-skin="milktea"] .cover-crop-frame::after { border-color: #fff6e6; }
   html[data-skin="milktea"] .cover-crop-zoom { accent-color: #a65f38; }
   html[data-skin="milktea"] .cover-crop-step { color: #7d4327; }
+
+  /* ============================================================
+   * 陶土工作室（0.14.0）：只作用于世界目录 / 房间 / 区域 / 事件卡 /
+   * 事件总表与必要编辑页；首页、设置、试玩页保持原有皮肤。
+   * JS 通过 html[data-eden-view="clay"] 开启这一层，不改旧数据字段。
+   * ============================================================ */
+  html[data-eden-view="clay"] {
+    color-scheme: light;
+    --bg: #f3eee5;
+    --panel: #fcf9f4;
+    --panel-2: #f3ede2;
+    --line: #d5c8b5;
+    --line-soft: #e6dccd;
+    --line-hi: #d6a78e;
+    --text: #2c2620;
+    --muted: #7a6e60;
+    --accent: #c15f3c;
+    --gold: #b4532f;
+    --pink: #a84a32;
+    --mint: #5f7e56;
+    --sky: #557c8d;
+    --ink: #2c2620;
+    --shadow: rgba(68, 48, 30, .14);
+    --clay-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    --clay-bg: #f3eee5;
+    --clay-surface: #fcf9f4;
+    --clay-surface-2: #f3ede2;
+    --clay-surface-3: #ebe3d5;
+    --clay-ink: #2c2620;
+    --clay-text: #3a322a;
+    --clay-muted: #7a6e60;
+    --clay-faint: #9b8e7d;
+    --clay-line: #e2d8c9;
+    --clay-line-soft: #ece3d6;
+    --clay-line-strong: #d5c8b5;
+    --clay-accent: #c15f3c;
+    --clay-accent-strong: #b4532f;
+    --clay-accent-hover: #a3492a;
+    --clay-accent-press: #974324;
+    --clay-accent-soft: #f4e2d5;
+    --clay-accent-line: #e7c7b3;
+    --clay-accent-ink: #8c3f24;
+    --clay-on-accent: #fff9f2;
+    --clay-danger: #a84a32;
+    --clay-danger-soft: #f5e1d8;
+    --clay-shadow-card: 0 1px 2px rgba(68, 48, 30, .04), 0 10px 24px -18px rgba(68, 48, 30, .22);
+  }
+  html[data-eden-view="clay"] body {
+    background-color: #ebe4d6;
+    background-image:
+      radial-gradient(900px 620px at 14% 8%, rgba(193, 95, 60, .09), transparent 62%),
+      radial-gradient(760px 520px at 92% 96%, rgba(125, 154, 111, .08), transparent 62%);
+  }
+  html[data-eden-view="clay"] .app {
+    font-family: var(--font-text);
+    color: var(--clay-text);
+    background-color: var(--clay-bg);
+    background-image: none;
+  }
+  @media (min-width: 560px) and (min-height: 640px) {
+    html[data-eden-view="clay"] .app {
+      border-color: #ddd0bd;
+      box-shadow: 0 0 0 6px #ebe3d5, 0 0 0 8px #d9c9b3, 18px 22px 0 rgba(86, 55, 37, .12);
+    }
+  }
+  html[data-eden-view="clay"] .topbar {
+    background: rgba(252, 249, 244, .96);
+    border-bottom-color: var(--clay-line-soft);
+  }
+  html[data-eden-view="clay"] .icon-btn { color: var(--clay-muted); border-radius: 11px; }
+  html[data-eden-view="clay"] .icon-btn:hover { background: var(--clay-surface-2); border-color: transparent; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .icon-btn.is-down,
+  html[data-eden-view="clay"] .icon-btn:active { background: var(--clay-surface-3); color: var(--clay-accent-ink); border-color: transparent; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .12); }
+  html[data-eden-view="clay"] .logo { color: var(--clay-ink); filter: none; }
+  html[data-eden-view="clay"] .main { scrollbar-color: var(--clay-line-strong) transparent; }
+  html[data-eden-view="clay"] .tabbar { background: var(--clay-bg); border-top-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .tab { color: var(--clay-faint); }
+  html[data-eden-view="clay"] .tab:hover { color: var(--clay-muted); background: transparent; }
+  html[data-eden-view="clay"] .tab.is-down,
+  html[data-eden-view="clay"] .tab:active { color: var(--clay-accent-ink); background: rgba(193, 95, 60, .06); box-shadow: none; }
+  html[data-eden-view="clay"] .tab.active { color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .tab.active svg { color: var(--clay-accent); }
+  html[data-eden-view="clay"] .tab.active::before { background: var(--clay-accent); }
+
+  /* 子页页头：轻返回、宋体大标题、无像素图标 */
+  html[data-eden-view="clay"] .subpage { padding: 8px 18px 34px; }
+  html[data-eden-view="clay"] .back-btn {
+    height: 36px; padding: 0 9px 0 3px; margin-left: -3px; font-family: var(--font-text);
+    font-size: 13px; letter-spacing: 0; color: var(--clay-muted); background: transparent;
+    border: 0; border-radius: 10px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .back-btn svg { width: 17px; height: 17px; color: var(--clay-muted); }
+  html[data-eden-view="clay"] .back-btn:hover { color: var(--clay-ink); background: var(--clay-surface-2); border: 0; }
+  html[data-eden-view="clay"] .back-btn.is-down,
+  html[data-eden-view="clay"] .back-btn:active { color: var(--clay-accent-ink); background: var(--clay-accent-soft); border: 0; box-shadow: none; }
+  html[data-eden-view="clay"] .sub-body { margin-top: 0; }
+  html[data-eden-view="clay"] .sub-head { margin: 2px 0 14px; align-items: flex-start; gap: 0; }
+  html[data-eden-view="clay"] .sub-icon { display: none; }
+  html[data-eden-view="clay"] .sub-heading { width: 100%; }
+  html[data-eden-view="clay"] .sub-title {
+    font-family: var(--clay-serif); font-size: 28px; font-weight: 600; line-height: 1.3;
+    letter-spacing: .015em; color: var(--clay-ink);
+  }
+  html[data-eden-view="clay"] .sub-note {
+    display: block; margin-top: 5px; font-family: var(--font-text); font-size: 12px;
+    font-weight: 400; line-height: 1.65; letter-spacing: 0; color: var(--clay-muted);
+    -webkit-line-clamp: unset; overflow: visible;
+  }
+  html[data-eden-view="clay"] .page-content { color: var(--clay-text); }
+  html[data-eden-view="clay"] .hint { color: var(--clay-faint) !important; font-family: var(--font-text); }
+  html[data-eden-view="clay"] .hint strong { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .wb-section-head { margin: 22px 2px 10px; align-items: baseline; }
+  html[data-eden-view="clay"] .wb-section-first { margin-top: 2px; }
+  html[data-eden-view="clay"] .wb-section-title {
+    font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.4;
+    letter-spacing: .02em; color: var(--clay-ink);
+  }
+  html[data-eden-view="clay"] .wb-count { font-family: var(--font-text); font-size: 11.5px; color: var(--clay-faint); letter-spacing: .02em; }
+
+  /* 共用按钮：陶土只用在主操作、选中态；按压只变底色/描边/阴影，不位移 */
+  html[data-eden-view="clay"] .btn {
+    min-height: 38px; padding: 7px 13px; font-family: var(--font-text); font-size: 13px;
+    font-weight: 500; letter-spacing: 0; line-height: 1.2; color: var(--clay-ink);
+    background: var(--clay-surface); border: 1px solid var(--clay-line-strong);
+    border-radius: 11px; box-shadow: none; transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .btn:hover { background: var(--clay-surface-2); border-color: var(--clay-line-strong); }
+  html[data-eden-view="clay"] .btn.is-down,
+  html[data-eden-view="clay"] .btn:active { background: var(--clay-surface-3); border-color: var(--clay-accent-line); color: var(--clay-accent-ink); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10); filter: none; }
+  html[data-eden-view="clay"] .btn.primary { color: var(--clay-on-accent); background: var(--clay-accent-strong); border-color: var(--clay-accent-strong); box-shadow: 0 1px 2px rgba(60, 35, 20, .12); }
+  html[data-eden-view="clay"] .btn.primary:hover { color: var(--clay-on-accent); background: var(--clay-accent-hover); border-color: var(--clay-accent-hover); }
+  html[data-eden-view="clay"] .btn.primary.is-down,
+  html[data-eden-view="clay"] .btn.primary:active { color: var(--clay-on-accent); background: var(--clay-accent-press); border-color: var(--clay-accent-press); box-shadow: inset 0 1px 0 rgba(40, 16, 6, .18); }
+  html[data-eden-view="clay"] .btn.danger { color: var(--clay-danger); background: transparent; border-color: transparent; }
+  html[data-eden-view="clay"] .btn.danger:hover { background: var(--clay-danger-soft); border-color: transparent; }
+  html[data-eden-view="clay"] .btn.danger.is-down,
+  html[data-eden-view="clay"] .btn.danger:active { background: #efd3c7; border-color: transparent; color: #8f3724; }
+  html[data-eden-view="clay"] .btn.small { min-height: 36px; padding: 6px 11px; font-size: 12px; border-radius: 10px; }
+  html[data-eden-view="clay"] .record-actions .btn { min-height: 38px; padding: 7px 10px; font-size: 12px; box-shadow: none; }
+  html[data-eden-view="clay"] .cover-edit-actions .btn { min-height: 38px; padding: 6px 10px; font-size: 12px; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-section-head .btn.primary {
+    min-height: 36px; padding: 6px 9px; font-size: 12px; color: var(--clay-accent-ink);
+    background: transparent; border-color: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .wb-section-head .btn.primary:hover { background: var(--clay-accent-soft); }
+  html[data-eden-view="clay"] .wb-section-head .btn.primary.is-down,
+  html[data-eden-view="clay"] .wb-section-head .btn.primary:active { color: var(--clay-accent-ink); background: #edd5c5; border-color: transparent; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-toolbar { gap: 7px; margin-top: 10px; }
+  html[data-eden-view="clay"] .wb-toolbar .btn {
+    min-height: 36px; padding: 6px 8px; font-size: 13px; color: var(--clay-muted);
+    background: transparent; border-color: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .wb-toolbar .btn:hover { color: var(--clay-ink); background: var(--clay-surface-2); }
+  html[data-eden-view="clay"] .wb-toolbar .btn.is-down,
+  html[data-eden-view="clay"] .wb-toolbar .btn:active { color: var(--clay-accent-ink); background: var(--clay-surface-3); border-color: transparent; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-toolbar .btn.primary { color: var(--clay-accent-ink); font-weight: 600; background: transparent; border-color: transparent; }
+  html[data-eden-view="clay"] .wb-toolbar .btn.primary:hover { background: var(--clay-accent-soft); }
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions { grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); margin-top: 12px; }
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions .btn.primary {
+    color: var(--clay-on-accent); background: var(--clay-accent-strong); border-color: var(--clay-accent-strong);
+    box-shadow: 0 1px 2px rgba(60, 35, 20, .12);
+  }
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions .btn.primary:hover { background: var(--clay-accent-hover); }
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions .btn.primary.is-down,
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions .btn.primary:active { background: var(--clay-accent-press); color: var(--clay-on-accent); }
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions .btn:not(.primary) { color: var(--clay-ink); background: var(--clay-surface); border-color: var(--clay-line-strong); }
+  html[data-eden-view="clay"] .wb-toolbar.ed-actions .btn:not(.primary):hover { background: var(--clay-surface-2); }
+  html[data-eden-view="clay"] .filter-chip {
+    min-height: 38px; padding: 5px 11px; font-family: var(--font-text); font-size: 12px;
+    color: var(--clay-muted); background: var(--clay-surface); border: 1px solid var(--clay-line);
+    border-radius: 999px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .filter-chip:hover { color: var(--clay-ink); background: var(--clay-surface-2); border-color: var(--clay-line-strong); }
+  html[data-eden-view="clay"] .filter-chip.is-down,
+  html[data-eden-view="clay"] .filter-chip:active { background: var(--clay-accent-soft); border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .filter-chip[aria-pressed="true"] { color: var(--clay-on-accent); background: var(--clay-accent-strong); border-color: var(--clay-accent-strong); }
+
+  /* 纸卡、表单、只读设定卡 */
+  html[data-eden-view="clay"] .card,
+  html[data-eden-view="clay"] .record {
+    background: var(--clay-surface); border: 1px solid var(--clay-line-soft);
+    border-radius: 20px; box-shadow: var(--clay-shadow-card);
+  }
+  html[data-eden-view="clay"] .card { padding: 14px 15px; }
+  html[data-eden-view="clay"] .card-title { font-family: var(--clay-serif); font-weight: 600; font-size: 18px; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .card p { font-family: var(--font-text); font-size: 12.5px; line-height: 1.75; color: var(--clay-muted); }
+  html[data-eden-view="clay"] .wb-read { padding: 13px 14px; }
+  html[data-eden-view="clay"] .wb-kicker { margin-bottom: 3px; font-family: var(--font-text); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .wb-title { font-family: var(--clay-serif); font-size: 21px; font-weight: 600; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .wb-summary { font-family: var(--font-text); font-size: 13px; line-height: 1.75; color: var(--clay-muted); }
+  html[data-eden-view="clay"] .wb-summary.is-placeholder { color: var(--clay-faint); }
+  html[data-eden-view="clay"] .wb-edit-btn { color: var(--clay-accent-ink); background: transparent; border-color: transparent; }
+  html[data-eden-view="clay"] .wb-edit-btn:hover { background: var(--clay-accent-soft); }
+  html[data-eden-view="clay"] .wb-read .cover-banner { margin-bottom: 11px; border: 1px solid var(--clay-line-soft); border-radius: 16px; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-play-row { gap: 7px 12px; margin-top: 11px; }
+  html[data-eden-view="clay"] .wb-play-row .btn { min-height: 36px; padding: 6px 13px; }
+  html[data-eden-view="clay"] .wb-play-hint { font-family: var(--font-text); font-size: 11.5px; line-height: 1.65; color: var(--clay-muted); }
+  html[data-eden-view="clay"] .wb-help-btn {
+    width: 34px; height: 34px; font-family: Georgia, serif; font-size: 16px; color: var(--clay-accent-ink);
+    background: var(--clay-surface-2); border: 1px solid var(--clay-line); border-radius: 50%; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .wb-help-btn:hover { border-color: var(--clay-accent-line); background: var(--clay-accent-soft); }
+  html[data-eden-view="clay"] .wb-help-btn[aria-expanded="true"] { color: var(--clay-on-accent); background: var(--clay-accent-strong); border-color: var(--clay-accent-strong); }
+  html[data-eden-view="clay"] .wb-help-btn.is-down,
+  html[data-eden-view="clay"] .wb-help-btn:active { color: var(--clay-on-accent); background: var(--clay-accent-press); box-shadow: none; }
+  html[data-eden-view="clay"] .wb-help-panel {
+    margin-top: 8px; padding: 9px 11px; font-family: var(--font-text); font-size: 12px;
+    line-height: 1.75; color: var(--clay-text); background: var(--clay-surface-2);
+    border: 1px solid var(--clay-line-soft); border-radius: 12px;
+  }
+  html[data-eden-view="clay"] .field-label,
+  html[data-eden-view="clay"] .check-label { font-family: var(--font-text); color: #5b4a3d; }
+  html[data-eden-view="clay"] .check-label input { accent-color: var(--clay-accent-strong); }
+  html[data-eden-view="clay"] .input,
+  html[data-eden-view="clay"] .textarea,
+  html[data-eden-view="clay"] .select {
+    padding: 9px 10px; font-family: var(--font-text); font-size: 14px; line-height: 1.55;
+    color: var(--clay-ink); background: #fffdf9; border: 1px solid var(--clay-line-strong);
+    border-radius: 10px; box-shadow: none; outline: none;
+  }
+  html[data-eden-view="clay"] .input::placeholder,
+  html[data-eden-view="clay"] .textarea::placeholder { color: #b3a596; }
+  html[data-eden-view="clay"] .input:focus,
+  html[data-eden-view="clay"] .textarea:focus,
+  html[data-eden-view="clay"] .select:focus { border-color: var(--clay-accent); box-shadow: 0 0 0 3px rgba(193, 95, 60, .12); }
+  html[data-eden-view="clay"] .field.has-error .input,
+  html[data-eden-view="clay"] .field.has-error .select { border-color: #b1493c; }
+  html[data-eden-view="clay"] .field.has-warning .input { border-color: #b98545; }
+  html[data-eden-view="clay"] .empty-state { background: rgba(252, 249, 244, .66); border: 1px dashed var(--clay-line-strong); border-radius: 18px; }
+  html[data-eden-view="clay"] .empty-title { font-family: var(--clay-serif); font-size: 16px; font-weight: 600; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .empty-text { font-family: var(--font-text); font-size: 12.5px; line-height: 1.75; color: var(--clay-muted); }
+  html[data-eden-view="clay"] .story-notice { font-family: var(--font-text); font-size: 12px; line-height: 1.65; border: 1px solid var(--clay-line); border-radius: 12px; color: var(--clay-text); background: var(--clay-surface-2); }
+  html[data-eden-view="clay"] .story-notice.ok { color: #3e6a53; background: #edf4ec; border-color: #c5dcc6; }
+  html[data-eden-view="clay"] .story-notice.error { color: #973b2c; background: #fbe9e2; border-color: #e7bfb4; }
+  html[data-eden-view="clay"] .story-notice.warning { color: #805a26; background: #fbf1dd; border-color: #e6d0a6; }
+  html[data-eden-view="clay"] .notice { color: #3e6a53; background: #edf4ec; border-color: #c5dcc6; }
+  html[data-eden-view="clay"] .notice.error { color: #973b2c; background: #fbe9e2; border-color: #e7bfb4; }
+
+  /* 世界目录：一列安静纸页；行内只有名字、统计和细箭头，不放简介/封面/色块 */
+  html[data-eden-view="clay"] .clay-index-summary {
+    margin: 0 2px 14px; font-family: var(--font-text); font-size: 12px; line-height: 1.6;
+    color: var(--clay-muted); letter-spacing: .02em;
+  }
+  html[data-eden-view="clay"] .clay-world-list {
+    display: flex; flex-direction: column; padding: 4px 14px; margin: 0;
+    background: var(--clay-surface); border: 1px solid var(--clay-line-soft);
+    border-radius: 22px; box-shadow: var(--clay-shadow-card);
+  }
+  html[data-eden-view="clay"] .wb-entry {
+    display: flex; align-items: center; gap: 11px; width: 100%; margin-top: 8px;
+    padding: 11px 13px; text-align: left; color: var(--clay-text);
+    background: var(--clay-surface); border: 1px solid var(--clay-line-soft);
+    border-radius: 16px; box-shadow: none; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .wb-entry:hover { background: #faf4eb; border-color: var(--clay-line-strong); }
+  html[data-eden-view="clay"] .wb-entry.is-down,
+  html[data-eden-view="clay"] .wb-entry:active { background: #f4e6d9; border-color: var(--clay-accent-line); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08); }
+  html[data-eden-view="clay"] .wb-entry-main { flex: 1; min-width: 0; display: block; }
+  html[data-eden-view="clay"] .wb-entry-title { display: block; font-family: var(--clay-serif); font-size: 16px; font-weight: 600; line-height: 1.42; letter-spacing: .01em; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .wb-entry-sub { display: block; margin-top: 3px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.62; color: var(--clay-muted); }
+  html[data-eden-view="clay"] .wb-entry-meta { display: inline-block; margin-left: 6px; font-family: var(--font-text); font-size: 11px; line-height: 1.5; color: var(--clay-faint); white-space: nowrap; }
+  html[data-eden-view="clay"] .wb-entry-num { flex: none; min-width: 30px; text-align: right; font-family: Georgia, "Times New Roman", serif; font-size: 19px; line-height: 1.1; color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .wb-entry-num small { display: block; margin-top: 2px; font-family: var(--font-text); font-size: 9.5px; color: var(--clay-faint); }
+  html[data-eden-view="clay"] .wb-entry-arrow { flex: none; display: grid; place-items: center; width: 18px; height: 18px; color: var(--clay-faint); }
+  html[data-eden-view="clay"] .wb-entry:hover .wb-entry-arrow { color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .wb-entry-warn { border-color: #e0c29f; }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row {
+    position: relative; width: calc(100% + 20px); margin: 0 -10px; padding: 14px 10px;
+    gap: 8px; border: 0; border-radius: 14px; background: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row + .wb-entry.clay-world-row::before {
+    content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--clay-line-soft);
+  }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row:hover,
+  html[data-eden-view="clay"] .wb-entry.clay-world-row.is-down,
+  html[data-eden-view="clay"] .wb-entry.clay-world-row:active { background: var(--clay-surface-2); border: 0; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row .wb-entry-title { font-size: 20px; line-height: 1.38; }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row .wb-entry-sub { margin-top: 4px; }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row .wb-entry-meta { margin-left: 0; font-size: 11.5px; letter-spacing: .02em; }
+  html[data-eden-view="clay"] .wb-entry.clay-world-row .wb-entry-arrow svg { width: 15px; height: 15px; }
+
+  /* 房间拼图：大小全由房间数与区域事件数算出来，颜色只做纸片辨识 */
+  html[data-eden-view="clay"] .clay-map-note { margin-left: 7px; font-family: var(--font-text); font-size: 11px; font-weight: 400; letter-spacing: .02em; color: var(--clay-faint); }
+  html[data-eden-view="clay"] .clay-mosaic { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  html[data-eden-view="clay"] .clay-mosaic-row { display: flex; align-items: stretch; gap: 10px; min-width: 0; }
+  html[data-eden-view="clay"] .wb-entry.clay-room {
+    --clay-tone: #a9772d; --clay-tone-soft: #f2e6cf;
+    position: relative; flex: 1 1 0; min-width: 0; width: auto; margin: 0; padding: 11px 11px 10px;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+    color: var(--clay-text); text-align: left; background: var(--clay-tone-soft);
+    border: 1px solid rgba(70, 50, 30, .06); border-radius: 18px; overflow: hidden;
+    box-shadow: none; transition: background-color .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  html[data-eden-view="clay"] .clay-room.clay-tone-gold { --clay-tone: #9b6c28; --clay-tone-soft: #f2e6cf; }
+  html[data-eden-view="clay"] .clay-room.clay-tone-mint { --clay-tone: #55764f; --clay-tone-soft: #e4eadd; }
+  html[data-eden-view="clay"] .clay-room.clay-tone-sky { --clay-tone: #4b7283; --clay-tone-soft: #e1e9ec; }
+  html[data-eden-view="clay"] .clay-room.clay-tone-pink { --clay-tone: #9c5c46; --clay-tone-soft: #f3e1d9; }
+  html[data-eden-view="clay"] .clay-room.clay-tone-violet { --clay-tone: #785d77; --clay-tone-soft: #eae1e8; }
+  html[data-eden-view="clay"] .wb-entry.clay-room:hover { border-color: rgba(70, 50, 30, .12); background: var(--clay-tone-soft); box-shadow: 0 10px 20px -16px rgba(60, 38, 18, .38); }
+  html[data-eden-view="clay"] .wb-entry.clay-room.is-down,
+  html[data-eden-view="clay"] .wb-entry.clay-room:active {
+    background: var(--clay-tone-soft); border-color: var(--clay-tone);
+    box-shadow: inset 0 2px 4px rgba(60, 38, 18, .09); filter: brightness(.985);
+  }
+  html[data-eden-view="clay"] .clay-room-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  html[data-eden-view="clay"] .clay-room-seal {
+    width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px; background: rgba(255, 255, 255, .55); color: var(--clay-tone);
+    font-family: var(--clay-serif); font-size: 13px; font-weight: 600; line-height: 1;
+  }
+  html[data-eden-view="clay"] .clay-room-go { flex: none; font-family: Georgia, serif; font-size: 15px; line-height: 1; color: var(--clay-tone); opacity: .55; }
+  html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-title {
+    display: -webkit-box; font-family: var(--clay-serif); font-size: 16px; font-weight: 600; line-height: 1.35;
+    letter-spacing: .01em; color: var(--clay-ink); overflow-wrap: anywhere; overflow: hidden;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-meta {
+    display: block; margin-left: 0; font-family: var(--font-text); font-size: 10.5px; line-height: 1.4;
+    letter-spacing: 0; color: #65574b; white-space: normal; overflow-wrap: anywhere;
+  }
+  @media (max-width: 350px) {
+    html[data-eden-view="clay"] .subpage { padding-left: 12px; padding-right: 12px; }
+    html[data-eden-view="clay"] .clay-mosaic { gap: 8px; }
+    html[data-eden-view="clay"] .clay-mosaic-row { gap: 8px; }
+    html[data-eden-view="clay"] .wb-entry.clay-room { padding: 10px 8px 9px; border-radius: 16px; }
+    html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-title { font-size: 15px; }
+    html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-meta { font-size: 9.5px; }
+    html[data-eden-view="clay"] .clay-room-seal { width: 24px; height: 24px; font-size: 12px; }
+  }
+
+  /* 事件编辑页与共用编辑控件：把旧深紫底统一换成暖纸，不动字段和交互 */
+  html[data-eden-view="clay"] .ed-card { padding: 13px 14px; }
+  html[data-eden-view="clay"] .ed-card-head .wb-event-meta { align-items: center; }
+  html[data-eden-view="clay"] .badge {
+    padding: 1px 7px; font-family: var(--font-text); font-size: 10.5px; line-height: 1.55;
+    color: var(--clay-muted); background: #f5efe6; border: 1px solid var(--clay-line);
+    border-radius: 999px;
+  }
+  html[data-eden-view="clay"] .badge.loc { color: #557c8d; border-color: #bcd0d8; background: #eef4f6; }
+  html[data-eden-view="clay"] .badge.loc.global { color: #8c3f24; border-color: #e2bfa9; background: #f8e9df; }
+  html[data-eden-view="clay"] .badge.loc.common { color: #3f6d58; border-color: #b9d2c4; background: #edf4ef; }
+  html[data-eden-view="clay"] .badge.mode-always { color: #806d5d; border-color: #d9cbb6; background: #f5efe6; }
+  html[data-eden-view="clay"] .badge.mode-random { color: #4c7182; border-color: #bcd0d8; background: #eef4f6; }
+  html[data-eden-view="clay"] .badge.mode-condition { color: #925140; border-color: #dfb8aa; background: #f9eae3; }
+  html[data-eden-view="clay"] .badge.scenes { color: #3f6d58; border-color: #b9d2c4; background: #edf4ef; }
+  html[data-eden-view="clay"] .badge.warn { color: #8a5824; border-color: #e1c49c; background: #fbf0de; }
+  html[data-eden-view="clay"] .badge.off { color: #92816f; border-color: #d9cbb6; background: #f4eee5; }
+  html[data-eden-view="clay"] .story-node-id { font-family: var(--font-text); font-size: 10px; color: #557c8d; }
+  html[data-eden-view="clay"] .story-node-id.is-start { color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .story-node-issue { color: var(--clay-danger); }
+  html[data-eden-view="clay"] .story-search { color: var(--clay-ink); background: #fffdf9; border: 1px solid var(--clay-line-strong); border-radius: 12px; }
+  html[data-eden-view="clay"] .story-search:focus { border-color: var(--clay-accent); box-shadow: 0 0 0 3px rgba(193, 95, 60, .12); }
+  html[data-eden-view="clay"] .story-summary span { background: var(--clay-surface-2); border-color: var(--clay-line-soft); color: var(--clay-muted); }
+  html[data-eden-view="clay"] .story-summary b { color: var(--clay-ink); }
+  html[data-eden-view="clay"] .list-count { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-status-summary { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-sec-head { margin-bottom: 7px; }
+  html[data-eden-view="clay"] .ed-sec-title { font-family: var(--clay-serif); font-size: 16px; font-weight: 600; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .ed-scene-total { color: var(--clay-accent-ink); background: var(--clay-accent-soft); border: 1px solid var(--clay-accent-line); border-radius: 999px; }
+  html[data-eden-view="clay"] .ed-scene-tab {
+    min-height: 36px; padding: 6px 11px; font-family: var(--font-text); font-size: 12px;
+    color: var(--clay-muted); background: var(--clay-surface); border: 1px solid var(--clay-line);
+    border-radius: 10px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .ed-scene-tab.is-active { color: var(--clay-on-accent); background: var(--clay-accent-strong); border-color: var(--clay-accent-strong); }
+  html[data-eden-view="clay"] .ed-tab-count { color: var(--clay-on-accent); background: var(--clay-danger); }
+  html[data-eden-view="clay"] .ed-story-text { padding: 9px 11px; font-family: var(--font-text); font-size: 16px; line-height: 1.7; resize: vertical; }
+  html[data-eden-view="clay"] .ed-expand-btn {
+    width: 36px; height: 36px; color: var(--clay-accent-ink); background: var(--clay-surface-2);
+    border: 1px solid var(--clay-line); border-radius: 10px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .ed-expand-btn:hover { border-color: var(--clay-accent-line); background: var(--clay-accent-soft); }
+  html[data-eden-view="clay"] .ed-expand-btn.is-down,
+  html[data-eden-view="clay"] .ed-expand-btn:active { color: var(--clay-on-accent); background: var(--clay-accent-press); border-color: var(--clay-accent-press); box-shadow: none; }
+  html[data-eden-view="clay"] .ed-choice-head { margin: 11px 0 4px; }
+  html[data-eden-view="clay"] .story-choice,
+  html[data-eden-view="clay"] .ed-choices .story-choice {
+    margin: 6px 0; padding: 10px; background: var(--clay-surface-2);
+    border: 1px solid var(--clay-line-soft); border-radius: 14px;
+  }
+  html[data-eden-view="clay"] .story-choice-head strong { font-family: var(--clay-serif); font-size: 12.5px; font-weight: 600; color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .ed-link-danger { color: var(--clay-danger) !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  html[data-eden-view="clay"] .ed-add-choice {
+    color: var(--clay-accent-ink); background: transparent; border: 1px dashed var(--clay-line-strong);
+  }
+  html[data-eden-view="clay"] .ed-add-choice:hover { background: var(--clay-accent-soft); border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .ed-scene-foot { border-top-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .ed-more {
+    background: var(--clay-surface); border: 1px solid var(--clay-line-soft);
+    border-radius: 16px; box-shadow: var(--clay-shadow-card);
+  }
+  html[data-eden-view="clay"] .ed-more-toggle { color: var(--clay-ink); }
+  html[data-eden-view="clay"] .ed-more-toggle > span:first-child { color: var(--clay-accent-ink); font-weight: 600; }
+  html[data-eden-view="clay"] .ed-more-summary,
+  html[data-eden-view="clay"] .ed-more-arrow { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-more-toggle:hover { background: var(--clay-surface-2); }
+  html[data-eden-view="clay"] .ed-more-toggle.is-down,
+  html[data-eden-view="clay"] .ed-more-toggle:active { background: var(--clay-surface-3); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10); }
+  html[data-eden-view="clay"] .ed-more-body { border-top-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .ed-check-note { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .cover-edit {
+    background: var(--clay-surface-2); border: 1px dashed var(--clay-line-strong); border-radius: 14px;
+  }
+  html[data-eden-view="clay"] .cover-edit-label { color: var(--clay-ink); }
+  html[data-eden-view="clay"] .cover-edit-label small { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .cover-edit-preview { border: 1px solid var(--clay-line-soft); border-radius: 12px; box-shadow: var(--clay-shadow-card); }
+  html[data-eden-view="clay"] .cover-colors { border-top-color: var(--clay-line); }
+  html[data-eden-view="clay"] .cover-swatch-hit:hover { background: rgba(193, 95, 60, .08); border-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .cover-swatch-hit.is-down,
+  html[data-eden-view="clay"] .cover-swatch-hit:active { background: rgba(193, 95, 60, .15); border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .cover-swatch { border-color: rgba(255, 255, 255, .78); box-shadow: 0 1px 2px rgba(68, 48, 30, .16); }
+  html[data-eden-view="clay"] .cover-swatch.is-active { border-color: #fffdf9; box-shadow: 0 0 0 2px var(--clay-accent-strong); }
+  html[data-eden-view="clay"] .wb-rule-box { background: var(--clay-surface-2); border: 1px solid var(--clay-line-soft); border-radius: 14px; }
+  html[data-eden-view="clay"] .wb-cond-details,
+  html[data-eden-view="clay"] .wb-place-details { background: var(--clay-surface-2); border: 1px dashed var(--clay-line-strong); border-radius: 12px; }
+  html[data-eden-view="clay"] .wb-cond-details > summary,
+  html[data-eden-view="clay"] .wb-place-details > summary { color: var(--clay-text); }
+  html[data-eden-view="clay"] .wb-cond-list { background: #fffdf9; border-color: var(--clay-line-soft); border-radius: 10px; }
+  html[data-eden-view="clay"] .wb-cond-option { color: var(--clay-text); }
+  html[data-eden-view="clay"] .wb-cond-option + .wb-cond-option { border-top-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .wb-cond-option input { accent-color: var(--clay-accent-strong); }
+  html[data-eden-view="clay"] .wb-cond-option small { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .wb-cond-chip { padding: 2px 2px 2px 9px; color: var(--clay-accent-ink); background: var(--clay-accent-soft); border: 1px solid var(--clay-accent-line); border-radius: 9px; }
+  html[data-eden-view="clay"] .wb-cond-chip button { color: var(--clay-danger); }
+  html[data-eden-view="clay"] .wb-cond-chip button.is-down,
+  html[data-eden-view="clay"] .wb-cond-chip button:active { background: #edd0c1; }
+  html[data-eden-view="clay"] .wb-cond-empty { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-pick-current { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-pick-hint { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-pick-results,
+  html[data-eden-view="clay"] .ed-cond-results { background: #fffdf9; border: 1px solid var(--clay-line-soft); border-radius: 12px; }
+  html[data-eden-view="clay"] .ed-pick-group { color: var(--clay-accent-ink); background: var(--clay-surface-2); }
+  html[data-eden-view="clay"] .ed-pick-event { border-top-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .ed-pick-event-head,
+  html[data-eden-view="clay"] .ed-pick-hit { color: var(--clay-text); }
+  html[data-eden-view="clay"] .ed-pick-hit { background: var(--clay-surface); border-color: var(--clay-line); }
+  html[data-eden-view="clay"] .ed-pick-hit:hover { background: var(--clay-surface-2); border-color: var(--clay-line-strong); }
+  html[data-eden-view="clay"] .ed-pick-hit.is-selected { border-color: var(--clay-accent); }
+  html[data-eden-view="clay"] .ed-tree-now { color: var(--clay-text); background: var(--clay-surface-2); border-bottom-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .ed-tree-now-tag,
+  html[data-eden-view="clay"] .ed-tree-current-mark { color: var(--clay-on-accent); background: var(--clay-accent-strong); }
+  html[data-eden-view="clay"] .ed-tree-folder { color: var(--clay-text); }
+  html[data-eden-view="clay"] .ed-tree-folder:hover { background: rgba(193, 95, 60, .07); }
+  html[data-eden-view="clay"] .ed-tree-folder.is-down,
+  html[data-eden-view="clay"] .ed-tree-folder:active { background: rgba(193, 95, 60, .13); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10); }
+  html[data-eden-view="clay"] .ed-tree-node.is-current-path > .ed-tree-folder .ed-tree-folder-label { color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .ed-tree-caret { color: var(--clay-accent); }
+  html[data-eden-view="clay"] .ed-tree-children { border-left-color: var(--clay-line); }
+  html[data-eden-view="clay"] .ed-tree-scene { color: var(--clay-text); background: var(--clay-surface); border: 1px solid var(--clay-line); border-radius: 9px; box-shadow: none; }
+  html[data-eden-view="clay"] .ed-tree-scene.is-current-scene { color: var(--clay-accent-ink); border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .ed-tree-scene.is-selected { color: var(--clay-on-accent); background: var(--clay-accent-strong); border-color: var(--clay-accent-strong); box-shadow: none; }
+  html[data-eden-view="clay"] .ed-tree-node.is-checked > .ed-cond-option { background: var(--clay-accent-soft); }
+  html[data-eden-view="clay"] .ed-tree-current-event { color: var(--clay-text); background: var(--clay-surface-2); }
+  html[data-eden-view="clay"] .ed-tree-broken { color: var(--clay-danger); background: #fbe9e2; border-bottom-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .ed-tree-foot { border-top-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .ed-jump-note { color: var(--clay-text); background: #f0f5f6; border-left-color: #80a6b4; font-family: var(--font-text); }
+  html[data-eden-view="clay"] .ed-jump-note b { color: #466f82; }
+  html[data-eden-view="clay"] .ed-jump-note.is-missing { color: var(--clay-danger); border-left-color: #c47a68; background: #fbe9e2; }
+  html[data-eden-view="clay"] .ed-danger { border: 1px solid var(--clay-line-soft); background: var(--clay-surface-2); border-radius: 14px; }
+  html[data-eden-view="clay"] .ed-danger > summary { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-danger p { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .story-issue-line.is-error > span { color: var(--clay-danger); }
+  html[data-eden-view="clay"] .story-issue-line.is-warning > span { color: #805a26; }
+  html[data-eden-view="clay"] .ed-immersion,
+  html[data-eden-view="clay"] .ed-immersion-inner { background: var(--clay-bg); }
+  html[data-eden-view="clay"] .ed-immersion-kicker { color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .ed-immersion-title { color: var(--clay-ink); }
+  html[data-eden-view="clay"] .ed-immersion-collapse { color: var(--clay-accent-ink); background: var(--clay-surface-2); border: 1px solid var(--clay-line); border-radius: 10px; box-shadow: none; }
+  html[data-eden-view="clay"] .ed-immersion-text { color: var(--clay-ink); background: #fffdf9; border: 1px solid var(--clay-line-strong); border-radius: 14px; box-shadow: none; }
+  html[data-eden-view="clay"] .ed-immersion-text:focus { border-color: var(--clay-accent); box-shadow: 0 0 0 3px rgba(193, 95, 60, .12); }
+  html[data-eden-view="clay"] .ed-immersion-tip { color: var(--clay-muted); }
+
+  /* 批次一先用暖纸承接旧事件卡，批次二再把事件卡压成文字行/整卡背景 */
+  html[data-eden-view="clay"] .wb-event { background: var(--clay-surface); border-color: var(--clay-line-soft); }
+  html[data-eden-view="clay"] .record-main:hover { background: rgba(193, 95, 60, .05); }
+  html[data-eden-view="clay"] .record-main.is-down,
+  html[data-eden-view="clay"] .record-main:active { background: rgba(193, 95, 60, .11); }
+  html[data-eden-view="clay"] .record-title { font-family: var(--clay-serif); font-weight: 600; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .record-title.done { color: #9b8d7c; }
+  html[data-eden-view="clay"] .record-excerpt,
+  html[data-eden-view="clay"] .record-preview { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .record-meta { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .record-confirm-text { color: var(--clay-danger); }
+  html[data-eden-view="clay"] .record-actions .btn.danger { color: var(--clay-danger); background: transparent; border-color: transparent; }
+
+  /* 配图取景层 / 沉浸写作打开时也保持暖纸（它们只从这些编辑页打开） */
+  html[data-eden-view="clay"] .cover-crop,
+  html[data-eden-view="clay"] .cover-crop-inner { background: var(--clay-bg); }
+  html[data-eden-view="clay"] .cover-crop-kicker { color: var(--clay-accent-ink); }
+  html[data-eden-view="clay"] .cover-crop-title { font-family: var(--clay-serif); font-weight: 600; color: var(--clay-ink); }
+  html[data-eden-view="clay"] .cover-crop-close,
+  html[data-eden-view="clay"] .cover-crop-step { color: var(--clay-accent-ink); background: var(--clay-surface-2); border: 1px solid var(--clay-line); border-radius: 10px; box-shadow: none; }
+  html[data-eden-view="clay"] .cover-crop-meta,
+  html[data-eden-view="clay"] .cover-crop-tip { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .cover-crop-zoomval { color: var(--clay-ink); }
+  html[data-eden-view="clay"] .cover-crop-zoom { accent-color: var(--clay-accent-strong); }
 </style>
 </head>
 <body>
@@ -2216,7 +2713,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.13.5';
+  var APP_VERSION = '0.14.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2291,7 +2788,8 @@
     var skin = currentSkinId();
     document.documentElement.dataset.skin = skin;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', skin === 'milktea' ? '#fbefdd' : '#130f2c');
+    var clayOn = document.documentElement.getAttribute('data-eden-view') === 'clay';
+    if (meta) meta.setAttribute('content', clayOn ? '#f3eee5' : (skin === 'milktea' ? '#fbefdd' : '#130f2c'));
   }
 
   var DATA = {
@@ -2623,6 +3121,12 @@
       };
       if (item.coverImage !== undefined) region.coverImage = item.coverImage;
       if (item.coverColor !== undefined) region.coverColor = item.coverColor;
+      // 0.14.0 起房间布局改由房间数/事件数计算，但旧存档里手调过的大小、位置等字段原样留着，不迁不删。
+      Object.keys(item).forEach(function (key) {
+        if (['id', 'name', 'summary', 'createdAt', 'updatedAt', 'coverImage', 'coverColor'].indexOf(key) >= 0) return;
+        if (!safeStoryKey(key)) return;
+        if (item[key] !== undefined) region[key] = cloneStoryValue(item[key], 0);
+      });
       return normalizeCoverFields(region, '区域');
     });
   }
@@ -3037,9 +3541,23 @@
     return typeof def === 'string' ? rootRoute(def) : def;
   }
 
+  // 陶土只接管世界/房间/区域/事件列表与编辑页；首页、设置、试玩页保持原皮肤。
+  var CLAY_VIEW_ROUTES = {
+    world: true, 'world-edit': true, slice: true, 'slice-edit': true,
+    region: true, 'region-edit': true, studio: true, story: true, 'story-edit': true
+  };
+  function syncClayView(route) {
+    var on = !!(route && CLAY_VIEW_ROUTES[route.name]);
+    if (on) document.documentElement.setAttribute('data-eden-view', 'clay');
+    else document.documentElement.removeAttribute('data-eden-view');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', on ? '#f3eee5' : (currentSkinId() === 'milktea' ? '#fbefdd' : '#130f2c'));
+  }
+
   function fillCurrentRoute() {
     var route = state.page;
     if (!route) return;
+    syncClayView(route);
     $('#subIcon').innerHTML = iconSvg(route.icon || 'sparkle', 3);
     $('#subIcon').dataset.tone = route.tone || 'violet';
     $('#subTitle').textContent = route.title;
@@ -5354,32 +5872,83 @@
     return storyNotice ? '<div class="story-notice ' + esc(storyNotice.type) + '" id="storyNotice">' + esc(storyNotice.text) + '</div>' : '';
   }
 
+  /* ---------- 世界目录与房间拼图：陶土设计的数据驱动布局 ---------- */
+  var CLAY_ROOM_TONES = ['gold', 'mint', 'sky', 'pink', 'violet'];
+  function clayRoomTone(region, id) {
+    // 只读现有 coverColorOf / ID 派生纸片色，不往区域对象里新增 tone 字段。
+    var hex = String(coverColorOf(region, 'region', id || (region && region.id) || '')).replace('#', '');
+    var hash = 0;
+    for (var i = 0; i < hex.length; i++) hash = ((hash * 31) + hex.charCodeAt(i)) >>> 0;
+    return CLAY_ROOM_TONES[hash % CLAY_ROOM_TONES.length];
+  }
+  function clayRoomRows(rooms) {
+    var list = Array.isArray(rooms) ? rooms : [];
+    var n = list.length;
+    if (!n) return [];
+    var rowCount = n <= 3 ? 1 : Math.ceil(n / 2.5);
+    var base = Math.floor(n / rowCount), rem = n % rowCount, pos = 0, out = [];
+    for (var i = 0; i < rowCount; i++) {
+      var size = base + (i < rem ? 1 : 0);
+      var row = list.slice(pos, pos + size);
+      pos += size;
+      var top = 0;
+      row.forEach(function (room) {
+        var count = typeof room.count === 'number' ? room.count : (Array.isArray(room.events) ? room.events.length : 0);
+        if (count > top) top = count;
+      });
+      out.push({ rooms: row, top: top, h: Math.min(160, 84 + top * 18) });
+    }
+    return out;
+  }
+  function renderClayRooms(slice, story) {
+    var regions = Array.isArray(slice.regions) ? slice.regions : [];
+    var rooms = regions.map(function (reg) {
+      var count = eventIdsForRegion(story, slice.id, reg.id).length;
+      return { region: reg, count: count, tone: clayRoomTone(reg, reg.id) };
+    });
+    var rows = clayRoomRows(rooms);
+    return '<div class="clay-mosaic" data-clay-mosaic aria-label="房间格子，按事件数调整大小">' + rows.map(function (row, ri) {
+      return '<div class="clay-mosaic-row" style="height:' + row.h + 'px" data-row="' + ri + '" data-row-h="' + row.h + '">' + row.rooms.map(function (room) {
+        var reg = room.region, count = room.count, name = regionName(reg);
+        var meta = count + ' 个区域事件';
+        return '<button class="wb-entry clay-room clay-tone-' + room.tone + '" type="button" style="flex-grow:' + (count + 2) + '" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '" data-evcount="' + count + '" aria-label="进入房间：' + esc(name) + '，' + meta + '">' +
+          '<span class="clay-room-top"><span class="clay-room-seal" aria-hidden="true">' + esc(name.charAt(0)) + '</span><span class="clay-room-go" aria-hidden="true">↗</span></span>' +
+          '<span class="wb-entry-main clay-room-bottom"><span class="wb-entry-title clay-room-name">' + esc(name) + '</span><span class="wb-entry-meta clay-room-meta">' + meta + '</span></span>' +
+        '</button>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
   /* ---------- 世界页：名称/简介/规则是只读的，点「编辑设定」才展开 ---------- */
   function renderWorldHome() {
     var story = getStory();
     var allIds = Object.keys(story.nodes);
-    // 顶层的「世界」只负责浏览切片世界；可编辑的设定在世界里的切片世界（如闹鬼别墅）自己身上。
-    var html = '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">切片世界</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
+    var totalRegions = 0;
+    data.slices.forEach(function (slice) { totalRegions += Array.isArray(slice.regions) ? slice.regions.length : 0; });
+    // 顶层的「世界」只负责浏览切片世界；列表行只留名字、统计与箭头，不放简介/封面/首字色块。
+    var html = '<p class="clay-index-summary" data-clay-index-summary>' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + allIds.length + ' 件事件</p>' +
+      '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">世界目录</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
     if (!data.slices.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">还没有切片世界</div><p class="empty-text">切片就是一个完整的小世界，比如一座闹鬼别墅。建好切片，再在里面划出客厅、卧室这些区域，把事件放进去。</p><button class="btn primary" type="button" data-action="slice-new">新建第一个切片</button></div>';
     } else {
+      html += '<div class="clay-world-list" data-clay-world-list>';
       data.slices.forEach(function (slice) {
         var regions = Array.isArray(slice.regions) ? slice.regions : [];
         var localCount = eventIdsForSlice(story, slice.id).length;
-        var preview = String(slice.summary || '').replace(/\s+/g, ' ').trim();
-        html += '<button class="wb-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '">' +
-          coverHtml(slice, 'slice', slice.id, 'cover-list', '世界配图') +
-          '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(slice.name.trim() || '未命名切片') + '</span>' +
-          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + regions.length + ' 个区域 · ' + localCount + ' 个事件（不含全局）</span></span></span>' +
+        var name = slice.name.trim() || '未命名切片';
+        var meta = regions.length + ' 个区域 · ' + localCount + ' 个事件（不含全局）';
+        html += '<button class="wb-entry clay-world-row" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '" aria-label="进入世界：' + esc(name) + '，' + esc(meta) + '">' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(name) + '</span><span class="wb-entry-sub"><span class="wb-entry-meta">' + esc(meta) + '</span></span></span>' +
           '<span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span>' +
         '</button>';
       });
+      html += '</div>';
     }
 
     var globalCount = globalEventIds(story).length;
     var orphanCount = orphanEventIds(story).length;
     var enabledCount = allIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">事件</h3><span class="wb-count">共 ' + allIds.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">不挑地方的事件</h3><span class="wb-count">共 ' + (globalCount + orphanCount) + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
     html += '<button class="wb-entry" type="button" data-action="global-open" aria-label="打开全局事件">' +
       '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
       '<span class="wb-entry-num">' + globalCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
@@ -5425,19 +5994,11 @@
       (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">还没有写下这个切片的简介和入口。点右边「编辑设定」补上。</p>') +
       '</div><button class="btn small wb-edit-btn" type="button" data-action="slice-edit-open">编辑设定</button></div>' +
     '</div>';
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">区域</h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">房间<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 间 · 事件越多，房间越大</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
     if (!regions.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">还没有区域</div><p class="empty-text">像别墅里的客厅、卧室、地下室——先划出地点，再把会在那里发生的事件放进去。</p><button class="btn primary" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">新建第一个区域</button></div>';
     } else {
-      regions.forEach(function (reg) {
-        var count = eventIdsForRegion(story, slice.id, reg.id).length;
-        var preview = String(reg.summary || '').replace(/\s+/g, ' ').trim();
-        html += '<button class="wb-entry" type="button" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '">' +
-          coverHtml(reg, 'region', reg.id, 'cover-list', '区域配图') +
-          '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(regionName(reg)) + '</span>' +
-          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + count + ' 个区域事件</span></span></span>' +
-          '<span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
-      });
+      html += renderClayRooms(slice, story);
     }
     var commonIds = sliceCommonEventIds(story, slice.id);
     var sliceIssues = storyIssues(story, data.items, data.slices);
@@ -7438,6 +7999,7 @@
         pageTimer = null;
         subpageEl.hidden = true;
         stripPageAnim(subpageEl);
+        syncClayView(null);
         stripPageAnim(homeEl);
         homeEl.hidden = false;
         fitHeroArt();
@@ -7446,6 +8008,7 @@
       }, 140);
       return;
     }
+    syncClayView(null);
     mainEl.scrollTop = 0;
     stripPageAnim(homeEl);
     homeEl.hidden = false;
@@ -8509,6 +9072,8 @@
       storyJumpInfo: storyJumpInfo,
       jumpGroupInfo: jumpGroupInfo,
       storyTargetNoteHtml: storyTargetNoteHtml,
+      clayRoomRows: clayRoomRows,
+      clayRoomTone: clayRoomTone,
       AI_MODEL: AI_MODEL,
       AI_API_BASE: AI_API_BASE,
       AI_KEY_STORAGE: AI_KEY_STORAGE,
