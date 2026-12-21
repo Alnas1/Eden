@@ -1602,6 +1602,12 @@
   .ai-actions .btn { min-height: 40px; }
   .ai-actions .btn.primary { flex: 1; min-width: 120px; }
   .ai-privacy { margin: 6px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+  .ai-key-input { min-height: 44px; font-family: var(--font-text); font-size: 16px; }
+  .ai-settings .field { margin-top: 8px; margin-bottom: 4px; }
+  .ai-key-state { margin: 6px 0 0; padding: 6px 8px; font-size: 12px; line-height: 1.6; color: var(--muted); background: rgba(120, 100, 230, .08); border: 1px solid var(--line-soft); border-radius: 8px; overflow-wrap: anywhere; }
+  .ai-key-state.is-ok { color: #9ef0cc; background: rgba(40, 160, 120, .14); border-color: #2e8b6b; }
+  .ai-key-state.is-warn { color: #ffb3b3; background: rgba(180, 40, 40, .16); border-color: #a34d4d; }
+  .ai-key-help { margin: 7px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
   .ed-cond-list { display: block; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; }
   .ed-cond-option { display: flex; align-items: flex-start; min-height: 38px; padding: 6px 8px; font-size: 12px; line-height: 1.5; cursor: pointer; }
   .ed-cond-option + .ed-cond-option { border-top: 1px solid var(--line-soft); }
@@ -1648,6 +1654,10 @@
   html[data-skin="milktea"] .ai-badge.is-warn,
   html[data-skin="milktea"] .ai-error { color: #8a2c2c; background: #fde8e1; border-color: #deb09f; }
   html[data-skin="milktea"] .ai-attach input { accent-color: #a65f38; }
+  html[data-skin="milktea"] .ai-key-state { color: #6a4737; background: #fbf2e3; border-color: #d6b392; }
+  html[data-skin="milktea"] .ai-key-state.is-ok { color: #1d6f56; background: #e4f4ec; border-color: #8bbda9; }
+  html[data-skin="milktea"] .ai-key-state.is-warn { color: #8a2c2c; background: #fde8e1; border-color: #deb09f; }
+  html[data-skin="milktea"] .ai-key-input { background: #fffdf8; border-color: #d6b392; color: #40271e; }
   html[data-skin="milktea"] .ed-cond-option + .ed-cond-option { border-top-color: #ead4be; }
   html[data-skin="milktea"] .ed-cond-option input { accent-color: #a65f38; }
   html[data-skin="milktea"] .cover-swatch-hit:hover { background: rgba(166, 95, 56, .1); }
@@ -2206,10 +2216,21 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.13.4';
+  var APP_VERSION = '0.13.5';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
+  // 联网 AI：只接 DeepSeek 官方接口；Key 单独存在设备本地，绝不进写作数据 / 备份。
+  var AI_KEY_STORAGE = 'eden-app.ai.v1';
+  var AI_API_BASE = 'https://api.deepseek.com';
+  var AI_MODEL = 'deepseek-flash';
+  var AI_MAX_TOKENS = 1600;
+  var AI_TIMEOUT_MS = 120000;
+  var AI_KEY_TEST_TIMEOUT_MS = 20000;
+  var AI_MAX_REQUEST_CHARS = 262144;
+  var AI_MAX_CONTEXT_CHARS = 20000;
+  var AI_MAX_MESSAGE_CHARS = 20000;
+  var AI_MAX_CLIENT_MESSAGES = 20;
   var COLLECTIONS = ['slices', 'events', 'wishes', 'notes', 'items', 'chars', 'wordHistory'];
   var MAX_RECORDS = 5000;
   // 配图跟着写作数据一起离线保存：原图先压到手机友好的尺寸，再以 data URL 存进本机。
@@ -2969,10 +2990,10 @@
   var homeEl = $('#home'), subpageEl = $('#subpage'), mainEl = $('#main');
   var drawer = $('#drawer'), scrim = $('#scrim');
   var searchLayer = $('#searchLayer'), searchInput = $('#searchInput');
-  var state = { tab: 'home', page: null, stack: [], aiChat: { messages: [], busy: false, error: '', bridge: null } };
+  var state = { tab: 'home', page: null, stack: [], aiChat: { messages: [], busy: false, error: '', test: { busy: false, ok: null, text: '' } } };
   var lastEditedEventId = '';
   var lastEditedSceneId = '';
-  var aiBridgeProbeSeq = 0;
+  var aiKeyTestSeq = 0;
   var homeGuideDismissed = false;
   var lastFocus = null;
   var pageTimer = null;
@@ -3045,7 +3066,7 @@
     else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
     else if (route.name === 'story-edit') content.innerHTML = renderStoryEditor(route);
     else if (route.name === 'story-play') content.innerHTML = renderStoryPlay(route);
-    else if (route.name === 'ai-chat') { content.innerHTML = renderAiChat(route); setTimeout(refreshAiBridgeStatus, 0); }
+    else if (route.name === 'ai-chat') content.innerHTML = renderAiChat(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -3810,7 +3831,7 @@
     var body;
     var confirmId = route.confirmDeleteWishId || '';
     if (!list.length) {
-      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '这里是本地愿望清单，不会自动发送；要用真正联网的 AI，点上方「进入问 AI」（电脑版验证）。也可以先写下愿望，再复制提示词带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
+      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '这里是本地愿望清单，不会自动发送；要用真正联网的 AI，点上方「进入问 AI」（先在设置里填好 DeepSeek API Key）。也可以先写下愿望，再复制提示词带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
     } else {
       body = list.map(function (rec) {
         var title = wishDisplayTitle(rec);
@@ -3854,7 +3875,7 @@
     var includeWorld = route.includeWorld !== false;
     var prompt = buildWishPrompt(route.wishBody || '', data.world, includeWorld);
     return '<div class="card">' +
-      '<p class="hint">这个提示词页只负责复制，不会替你发送；复制后粘贴到任意 AI 对话即可。真正联网的对话请用愿望清单顶部的「进入问 AI」（电脑版验证）。</p>' +
+      '<p class="hint">这个提示词页只负责复制，不会替你发送；复制后粘贴到任意 AI 对话即可。真正联网的对话请用愿望清单顶部的「进入问 AI」（先在设置里填好 DeepSeek API Key）。</p>' +
       (data.world.name || data.world.summary ? '<label class="check-label"><input type="checkbox" id="promptIncludeWorld"' + (includeWorld ? ' checked' : '') + '> 附上当前世界名称与设定（最多 4000 字）</label>' : '') +
       '<label class="field"><span class="field-label">提示词</span><textarea class="textarea" id="promptText" readonly>' + esc(prompt) + '</textarea></label>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="wish-copy-prompt">复制提示词</button></div>' +
@@ -3862,13 +3883,49 @@
     '</div>';
   }
 
-  /* ---------- 电脑版联网 AI：真正请求本机小桥，工具书由小桥读，网页不碰密钥 ---------- */
+  /* ---------- 联网 AI（DeepSeek 官方直连）：Key 在设置页自填，只存这台设备；工具书内嵌网页 ---------- */
+  /* EDEN_AI_GUIDE_BEGIN */
+  /* 由 _tools/_sync_eden_ai_guide.py 从 eden-app/EDEN_AI_GUIDE.md 生成；改工具书请改 md 后重跑同步脚本，不要手改这段 */
+  var AI_GUIDE_TITLE = "Eden 写作台 AI 工具书";
+  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.13.5（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-21\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 皮肤有星夜紫（默认）和奶茶色，只换配色不改内容；皮肤随备份保留。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
+  /* EDEN_AI_GUIDE_END */
+  /* ---- Key 只放闭包变量与独立的 localStorage 项，不进写作数据 / 备份 / 导出 / 导出状态 ---- */
+  function aiTrimKey(value) { return String(value == null ? '' : value).replace(/^\s+|\s+$/g, ''); }
+  function aiKeyLooksValid(key) {
+    return typeof key === 'string' && key.indexOf('sk-') === 0 && key.length >= 20 && key.length <= 200 && !/\s/.test(key) && /^[A-Za-z0-9_-]+$/.test(key);
+  }
+  function aiLoadKey() {
+    try {
+      var raw = localStorage.getItem(AI_KEY_STORAGE);
+      if (!raw) return '';
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.provider === 'deepseek' && typeof parsed.key === 'string' && aiKeyLooksValid(aiTrimKey(parsed.key))) return aiTrimKey(parsed.key);
+    } catch (e) { }
+    return '';
+  }
+  function aiSaveKey(key) {
+    try {
+      localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({ version: 1, provider: 'deepseek', key: key }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function aiRemoveKey() { try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) { } }
+  var aiKey = aiLoadKey();
+
+  function aiMaskSecrets(text) {
+    var s = String(text == null ? '' : text);
+    if (aiKey) s = s.split(aiKey).join('***');
+    return s.replace(/sk-[A-Za-z0-9_-]{8,}/g, '***');
+  }
+  function aiGuideTitle() { return (typeof AI_GUIDE_TITLE === 'string' && AI_GUIDE_TITLE) ? AI_GUIDE_TITLE : 'Eden 写作台 AI 工具书'; }
+  function aiGuideChars() { return typeof AI_GUIDE_TEXT === 'string' ? AI_GUIDE_TEXT.length : 0; }
+
   function aiRoute() {
-    return { name: 'ai-chat', title: '问 AI（电脑版）', icon: 'sparkle', tone: 'gold', note: '真正联网的电脑版验证：接本机 AI 小桥；手机与线上静态页暂不可用。', tab: 'home', attachEvent: true };
+    return { name: 'ai-chat', title: '问 AI', icon: 'sparkle', tone: 'gold', note: 'DeepSeek 官方联网对话：先在设置里配置 Key；电脑、手机、线上可用，需联网。', tab: 'home', attachEvent: true };
   }
   function aiEntryHtml() {
     return '<div class="card ai-entry" data-ai-entry>' +
-      '<div class="ai-entry-text"><b>问 AI（电脑版验证）</b><p>能读 Eden 工具书答疑，也能帮你写剧情。只在电脑上通过本机小桥可用，手机和线上静态页暂不可用；不填 Key、不花钱。</p></div>' +
+      '<div class="ai-entry-text"><b>问 AI（DeepSeek 官方）</b><p>能读 Eden 工具书答疑，也能帮你写剧情。先在设置里填 DeepSeek API Key；电脑、手机、线上都能用，需要联网，按用量从你的 DeepSeek 账户扣费。</p></div>' +
       '<button class="btn primary small" type="button" data-action="ai-open">进入问 AI</button>' +
     '</div>';
   }
@@ -3905,33 +3962,56 @@
     lines.push('说明：以上只是当前事件的当前场景，不是全部手稿；不要声称你改动过它。');
     return lines.join('\n');
   }
-  function aiBridgeView() {
-    var b = state.aiChat.bridge;
-    if (!b) {
+  function aiKeyStatusView() {
+    var t = state.aiChat.test || {};
+    if (t.busy) return { cls: '', attr: 'busy', text: t.text || '正在测试…' };
+    if (t.ok === true) return { cls: 'is-ok', attr: 'ok', text: t.text || 'Key 有效' };
+    if (t.ok === false) return { cls: 'is-warn', attr: 'fail', text: t.text || '测试没通过' };
+    if (aiKey) return { cls: '', attr: 'saved', text: 'Key 已保存在这台设备（还没测试；点「保存并测试」验证）' };
+    return { cls: '', attr: 'none', text: '还没配置 Key。填好并测试通过后，就能用「问 AI」。' };
+  }
+  function aiSettingsCardHtml() {
+    var st = aiKeyStatusView();
+    var configured = !!aiKey;
+    var testing = !!(state.aiChat.test && state.aiChat.test.busy);
+    return '<div class="card ai-settings" data-ai-settings>' +
+      '<h2 class="card-title">AI 助手（DeepSeek 官方）</h2>' +
+      '<p>填你自己的 DeepSeek API Key，就能在 Eden 里联网问 AI：读工具书答疑、帮写剧情。电脑、手机、线上网页都能用；需要联网，按用量从你的 DeepSeek 账户扣费。</p>' +
+      '<p class="ai-key-state ' + st.cls + '" id="aiKeyState" data-ai-test="' + st.attr + '" role="status">' + esc(st.text) + '</p>' +
+      '<label class="field"><span class="field-label">DeepSeek API Key</span>' +
+        '<input class="input ai-key-input" type="password" id="aiKeyInput" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (configured ? '已保存；要更换就粘贴新的 Key' : '粘贴 DeepSeek API Key（sk- 开头）') + '"></label>' +
+      '<div class="ai-actions">' +
+        '<button class="btn primary" type="button" data-action="ai-key-save"' + (testing ? ' disabled' : '') + '>' + (testing ? '正在测试…' : '保存并测试') + '</button>' +
+        '<button class="btn" type="button" data-action="ai-key-clear"' + (configured ? '' : ' disabled') + '>清除 Key</button>' +
+        '<button class="btn" type="button" data-action="ai-open">进入问 AI</button>' +
+      '</div>' +
+      '<p class="ai-key-help">Key 只保存在这台设备的浏览器/App 里，单独存放：不进写作数据、备份、导出，也不写进网页源码。共用设备用完请点「清除 Key」；不放心可以到 DeepSeek 开放平台重新生成。</p>' +
+      '<p class="ai-key-help">用的是 DeepSeek 官方接口和 ' + esc(AI_MODEL) + ' 模型；Key 由你自备，费用从你的 DeepSeek 账户按用量扣。「保存并测试」只检查 Key 和模型是否可用，不花对话额度。</p>' +
+    '</div>';
+  }
+  function aiConfigView() {
+    if (aiKey) {
       return {
-        cls: '',
-        text: '正在检查电脑小桥…',
-        note: '电脑版验证：只在这台电脑用本机小桥打开此页时可用；手机、线上静态页、直接双击的网页暂不可用。'
-      };
-    }
-    if (b.ok) {
-      return {
+        ok: true,
         cls: 'is-ok',
-        text: '电脑小桥已连上 · ' + b.model,
-        note: '已读到工具书《' + b.guideTitle + '》（' + b.guideChars + ' 字）。对话只留在本次打开、不进备份；不勾当前事件时只发送工具书和聊天文字。'
+        text: '已配置 DeepSeek Key · ' + AI_MODEL,
+        note: '工具书《' + aiGuideTitle() + '》已内嵌（' + aiGuideChars() + ' 字）。对话只留本次打开、不进备份；不勾当前事件时只发送工具书和聊天文字。需要联网，回复由 DeepSeek 生成。'
       };
     }
     return {
+      ok: false,
       cls: 'is-warn',
-      text: '未连接电脑小桥',
-      note: '电脑版要先启动本机小桥，并用 http://127.0.0.1:8320/ 打开 Eden；手机、线上网页、直接双击的网页暂不可用。可回愿望清单复制提示词，或检查黑窗后点「重新检查」。'
+      text: '还没配置 DeepSeek Key',
+      note: '先到设置页最上面的「AI 助手（DeepSeek 官方）」填入 Key 并点「保存并测试」。Key 只存在这台设备，不进备份。'
     };
   }
   function renderAiChat(route) {
     var chat = state.aiChat;
-    var bridge = aiBridgeView();
+    var cfg = aiConfigView();
     var ctx = buildAiEventContext();
     var attachChecked = !!ctx && route.attachEvent !== false;
+    var hasKey = !!aiKey;
+    var busy = !!chat.busy;
     var messagesHtml = '';
     if (!chat.messages.length) {
       messagesHtml = '<div class="ai-empty" data-ai-empty>还没有对话。可以问 Eden 规则，比如“全局和世界通用有什么区别？”；也可以让它写一段剧情，比如“帮我给码头写一段夜里的开场，给两个分支”。</div>';
@@ -3943,71 +4023,177 @@
           '<div class="ai-msg-role">' + (isUser ? '你' : 'Eden AI' + (msg.model ? ' · ' + esc(msg.model) : '')) + '</div>' +
           '<p class="ai-msg-text">' + esc(msg.content || '') + '</p>' +
           (!isUser ? '<div class="ai-msg-actions"><button class="btn small" type="button" data-action="ai-to-note" data-index="' + index + '">放进新便签</button><button class="btn small" type="button" data-action="ai-to-event" data-index="' + index + '">新建事件草稿</button></div>' : '') +
-        '</article>';
+          '</article>';
       }).join('');
     }
     return '<div class="card ai-hero" data-ai-page>' +
-        '<div class="ai-status-row"><span class="ai-badge ' + bridge.cls + '" id="aiBridgeBadge">' + esc(bridge.text) + '</span><button class="btn small" type="button" data-action="ai-health">重新检查</button></div>' +
-        '<p class="ai-bridge-note" id="aiBridgeNote">' + esc(bridge.note) + '</p>' +
+        '<div class="ai-status-row"><span class="ai-badge ' + cfg.cls + '" id="aiConfigBadge">' + esc(cfg.text) + '</span>' + (!hasKey ? '<button class="btn small" type="button" data-action="ai-go-settings">去设置填 Key</button>' : '') + '</div>' +
+        '<p class="ai-bridge-note" id="aiConfigNote">' + esc(cfg.note) + '</p>' +
       '</div>' +
       '<div class="card">' +
         '<div class="ai-messages" id="aiMessages">' + messagesHtml + '</div>' +
-        (chat.busy ? '<p class="ai-pending" id="aiPending">AI 正在思考，等它把整段回复写完…</p>' : '') +
+        (busy ? '<p class="ai-pending" id="aiPending">AI 正在思考，等它把整段回复写完…</p>' : '') +
         (chat.error ? '<div class="ai-error" id="aiError" role="alert">' + esc(chat.error) + '</div>' : '') +
         '<label class="field ai-input-label"><span class="field-label">想问什么，或想让 AI 写哪一段？</span><textarea class="textarea ai-input" id="aiInput" rows="3" maxlength="8000" placeholder="比如：这间客厅的钟为什么会倒着走？帮我写一段接下来发生的事，给两个分支。"></textarea></label>' +
         '<label class="ai-attach"><input type="checkbox" id="aiAttachEvent"' + (attachChecked ? ' checked' : '') + (ctx ? '' : ' disabled') + '><span>' +
           (ctx ? '附上最近编辑的事件：<b>' + esc((getStoryNode(lastEditedEventId) ? eventDisplay(getStoryNode(lastEditedEventId)).title : '当前事件')) + '</b>（只发当前场景正文和按钮文字，不发送其他手稿、便签或备份；不勾就不发。）' : '还没有最近编辑的事件。先去一件事的编辑页看一眼，再回来就能勾上附上它；现在只发送工具书和聊天文字。') +
         '</span></label>' +
-        '<div class="ai-actions"><button class="btn primary" type="button" data-action="ai-send"' + (chat.busy ? ' disabled' : '') + '>' + (chat.busy ? '等 AI 回复…' : '发送') + '</button><button class="btn" type="button" data-action="ai-clear-chat">清空对话</button></div>' +
-        '<p class="ai-privacy">电脑版验证：真正请求本机小桥（默认 127.0.0.1:8317 的反代），0 元、不填 Key。AI 不会直接改你的稿子；只有你手动点“放进新便签 / 新建事件草稿”才会落地。对话只留本次打开的内存，不进备份。</p>' +
+        '<div class="ai-actions"><button class="btn primary" type="button" data-action="ai-send"' + (busy || !hasKey ? ' disabled' : '') + '>' + (busy ? '等 AI 回复…' : (!hasKey ? '先到设置填 Key' : '发送')) + '</button><button class="btn" type="button" data-action="ai-clear-chat">清空对话</button></div>' +
+        '<p class="ai-privacy">需要联网。Key 只从这台设备发给你自己的 DeepSeek 请求；AI 不会直接改你的稿子，只有你手动点“放进新便签 / 新建事件草稿”才会落地。对话只留本次打开的内存，不进备份。</p>' +
       '</div>';
   }
-  function refreshAiBridgeStatus(reset) {
-    if (!state.page || state.page.name !== 'ai-chat') return;
-    var chat = state.aiChat;
-    if (reset) {
-      chat.bridge = null;
-      applyAiBridgeStatusDom();
-    }
-    var seq = ++aiBridgeProbeSeq;
-    fetch('/api/health', { cache: 'no-store' }).then(function (res) {
-      return res.json().then(function (data) { return { ok: res.ok, data: data }; }, function () { return { ok: false, data: null }; });
-    }).then(function (out) {
-      if (seq !== aiBridgeProbeSeq) return;
-      var d = out.data || {};
-      if (out.ok && d.ok === true && d.desktop === true && d.guideOk !== false && d.proxyKeyConfigured !== false) {
-        chat.bridge = { ok: true, model: d.model || '本机模型', guideTitle: d.guideTitle || 'Eden 写作台 AI 工具书', guideChars: d.guideChars || 0 };
-      } else {
-        chat.bridge = { ok: false, message: d.error || '' };
+  function aiRequest(url, options, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var done = false, timedOut = false, controller = null, timer = null;
+      function finish(fn, value) {
+        if (done) return;
+        done = true;
+        if (timer) { clearTimeout(timer); timer = null; }
+        fn(value);
       }
-    }).catch(function () {
-      if (seq !== aiBridgeProbeSeq) return;
-      chat.bridge = { ok: false };
-    }).then(function () {
-      if (seq !== aiBridgeProbeSeq) return;
-      if (state.page && state.page.name === 'ai-chat') applyAiBridgeStatusDom();
+      var opts = {};
+      for (var k in options) { if (Object.prototype.hasOwnProperty.call(options, k)) opts[k] = options[k]; }
+      try { controller = new AbortController(); } catch (e) { controller = null; }
+      if (controller) {
+        opts.signal = controller.signal;
+        timer = setTimeout(function () {
+          timedOut = true;
+          try { controller.abort(); } catch (e) { }
+        }, timeoutMs);
+      }
+      var pending;
+      try { pending = fetch(url, opts); } catch (e) { finish(reject, e); return; }
+      Promise.resolve(pending).then(function (res) {
+        finish(resolve, res);
+      }, function (err) {
+        if (timedOut) {
+          var te = new Error('timeout');
+          te.code = 'ai_timeout';
+          finish(reject, te);
+        } else {
+          finish(reject, err);
+        }
+      });
     });
   }
-  function applyAiBridgeStatusDom() {
-    var badge = $('#aiBridgeBadge'), note = $('#aiBridgeNote');
-    if (!badge || !note) return;
-    var bridge = aiBridgeView();
-    badge.className = 'ai-badge ' + bridge.cls;
-    badge.textContent = bridge.text;
-    note.textContent = bridge.note;
+  function aiProviderError(data) {
+    if (!data || typeof data !== 'object') return '';
+    var e = data.error;
+    if (e && typeof e === 'object') return String(e.message || e.code || '');
+    if (typeof e === 'string') return e;
+    return String(data.message || '');
   }
-  function aiFriendlyError(err) {
-    var msg = err && err.message ? String(err.message) : '';
-    if (!msg || /failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
-      return '连不上本机 AI 小桥。电脑版要先启动小桥并用 http://127.0.0.1:8320/ 打开 Eden，同时确认本机 127.0.0.1:8317 的 AI 反代在线；手机、线上网页、直接双击的网页暂不可用。';
+  function aiMaskBrief(text) {
+    return aiMaskSecrets(String(text || '').replace(/\s+/g, ' ').trim()).slice(0, 160);
+  }
+  function aiApiError(status, detail) {
+    var err = new Error('http');
+    err.aiStatus = status;
+    err.aiDetail = aiMaskBrief(detail || '');
+    return err;
+  }
+  function aiErrorText(err, mode) {
+    var status = err && err.aiStatus;
+    if (err && err.code === 'ai_timeout') {
+      return mode === 'test' ? 'DeepSeek 等太久没有回应，稍后再试。' : 'DeepSeek 等太久没有回答。可以先缩短问题，或稍后再试。';
     }
-    return msg;
+    if (status === 401 || status === 403) return 'DeepSeek API Key 不对或已失效，请重新粘贴正确的 Key 再试。';
+    if (status === 402) return 'DeepSeek 账户余额不足，去 DeepSeek 开放平台充值后再试。';
+    if (status === 429) return 'DeepSeek 请求太频繁，稍等一会儿再试。';
+    if (status) {
+      var why = err && err.aiDetail ? '：' + err.aiDetail : '';
+      return (mode === 'test' ? 'DeepSeek 测试没有通过（HTTP ' : 'DeepSeek 暂时没有回答（HTTP ') + status + '）' + why;
+    }
+    var msg = err && err.message ? String(err.message) : '';
+    if (err && err.name === 'TypeError' || /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(msg)) {
+      return mode === 'test' ? '连不上 DeepSeek，请检查网络后再试。' : '连不上 DeepSeek，请检查网络后再试；你写的内容没丢，可以稍后再点一次发送。';
+    }
+    return aiMaskBrief(msg) || '请求 DeepSeek 时出了点问题，稍后再试。';
+  }
+  function buildDeepSeekMessages(guideText, history, userText, eventContext) {
+    var system = String(guideText || '');
+    system += '\n\n【本次会话补充规则】\n' +
+      '- 你是通过 DeepSeek 官方 API 接入 Eden 写作台的写作助手；只依据本书、本次对话和用户勾选附上的当前事件回答。\n' +
+      '- 不要声称你直接修改了手稿、文件或存档；只有用户手动点“放进新便签/新建事件草稿”才会落地。\n' +
+      '- 用户没附事件时，你看不到任何手稿；不要假装看过。需要联网，用户没填 DeepSeek Key 或网络不通时就用不了。\n' +
+      '- 不要索要、复述任何 API Key 或令牌；回答用自然中文，先给可直接用的内容，再给必要说明。\n';
+    var ctx = typeof eventContext === 'string' ? eventContext.replace(/^\s+|\s+$/g, '') : '';
+    if (ctx) {
+      system += '\n\n【用户本次勾选附上的最近编辑事件（仅本次请求可见；不是全部手稿，你也不能改动它）】\n' +
+        ctx.slice(0, AI_MAX_CONTEXT_CHARS) +
+        '\n【附上的事件到此结束】\n';
+    }
+    var out = [{ role: 'system', content: system }];
+    var list = Array.isArray(history) ? history.slice(-AI_MAX_CLIENT_MESSAGES) : [];
+    list.forEach(function (item) {
+      if (!item || (item.role !== 'user' && item.role !== 'assistant') || typeof item.content !== 'string') return;
+      var content = item.content.replace(/^\s+|\s+$/g, '');
+      if (!content) return;
+      out.push({ role: item.role, content: content.slice(0, AI_MAX_MESSAGE_CHARS) });
+    });
+    out.push({ role: 'user', content: String(userText || '').slice(0, 8000) });
+    return out;
+  }
+  function saveAiKeyFromSettings() {
+    if (state.aiChat.test && state.aiChat.test.busy) return;
+    var input = $('#aiKeyInput');
+    var typed = input ? aiTrimKey(input.value) : '';
+    if (typed) {
+      if (!aiKeyLooksValid(typed)) {
+        state.aiChat.test = { busy: false, ok: false, text: 'Key 格式看起来不对：DeepSeek 的 Key 应以 sk- 开头、至少 20 个字符、中间没有空格。请检查后再粘贴。' };
+        fillCurrentRoute();
+        return;
+      }
+      if (!aiSaveKey(typed)) {
+        state.aiChat.test = { busy: false, ok: false, text: '这台设备现在不让保存 Key（浏览器存储被限制或已满）。请检查浏览器设置后再试。' };
+        fillCurrentRoute();
+        return;
+      }
+      aiKey = typed;
+    } else if (!aiKey) {
+      state.aiChat.test = { busy: false, ok: false, text: '先在上面粘贴 DeepSeek API Key，再点「保存并测试」。' };
+      fillCurrentRoute();
+      return;
+    }
+    var key = aiKey;
+    var seq = ++aiKeyTestSeq;
+    state.aiChat.test = { busy: true, ok: null, text: 'Key 已保存 · 正在测试…' };
+    fillCurrentRoute();
+    aiRequest(AI_API_BASE + '/models', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + key, 'Accept': 'application/json' },
+      cache: 'no-store'
+    }, AI_KEY_TEST_TIMEOUT_MS).then(function (res) {
+      return res.text().then(function (raw) { return { res: res, raw: raw }; });
+    }).then(function (out) {
+      if (seq !== aiKeyTestSeq || key !== aiKey) return;
+      var data = null;
+      try { data = JSON.parse(out.raw); } catch (e) { data = null; }
+      if (!out.res.ok) throw aiApiError(out.res.status, aiProviderError(data));
+      if (!data || !Array.isArray(data.data)) {
+        state.aiChat.test = { busy: false, ok: false, text: 'DeepSeek 返回了看不懂的内容，测试没通过，稍后再试。' };
+        return;
+      }
+      var ids = data.data.map(function (m) { return m && m.id; });
+      if (ids.indexOf(AI_MODEL) >= 0) {
+        state.aiChat.test = { busy: false, ok: true, text: 'Key 有效，' + AI_MODEL + ' 可用' };
+      } else {
+        state.aiChat.test = { busy: false, ok: false, text: 'Key 有效，但 DeepSeek 模型列表里没有 ' + AI_MODEL + '；请稍后再试或到 DeepSeek 开放平台确认。' };
+      }
+    }).catch(function (err) {
+      if (seq !== aiKeyTestSeq || key !== aiKey) return;
+      state.aiChat.test = { busy: false, ok: false, text: aiErrorText(err, 'test') };
+    }).then(function () {
+      if (seq !== aiKeyTestSeq || key !== aiKey) return;
+      if (state.page && state.page.name === 'settings') fillCurrentRoute();
+    });
   }
   function sendAiMessage() {
     var route = state.page;
     if (!route || route.name !== 'ai-chat') return;
     var chat = state.aiChat;
     if (chat.busy) return;
+    if (!aiKey) { showToast('先在设置里填 DeepSeek API Key'); return; }
     var input = $('#aiInput');
     var text = input ? String(input.value || '').trim() : '';
     if (!text) {
@@ -4018,26 +4204,52 @@
     if (text.length > 8000) text = text.slice(0, 8000);
     var attachEl = $('#aiAttachEvent');
     route.attachEvent = !!(attachEl && !attachEl.disabled && attachEl.checked);
-    var ctx = buildAiEventContext();
+    var ctx = route.attachEvent ? buildAiEventContext() : '';
+    var history = chat.messages.filter(function (m) { return m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'; }).map(function (m) { return { role: m.role, content: m.content }; });
     var payload = {
-      messages: chat.messages.filter(function (m) { return m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'; }).slice(-20).map(function (m) { return { role: m.role, content: m.content }; }),
-      eventContext: route.attachEvent ? ctx : ''
+      model: AI_MODEL,
+      messages: buildDeepSeekMessages(AI_GUIDE_TEXT, history, text, ctx),
+      stream: false,
+      max_tokens: AI_MAX_TOKENS,
+      thinking: { type: 'disabled' }
     };
-    payload.messages.push({ role: 'user', content: text });
+    var bodyText = '';
+    try { bodyText = JSON.stringify(payload); } catch (e) { bodyText = ''; }
+    if (!bodyText) { chat.error = '这次对话没能组成请求，请清空对话后再试。'; fillCurrentRoute(); return; }
+    // 安全与长度上限：按 UTF-8 字节数核对 256KB，过大的请求不发出去。
+    if (new Blob([bodyText]).size > AI_MAX_REQUEST_CHARS) { chat.error = '这次对话太长了，先清空对话或缩短问题再发。'; fillCurrentRoute(); return; }
     chat.messages.push({ role: 'user', content: text });
     chat.error = '';
     chat.busy = true;
     fillCurrentRoute();
-    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' }).then(function (res) {
-      return res.json().then(function (data) { return { ok: res.ok, data: data }; }, function () { return { ok: false, data: null }; });
+    var keyAtSend = aiKey;
+    aiRequest(AI_API_BASE + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + keyAtSend },
+      body: bodyText,
+      cache: 'no-store'
+    }, AI_TIMEOUT_MS).then(function (res) {
+      return res.text().then(function (raw) { return { res: res, raw: raw }; });
     }).then(function (out) {
-      var d = out.data || {};
-      if (!out.ok || d.ok !== true || typeof d.reply !== 'string' || !d.reply.trim()) {
-        throw new Error(d.error || '本机 AI 没有返回可用回复。请确认小桥和本机反代在线，再试一次。');
+      var data = null;
+      try { data = JSON.parse(out.raw); } catch (e) { data = null; }
+      if (!out.res.ok) throw aiApiError(out.res.status, aiProviderError(data));
+      if (aiKey !== keyAtSend) {
+        var staleErr = new Error('stale'); staleErr.aiStale = true; throw staleErr;
       }
-      chat.messages.push({ role: 'assistant', content: d.reply.trim(), model: d.model || '' });
+      if (!data || !Array.isArray(data.choices) || !data.choices.length || !data.choices[0] || !data.choices[0].message) {
+        var bad = new Error('bad'); bad.aiBadFormat = true; throw bad;
+      }
+      var reply = typeof data.choices[0].message.content === 'string' ? data.choices[0].message.content.trim() : '';
+      if (!reply) {
+        var empty = new Error('empty'); empty.aiEmpty = true; throw empty;
+      }
+      chat.messages.push({ role: 'assistant', content: reply, model: data.model || AI_MODEL });
     }).catch(function (err) {
-      chat.error = aiFriendlyError(err);
+      if (err && err.aiStale) { chat.error = 'DeepSeek Key 已被更换或清除，这次回复没有放进对话。'; return; }
+      if (err && err.aiBadFormat) { chat.error = 'DeepSeek 返回了看不懂的内容，请稍后再试。'; return; }
+      if (err && err.aiEmpty) { chat.error = 'DeepSeek 这次没有返回文字。可以再发一次，或换一种问法。'; return; }
+      chat.error = aiErrorText(err, 'chat');
     }).then(function () {
       chat.busy = false;
       if (state.page && state.page.name === 'ai-chat') {
@@ -4086,7 +4298,20 @@
   function handleAiAction(action, el) {
     var route = state.page;
     if (action === 'ai-open') { pushPage(aiRoute()); return; }
-    if (action === 'ai-health') { refreshAiBridgeStatus(true); return; }
+    if (action === 'ai-go-settings') { goTab('settings'); return; }
+    if (action === 'ai-key-save') { saveAiKeyFromSettings(); return; }
+    if (action === 'ai-key-clear') {
+      aiKeyTestSeq++;
+      aiRemoveKey();
+      aiKey = '';
+      state.aiChat.test = { busy: false, ok: null, text: '' };
+      state.aiChat.error = '';
+      var keyInput = $('#aiKeyInput');
+      if (keyInput) keyInput.value = '';
+      if (state.page && state.page.name === 'settings') fillCurrentRoute();
+      showToast('已清除 DeepSeek Key');
+      return;
+    }
     if (action === 'ai-send') { sendAiMessage(); return; }
     if (action === 'ai-clear-chat') {
       if (state.aiChat.busy) { showToast('AI 正在回复，等它说完再清空对话'); return; }
@@ -7172,7 +7397,7 @@
       '</button>';
     }).join('');
     var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片世界、许愿和事件的高级字段都会从这台设备删除。已经导出的备份或事件 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
-    return aiEntryHtml() + '<div class="card">' +
+    return aiSettingsCardHtml() + '<div class="card">' +
       '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
       '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
       '<div class="data-counts"><span>事件<b>' + storyCount + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
@@ -7181,7 +7406,7 @@
     '</div>' + confirm +
     '<div class="card skin-card"><h2 class="card-title">皮肤</h2><div class="skin-grid" role="group" aria-label="界面皮肤">' + skinChoices + '</div><p class="hint">只换界面配色，不改写作内容；点选就自动保存在本机。</p></div>' +
     '<div class="card"><h2 class="card-title">清空数据</h2><p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button></div></div>' +
-    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>联网问 AI 只在电脑版小桥中连接本机反代（0 元、不填 Key）；手机与线上静态页暂不可用，密钥不写入本页。</div>';
+    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>';
   }
 
   function clearPageTimer() {
@@ -8283,7 +8508,14 @@
       totalCoverChars: totalCoverChars,
       storyJumpInfo: storyJumpInfo,
       jumpGroupInfo: jumpGroupInfo,
-      storyTargetNoteHtml: storyTargetNoteHtml
+      storyTargetNoteHtml: storyTargetNoteHtml,
+      AI_MODEL: AI_MODEL,
+      AI_API_BASE: AI_API_BASE,
+      AI_KEY_STORAGE: AI_KEY_STORAGE,
+      AI_GUIDE_TITLE: AI_GUIDE_TITLE,
+      AI_GUIDE_TEXT: AI_GUIDE_TEXT,
+      aiKeyLooksValid: aiKeyLooksValid,
+      buildDeepSeekMessages: buildDeepSeekMessages
     },
     openDrawer: openDrawer,
     closeDrawer: closeDrawer,
