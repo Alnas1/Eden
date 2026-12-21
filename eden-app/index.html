@@ -1572,6 +1572,36 @@
   .ed-tree-current-event b { display: block; font-weight: normal; }
   .ed-tree-current-event small { display: block; margin-top: 1px; font-size: 10px; color: var(--muted); }
   .ed-tree-foot { margin: 0; padding: 6px 8px; border-top: 1px dashed var(--line-soft); }
+  .ai-entry { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 9px 10px; background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 10px; box-shadow: 2px 2px 0 var(--shadow); }
+  .ai-entry-text { min-width: 0; }
+  .ai-entry-text b { display: block; font-weight: normal; font-size: 13px; line-height: 1.5; color: var(--gold); }
+  .ai-entry-text p { margin: 3px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  .ai-entry .btn { flex: none; min-height: 40px; white-space: nowrap; }
+  .ai-hero { padding: 9px 10px; }
+  .ai-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .ai-badge { display: inline-block; padding: 2px 6px; font-size: 11px; line-height: 1.55; color: var(--muted); background: transparent; border: 1px solid var(--line-soft); border-radius: 4px; }
+  .ai-badge.is-ok { color: #9ef0cc; background: rgba(40, 160, 120, .14); border-color: #2e8b6b; }
+  .ai-badge.is-warn { color: #ffb3b3; background: rgba(180, 40, 40, .16); border-color: #a34d4d; }
+  .ai-bridge-note { margin: 5px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+  .ai-messages { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+  .ai-empty { padding: 12px 10px; font-size: 12px; line-height: 1.7; color: var(--muted); text-align: center; background: rgba(120, 100, 230, .06); border: 1px dashed var(--line-soft); border-radius: 10px; }
+  .ai-msg { max-width: 100%; padding: 9px 10px; background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 10px; box-shadow: 1px 1px 0 var(--shadow); }
+  .ai-msg.is-user { align-self: flex-end; max-width: 88%; background: rgba(120, 100, 230, .18); border-color: var(--line-hi); }
+  .ai-msg.is-assistant { align-self: stretch; }
+  .ai-msg-role { margin-bottom: 3px; font-size: 10px; line-height: 1.5; color: var(--gold); }
+  .ai-msg-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-text); font-size: 15px; line-height: 1.72; color: var(--text); }
+  .ai-msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ai-msg-actions .btn { min-height: 36px; padding: 4px 8px; font-size: 11px; }
+  .ai-pending { margin: 2px 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .ai-error { margin: 6px 0; padding: 7px 9px; font-size: 12px; line-height: 1.6; color: #ffb3b3; background: rgba(180, 40, 40, .16); border: 1px solid rgba(255, 120, 120, .35); border-radius: 8px; overflow-wrap: anywhere; }
+  .ai-input { min-height: 92px; font-family: var(--font-text); font-size: 15px; line-height: 1.65; resize: vertical; }
+  .ai-attach { display: flex; align-items: flex-start; gap: 6px; margin: 7px 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+  .ai-attach input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--gold); }
+  .ai-attach input:disabled + span { opacity: .65; }
+  .ai-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 7px; }
+  .ai-actions .btn { min-height: 40px; }
+  .ai-actions .btn.primary { flex: 1; min-width: 120px; }
+  .ai-privacy { margin: 6px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
   .ed-cond-list { display: block; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; }
   .ed-cond-option { display: flex; align-items: flex-start; min-height: 38px; padding: 6px 8px; font-size: 12px; line-height: 1.5; cursor: pointer; }
   .ed-cond-option + .ed-cond-option { border-top: 1px solid var(--line-soft); }
@@ -1610,6 +1640,14 @@
   html[data-skin="milktea"] .ed-tree-broken { color: #8a2c2c; background: #fde8e1; border-bottom-color: #ead4be; }
   html[data-skin="milktea"] .ed-tree-now,
   html[data-skin="milktea"] .ed-tree-broken { border-bottom-color: #ead4be; }
+  html[data-skin="milktea"] .ai-entry,
+  html[data-skin="milktea"] .ai-msg { background: #fffdf8; border-color: #d6b392; }
+  html[data-skin="milktea"] .ai-msg.is-user { background: #f3e1cd; border-color: #c89167; }
+  html[data-skin="milktea"] .ai-empty { background: #fbf2e3; border-color: #d6b392; }
+  html[data-skin="milktea"] .ai-badge.is-ok { color: #1d6f56; background: #e4f4ec; border-color: #8bbda9; }
+  html[data-skin="milktea"] .ai-badge.is-warn,
+  html[data-skin="milktea"] .ai-error { color: #8a2c2c; background: #fde8e1; border-color: #deb09f; }
+  html[data-skin="milktea"] .ai-attach input { accent-color: #a65f38; }
   html[data-skin="milktea"] .ed-cond-option + .ed-cond-option { border-top-color: #ead4be; }
   html[data-skin="milktea"] .ed-cond-option input { accent-color: #a65f38; }
   html[data-skin="milktea"] .cover-swatch-hit:hover { background: rgba(166, 95, 56, .1); }
@@ -2168,7 +2206,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.13.3';
+  var APP_VERSION = '0.13.4';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2931,7 +2969,10 @@
   var homeEl = $('#home'), subpageEl = $('#subpage'), mainEl = $('#main');
   var drawer = $('#drawer'), scrim = $('#scrim');
   var searchLayer = $('#searchLayer'), searchInput = $('#searchInput');
-  var state = { tab: 'home', page: null, stack: [] };
+  var state = { tab: 'home', page: null, stack: [], aiChat: { messages: [], busy: false, error: '', bridge: null } };
+  var lastEditedEventId = '';
+  var lastEditedSceneId = '';
+  var aiBridgeProbeSeq = 0;
   var homeGuideDismissed = false;
   var lastFocus = null;
   var pageTimer = null;
@@ -3004,6 +3045,7 @@
     else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
     else if (route.name === 'story-edit') content.innerHTML = renderStoryEditor(route);
     else if (route.name === 'story-play') content.innerHTML = renderStoryPlay(route);
+    else if (route.name === 'ai-chat') { content.innerHTML = renderAiChat(route); setTimeout(refreshAiBridgeStatus, 0); }
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
   }
@@ -3768,7 +3810,7 @@
     var body;
     var confirmId = route.confirmDeleteWishId || '';
     if (!list.length) {
-      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '例如：帮我给回声站写一段开场。当前没有接入 AI，也不会假装回复；写好后可以复制提示词，带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
+      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '这里是本地愿望清单，不会自动发送；要用真正联网的 AI，点上方「进入问 AI」（电脑版验证）。也可以先写下愿望，再复制提示词带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
     } else {
       body = list.map(function (rec) {
         var title = wishDisplayTitle(rec);
@@ -3788,7 +3830,7 @@
         '</article>';
       }).join('');
     }
-    return chips + toolbar + body;
+    return aiEntryHtml() + chips + toolbar + body;
   }
 
   function renderWishEditor(route) {
@@ -3812,12 +3854,249 @@
     var includeWorld = route.includeWorld !== false;
     var prompt = buildWishPrompt(route.wishBody || '', data.world, includeWorld);
     return '<div class="card">' +
-      '<p class="hint">网页没有接入 AI，也不会替你发送。下面是可复制的提示词；复制后粘贴到任意 AI 对话即可。</p>' +
+      '<p class="hint">这个提示词页只负责复制，不会替你发送；复制后粘贴到任意 AI 对话即可。真正联网的对话请用愿望清单顶部的「进入问 AI」（电脑版验证）。</p>' +
       (data.world.name || data.world.summary ? '<label class="check-label"><input type="checkbox" id="promptIncludeWorld"' + (includeWorld ? ' checked' : '') + '> 附上当前世界名称与设定（最多 4000 字）</label>' : '') +
       '<label class="field"><span class="field-label">提示词</span><textarea class="textarea" id="promptText" readonly>' + esc(prompt) + '</textarea></label>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="wish-copy-prompt">复制提示词</button></div>' +
       '<p class="field-help" id="promptCopyHelp">如果浏览器不允许自动复制，长按文本框全选后手动复制。</p>' +
     '</div>';
+  }
+
+  /* ---------- 电脑版联网 AI：真正请求本机小桥，工具书由小桥读，网页不碰密钥 ---------- */
+  function aiRoute() {
+    return { name: 'ai-chat', title: '问 AI（电脑版）', icon: 'sparkle', tone: 'gold', note: '真正联网的电脑版验证：接本机 AI 小桥；手机与线上静态页暂不可用。', tab: 'home', attachEvent: true };
+  }
+  function aiEntryHtml() {
+    return '<div class="card ai-entry" data-ai-entry>' +
+      '<div class="ai-entry-text"><b>问 AI（电脑版验证）</b><p>能读 Eden 工具书答疑，也能帮你写剧情。只在电脑上通过本机小桥可用，手机和线上静态页暂不可用；不填 Key、不花钱。</p></div>' +
+      '<button class="btn primary small" type="button" data-action="ai-open">进入问 AI</button>' +
+    '</div>';
+  }
+  function buildAiEventContext() {
+    var node = getStoryNode(lastEditedEventId);
+    if (!node) return '';
+    var story = getStory();
+    var ctx = resolveStoryScene(story, lastEditedSceneId || lastEditedEventId);
+    if (!ctx || ctx.eventId !== lastEditedEventId) ctx = resolveStoryScene(story, lastEditedEventId);
+    if (!ctx) return '';
+    var sceneNode = ctx.sceneNode || node;
+    var info = eventDisplay(node);
+    var lines = [
+      '事件名称：' + info.title,
+      '所属位置：' + eventLocationLabel(node),
+      '当前场景：' + (ctx.main ? '场景 1（开头）' : ctx.label) + ' · 本事件共 ' + eventSceneList(node, lastEditedEventId).length + ' 个场景；这里只附了正在编辑的这个场景。'
+    ];
+    if (sceneNode.speaker) lines.push('说话人：' + sceneNode.speaker);
+    lines.push('当前场景正文：');
+    var textLines = Array.isArray(sceneNode.text) ? sceneNode.text : [];
+    if (textLines.length) lines = lines.concat(textLines.map(function (line) { return String(line || ''); }));
+    else lines.push('（这个场景还没有正文）');
+    var choices = Array.isArray(sceneNode.choices) ? sceneNode.choices : [];
+    if (choices.length) {
+      lines.push('当前场景的按钮选项：');
+      choices.forEach(function (choice, index) {
+        lines.push((index + 1) + '. ' + (choice && choice.t ? choice.t : '（按钮文字未填）'));
+      });
+    } else if (typeof sceneNode.next === 'string' && sceneNode.next) {
+      lines.push('当前场景没有选项，会继续到下一个场景。');
+    } else {
+      lines.push('当前场景没有选项。');
+    }
+    lines.push('说明：以上只是当前事件的当前场景，不是全部手稿；不要声称你改动过它。');
+    return lines.join('\n');
+  }
+  function aiBridgeView() {
+    var b = state.aiChat.bridge;
+    if (!b) {
+      return {
+        cls: '',
+        text: '正在检查电脑小桥…',
+        note: '电脑版验证：只在这台电脑用本机小桥打开此页时可用；手机、线上静态页、直接双击的网页暂不可用。'
+      };
+    }
+    if (b.ok) {
+      return {
+        cls: 'is-ok',
+        text: '电脑小桥已连上 · ' + b.model,
+        note: '已读到工具书《' + b.guideTitle + '》（' + b.guideChars + ' 字）。对话只留在本次打开、不进备份；不勾当前事件时只发送工具书和聊天文字。'
+      };
+    }
+    return {
+      cls: 'is-warn',
+      text: '未连接电脑小桥',
+      note: '电脑版要先启动本机小桥，并用 http://127.0.0.1:8320/ 打开 Eden；手机、线上网页、直接双击的网页暂不可用。可回愿望清单复制提示词，或检查黑窗后点「重新检查」。'
+    };
+  }
+  function renderAiChat(route) {
+    var chat = state.aiChat;
+    var bridge = aiBridgeView();
+    var ctx = buildAiEventContext();
+    var attachChecked = !!ctx && route.attachEvent !== false;
+    var messagesHtml = '';
+    if (!chat.messages.length) {
+      messagesHtml = '<div class="ai-empty" data-ai-empty>还没有对话。可以问 Eden 规则，比如“全局和世界通用有什么区别？”；也可以让它写一段剧情，比如“帮我给码头写一段夜里的开场，给两个分支”。</div>';
+    } else {
+      messagesHtml = chat.messages.map(function (msg, index) {
+        if (!msg || (msg.role !== 'user' && msg.role !== 'assistant')) return '';
+        var isUser = msg.role === 'user';
+        return '<article class="ai-msg ' + (isUser ? 'is-user' : 'is-assistant') + '" data-ai-msg data-role="' + msg.role + '" data-index="' + index + '">' +
+          '<div class="ai-msg-role">' + (isUser ? '你' : 'Eden AI' + (msg.model ? ' · ' + esc(msg.model) : '')) + '</div>' +
+          '<p class="ai-msg-text">' + esc(msg.content || '') + '</p>' +
+          (!isUser ? '<div class="ai-msg-actions"><button class="btn small" type="button" data-action="ai-to-note" data-index="' + index + '">放进新便签</button><button class="btn small" type="button" data-action="ai-to-event" data-index="' + index + '">新建事件草稿</button></div>' : '') +
+        '</article>';
+      }).join('');
+    }
+    return '<div class="card ai-hero" data-ai-page>' +
+        '<div class="ai-status-row"><span class="ai-badge ' + bridge.cls + '" id="aiBridgeBadge">' + esc(bridge.text) + '</span><button class="btn small" type="button" data-action="ai-health">重新检查</button></div>' +
+        '<p class="ai-bridge-note" id="aiBridgeNote">' + esc(bridge.note) + '</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="ai-messages" id="aiMessages">' + messagesHtml + '</div>' +
+        (chat.busy ? '<p class="ai-pending" id="aiPending">AI 正在思考，等它把整段回复写完…</p>' : '') +
+        (chat.error ? '<div class="ai-error" id="aiError" role="alert">' + esc(chat.error) + '</div>' : '') +
+        '<label class="field ai-input-label"><span class="field-label">想问什么，或想让 AI 写哪一段？</span><textarea class="textarea ai-input" id="aiInput" rows="3" maxlength="8000" placeholder="比如：这间客厅的钟为什么会倒着走？帮我写一段接下来发生的事，给两个分支。"></textarea></label>' +
+        '<label class="ai-attach"><input type="checkbox" id="aiAttachEvent"' + (attachChecked ? ' checked' : '') + (ctx ? '' : ' disabled') + '><span>' +
+          (ctx ? '附上最近编辑的事件：<b>' + esc((getStoryNode(lastEditedEventId) ? eventDisplay(getStoryNode(lastEditedEventId)).title : '当前事件')) + '</b>（只发当前场景正文和按钮文字，不发送其他手稿、便签或备份；不勾就不发。）' : '还没有最近编辑的事件。先去一件事的编辑页看一眼，再回来就能勾上附上它；现在只发送工具书和聊天文字。') +
+        '</span></label>' +
+        '<div class="ai-actions"><button class="btn primary" type="button" data-action="ai-send"' + (chat.busy ? ' disabled' : '') + '>' + (chat.busy ? '等 AI 回复…' : '发送') + '</button><button class="btn" type="button" data-action="ai-clear-chat">清空对话</button></div>' +
+        '<p class="ai-privacy">电脑版验证：真正请求本机小桥（默认 127.0.0.1:8317 的反代），0 元、不填 Key。AI 不会直接改你的稿子；只有你手动点“放进新便签 / 新建事件草稿”才会落地。对话只留本次打开的内存，不进备份。</p>' +
+      '</div>';
+  }
+  function refreshAiBridgeStatus(reset) {
+    if (!state.page || state.page.name !== 'ai-chat') return;
+    var chat = state.aiChat;
+    if (reset) {
+      chat.bridge = null;
+      applyAiBridgeStatusDom();
+    }
+    var seq = ++aiBridgeProbeSeq;
+    fetch('/api/health', { cache: 'no-store' }).then(function (res) {
+      return res.json().then(function (data) { return { ok: res.ok, data: data }; }, function () { return { ok: false, data: null }; });
+    }).then(function (out) {
+      if (seq !== aiBridgeProbeSeq) return;
+      var d = out.data || {};
+      if (out.ok && d.ok === true && d.desktop === true && d.guideOk !== false && d.proxyKeyConfigured !== false) {
+        chat.bridge = { ok: true, model: d.model || '本机模型', guideTitle: d.guideTitle || 'Eden 写作台 AI 工具书', guideChars: d.guideChars || 0 };
+      } else {
+        chat.bridge = { ok: false, message: d.error || '' };
+      }
+    }).catch(function () {
+      if (seq !== aiBridgeProbeSeq) return;
+      chat.bridge = { ok: false };
+    }).then(function () {
+      if (seq !== aiBridgeProbeSeq) return;
+      if (state.page && state.page.name === 'ai-chat') applyAiBridgeStatusDom();
+    });
+  }
+  function applyAiBridgeStatusDom() {
+    var badge = $('#aiBridgeBadge'), note = $('#aiBridgeNote');
+    if (!badge || !note) return;
+    var bridge = aiBridgeView();
+    badge.className = 'ai-badge ' + bridge.cls;
+    badge.textContent = bridge.text;
+    note.textContent = bridge.note;
+  }
+  function aiFriendlyError(err) {
+    var msg = err && err.message ? String(err.message) : '';
+    if (!msg || /failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
+      return '连不上本机 AI 小桥。电脑版要先启动小桥并用 http://127.0.0.1:8320/ 打开 Eden，同时确认本机 127.0.0.1:8317 的 AI 反代在线；手机、线上网页、直接双击的网页暂不可用。';
+    }
+    return msg;
+  }
+  function sendAiMessage() {
+    var route = state.page;
+    if (!route || route.name !== 'ai-chat') return;
+    var chat = state.aiChat;
+    if (chat.busy) return;
+    var input = $('#aiInput');
+    var text = input ? String(input.value || '').trim() : '';
+    if (!text) {
+      showToast('先写下想问 AI 的问题');
+      if (input) input.focus({ preventScroll: true });
+      return;
+    }
+    if (text.length > 8000) text = text.slice(0, 8000);
+    var attachEl = $('#aiAttachEvent');
+    route.attachEvent = !!(attachEl && !attachEl.disabled && attachEl.checked);
+    var ctx = buildAiEventContext();
+    var payload = {
+      messages: chat.messages.filter(function (m) { return m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'; }).slice(-20).map(function (m) { return { role: m.role, content: m.content }; }),
+      eventContext: route.attachEvent ? ctx : ''
+    };
+    payload.messages.push({ role: 'user', content: text });
+    chat.messages.push({ role: 'user', content: text });
+    chat.error = '';
+    chat.busy = true;
+    fillCurrentRoute();
+    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' }).then(function (res) {
+      return res.json().then(function (data) { return { ok: res.ok, data: data }; }, function () { return { ok: false, data: null }; });
+    }).then(function (out) {
+      var d = out.data || {};
+      if (!out.ok || d.ok !== true || typeof d.reply !== 'string' || !d.reply.trim()) {
+        throw new Error(d.error || '本机 AI 没有返回可用回复。请确认小桥和本机反代在线，再试一次。');
+      }
+      chat.messages.push({ role: 'assistant', content: d.reply.trim(), model: d.model || '' });
+    }).catch(function (err) {
+      chat.error = aiFriendlyError(err);
+    }).then(function () {
+      chat.busy = false;
+      if (state.page && state.page.name === 'ai-chat') {
+        fillCurrentRoute();
+        var area = $('#aiInput');
+        if (area) { try { area.focus({ preventScroll: true }); } catch (e) { } }
+      }
+    });
+  }
+  function aiSaveToNote(index) {
+    var msg = state.aiChat.messages[index];
+    if (!msg || msg.role !== 'assistant' || !msg.content) return;
+    var now = isoNow();
+    var rec = { id: uid('note'), createdAt: now, updatedAt: now, title: 'AI 剧情草稿', body: msg.content, pinned: false };
+    data.notes.unshift(rec);
+    saveNow();
+    renderHome();
+    showToast('已放进新便签，可在灵感便签里继续改');
+  }
+  function aiCreateEventDraft(index) {
+    var msg = state.aiChat.messages[index];
+    if (!msg || msg.role !== 'assistant' || !msg.content) return;
+    var story = getStory();
+    var id = newStoryNodeId(story);
+    var lines = String(msg.content).replace(/\r/g, '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
+    if (!lines.length) lines = ['（AI 草稿）'];
+    var now = isoNow();
+    var node = { title: 'AI 草稿', text: lines, speaker: '', choices: [], scope: 'global', showMode: 'always', enabled: true, done: false, createdAt: now, updatedAt: now };
+    var baseNode = getStoryNode(lastEditedEventId);
+    var place = baseNode ? eventPlacement(baseNode) : null;
+    if (place && place.ok && place.scope === 'region') {
+      node.scope = 'region';
+      node.sliceId = place.slice.id;
+      node.regionId = place.region.id;
+    } else if (place && place.ok && place.scope === 'slice') {
+      node.scope = 'slice';
+      node.sliceId = place.slice.id;
+    }
+    story.nodes[id] = node;
+    if (!story.start) story.start = id;
+    saveNow();
+    renderHome();
+    pushPage(storyEditorRoute(id, true));
+    showToast('已新建事件草稿，改好标题和归属再保存');
+  }
+  function handleAiAction(action, el) {
+    var route = state.page;
+    if (action === 'ai-open') { pushPage(aiRoute()); return; }
+    if (action === 'ai-health') { refreshAiBridgeStatus(true); return; }
+    if (action === 'ai-send') { sendAiMessage(); return; }
+    if (action === 'ai-clear-chat') {
+      if (state.aiChat.busy) { showToast('AI 正在回复，等它说完再清空对话'); return; }
+      state.aiChat.messages = [];
+      state.aiChat.error = '';
+      if (route && route.name === 'ai-chat') fillCurrentRoute();
+      return;
+    }
+    if (action === 'ai-to-note') { aiSaveToNote(Number(el && el.dataset ? el.dataset.index : -1)); return; }
+    if (action === 'ai-to-event') { aiCreateEventDraft(Number(el && el.dataset ? el.dataset.index : -1)); return; }
   }
 
   function syncWishFromForm(createIfNeeded) {
@@ -5751,6 +6030,8 @@
     var active = activeEditorScene(route);
     if (!active) { route.sceneId = route.id; active = activeEditorScene(route); }
     route.sceneId = active.sceneId;
+    lastEditedEventId = route.id;
+    lastEditedSceneId = active.sceneId;
     var activeNode = active.sceneNode;
     var scenes = eventSceneList(node, route.id);
     var choices = Array.isArray(activeNode.choices) ? activeNode.choices : [];
@@ -6891,7 +7172,7 @@
       '</button>';
     }).join('');
     var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片世界、许愿和事件的高级字段都会从这台设备删除。已经导出的备份或事件 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
-    return '<div class="card">' +
+    return aiEntryHtml() + '<div class="card">' +
       '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
       '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
       '<div class="data-counts"><span>事件<b>' + storyCount + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
@@ -6900,7 +7181,7 @@
     '</div>' + confirm +
     '<div class="card skin-card"><h2 class="card-title">皮肤</h2><div class="skin-grid" role="group" aria-label="界面皮肤">' + skinChoices + '</div><p class="hint">只换界面配色，不改写作内容；点选就自动保存在本机。</p></div>' +
     '<div class="card"><h2 class="card-title">清空数据</h2><p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button></div></div>' +
-    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>当前没有接入云端、账号或 AI 服务。</div>';
+    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>联网问 AI 只在电脑版小桥中连接本机反代（0 元、不填 Key）；手机与线上静态页暂不可用，密钥不写入本页。</div>';
   }
 
   function clearPageTimer() {
@@ -7150,6 +7431,10 @@
   function handleAction(action, el) {
     if (/^(story|studio|world|slice|region|global|orphan)-/.test(action)) {
       handleStoryAction(action, el);
+      return;
+    }
+    if (action.indexOf('ai-') === 0) {
+      handleAiAction(action, el);
       return;
     }
     if (action === 'home-guide-start') { pushPage(sliceEditRoute(null)); return; }
@@ -7752,6 +8037,10 @@
     document.addEventListener('change', function (e) {
       var target = e.target;
       if (!target) return;
+      if (target.id === 'aiAttachEvent') {
+        if (state.page && state.page.name === 'ai-chat') state.page.attachEvent = target.checked;
+        return;
+      }
       if (target.id === 'storyEnabled' || target.id === 'storyDone') {
         if (!syncStoryFromForm()) return;
         saveNow();
