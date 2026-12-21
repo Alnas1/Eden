@@ -1519,10 +1519,14 @@
   .ed-pick-wrap { margin-top: 4px; }
   .ed-pick-current { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: 11px; line-height: 1.55; color: var(--muted); }
   .ed-pick-current > span { min-width: 0; overflow-wrap: anywhere; }
+  .ed-pick-current-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+  .ed-pick-current-actions .btn { min-height: 36px; padding: 4px 8px; font-size: 11px; line-height: 1.2; white-space: nowrap; }
   .ed-pick-clear { flex: none; min-height: 32px; padding: 3px 7px; font-size: 11px; }
+  .ed-pick-open { flex: none; white-space: nowrap; }
   .ed-pick-search { width: 100%; min-height: 38px; padding: 6px 9px; font-family: var(--font-text); font-size: 14px; line-height: 1.4; }
   .ed-pick-hint { margin: 4px 1px 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
   .ed-pick-results, .ed-cond-results { max-height: 220px; margin-top: 5px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-2); }
+  .ed-pick-results.is-tree, .ed-cond-results.is-tree { max-height: 340px; }
   .ed-pick-results:empty, .ed-cond-results:empty { display: none; }
   .ed-pick-group { margin: 0; padding: 5px 8px 3px; font-size: 11px; line-height: 1.5; color: var(--gold); background: rgba(120, 100, 230, .08); position: sticky; top: 0; z-index: 1; }
   .ed-pick-event { padding: 5px 6px; border-top: 1px solid var(--line-soft); }
@@ -1535,6 +1539,39 @@
   .ed-pick-hit small { display: block; margin-top: 1px; font-size: 10px; color: var(--muted); }
   .ed-pick-hit.is-selected { border-color: var(--gold); }
   .ed-cond-picker { margin-top: 4px; }
+  .wb-cond-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .wb-cond-head .field-label { margin: 0; }
+  .wb-cond-head .ed-pick-open { min-height: 36px; padding: 4px 9px; font-size: 11px; line-height: 1.2; }
+  .ed-tree { margin: 0; }
+  .ed-tree-now { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.5; color: var(--text); background: rgba(182, 162, 255, .14); border-bottom: 1px solid var(--line-soft); }
+  .ed-tree-now > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .ed-tree-now-tag, .ed-tree-current-mark { flex: none; display: inline-block; padding: 0 4px; font-size: 10px; line-height: 1.55; color: #1b1430; background: var(--gold); border-radius: 3px; }
+  .ed-tree-broken { padding: 6px 8px; font-size: 11px; line-height: 1.55; color: #ffb3b3; background: rgba(180, 40, 40, .16); border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+  .ed-tree-node { min-width: 0; }
+  .ed-tree-folder { display: flex; align-items: center; gap: 5px; width: 100%; min-height: 36px; padding: 5px 8px; margin: 0; color: var(--text); background: transparent; border: 0; border-radius: 0; box-shadow: none; text-align: left; font-family: inherit; font-size: 12px; line-height: 1.45; }
+  .ed-tree-folder:hover { background: rgba(120, 100, 230, .09); }
+  .ed-tree-folder.is-down, .ed-tree-folder:active { background: rgba(120, 100, 230, .18); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .16); }
+  .ed-tree-caret { flex: none; width: 12px; font-size: 11px; color: var(--gold); text-align: center; }
+  .ed-tree-folder-label { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .ed-tree-folder-sub { flex: 1; min-width: 0; margin-left: auto; font-size: 10px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-tree-node.is-current-path > .ed-tree-folder .ed-tree-folder-label { color: var(--gold); }
+  .ed-tree-children { margin-left: 9px; padding-left: 5px; border-left: 1px dashed var(--line-soft); }
+  .ed-tree-empty { margin: 2px 8px 5px 24px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .ed-tree-scenes { display: flex; flex-wrap: wrap; gap: 5px; padding: 3px 6px 7px 22px; }
+  .ed-tree-scene { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 5px 8px; margin: 0; font-size: 12px; line-height: 1.35; color: var(--text); background: var(--panel); border: 2px solid var(--line-soft); border-radius: 6px; box-shadow: 1px 1px 0 var(--shadow); white-space: normal; text-align: left; }
+  .ed-tree-scene:hover { border-color: var(--line-hi); }
+  .ed-tree-scene.is-down, .ed-tree-scene:active { background: var(--panel-2); border-color: var(--gold); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .22); }
+  .ed-tree-scene.is-current-scene { border-color: var(--gold); color: var(--gold); }
+  .ed-tree-scene em { font-style: normal; font-size: 9px; line-height: 1.4; padding: 0 3px; border: 1px solid currentColor; border-radius: 3px; }
+  .ed-tree-scene.is-selected { background: var(--gold); color: #1b1430; border-color: #ffe6a6; }
+  .ed-tree-check { margin-left: 1px; font-weight: normal; }
+  .ed-tree-cond-leaf { background: transparent; }
+  .ed-tree-cond-leaf b { font-weight: normal; }
+  .ed-tree-node.is-checked > .ed-cond-option { background: rgba(182, 162, 255, .11); }
+  .ed-tree-current-event { display: flex; align-items: flex-start; gap: 6px; min-height: 38px; padding: 6px 8px; font-size: 12px; line-height: 1.5; color: var(--text); background: rgba(182, 162, 255, .10); }
+  .ed-tree-current-event b { display: block; font-weight: normal; }
+  .ed-tree-current-event small { display: block; margin-top: 1px; font-size: 10px; color: var(--muted); }
+  .ed-tree-foot { margin: 0; padding: 6px 8px; border-top: 1px dashed var(--line-soft); }
   .ed-cond-list { display: block; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; }
   .ed-cond-option { display: flex; align-items: flex-start; min-height: 38px; padding: 6px 8px; font-size: 12px; line-height: 1.5; cursor: pointer; }
   .ed-cond-option + .ed-cond-option { border-top: 1px solid var(--line-soft); }
@@ -1560,6 +1597,19 @@
   html[data-skin="milktea"] .ed-pick-results,
   html[data-skin="milktea"] .ed-cond-results { background: #fffdf8; }
   html[data-skin="milktea"] .ed-pick-group { background: #f7e8d5; }
+  html[data-skin="milktea"] .ed-tree-now { background: #f7e8d5; }
+  html[data-skin="milktea"] .ed-tree-now-tag,
+  html[data-skin="milktea"] .ed-tree-current-mark { background: #a65f38; color: #fffaf3; }
+  html[data-skin="milktea"] .ed-tree-folder:hover { background: rgba(166, 95, 56, .09); }
+  html[data-skin="milktea"] .ed-tree-folder.is-down,
+  html[data-skin="milktea"] .ed-tree-folder:active { background: rgba(166, 95, 56, .16); box-shadow: inset 0 2px 0 rgba(105, 68, 45, .16); }
+  html[data-skin="milktea"] .ed-tree-scene { background: #fffdf8; }
+  html[data-skin="milktea"] .ed-tree-scene.is-selected { background: #a65f38; color: #fffaf3; border-color: #7d4327; box-shadow: inset 0 2px 0 rgba(70, 36, 18, .2); }
+  html[data-skin="milktea"] .ed-tree-node.is-checked > .ed-cond-option,
+  html[data-skin="milktea"] .ed-tree-current-event { background: #f7e8d5; }
+  html[data-skin="milktea"] .ed-tree-broken { color: #8a2c2c; background: #fde8e1; border-bottom-color: #ead4be; }
+  html[data-skin="milktea"] .ed-tree-now,
+  html[data-skin="milktea"] .ed-tree-broken { border-bottom-color: #ead4be; }
   html[data-skin="milktea"] .ed-cond-option + .ed-cond-option { border-top-color: #ead4be; }
   html[data-skin="milktea"] .ed-cond-option input { accent-color: #a65f38; }
   html[data-skin="milktea"] .cover-swatch-hit:hover { background: rgba(166, 95, 56, .1); }
@@ -2118,7 +2168,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.13.2';
+  var APP_VERSION = '0.13.3';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5434,15 +5484,180 @@
     var jump = storyJumpInfo(selected, story, eventId);
     return jump && !jump.missing ? jump.text : '断链：' + selected;
   }
+  /* ---------- 文件夹层级选择器：切片世界 → 区域 → 事件 → 场景 ---------- */
+  function targetTreeKey(kind, index) {
+    return kind === 'next' ? 'next' : 'choice:' + Number(index);
+  }
+  // 某个事件在树里的完整祖先路径（含自己的事件文件夹）。待归属只挂到「待归属事件」根下。
+  function eventFolderPathKeys(story, eventId) {
+    var node = story && story.nodes ? story.nodes[eventId] : null;
+    if (!node) return [];
+    var p = eventPlacement(node), keys = [];
+    if (p.scope === 'global') keys = ['global'];
+    else if (p.ok && p.scope === 'slice') keys = ['slice:' + p.slice.id, 'common:' + p.slice.id];
+    else if (p.ok && p.scope === 'region') keys = ['slice:' + p.slice.id, 'region:' + p.slice.id + ':' + p.region.id];
+    else keys = ['orphan'];
+    keys.push('event:' + eventId);
+    return keys;
+  }
+  function ensureTargetFolders(route, key) {
+    route.targetFolders = route.targetFolders || {};
+    if (!route.targetFolders[key]) {
+      var folders = {};
+      eventFolderPathKeys(getStory(), route.id).forEach(function (k) { folders[k] = true; });
+      route.targetFolders[key] = folders;
+    }
+    return route.targetFolders[key];
+  }
+  function ensureCondFolders(route, field) {
+    route.condFolders = route.condFolders || {};
+    if (!route.condFolders[field]) {
+      var folders = {};
+      eventFolderPathKeys(getStory(), route.id).forEach(function (k) { folders[k] = true; });
+      route.condFolders[field] = folders;
+    }
+    return route.condFolders[field];
+  }
+  // 只读数据模型：真实世界/区域原顺序 → 事件按名称排；全局/待归属单独顶层，世界通用单列分类。
+  function buildStoryForest(story) {
+    var nodes = story && story.nodes ? story.nodes : {};
+    var regionEvents = {}, commonEvents = {}, globalEvents = [], orphanEvents = [];
+    function eventItem(id, node) {
+      return { kind: 'event', key: 'event:' + id, id: id, title: eventDisplay(node).title, location: eventLocationLabel(node), node: node };
+    }
+    Object.keys(nodes).forEach(function (id) {
+      var node = nodes[id];
+      if (!node) return;
+      var p = eventPlacement(node), item = eventItem(id, node);
+      if (p.scope === 'global') { globalEvents.push(item); return; }
+      if (p.ok && p.scope === 'slice') {
+        var ck = 'common:' + p.slice.id;
+        (commonEvents[ck] || (commonEvents[ck] = [])).push(item);
+        return;
+      }
+      if (p.ok && p.scope === 'region') {
+        var rk = 'region:' + p.slice.id + ':' + p.region.id;
+        (regionEvents[rk] || (regionEvents[rk] = [])).push(item);
+        return;
+      }
+      orphanEvents.push(item);
+    });
+    function sortEvents(list) { return list.slice().sort(function (a, b) { return a.title.localeCompare(b.title, 'zh-CN') || a.id.localeCompare(b.id); }); }
+    var roots = [];
+    (data.slices || []).forEach(function (slice) {
+      var sliceRegions = Array.isArray(slice.regions) ? slice.regions : [];
+      var regionFolders = sliceRegions.map(function (region) {
+        var list = sortEvents(regionEvents['region:' + slice.id + ':' + region.id] || []);
+        return { kind: 'region', key: 'region:' + slice.id + ':' + region.id, label: '区域 · ' + regionName(region), sub: list.length + ' 个事件', children: list };
+      });
+      var common = sortEvents(commonEvents['common:' + slice.id] || []);
+      var regionTotal = regionFolders.reduce(function (n, f) { return n + f.children.length; }, 0);
+      if (common.length) regionFolders.push({ kind: 'common', key: 'common:' + slice.id, label: '世界通用事件', sub: '任意区域生效 · ' + common.length + ' 件', children: common });
+      roots.push({ kind: 'slice', key: 'slice:' + slice.id, label: '切片 · ' + sliceName(slice), sub: sliceRegions.length + ' 个区域 · ' + (regionTotal + common.length) + ' 个事件', children: regionFolders });
+    });
+    globalEvents = sortEvents(globalEvents);
+    orphanEvents = sortEvents(orphanEvents);
+    roots.push({ kind: 'global', key: 'global', label: '全局事件', sub: '不挑世界、不挑区域 · ' + globalEvents.length + ' 件', children: globalEvents });
+    if (orphanEvents.length) roots.push({ kind: 'orphan', key: 'orphan', label: '待归属事件', sub: '原世界或区域已不在 · ' + orphanEvents.length + ' 件', children: orphanEvents });
+    return roots;
+  }
+  function edTreeFolderHtml(item, open, attrs, childrenHtml, extraClass) {
+    var cls = ('ed-tree-node is-' + item.kind + (open ? ' is-open' : '') + (extraClass ? ' ' + extraClass : '')).trim();
+    return '<div class="' + cls + '">' +
+      '<button class="ed-tree-folder" type="button" ' + attrs + ' data-folder="' + esc(item.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="ed-tree-caret" aria-hidden="true">' + (open ? '▾' : '▸') + '</span><span class="ed-tree-folder-label">' + esc(item.label) + '</span>' +
+        (item.sub ? '<span class="ed-tree-folder-sub">' + esc(item.sub) + '</span>' : '') +
+      '</button>' +
+      (open ? '<div class="ed-tree-children" role="group">' + (childrenHtml || '<p class="ed-tree-empty">这里还没有事件</p>') + '</div>' : '') +
+    '</div>';
+  }
+  function renderTargetTree(story, originId, kind, index, selected, currentSceneId, folders) {
+    var f = folders || {}, roots = buildStoryForest(story), pathMap = {};
+    eventFolderPathKeys(story, originId).forEach(function (k) { pathMap[k] = true; });
+    var ctx = resolveStoryScene(story, currentSceneId || originId);
+    var nowText = ctx ? eventDisplay(ctx.eventNode).title + ' · ' + (ctx.main ? '场景 1（开头）' : ctx.label) : '当前事件';
+    var attrs = 'data-action="story-target-tree-toggle" data-target="' + esc(kind) + '" data-index="' + Number(index) + '"';
+    var html = '<div class="ed-tree" data-target-tree="' + esc(kind) + '" data-index="' + Number(index) + '" aria-label="按世界、区域、事件、场景逐层选择跳转目标">' +
+      '<div class="ed-tree-now" data-tree-current><span class="ed-tree-now-tag">当前</span><span>' + esc(nowText) + '</span></div>';
+    if (selected && !resolveStoryScene(story, selected)) {
+      html += '<div class="ed-tree-broken" data-tree-broken>断链旧目标：' + esc(selected) + '（仍保留，没被清掉；请重选或留空）</div>';
+    }
+    function renderEvent(item) {
+      var scenes = eventSceneList(item.node, item.id);
+      var scenesHtml = '<div class="ed-tree-scenes">' + scenes.map(function (scene) {
+        var isCurrent = scene.id === currentSceneId, isSelected = scene.id === selected;
+        return '<button class="ed-tree-scene' + (isCurrent ? ' is-current-scene' : '') + (isSelected ? ' is-selected' : '') + '" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + Number(index) + '" data-value="' + esc(scene.id) + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '"' + (isCurrent ? ' aria-current="true"' : '') + '>' +
+          '<span>' + esc(scene.main ? '场景 1（开头）' : scene.label) + '</span>' + (isCurrent ? '<em>当前</em>' : '') + (isSelected ? '<b class="ed-tree-check" aria-label="已选">✓</b>' : '') + '</button>';
+      }).join('') + '</div>';
+      var view = { kind: 'event', key: item.key, label: '事件 · ' + item.title, sub: (item.id === originId ? '当前事件 · ' : '') + item.location };
+      var extra = (pathMap[item.key] ? 'is-current-path ' : '') + (item.id === originId ? 'is-origin-event' : '');
+      return edTreeFolderHtml(view, !!f[item.key], attrs, scenesHtml, extra);
+    }
+    function renderItem(item) {
+      if (item.kind === 'event') return renderEvent(item);
+      var open = !!f[item.key];
+      var kids = item.children.length ? item.children.map(renderItem).join('') : '<p class="ed-tree-empty">这里还没有事件</p>';
+      return edTreeFolderHtml(item, open, attrs, kids, pathMap[item.key] ? 'is-current-path' : '');
+    }
+    html += roots.map(renderItem).join('');
+    html += '<p class="ed-pick-hint ed-tree-foot">点文件夹展开或收起；金色是当前路径，带「当前」的是正在写的场景，带 ✓ 的是已选目标。也可直接在上面搜索。</p></div>';
+    return html;
+  }
+  function renderCondTree(story, field, selected, originId, folders) {
+    var f = folders || {}, roots = buildStoryForest(story), pathMap = {}, selectedMap = {};
+    eventFolderPathKeys(story, originId).forEach(function (k) { pathMap[k] = true; });
+    selected.forEach(function (id) { selectedMap[id] = true; });
+    var active = activeEditorScene(state.page), ctx = active || resolveStoryScene(story, originId);
+    var nowText = ctx ? eventDisplay(ctx.eventNode).title + ' · ' + (ctx.main ? '场景 1（开头）' : ctx.label) : '当前事件';
+    var attrs = 'data-action="story-cond-tree-toggle" data-field="' + esc(field) + '"';
+    var html = '<div class="ed-tree" data-cond-tree="' + esc(field) + '" aria-label="按世界、区域、事件逐层勾选条件事件">' +
+      '<div class="ed-tree-now" data-tree-current><span class="ed-tree-now-tag">当前</span><span>' + esc(nowText) + '</span></div>';
+    function renderLeaf(item) {
+      if (item.id === originId) {
+        return '<div class="ed-tree-node is-event is-leaf is-current-path"><div class="ed-tree-current-event" data-tree-current-event><span class="ed-tree-current-mark">当前事件</span><span><b>' + esc(item.title) + '</b><small>' + esc(item.location) + ' · 不能当自己的条件</small></span></div></div>';
+      }
+      var checked = !!selectedMap[item.id];
+      return '<div class="ed-tree-node is-event is-leaf' + (checked ? ' is-checked' : '') + '"><label class="wb-cond-option ed-cond-option ed-tree-cond-leaf"><input type="checkbox" data-cond-toggle data-cond-field="' + esc(field) + '" data-cond-id="' + esc(item.id) + '"' + (checked ? ' checked' : '') + '><span><b>' + esc(item.title) + '</b> <small>' + esc(item.location) + '</small></span></label></div>';
+    }
+    function renderItem(item) {
+      if (item.kind === 'event') return renderLeaf(item);
+      var open = !!f[item.key];
+      var kids = item.children.length ? item.children.map(renderItem).join('') : '<p class="ed-tree-empty">这里还没有事件</p>';
+      return edTreeFolderHtml(item, open, attrs, kids, pathMap[item.key] ? 'is-current-path' : '');
+    }
+    html += roots.map(renderItem).join('');
+    html += '<p class="ed-pick-hint ed-tree-foot">条件按事件记，所以选到事件为止；可多选，已选的标签会留在上面。也可直接搜索。</p></div>';
+    return html;
+  }
+  function renderTargetResultsHtml(story, originId, kind, index, query, selected, route) {
+    if (String(query || '').trim()) return renderTargetSearchResults(story, originId, kind, index, query);
+    var key = targetTreeKey(kind, index);
+    if (!route || !route.targetOpen || !route.targetOpen[key]) return '';
+    var folders = ensureTargetFolders(route, key);
+    var active = activeEditorScene(route);
+    return renderTargetTree(story, originId, kind, index, selected, active ? active.sceneId : route.id, folders);
+  }
+  function renderCondResultsHtml(story, field, query, selected, originId, route) {
+    if (String(query || '').trim()) return renderCondResults(story, field, query, selected, originId);
+    if (!route || !route.condOpen || !route.condOpen[field]) return '';
+    return renderCondTree(story, field, selected, originId, ensureCondFolders(route, field));
+  }
+  function rerenderStoryEditorKeepScroll() {
+    var top = mainEl.scrollTop;
+    fillCurrentRoute();
+    mainEl.scrollTop = top;
+  }
   function targetPickerHtml(kind, index, selected, story, eventId, emptyLabel) {
     var isNext = kind === 'next';
+    var key = targetTreeKey(kind, index);
+    var open = !!(state.page && state.page.targetOpen && state.page.targetOpen[key]);
     var holder = isNext ? 'id="storyNext"' : 'data-choice-field="to" data-index="' + index + '"';
     return '<div class="ed-pick-wrap" data-target-picker="' + esc(kind) + '" data-index="' + index + '">' +
       '<input type="hidden" ' + holder + ' value="' + esc(selected || '') + '">' +
-      '<div class="ed-pick-current"><span data-pick-current>当前：' + esc(targetDisplayText(selected, story, eventId, emptyLabel)) + '</span><button class="btn small ed-pick-clear" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="">留空</button></div>' +
+      '<div class="ed-pick-current"><span data-pick-current>当前：' + esc(targetDisplayText(selected, story, eventId, emptyLabel)) + '</span><span class="ed-pick-current-actions"><button class="btn small ed-pick-clear" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="">留空</button><button class="btn small ed-pick-open" type="button" data-action="story-target-tree-open" data-target="' + esc(kind) + '" data-index="' + index + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="pickResults-' + esc(kind) + '-' + Number(index) + '">' + (open ? '收起' : '展开') + '</button></span></div>' +
       '<input class="input ed-pick-search" type="text" data-target-search="' + esc(kind) + '" data-index="' + index + '" placeholder="搜索事件名 / ID / 世界·区域 / 场景" autocomplete="off" aria-label="搜索跳转目标">' +
-      '<div class="ed-pick-hint">输入关键词后列出匹配；单场景事件一下选中，多场景再点具体场景</div>' +
-      '<div class="ed-pick-results" data-target-results="' + esc(kind) + '" data-index="' + index + '"></div>' +
+      '<div class="ed-pick-hint">点「展开」按 世界 → 区域 → 事件 → 场景 逐层选；也可输入关键词快速筛，单场景命中后一下选中。</div>' +
+      '<div class="ed-pick-results' + (open ? ' is-tree' : '') + '" id="pickResults-' + esc(kind) + '-' + Number(index) + '" data-target-results="' + esc(kind) + '" data-index="' + index + '">' + renderTargetResultsHtml(story, eventId, kind, index, '', selected || '', state.page) + '</div>' +
     '</div>';
   }
   function renderTargetSearchResults(story, originId, kind, index, query) {
@@ -5511,10 +5726,12 @@
     }).join('') : '<span class="wb-cond-empty">还没有选。</span>';
     var hasOthers = allIds.some(function (id) { return id !== route.id; });
     var query = route.condQueries && typeof route.condQueries[field] === 'string' ? route.condQueries[field] : '';
+    var open = !!(route.condOpen && route.condOpen[field]);
+    var isTree = open && !String(query || '').trim();
     return '<div class="wb-cond-block" data-issue-key="conditions">' +
-      '<div class="field-label">' + esc(label) + '（可多选）</div>' +
+      '<div class="wb-cond-head"><div class="field-label">' + esc(label) + '（可多选）</div>' + (hasOthers ? '<button class="btn small ed-pick-open" type="button" data-action="story-cond-tree-open" data-field="' + esc(field) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="condResults-' + esc(field) + '">' + (open ? '收起' : '展开') + '</button>' : '') + '</div>' +
       '<div class="wb-cond-chips">' + chips + '</div>' +
-      (hasOthers ? '<div class="ed-cond-picker" data-cond-picker="' + field + '"><input class="input ed-pick-search" type="text" data-cond-search="' + field + '" value="' + esc(query) + '" placeholder="搜索事件名 / ID / 世界·区域 / 场景" autocomplete="off" aria-label="搜索条件事件"><p class="ed-pick-hint">输入关键词后显示可勾选事件，已选的标签留在上方。</p><div class="ed-cond-results" data-cond-results="' + field + '">' + (query ? renderCondResults(story, field, query, selected, route.id) : '') + '</div></div>' : '<p class="field-help">还没有别的事件可以当条件。</p>') +
+      (hasOthers ? '<div class="ed-cond-picker" data-cond-picker="' + field + '"><input class="input ed-pick-search" type="text" data-cond-search="' + field + '" value="' + esc(query) + '" placeholder="搜索事件名 / ID / 世界·区域 / 场景" autocomplete="off" aria-label="搜索条件事件"><p class="ed-pick-hint">点「展开」可按 世界 → 区域 → 事件 逐层勾选；也可输入关键词筛选，已选的标签留在上方。</p><div class="ed-cond-results' + (isTree ? ' is-tree' : '') + '" id="condResults-' + esc(field) + '" data-cond-results="' + field + '">' + (hasOthers ? renderCondResultsHtml(story, field, query, selected, route.id, route) : '') + '</div></div>' : '<p class="field-help">还没有别的事件可以当条件。</p>') +
     '</div>';
   }
 
@@ -5560,7 +5777,7 @@
       '所属位置分三种：指定区域只在一个区域出现；当前世界通用只在一个切片的所有区域出现，不跨别的切片；全局事件在所有切片的任何区域都可能出现。' +
       '出现规则：总是出现=每次都列出；随机出现=每次进入区域按权重抽 1 个；条件出现=按本次试玩里经历过的事件判断。' +
       '一个事件可以有很多场景：点场景标签切换，点「添加场景」新增。场景 1 是开头。' +
-      '跳转目标和条件候选可输入关键词搜索；单场景事件命中后一下选中，多场景事件再点具体场景。留空=结束事件、回到区域。旧跳转和高级字段会原样保留。';
+      '跳转目标和条件候选可点「展开」按 世界 → 区域 → 事件 → 场景 逐层选；条件是按事件记的，所以选到事件为止。树里默认展开当前事件所在路径，并高亮正在写的场景；也可输入关键词搜索，单场景事件命中后一下选中，多场景事件再点具体场景。留空=结束事件、回到区域，旧跳转和高级字段会原样保留。';
 
     var chips = '<div class="wb-mode-row" role="group" aria-label="出现规则">' + EVENT_MODES.map(function (m) {
       return '<button class="filter-chip" type="button" data-action="story-mode" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>';
@@ -6262,6 +6479,55 @@
       fillCurrentRoute();
       return;
     }
+    if (action === 'story-target-tree-open') {
+      if (!route || route.name !== 'story-edit') return;
+      if (!syncStoryFromForm()) return;
+      var treeOpenKind = dataset.target === 'next' ? 'next' : 'choice';
+      var treeOpenKey = targetTreeKey(treeOpenKind, Number(dataset.index));
+      route.targetOpen = route.targetOpen || {};
+      route.targetOpen[treeOpenKey] = !route.targetOpen[treeOpenKey];
+      if (route.targetOpen[treeOpenKey]) {
+        var treeOpenFolders = ensureTargetFolders(route, treeOpenKey);
+        var treeOpenSelected = treeOpenKind === 'next' ? $('#storyNext') : document.querySelector('[data-choice-field="to"][data-index="' + Number(dataset.index) + '"]');
+        var treeOpenCtx = treeOpenSelected && treeOpenSelected.value ? resolveStoryScene(story, treeOpenSelected.value) : null;
+        if (treeOpenCtx) eventFolderPathKeys(story, treeOpenCtx.eventId).forEach(function (k) { treeOpenFolders[k] = true; });
+      }
+      rerenderStoryEditorKeepScroll();
+      return;
+    }
+    if (action === 'story-target-tree-toggle') {
+      if (!route || route.name !== 'story-edit') return;
+      if (!syncStoryFromForm()) return;
+      var treeKind = dataset.target === 'next' ? 'next' : 'choice';
+      var treeKey = targetTreeKey(treeKind, Number(dataset.index));
+      var treeFolders = ensureTargetFolders(route, treeKey);
+      treeFolders[dataset.folder] = !treeFolders[dataset.folder];
+      rerenderStoryEditorKeepScroll();
+      return;
+    }
+    if (action === 'story-cond-tree-open') {
+      if (!route || route.name !== 'story-edit') return;
+      if (!syncStoryFromForm()) return;
+      var condOpenField = dataset.field === 'forbidEvents' ? 'forbidEvents' : 'requireEvents';
+      route.condOpen = route.condOpen || {};
+      route.condOpen[condOpenField] = !route.condOpen[condOpenField];
+      if (route.condOpen[condOpenField]) {
+        ensureCondFolders(route, condOpenField);
+        route.condQueries = route.condQueries || {};
+        route.condQueries[condOpenField] = '';
+      }
+      rerenderStoryEditorKeepScroll();
+      return;
+    }
+    if (action === 'story-cond-tree-toggle') {
+      if (!route || route.name !== 'story-edit') return;
+      if (!syncStoryFromForm()) return;
+      var condFolderField = dataset.field === 'forbidEvents' ? 'forbidEvents' : 'requireEvents';
+      var condFolders = ensureCondFolders(route, condFolderField);
+      condFolders[dataset.folder] = !condFolders[dataset.folder];
+      rerenderStoryEditorKeepScroll();
+      return;
+    }
     if (action === 'story-pick-target') {
       if (!route || route.name !== 'story-edit') return;
       var targetKind = dataset.target === 'next' ? 'next' : 'choice';
@@ -6269,6 +6535,12 @@
       if (!targetInput) return;
       targetInput.value = dataset.value || '';
       if (!syncStoryFromForm()) return;
+      var chosenTreeKey = targetTreeKey(targetKind, Number(dataset.index));
+      if (dataset.value && route.targetOpen && route.targetOpen[chosenTreeKey]) {
+        var chosenFolders = ensureTargetFolders(route, chosenTreeKey);
+        var chosenCtx = resolveStoryScene(story, dataset.value);
+        if (chosenCtx) eventFolderPathKeys(story, chosenCtx.eventId).forEach(function (k) { chosenFolders[k] = true; });
+      }
       saveNow();
       fillCurrentRoute();
       return;
@@ -7430,7 +7702,12 @@
         var pickResults = picker ? picker.querySelector('[data-target-results]') : null;
         if (pickResults && state.page && state.page.name === 'story-edit') {
           var pickKind = target.dataset.targetSearch === 'next' ? 'next' : 'choice';
-          pickResults.innerHTML = renderTargetSearchResults(getStory(), state.page.id, pickKind, Number(target.dataset.index), target.value);
+          var pickIndex = Number(target.dataset.index);
+          var pickTreeKey = targetTreeKey(pickKind, pickIndex);
+          var pickSelected = pickKind === 'next' ? $('#storyNext') : document.querySelector('[data-choice-field="to"][data-index="' + pickIndex + '"]');
+          var pickIsTree = !String(target.value || '').trim() && !!(state.page.targetOpen && state.page.targetOpen[pickTreeKey]);
+          pickResults.classList.toggle('is-tree', pickIsTree);
+          pickResults.innerHTML = renderTargetResultsHtml(getStory(), state.page.id, pickKind, pickIndex, target.value, pickSelected ? pickSelected.value : '', state.page);
         }
       } else if (target && target.matches && target.matches('[data-cond-search]')) {
         if (state.page && state.page.name === 'story-edit') {
@@ -7440,7 +7717,10 @@
           var condWrap = target.closest ? target.closest('[data-cond-picker]') : null;
           var condResults = condWrap ? condWrap.querySelector('[data-cond-results]') : null;
           var condNodeLive = getStoryNode(state.page.id);
-          if (condResults && condNodeLive) condResults.innerHTML = renderCondResults(getStory(), condField, target.value, conditionEvents(condNodeLive, condField), state.page.id);
+          if (condResults && condNodeLive) {
+            condResults.classList.toggle('is-tree', !String(target.value || '').trim() && !!(state.page.condOpen && state.page.condOpen[condField]));
+            condResults.innerHTML = renderCondResultsHtml(getStory(), condField, target.value, conditionEvents(condNodeLive, condField), state.page.id, state.page);
+          }
         }
       } else if (target && target.closest && (target.closest('#storyForm') || target.closest('#storyImmersion'))) {
         syncStoryFromForm();
