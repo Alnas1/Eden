@@ -2166,6 +2166,158 @@
   html[data-eden-view="clay"] .cover-crop-tip { color: var(--clay-muted); }
   html[data-eden-view="clay"] .cover-crop-zoomval { color: var(--clay-ink); }
   html[data-eden-view="clay"] .cover-crop-zoom { accent-color: var(--clay-accent-strong); }
+
+  /* ============================================================
+   * 陶土工作台 0.14.1：高密度事件卡
+   * 无图=纯文字纸卡；有图=整卡铺满背景 + 压暗渐变，不再有小缩略图。
+   * 仍保留 .record-main::after 整卡点击层，操作按钮是它的兄弟节点。
+   * ============================================================ */
+  html[data-eden-view="clay"] .wb-events { display: flex; flex-direction: column; gap: 7px; }
+  html[data-eden-view="clay"] .wb-events .record + .record { margin-top: 0; }
+  html[data-eden-view="clay"] .clay-event-card {
+    position: relative; isolation: isolate; overflow: hidden; margin-top: 0; padding: 0;
+    color: var(--clay-ink); background: var(--clay-surface);
+    border: 1px solid var(--clay-line-soft); border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .04);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .clay-event-card:hover {
+    border-color: var(--clay-line-strong);
+    box-shadow: 0 7px 18px -15px rgba(68, 48, 30, .36);
+  }
+  html[data-eden-view="clay"] .clay-event-card .record-main {
+    display: block; width: 100%; min-height: 80px; padding: 8px 82px 8px 12px;
+    text-align: left; background: transparent; border-radius: 16px;
+  }
+  html[data-eden-view="clay"] .clay-event-card .record-main:hover { background: rgba(193, 95, 60, .05); }
+  html[data-eden-view="clay"] .clay-event-card .record-main.is-down,
+  html[data-eden-view="clay"] .clay-event-card .record-main:active { background: rgba(193, 95, 60, .10); }
+  html[data-eden-view="clay"] .clay-event-card .record-main::after { z-index: 1; }
+  html[data-eden-view="clay"] .clay-event-card .wb-event-text {
+    position: relative; z-index: 1; display: block; min-width: 0;
+  }
+  html[data-eden-view="clay"] .clay-event-card .wb-badges {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px;
+    margin: 0 0 2px; line-height: 1.35;
+  }
+  html[data-eden-view="clay"] .clay-event-card .wb-badges .badge { margin: 0; padding: 1px 6px; font-size: 10px; line-height: 1.45; }
+  html[data-eden-view="clay"] .clay-event-card .record-title {
+    display: block; margin: 0; font-family: var(--clay-serif); font-size: 16px; font-weight: 600;
+    line-height: 1.35; letter-spacing: .01em; color: var(--clay-ink); overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .clay-event-card .record-excerpt {
+    display: -webkit-box; margin-top: 2px; overflow: hidden; font-family: var(--font-text);
+    font-size: 11.5px; line-height: 1.45; color: var(--clay-muted);
+    -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .clay-event-card .story-node-issue {
+    display: block; margin-top: 2px; overflow: hidden; font-family: var(--font-text);
+    font-size: 10.5px; line-height: 1.4; color: var(--clay-danger);
+    white-space: nowrap; text-overflow: ellipsis;
+  }
+
+  /* 右侧操作列：右上试玩 + ×，右侧中下编辑；都压在整卡点击层之上 */
+  html[data-eden-view="clay"] .clay-event-actions {
+    position: absolute; top: 7px; right: 8px; z-index: 2; width: 66px; padding: 0; gap: 2px;
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between;
+    pointer-events: none;
+  }
+  html[data-eden-view="clay"] .clay-event-top-actions { display: flex; justify-content: flex-end; gap: 2px; width: 66px; pointer-events: none; }
+  html[data-eden-view="clay"] .clay-event-actions .btn { pointer-events: auto; box-shadow: none; transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+  html[data-eden-view="clay"] .clay-event-actions .clay-event-icon {
+    width: 32px; height: 32px; min-height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-text); font-size: 13px; font-weight: 600; line-height: 1; border-radius: 10px;
+  }
+  html[data-eden-view="clay"] .clay-event-icon svg { display: block; }
+  html[data-eden-view="clay"] .clay-event-play { color: var(--clay-accent-ink); background: var(--clay-accent-soft); border: 1px solid var(--clay-accent-line); }
+  html[data-eden-view="clay"] .clay-event-play:hover { color: var(--clay-accent-ink); background: #efd5c5; border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .clay-event-play.is-down,
+  html[data-eden-view="clay"] .clay-event-play:active { color: var(--clay-accent-ink); background: #e8c8b4; border-color: var(--clay-accent); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .12); }
+  html[data-eden-view="clay"] .clay-event-delete { color: var(--clay-danger); background: transparent; border: 1px solid transparent; font-size: 19px; font-weight: 400; }
+  html[data-eden-view="clay"] .clay-event-delete:hover { color: var(--clay-danger); background: var(--clay-danger-soft); border-color: transparent; }
+  html[data-eden-view="clay"] .clay-event-delete.is-down,
+  html[data-eden-view="clay"] .clay-event-delete:active { color: #8f3724; background: #efd3c7; border-color: transparent; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10); }
+  html[data-eden-view="clay"] .clay-event-actions .clay-event-edit {
+    width: 66px; height: 32px; min-height: 32px; padding: 0 8px 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    font-family: var(--font-text); font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: .02em;
+    color: var(--clay-accent-ink); background: #fbf3eb; border: 1px solid var(--clay-accent-line); border-radius: 10px;
+  }
+  html[data-eden-view="clay"] .clay-event-actions .clay-event-edit:hover { color: var(--clay-accent-ink); background: var(--clay-accent-soft); border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .clay-event-actions .clay-event-edit.is-down,
+  html[data-eden-view="clay"] .clay-event-actions .clay-event-edit:active { color: var(--clay-accent-ink); background: #ecd3c2; border-color: var(--clay-accent); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .12); }
+  html[data-eden-view="clay"] .clay-event-edit-arrow { font-family: Georgia, serif; font-size: 15px; line-height: 1; font-weight: 400; }
+
+  /* 有图卡：背景图直接铺满整张卡，下面压一层从下往上渐浓的暖黑，文字/按钮压暗底提亮 */
+  html[data-eden-view="clay"] .clay-event-card.has-cover { background: #201813; border-color: rgba(62, 42, 26, .22); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover:hover { border-color: rgba(193, 95, 60, .58); box-shadow: 0 9px 22px -15px rgba(38, 22, 10, .62); }
+  html[data-eden-view="clay"] .clay-event-bg { position: absolute; inset: 0; z-index: 0; display: block; overflow: hidden; pointer-events: none; }
+  html[data-eden-view="clay"] .clay-event-bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; user-select: none; }
+  html[data-eden-view="clay"] .clay-event-scrim {
+    position: absolute; inset: 0; z-index: 0; display: block; pointer-events: none;
+    background: linear-gradient(180deg, rgba(22, 15, 11, .46) 0%, rgba(22, 15, 11, .22) 32%, rgba(22, 15, 11, .64) 68%, rgba(20, 14, 10, .90) 100%);
+  }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .record-main { background: transparent; }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .record-main:hover { background: rgba(255, 246, 234, .05); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .record-main.is-down,
+  html[data-eden-view="clay"] .clay-event-card.has-cover .record-main:active { background: rgba(0, 0, 0, .13); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .record-title { color: #fffaf3; text-shadow: 0 1px 8px rgba(15, 10, 6, .52); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .record-excerpt { color: rgba(255, 244, 231, .88); text-shadow: 0 1px 5px rgba(15, 10, 6, .38); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .wb-badges .badge {
+    color: #fff4e6; background: rgba(28, 20, 14, .56); border-color: rgba(255, 240, 220, .30);
+    text-shadow: 0 1px 4px rgba(15, 10, 6, .38);
+  }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .story-node-issue { color: #ffe1c3; text-shadow: 0 1px 4px rgba(15, 10, 6, .45); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-play { color: #fff9f2; background: rgba(28, 20, 14, .72); border-color: rgba(255, 240, 220, .38); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-play:hover { background: rgba(48, 32, 21, .88); border-color: rgba(255, 240, 220, .58); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-play.is-down,
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-play:active { background: rgba(20, 14, 10, .92); box-shadow: inset 0 1px 0 rgba(0, 0, 0, .35); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-delete { color: #fff1e3; background: rgba(28, 20, 14, .72); border-color: rgba(255, 240, 220, .28); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-delete:hover { color: #fffaf3; background: rgba(126, 51, 32, .92); border-color: rgba(255, 226, 208, .46); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-delete.is-down,
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-delete:active { color: #fffaf3; background: rgba(101, 39, 24, .96); box-shadow: inset 0 1px 0 rgba(0, 0, 0, .30); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-edit { color: #fff9f2; background: rgba(180, 83, 47, .93); border-color: rgba(255, 240, 220, .40); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-edit:hover { color: #fff9f2; background: rgba(163, 73, 42, .97); border-color: rgba(255, 240, 220, .58); }
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-edit.is-down,
+  html[data-eden-view="clay"] .clay-event-card.has-cover .clay-event-edit:active { color: #fff9f2; background: rgba(143, 62, 35, .98); box-shadow: inset 0 1px 0 rgba(40, 12, 6, .26); }
+
+  /* × 的二次确认：盖住整张卡的操作区，确认前不删；点此区域不会误进编辑 */
+  html[data-eden-view="clay"] .clay-event-card.is-confirming { border-color: var(--clay-accent-line); }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming {
+    position: absolute; inset: 5px; width: auto; z-index: 3; padding: 6px 8px;
+    display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 6px;
+    pointer-events: auto; background: #fbf4ea; border: 1px solid var(--clay-line-strong);
+    border-radius: 13px; box-shadow: 0 2px 8px rgba(60, 40, 24, .12);
+  }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .record-confirm-text {
+    flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; text-align: left;
+    font-family: var(--font-text); font-size: 11.5px; font-weight: 500; line-height: 1.45;
+    color: var(--clay-danger); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn {
+    flex: none; width: auto; height: auto; min-height: 34px; padding: 5px 9px; font-size: 11.5px;
+    border-radius: 9px; pointer-events: auto;
+  }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn.danger {
+    color: var(--clay-on-accent); background: var(--clay-danger); border-color: var(--clay-danger);
+  }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn.danger:hover { background: #973d2a; border-color: #973d2a; }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn.danger.is-down,
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn.danger:active { background: #843321; border-color: #843321; color: var(--clay-on-accent); box-shadow: inset 0 1px 0 rgba(40, 12, 6, .25); }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn:not(.danger) {
+    color: var(--clay-ink); background: var(--clay-surface); border-color: var(--clay-line-strong);
+  }
+  html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn:not(.danger):hover { background: var(--clay-surface-2); }
+
+  @media (max-width: 350px) {
+    html[data-eden-view="clay"] .clay-event-card .record-main { padding-left: 10px; padding-right: 76px; }
+    html[data-eden-view="clay"] .clay-event-actions { right: 6px; width: 62px; }
+    html[data-eden-view="clay"] .clay-event-top-actions { width: 62px; }
+    html[data-eden-view="clay"] .clay-event-actions .clay-event-icon { width: 30px; height: 30px; min-height: 30px; }
+    html[data-eden-view="clay"] .clay-event-actions .clay-event-edit { width: 62px; height: 30px; min-height: 30px; padding: 0 7px 0 8px; font-size: 11.5px; }
+    html[data-eden-view="clay"] .clay-event-actions.is-confirming { inset: 4px; padding: 5px 6px; gap: 5px; }
+    html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn { min-height: 32px; padding: 4px 7px; font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -2713,7 +2865,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.14.0';
+  var APP_VERSION = '0.14.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5845,25 +5997,32 @@
       var nodeIssues = issueByNode[id] || [];
       if (nodeIssues.length) badges += '<span class="badge warn">待检查 ' + nodeIssues.length + '</span>';
       var messages = nodeIssues.map(function (issue) { return issue.message; });
+      var title = info.title;
       var confirming = opts.confirmDeleteId === id;
       var actions = confirming ?
-        '<span class="record-confirm-text">删除「' + esc(info.title) + '」？</span>' +
-        '<button class="btn small danger" type="button" data-action="story-list-delete-confirm" data-id="' + esc(id) + '">确认删除</button>' +
-        '<button class="btn small" type="button" data-action="story-list-delete-cancel">取消</button>' :
-        '<button class="btn small" type="button" data-action="story-play" data-id="' + esc(id) + '">试玩</button>' +
-        '<button class="btn small" type="button" data-action="story-edit" data-id="' + esc(id) + '">编辑</button>' +
-        '<button class="btn small danger" type="button" data-action="story-list-delete-start" data-id="' + esc(id) + '">删除</button>';
-      return '<article class="record wb-event" data-story-row data-id="' + esc(id) + '">' +
-        '<button class="record-main wb-event-main" type="button" data-action="story-edit" data-id="' + esc(id) + '" aria-label="编辑事件：' + esc(info.title) + '">' +
-          coverHtml(node, 'event', id, 'cover-list', '事件配图') +
+        '<span class="record-confirm-text" role="alert">删除「' + esc(title) + '」？</span>' +
+        '<button class="btn small danger" type="button" data-action="story-list-delete-confirm" data-id="' + esc(id) + '" aria-label="确认删除事件：' + esc(title) + '">确认删除</button>' +
+        '<button class="btn small" type="button" data-action="story-list-delete-cancel" aria-label="取消删除：' + esc(title) + '">取消</button>' :
+        '<div class="clay-event-top-actions">' +
+          '<button class="btn small clay-event-icon clay-event-play" type="button" data-action="story-play" data-id="' + esc(id) + '" aria-label="试玩事件：' + esc(title) + '" title="试玩"><span aria-hidden="true">▶</span></button>' +
+          '<button class="btn small clay-event-icon clay-event-delete" type="button" data-action="story-list-delete-start" data-id="' + esc(id) + '" aria-label="删除事件：' + esc(title) + '" title="删除"><span aria-hidden="true">×</span></button>' +
+        '</div>' +
+        '<button class="btn small clay-event-edit" type="button" data-action="story-edit" data-id="' + esc(id) + '" aria-label="编辑事件：' + esc(title) + '"><span>编辑</span><span class="clay-event-edit-arrow" aria-hidden="true">›</span></button>';
+      var hasCover = typeof node.coverImage === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(node.coverImage);
+      var coverLayers = hasCover ?
+        '<span class="clay-event-bg" aria-hidden="true"><img src="' + esc(node.coverImage) + '" alt="" draggable="false"></span>' +
+        '<span class="clay-event-scrim" aria-hidden="true"></span>' : '';
+      return '<article class="record wb-event clay-event-card' + (hasCover ? ' has-cover' : '') + (confirming ? ' is-confirming' : '') + '" data-story-row data-id="' + esc(id) + '">' +
+        '<button class="record-main wb-event-main clay-event-main" type="button" data-action="story-edit" data-id="' + esc(id) + '" aria-label="编辑事件：' + esc(title) + '">' +
+          coverLayers +
           '<span class="wb-event-text">' +
             '<span class="wb-badges">' + badges + '</span>' +
-            '<span class="record-title">' + esc(info.title) + '</span>' +
+            '<span class="record-title">' + esc(title) + '</span>' +
             (info.excerpt ? '<span class="record-excerpt">' + esc(info.excerpt) + '</span>' : '') +
             (messages.length ? '<span class="story-node-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个提醒）' : '') + '</span>' : '') +
           '</span>' +
         '</button>' +
-        '<div class="record-actions">' + actions + '</div>' +
+        '<div class="record-actions clay-event-actions' + (confirming ? ' is-confirming' : '') + '">' + actions + '</div>' +
       '</article>';
     }).join('');
   }
