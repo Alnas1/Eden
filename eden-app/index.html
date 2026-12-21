@@ -280,7 +280,7 @@
   .tile[data-tone="pink"] .tile-num { color: #ffc9e3; }
 
   /* 四个快捷入口 */
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 14px 0; }
+  .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 14px 0; }
   .quick-btn {
     display: flex;
     align-items: center;
@@ -1436,6 +1436,99 @@
   html[data-skin="milktea"] .skin-check { color: #96542e; }
   /* 只在奶茶皮肤下把设置页的统计数字改成主题深棕；星夜紫仍沿用上面的白色。 */
   html[data-skin="milktea"] .data-counts b { color: var(--text); }
+
+  /* ---------- 0.13.0 B：快速编写、可搜索目标/条件、触控放大、沉浸写正文 ---------- */
+  .ed-status-summary { margin: 5px 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+  .ed-more { margin-top: 8px; border: 2px solid var(--line-soft); border-radius: 10px; background: rgba(15, 11, 37, .28); overflow: hidden; }
+  .ed-more-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 7px 10px; text-align: left; font: inherit; color: var(--text); background: transparent; border: 0; cursor: pointer; }
+  .ed-more-toggle:hover { background: rgba(120, 100, 230, .08); border-color: var(--line-hi); }
+  .ed-more-toggle.is-down, .ed-more-toggle:active { background: rgba(120, 100, 230, .16); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25); border-color: var(--gold); }
+  .ed-more-toggle > span:first-child { flex: none; font-size: 12px; color: var(--gold); }
+  .ed-more-summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); text-align: right; }
+  .ed-more-arrow { flex: none; font-size: 12px; color: var(--muted); }
+  .ed-more-toggle[aria-expanded="true"] .ed-more-arrow { transform: rotate(180deg); }
+  .ed-more-body { padding: 0 9px 9px; border-top: 1px dashed var(--line-soft); }
+  .ed-more-body[hidden] { display: none !important; }
+  .ed-more-body .field { margin-top: 8px; }
+  .ed-more-body .cover-edit { margin-top: 8px; }
+  .ed-check-note { margin: 3px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+  .ed-story-field { margin-top: 8px; }
+  .ed-story-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+  .ed-story-head .field-label { margin: 0; }
+  .ed-story-head small { margin-left: 4px; font-size: 10px; color: var(--muted); }
+  .ed-expand-btn { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; color: var(--gold); background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 8px; box-shadow: 1px 1px 0 var(--shadow); }
+  .ed-expand-btn:hover { border-color: var(--line-hi); }
+  .ed-expand-btn.is-down, .ed-expand-btn:active { color: #1b1430; background: var(--gold); border-color: #ffe6a6; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25); }
+  .ed-expand-btn svg { display: block; }
+  .ed-story-text { height: 160px; min-height: 155px !important; padding: 9px 11px; font-family: var(--font-text); font-size: 16px; line-height: 1.7; resize: vertical; }
+  .ed-more-body .ed-checks { margin-top: 9px; }
+  .ed-more-body .ed-check-note { margin-top: 2px; }
+  .ed-immersion { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; height: 100vh; height: 100dvh; background: var(--bg); }
+  .ed-immersion[hidden] { display: none !important; }
+  .ed-immersion-inner { display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 440px; height: 100%; padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); }
+  .ed-immersion-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ed-immersion-headtext { min-width: 0; flex: 1; }
+  .ed-immersion-kicker { display: block; font-size: 11px; line-height: 1.4; color: var(--gold); }
+  .ed-immersion-title { display: block; margin-top: 2px; font-size: 15px; font-weight: normal; line-height: 1.45; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-immersion-collapse { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; color: var(--gold); background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 8px; box-shadow: 1px 1px 0 var(--shadow); }
+  .ed-immersion-collapse.is-down, .ed-immersion-collapse:active { color: #1b1430; background: var(--gold); border-color: #ffe6a6; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25); }
+  .ed-immersion-text { flex: 1; width: 100%; min-height: 0; padding: 12px 13px; font-family: var(--font-text); font-size: 17px; line-height: 1.75; color: var(--text); background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 10px; outline: none; resize: none; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .08); }
+  .ed-immersion-text:focus { border-color: var(--line-hi); box-shadow: 0 0 0 2px rgba(182, 162, 255, .16); }
+  .ed-immersion-foot { flex: none; display: flex; align-items: center; gap: 8px; }
+  .ed-immersion-foot .btn { flex: 1; min-height: 42px; }
+  .ed-immersion-tip { flex: none; margin: 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
+  html.ed-immersion-open, html.ed-immersion-open body { overflow: hidden; }
+  html.ed-immersion-open #main { overflow: hidden; }
+  .ed-scene-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ed-pick-wrap { margin-top: 4px; }
+  .ed-pick-current { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: 11px; line-height: 1.55; color: var(--muted); }
+  .ed-pick-current > span { min-width: 0; overflow-wrap: anywhere; }
+  .ed-pick-clear { flex: none; min-height: 32px; padding: 3px 7px; font-size: 11px; }
+  .ed-pick-search { width: 100%; min-height: 38px; padding: 6px 9px; font-family: var(--font-text); font-size: 14px; line-height: 1.4; }
+  .ed-pick-hint { margin: 4px 1px 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  .ed-pick-results, .ed-cond-results { max-height: 220px; margin-top: 5px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-2); }
+  .ed-pick-results:empty, .ed-cond-results:empty { display: none; }
+  .ed-pick-group { margin: 0; padding: 5px 8px 3px; font-size: 11px; line-height: 1.5; color: var(--gold); background: rgba(120, 100, 230, .08); position: sticky; top: 0; z-index: 1; }
+  .ed-pick-event { padding: 5px 6px; border-top: 1px solid var(--line-soft); }
+  .ed-pick-event:first-child { border-top: 0; }
+  .ed-pick-event-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 2px 3px; font-size: 12px; line-height: 1.5; color: var(--text); }
+  .ed-pick-event-head b { min-width: 0; font-weight: normal; overflow-wrap: anywhere; }
+  .ed-pick-event-head small { flex: none; max-width: 50%; font-size: 10px; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+  .ed-pick-scenes { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ed-pick-hit { min-height: 36px; padding: 5px 9px; font-size: 12px; text-align: left; line-height: 1.4; white-space: normal; }
+  .ed-pick-hit small { display: block; margin-top: 1px; font-size: 10px; color: var(--muted); }
+  .ed-pick-hit.is-selected { border-color: var(--gold); }
+  .ed-cond-picker { margin-top: 4px; }
+  .ed-cond-list { display: block; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; }
+  .ed-cond-option { display: flex; align-items: flex-start; min-height: 38px; padding: 6px 8px; font-size: 12px; line-height: 1.5; cursor: pointer; }
+  .ed-cond-option + .ed-cond-option { border-top: 1px solid var(--line-soft); }
+  .ed-cond-option small { display: inline; margin-left: 4px; font-size: 10px; color: var(--muted); }
+  .ed-cond-option input { flex: none; width: 18px; height: 18px; margin: 1px 6px 0 0; }
+  .record-actions { gap: 6px 8px; }
+  .record-actions .btn { min-height: 38px; padding: 7px 10px; font-size: 12px; line-height: 1.3; }
+  .cover-edit-actions .btn { min-height: 38px; padding: 6px 10px; font-size: 12px; }
+  .ed-scene-tab { min-height: 38px; padding: 7px 12px; }
+  .cover-colors { gap: 2px; align-items: center; }
+  .cover-swatch-hit { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; background: transparent; border: 2px solid transparent; border-radius: 50%; box-shadow: none; }
+  .cover-swatch-hit:hover { background: rgba(120, 100, 230, .12); border-color: var(--line-soft); }
+  .cover-swatch-hit.is-down, .cover-swatch-hit:active { background: rgba(120, 100, 230, .22); border-color: var(--gold); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2); }
+  .cover-swatch { display: block; pointer-events: none; }
+  .story-play-tools .btn { min-height: 38px; padding: 6px 2px; font-size: 12px; }
+  .story-play-tools .wide-label, .story-play-tools .short-label { display: inline; }
+  @media (max-width: 350px) {
+    .story-play-tools .btn { padding-left: 1px; padding-right: 1px; font-size: 11px; }
+  }
+  html[data-skin="milktea"] .ed-more-toggle.is-down,
+  html[data-skin="milktea"] .ed-more-toggle:active { background: rgba(166, 95, 56, .12); box-shadow: inset 0 2px 0 rgba(105, 68, 45, .12); }
+  html[data-skin="milktea"] .ed-more { background: rgba(255, 250, 242, .58); }
+  html[data-skin="milktea"] .ed-pick-results,
+  html[data-skin="milktea"] .ed-cond-results { background: #fffdf8; }
+  html[data-skin="milktea"] .ed-pick-group { background: #f7e8d5; }
+  html[data-skin="milktea"] .ed-cond-option + .ed-cond-option { border-top-color: #ead4be; }
+  html[data-skin="milktea"] .ed-cond-option input { accent-color: #a65f38; }
+  html[data-skin="milktea"] .cover-swatch-hit:hover { background: rgba(166, 95, 56, .1); }
+  html[data-skin="milktea"] .cover-swatch-hit.is-down,
+  html[data-skin="milktea"] .cover-swatch-hit:active { background: rgba(166, 95, 56, .16); }
 </style>
 </head>
 <body>
@@ -1695,6 +1788,7 @@
   <input id="importFile" type="file" accept="application/json,.json" hidden>
   <input id="storyImportFile" type="file" accept="application/json,text/javascript,application/javascript,.json,.js" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="storyImmersion" class="ed-immersion" role="dialog" aria-modal="true" aria-label="沉浸写正文" hidden></div>
 
 </div>
 
@@ -1981,7 +2075,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.12.1';
+  var APP_VERSION = '0.13.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2058,8 +2152,7 @@
     quick: [
       { id: 'note',   label: '灵感<br>便签', title: '灵感便签', icon: 'book' },
       { id: 'names',  label: '取名<br>助手', title: '取名助手', icon: 'person' },
-      { id: 'words',  label: '随机<br>词汇', title: '随机词汇', icon: 'dice' },
-      { id: 'ask',    label: '问AI',         title: '问AI',    icon: 'chat' }
+      { id: 'words',  label: '随机<br>词汇', title: '随机词汇', icon: 'dice' }
     ],
     tabs: [
       { key: 'home',     label: '首页', icon: 'home' },
@@ -2767,8 +2860,6 @@
       return { name: stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: 'home' };
     }
     if (quick) {
-      // 「问AI」保留原名，直接落到真实的愿望 / 提问编辑页；fromHome 只决定返回哪一页，不是新数据字段。
-      if (quick.id === 'ask') return { name: 'wish-edit', id: null, fromHome: true, title: quick.title, icon: quick.icon, tone: 'violet', note: '只保存在本机；不接 AI、不联网发送。', tab: 'home' };
       return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: '内容保存在本机，刷新后还在。', tab: 'home' };
     }
     if (tab) {
@@ -3557,6 +3648,18 @@
     return parts.join('\n\n');
   }
 
+  // 愿望清单和便签一样：正文第一行做标题，其余行才做摘要，不再把整段愿望塞进摘要里。
+  function wishDisplayTitle(rec) {
+    var first = String(rec && rec.body || '').trim().split(/\r?\n/)[0] || '';
+    if (!first) return '还没写的愿望';
+    return first.length > 28 ? first.slice(0, 28) + '…' : first;
+  }
+  function wishPreview(rec) {
+    var lines = String(rec && rec.body || '').trim().split(/\r?\n/);
+    lines.shift();
+    return lines.join('\n').trim();
+  }
+
   function renderWishes(route) {
     var filter = WISH_FILTERS.some(function (f) { return f.id === route.filter; }) ? route.filter : 'all';
     var list = wishesForFilter(data.wishes, filter).sort(function (a, b) {
@@ -3572,6 +3675,8 @@
       body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '例如：帮我给回声站写一段开场。当前没有接入 AI，也不会假装回复；写好后可以复制提示词，带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
     } else {
       body = list.map(function (rec) {
+        var title = wishDisplayTitle(rec);
+        var preview = wishPreview(rec);
         var actions = confirmId === rec.id ?
           '<span class="record-confirm-text">删除这条愿望？</span><button class="btn small danger" type="button" data-action="wish-row-delete-confirm" data-id="' + esc(rec.id) + '">确认删除</button><button class="btn small" type="button" data-action="wish-row-delete-cancel">取消</button>' :
           '<button class="btn small" type="button" data-action="wish-prompt" data-id="' + esc(rec.id) + '">复制提示词</button>' +
@@ -3579,7 +3684,8 @@
           '<button class="btn small danger" type="button" data-action="wish-row-delete-start" data-id="' + esc(rec.id) + '">删除</button>';
         return '<article class="record" data-wish-id="' + esc(rec.id) + '">' +
           '<button class="record-main" type="button" data-action="wish-edit" data-id="' + esc(rec.id) + '" aria-label="编辑愿望">' +
-            '<div class="record-preview' + (rec.done ? ' done' : '') + '">' + esc(rec.body) + '</div>' +
+            '<div class="record-title' + (rec.done ? ' done' : '') + '">' + esc(title) + '</div>' +
+            (preview ? '<div class="record-preview">' + esc(preview) + '</div>' : '') +
             '<div class="record-meta"><span class="badge ' + (rec.done ? 'gold' : '') + '">' + (rec.done ? '已完成' : '未完成') + '</span><span>更新于 ' + esc(fmtDate(rec.updatedAt)) + '</span></div>' +
           '</button>' +
           '<div class="record-actions">' + actions + '</div>' +
@@ -3594,14 +3700,13 @@
     if (route.id && !rec) return '<div class="empty-state"><div class="empty-title">找不到这条愿望</div><button class="btn primary" type="button" data-action="wish-back-list">返回愿望清单</button></div>';
     var body = rec ? rec.body : '';
     var done = rec ? rec.done : false;
-    var fromHome = route.fromHome === true;
     return '<form id="wishForm" data-id="' + esc(route.id || '') + '" autocomplete="off">' +
       '<div class="card">' +
         '<label class="field"><span class="field-label">想让 AI 帮你做什么</span><textarea class="textarea" id="wishBody" maxlength="20000" placeholder="比如：帮我写一段回声站的开场，要有雾、灯光和末班车。">' + esc(body) + '</textarea></label>' +
         '<label class="check-label"><input type="checkbox" id="wishDone"' + (done ? ' checked' : '') + '> 这个愿望已经完成</label>' +
-        '<p class="field-help" id="wishLocalHelp">' + (fromHome ? '只保存在这台设备，不接 AI、不联网发送。写好保存后，到「向AI大人许愿」里复制提示词，再自己粘贴到别的 AI 对话。' : '正文填写后自动保存。这里只记录愿望和生成提示词，不会真的调用 AI；需要时到愿望清单里复制提示词，自己粘贴到别的 AI。') + '</p>' +
+        '<p class="field-help" id="wishLocalHelp">正文填写后自动保存。这里只记录愿望和生成提示词，不会真的调用 AI；需要时到愿望清单里复制提示词，自己粘贴到别的 AI。</p>' +
         '<div class="editor-error" id="wishError" hidden>先写下愿望内容，再点完成。</div>' +
-        '<div class="button-row"><button class="btn primary" type="button" data-action="wish-done">完成并返回</button><button class="btn" type="button" data-action="wish-cancel">' + (fromHome ? '返回首页' : '返回清单') + '</button></div>' +
+        '<div class="button-row"><button class="btn primary" type="button" data-action="wish-done">完成并返回</button><button class="btn" type="button" data-action="wish-cancel">返回清单</button></div>' +
       '</div>' +
       (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这条愿望</h2><p>删除后会从本机清单和统计中消失；已经导出的备份不受影响。</p><div class="button-row"><button class="btn danger small" type="button" data-action="wish-delete-start">删除愿望</button></div><div id="wishDeleteConfirm" hidden><p>确定删除这条愿望？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="wish-delete-confirm">确认删除</button><button class="btn" type="button" data-action="wish-delete-cancel">取消</button></div></div></div>' : '') +
     '</form>';
@@ -3640,7 +3745,6 @@
   }
 
   function saveWishAndLeave() {
-    var route = state.page;
     var bodyEl = $('#wishBody');
     var errorEl = $('#wishError');
     if (bodyEl && !bodyEl.value.trim()) {
@@ -3650,8 +3754,7 @@
     }
     if (syncWishFromForm(true)) saveNow();
     showToast('愿望已保存');
-    if (route && route.name === 'wish-edit' && route.fromHome) showHome();
-    else goBack();
+    goBack();
   }
 
   function legacyCopyText(text) {
@@ -3678,8 +3781,6 @@
   }
 
   function openWishList() {
-    var route = state.page;
-    if (route && route.name === 'wish-edit' && route.fromHome) { showHome(); return; }
     if (state.stack.length > 1) goBack();
     else openPage(rootRoute('stat:wishes'));
   }
@@ -4103,7 +4204,7 @@
     var title = o.label || '配图';
     var swatches = COVER_PALETTE.map(function (c) {
       var active = c.color.toLowerCase() === color;
-      return '<button class="cover-swatch' + (active ? ' is-active' : '') + '" type="button" style="background:' + c.color + '" data-action="' + prefix + '-cover-color" data-kind="' + kind + '" data-color="' + c.color + '" aria-label="纯色底：' + esc(c.name) + '" aria-pressed="' + (active ? 'true' : 'false') + '" title="' + esc(c.name) + '"></button>';
+      return '<button class="cover-swatch-hit" type="button" data-action="' + prefix + '-cover-color" data-kind="' + kind + '" data-color="' + c.color + '" aria-label="纯色底：' + esc(c.name) + '" aria-pressed="' + (active ? 'true' : 'false') + '" title="' + esc(c.name) + '"><span class="cover-swatch' + (active ? ' is-active' : '') + '" style="background:' + c.color + '"></span></button>';
     }).join('');
     return '<div class="cover-edit" data-cover-kind="' + kind + '">' +
       '<div class="cover-edit-row">' +
@@ -4111,8 +4212,8 @@
         '<div class="cover-edit-main">' +
           '<div class="cover-edit-label">' + esc(title) + '<small>没有图片时显示纯色图片</small></div>' +
           '<div class="cover-edit-actions">' +
-            '<button class="btn small" type="button" data-action="' + prefix + '-cover-pick" data-kind="' + kind + '">' + (hasImage ? '换一张图' : '选择图片') + '</button>' +
-            (hasImage ? '<button class="btn small" type="button" data-action="' + prefix + '-cover-remove" data-kind="' + kind + '">移除图片</button>' : '') +
+            '<button class="btn small" type="button" data-action="' + prefix + '-cover-pick" data-kind="' + kind + '">' + (kind === 'event' ? (hasImage ? '更换' : '添加封面') : (hasImage ? '换一张图' : '选择图片')) + '</button>' +
+            (hasImage ? '<button class="btn small" type="button" data-action="' + prefix + '-cover-remove" data-kind="' + kind + '">' + (kind === 'event' ? '移除' : '移除图片') + '</button>' : '') +
           '</div>' +
           '<input class="cover-file" id="' + inputId + '" type="file" accept="image/*" data-cover-file="' + kind + '" hidden>' +
         '</div>' +
@@ -4887,6 +4988,127 @@
   }
 
   /* ---------- 事件编辑页：名、出现规则、位置、内容、分支 ---------- */
+  function pickSearchTokens(query) {
+    return String(query || '').toLocaleLowerCase().trim().split(/\s+/).filter(function (t) { return !!t; });
+  }
+  function targetSearchText(story, id, node) {
+    var parts = [id, storyNodeTitle(node), explicitEventTitle(node), eventLocationLabel(node)];
+    eventSceneList(node, id).forEach(function (scene) {
+      var sn = scene.node || {};
+      parts.push(scene.id, scene.label, sn.speaker || '');
+      var preview = storyPreview(sn);
+      if (preview) parts.push(preview.slice(0, 160));
+    });
+    return parts.filter(function (x) { return x !== undefined && x !== null; }).join('\n').toLocaleLowerCase();
+  }
+  // 可搜索的跳转目标：只在输入关键词后遍历/返回，不把几千事件铺成原生 option。
+  // 一个事件只有一个场景时直接给出一个可点场景按钮；多场景事件把场景按钮列在同一张结果卡里。
+  function searchStoryTargets(story, originId, query, opts) {
+    var tokens = pickSearchTokens(query);
+    var empty = { groups: [], totalEvents: 0, truncated: false };
+    if (!tokens.length || !story || !story.nodes) return empty;
+    var limit = Math.max(1, Number(opts && opts.limit) || 40);
+    var matched = [];
+    Object.keys(story.nodes).forEach(function (id) {
+      var node = story.nodes[id];
+      if (!node) return;
+      var hay = targetSearchText(story, id, node);
+      if (!tokens.every(function (t) { return hay.indexOf(t) >= 0; })) return;
+      var scenes = eventSceneList(node, id).map(function (scene) {
+        return { id: scene.id, label: scene.main ? '场景 1（开头）' : scene.label, main: !!scene.main };
+      });
+      var group = id === originId ? { key: 'self', label: '本事件的场景（场景 1 是开头）', order: 0 } : jumpGroupInfo(story.nodes[originId], node);
+      matched.push({ eventId: id, title: eventDisplay(node).title, location: eventLocationLabel(node), scenes: scenes, group: group });
+    });
+    matched.sort(function (a, b) {
+      return a.group.order - b.group.order || a.group.label.localeCompare(b.group.label, 'zh-CN') || a.title.localeCompare(b.title, 'zh-CN') || a.eventId.localeCompare(b.eventId);
+    });
+    var groups = [], groupMap = {};
+    matched.slice(0, limit).forEach(function (item) {
+      if (!groupMap[item.group.key]) {
+        groupMap[item.group.key] = { key: item.group.key, label: item.group.label, order: item.group.order, events: [] };
+        groups.push(groupMap[item.group.key]);
+      }
+      groupMap[item.group.key].events.push(item);
+    });
+    return { groups: groups, totalEvents: matched.length, truncated: matched.length > limit };
+  }
+  function targetDisplayText(selected, story, eventId, emptyLabel) {
+    if (!selected) return emptyLabel || '不跳转';
+    var ctx = resolveStoryScene(story, selected);
+    if (!ctx) return '断链：' + selected + '（不存在）';
+    if (ctx.eventId === eventId) return '本事件 · ' + (ctx.main ? '场景 1（开头）' : ctx.label);
+    var jump = storyJumpInfo(selected, story, eventId);
+    return jump && !jump.missing ? jump.text : '断链：' + selected;
+  }
+  function targetPickerHtml(kind, index, selected, story, eventId, emptyLabel) {
+    var isNext = kind === 'next';
+    var holder = isNext ? 'id="storyNext"' : 'data-choice-field="to" data-index="' + index + '"';
+    return '<div class="ed-pick-wrap" data-target-picker="' + esc(kind) + '" data-index="' + index + '">' +
+      '<input type="hidden" ' + holder + ' value="' + esc(selected || '') + '">' +
+      '<div class="ed-pick-current"><span data-pick-current>当前：' + esc(targetDisplayText(selected, story, eventId, emptyLabel)) + '</span><button class="btn small ed-pick-clear" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="">留空</button></div>' +
+      '<input class="input ed-pick-search" type="text" data-target-search="' + esc(kind) + '" data-index="' + index + '" placeholder="搜索事件名 / ID / 世界·区域 / 场景" autocomplete="off" aria-label="搜索跳转目标">' +
+      '<div class="ed-pick-hint">输入关键词后列出匹配；单场景事件一下选中，多场景再点具体场景</div>' +
+      '<div class="ed-pick-results" data-target-results="' + esc(kind) + '" data-index="' + index + '"></div>' +
+    '</div>';
+  }
+  function renderTargetSearchResults(story, originId, kind, index, query) {
+    var result = searchStoryTargets(story, originId, query, { limit: 40 });
+    if (!result.groups.length) return '<p class="ed-pick-hint">没有匹配的事件或场景，换个关键词试试。</p>';
+    var html = '';
+    result.groups.forEach(function (group) {
+      html += '<div class="ed-pick-group">' + esc(group.label) + '</div>';
+      group.events.forEach(function (ev) {
+        if (ev.scenes.length === 1) {
+          var only = ev.scenes[0];
+          html += '<div class="ed-pick-event"><button class="btn small ed-pick-hit" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="' + esc(only.id) + '"><b>' + esc(ev.title) + ' · ' + esc(only.label) + '</b><small>' + esc(ev.location) + '</small></button></div>';
+        } else {
+          html += '<div class="ed-pick-event"><div class="ed-pick-event-head"><b>' + esc(ev.title) + '</b><small>' + esc(ev.location) + ' · ' + ev.scenes.length + ' 个场景</small></div><div class="ed-pick-scenes">';
+          ev.scenes.forEach(function (scene) {
+            html += '<button class="btn small ed-pick-hit" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="' + esc(scene.id) + '">' + esc(scene.label) + '</button>';
+          });
+          html += '</div></div>';
+        }
+      });
+    });
+    if (result.truncated) html += '<p class="ed-pick-hint">找到 ' + result.totalEvents + ' 个事件，这里先列前 40 个；多输几个字可缩小范围。</p>';
+    return html;
+  }
+  function renderCondResults(story, field, query, selected, originId) {
+    var result = searchConditionCandidates(story, originId, query, 40);
+    if (!result.items.length) return '<p class="ed-pick-hint">没有匹配的事件，换个关键词试试。</p>';
+    var html = result.items.map(function (it) {
+      return '<label class="wb-cond-option ed-cond-option"><input type="checkbox" data-cond-toggle data-cond-field="' + field + '" data-cond-id="' + esc(it.id) + '"' + (selected.indexOf(it.id) >= 0 ? ' checked' : '') + '><span>' + esc(it.title) + ' <small>' + esc(it.id) + ' · ' + esc(it.location) + '</small></span></label>';
+    }).join('');
+    if (result.truncated) html += '<p class="ed-pick-hint">找到 ' + result.total + ' 个事件，这里先列前 40 个；多输几个字可缩小范围。</p>';
+    return html;
+  }
+  function conditionSearchText(id, node) {
+    var parts = [id, storyNodeTitle(node), explicitEventTitle(node), eventLocationLabel(node)];
+    eventSceneList(node, id).forEach(function (scene) {
+      var sn = scene.node || {};
+      parts.push(scene.id, scene.label, sn.speaker || '');
+      var preview = storyPreview(sn);
+      if (preview) parts.push(preview.slice(0, 160));
+    });
+    return parts.filter(function (x) { return x !== undefined && x !== null; }).join('\n').toLocaleLowerCase();
+  }
+  function searchConditionCandidates(story, originId, query, limit) {
+    var tokens = pickSearchTokens(query);
+    if (!tokens.length || !story || !story.nodes) return { items: [], total: 0, truncated: false };
+    var max = Math.max(1, Number(limit) || 40), items = [], total = 0;
+    Object.keys(story.nodes).filter(function (id) { return id !== originId; }).sort(function (a, b) {
+      return storyNodeTitle(story.nodes[a]).localeCompare(storyNodeTitle(story.nodes[b]), 'zh-CN') || a.localeCompare(b);
+    }).forEach(function (id) {
+      var node = story.nodes[id];
+      if (!node) return;
+      var hay = conditionSearchText(id, node);
+      if (!tokens.every(function (t) { return hay.indexOf(t) >= 0; })) return;
+      total++;
+      if (items.length < max) items.push({ id: id, title: storyNodeTitle(node), location: eventLocationLabel(node) });
+    });
+    return { items: items, total: total, truncated: total > items.length };
+  }
   function renderCondPicker(field, label, node, story, route) {
     var selected = conditionEvents(node, field);
     var allIds = Object.keys(story.nodes);
@@ -4894,14 +5116,12 @@
       var exists = !!story.nodes[id];
       return '<span class="wb-cond-chip">' + esc(exists ? storyNodeTitle(story.nodes[id]) : id + '（不存在）') + '<button type="button" data-action="story-cond-remove" data-field="' + field + '" data-id="' + esc(id) + '" aria-label="移除这个条件">×</button></span>';
     }).join('') : '<span class="wb-cond-empty">还没有选。</span>';
-    var options = allIds.filter(function (id) { return id !== route.id; }).map(function (id) {
-      return '<label class="wb-cond-option"><input type="checkbox" data-cond-toggle data-cond-field="' + field + '" data-cond-id="' + esc(id) + '"' + (selected.indexOf(id) >= 0 ? ' checked' : '') + '><span>' + esc(storyNodeTitle(story.nodes[id])) + ' <small>' + esc(id) + '</small></span></label>';
-    }).join('');
-    var open = route.openCondField === field ? ' open' : '';
+    var hasOthers = allIds.some(function (id) { return id !== route.id; });
+    var query = route.condQueries && typeof route.condQueries[field] === 'string' ? route.condQueries[field] : '';
     return '<div class="wb-cond-block" data-issue-key="conditions">' +
       '<div class="field-label">' + esc(label) + '（可多选）</div>' +
       '<div class="wb-cond-chips">' + chips + '</div>' +
-      (allIds.filter(function (id) { return id !== route.id; }).length ? '<details class="wb-cond-details" data-cond-details="' + field + '"' + open + '><summary>＋ 选择事件</summary><div class="wb-cond-list">' + options + '</div></details>' : '<p class="field-help">还没有别的事件可以当条件。</p>') +
+      (hasOthers ? '<div class="ed-cond-picker" data-cond-picker="' + field + '"><input class="input ed-pick-search" type="text" data-cond-search="' + field + '" value="' + esc(query) + '" placeholder="搜索事件名 / ID / 世界·区域 / 场景" autocomplete="off" aria-label="搜索条件事件"><p class="ed-pick-hint">输入关键词后显示可勾选事件，已选的标签留在上方。</p><div class="ed-cond-results" data-cond-results="' + field + '">' + (query ? renderCondResults(story, field, query, selected, route.id) : '') + '</div></div>' : '<p class="field-help">还没有别的事件可以当条件。</p>') +
     '</div>';
   }
 
@@ -4942,10 +5162,11 @@
       return '<div class="story-issue-line is-' + esc(issue.level) + '"><span>' + esc(issue.message) + '</span>' + locate + '</div>';
     }).join('') + '</div>' : '';
 
-    var editorHelp = '改动会自动保存；点「保存并返回」离开编辑页。' +
+    var editorHelp = '改动会自动保存；点「保存并返回」、顶部返回或手机返回都会先保存再离开。正文框右上角的双箭头可进入全屏沉浸写，只改同一份正文。' +
+      '快速编写优先：先写事件名、场景正文和分支；配图、出现规则、所属位置、启用/完成都在下方「更多设置」里，默认收起。' +
       '出现规则：总是出现=每次都列出；随机出现=每次进入区域按权重抽 1 个；条件出现=按本次试玩里经历过的事件判断。' +
       '一个事件可以有很多场景：点场景标签切换，点「添加场景」新增。场景 1 是开头。' +
-      '选项的「跳到」先列本事件内的场景；下拉里还按同一区域、同一世界、跨世界、全局事件分组列出别的事件，选别的事件的场景就是跳过去（跨世界的会切换世界）。留空=结束事件、回到区域。之前的旧跳转和高级字段会原样保留。';
+      '跳转目标和条件候选可输入关键词搜索；单场景事件命中后一下选中，多场景事件再点具体场景。留空=结束事件、回到区域。旧跳转和高级字段会原样保留。';
 
     var chips = '<div class="wb-mode-row" role="group" aria-label="出现规则">' + EVENT_MODES.map(function (m) {
       return '<button class="filter-chip" type="button" data-action="story-mode" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>';
@@ -4983,7 +5204,7 @@
       return '<section class="story-choice" data-choice-index="' + index + '">' +
         '<div class="story-choice-head"><strong>选项 ' + (index + 1) + '</strong><button class="btn danger small ed-link-danger" type="button" data-action="story-delete-choice-start" data-index="' + index + '">删除</button></div>' +
         '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="玩家点的话，比如：走近看看"></label>' +
-        '<label class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">选了之后去</span><select class="input" data-choice-field="to" data-index="' + index + '">' + storyTargetOptions(choice.to || '', story, route.id, '结束事件，回到区域') + '</select></label>' +
+        '<div class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">选了之后去</span>' + targetPickerHtml('choice', index, choice.to || '', story, route.id, '结束事件，回到区域') + '</div>' +
         storyTargetNoteHtml(choice.to || '', story, route.id) +
         (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
       '</section>';
@@ -5004,6 +5225,8 @@
         '<div class="ed-scene-foot"><button class="btn danger small ed-scene-delete" type="button" data-action="story-delete-scene-start">删除这个场景</button></div>';
     }
 
+    var modeLabel = (EVENT_MODES.filter(function (m) { return m.id === mode; })[0] || { label: '总是出现' }).label;
+    var statusText = modeLabel + ' · ' + placeLabel + ' · ' + (node.enabled !== false ? '已启用' : '已停用') + ' · ' + (node.done === true ? '已完成' : '未完成');
     var deleteConfirm = route.confirmDeleteNode ?
       '<div id="storyNodeDeleteConfirm"><p>确定删除事件「' + esc(storyNodeTitle(node)) + '」？其他事件里指向它的跳转会变成断链。</p><div class="button-row"><button class="btn danger" type="button" data-action="story-delete-node-confirm">确认删除事件</button><button class="btn" type="button" data-action="story-delete-node-cancel">取消</button></div></div>' :
       '<button class="btn danger small" type="button" data-action="story-delete-node-start">删除这个事件</button>';
@@ -5015,10 +5238,7 @@
         '<div class="wb-help-panel" id="storyEditorHelp"' + (route.editorHelpOpen ? '' : ' hidden') + '>' + esc(editorHelp) + '</div>' +
         issueHtml +
         '<label class="' + fieldClass('title') + '" data-issue-key="title"><span class="field-label">事件名</span><input class="input" id="storyTitle" maxlength="200" value="' + esc(node.title || '') + '" placeholder="比如：和查理对话"></label>' +
-        renderCoverEditor('event', node, route.id, { label: '事件配图', inputId: 'storyCoverFile' }) +
-        '<div class="field ed-mode-field"><span class="field-label">出现规则</span>' + chips + ruleBox + '</div>' +
-        placeBox +
-        '<div class="check-row ed-checks"><label class="check-label"><input type="checkbox" id="storyEnabled"' + (node.enabled !== false ? ' checked' : '') + '> 启用事件</label><label class="check-label"><input type="checkbox" id="storyDone"' + (node.done === true ? ' checked' : '') + '> 编写完成</label></div>' +
+        '<p class="ed-status-summary" data-editor-summary>' + esc(statusText) + '</p>' +
       '</div>' +
       '<div class="card ed-card ed-scenes-card">' +
         '<div class="ed-sec-head"><h2 class="ed-sec-title">场景<span class="ed-scene-total">' + scenes.length + '</span></h2><button class="btn primary small" type="button" data-action="story-add-scene">＋ 添加场景</button></div>' +
@@ -5026,26 +5246,44 @@
         '<div class="ed-scene-panel" data-ed-scene="' + esc(active.sceneId) + '">' +
           '<div class="ed-scene-grid">' +
             '<label class="field ed-speaker-field"><span class="field-label">说话人</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(activeNode.speaker || '') + '" placeholder="可留空"></label>' +
-            '<label class="field ed-next-field"><span class="field-label">无选项时继续到</span><select class="input" id="storyNext">' + storyTargetOptions(typeof activeNode.next === 'string' ? activeNode.next : '', story, route.id, '不继续') + '</select></label>' +
+            '<div class="field ed-next-field"><span class="field-label">无选项时继续到</span>' + targetPickerHtml('next', -1, typeof activeNode.next === 'string' ? activeNode.next : '', story, route.id, '不继续') + '</div>' +
           '</div>' +
           '<div class="ed-next-note" data-next-note>' + storyTargetNoteHtml(typeof activeNode.next === 'string' ? activeNode.next : '', story, route.id) + '</div>' +
-          '<label class="' + fieldClass('text') + '" data-issue-key="text"><span class="field-label">台词 / 正文 <small>一段一行</small></span><textarea class="textarea ed-story-text" id="storyText" rows="6" placeholder="写下这个场景的描述或台词。">' + esc(Array.isArray(activeNode.text) ? activeNode.text.join('\n') : '') + '</textarea></label>' +
+          '<div class="field ed-story-field ' + (issueKeys.text ? 'has-' + issueKeys.text : '') + '" data-issue-key="text"><div class="ed-story-head"><span class="field-label">台词 / 正文 <small>一段一行</small></span><button class="ed-expand-btn" type="button" data-action="story-expand-text" aria-label="放大写正文，进入沉浸全屏" title="展开写"><svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 1h6v2H4.41L7.5 6.09 6.09 7.5 3 4.41V7H1V1zm14 14h-6v-2h2.59L8.5 9.91 9.91 8.5 13 11.59V9h2v6z"/></svg></button></div><textarea class="textarea ed-story-text" id="storyText" rows="6" placeholder="写下这个场景的描述或台词；右上角双箭头可进入沉浸全屏。">' + esc(Array.isArray(activeNode.text) ? activeNode.text.join('\n') : '') + '</textarea></div>' +
           '<div class="ed-choice-head"><span class="field-label">分支选项</span><span class="ed-choice-count">' + choices.length + ' 个</span></div>' +
           '<div class="ed-choices">' + choicesHtml + '</div>' +
           '<button class="btn small ed-add-choice" type="button" data-action="story-add-choice">＋ 添加选项</button>' +
           extraDelete +
         '</div>' +
       '</div>' +
-      '<div class="wb-toolbar ed-actions"><button class="btn primary" type="button" data-action="story-done">保存并返回</button><button class="btn" type="button" data-action="story-play-current">试玩这件事</button><button class="btn" type="button" data-action="story-cancel">返回列表</button></div>' +
+      '<section class="ed-more" aria-label="更多设置">' +
+        '<button class="ed-more-toggle" id="storyMoreToggle" type="button" data-action="story-more-toggle" aria-expanded="' + (route.moreOpen ? 'true' : 'false') + '" aria-controls="storyMoreBody"><span>更多设置</span><span class="ed-more-summary">配图 · 出现规则 · 所属位置 · 启用/完成</span><span class="ed-more-arrow" aria-hidden="true">▾</span></button>' +
+        '<div class="ed-more-body" id="storyMoreBody"' + (route.moreOpen ? '' : ' hidden') + '>' +
+          renderCoverEditor('event', node, route.id, { label: '事件配图', inputId: 'storyCoverFile' }) +
+          '<div class="field ed-mode-field"><span class="field-label">出现规则</span>' + chips + ruleBox + '</div>' +
+          placeBox +
+          '<div class="check-row ed-checks"><label class="check-label"><input type="checkbox" id="storyEnabled"' + (node.enabled !== false ? ' checked' : '') + '> 启用事件</label><label class="check-label"><input type="checkbox" id="storyDone"' + (node.done === true ? ' checked' : '') + '> 编写完成</label></div>' +
+          '<p class="ed-check-note" id="storyCheckNote">启用：试玩时会参与出现判断。编写完成：只是完成标记，不会停用事件。</p>' +
+        '</div>' +
+      '</section>' +
+      '<div class="wb-toolbar ed-actions"><button class="btn primary" type="button" data-action="story-done">保存并返回</button><button class="btn" type="button" data-action="story-play-current">试玩这件事</button></div>' +
       '<details class="ed-danger"' + (route.confirmDeleteNode ? ' open' : '') + '><summary>删除事件</summary>' + deleteConfirm + '</details>' +
     '</form>';
   }
 
+  function activeStoryTextEl() {
+    var route = state.page;
+    if (route && route.expandText) {
+      var expanded = $('#storyTextImmersion');
+      if (expanded) return expanded;
+    }
+    return $('#storyText');
+  }
   function syncStoryFromForm() {
     var route = state.page;
     if (!route || route.name !== 'story-edit') return null;
     var node = getStoryNode(route.id);
-    if (!node || !$('#storyText')) return null;
+    if (!node || !activeStoryTextEl()) return null;
     var active = activeEditorScene(route);
     if (!active) return null;
     if ($('#storyTitle')) node.title = $('#storyTitle').value;
@@ -5057,7 +5295,7 @@
     if ($('#storyDone')) node.done = $('#storyDone').checked;
     var scene = active.sceneNode;
     scene.speaker = $('#storySpeaker') ? $('#storySpeaker').value : '';
-    var text = $('#storyText').value;
+    var text = activeStoryTextEl().value;
     scene.text = text ? text.split(/\r?\n/) : [];
     var next = $('#storyNext') ? $('#storyNext').value : '';
     if (next) scene.next = next;
@@ -5078,6 +5316,57 @@
     showToast('事件已保存');
     if (state.stack.length > 1) goBack();
     else openPage(studioRoute());
+  }
+
+  // 沉浸写正文：只把当前场景的同一份 text 放进独立的全屏 textarea，不复制数据、不加第二个保存源。
+  function renderStoryImmersion(route) {
+    var active = activeEditorScene(route);
+    if (!active) return '';
+    var eventNode = getStoryNode(route.id);
+    var text = Array.isArray(active.sceneNode.text) ? active.sceneNode.text.join('\n') : '';
+    var title = storyNodeTitle(eventNode) + ' · ' + active.label;
+    return '<div class="ed-immersion-inner">' +
+      '<div class="ed-immersion-head"><div class="ed-immersion-headtext"><span class="ed-immersion-kicker">沉浸写正文</span><span class="ed-immersion-title">' + esc(title) + '</span></div>' +
+        '<button class="ed-immersion-collapse" type="button" data-action="story-immersion-close" aria-label="收起沉浸写作，回到编辑" title="收起"><svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M7 7H1V5h2.59L1.5 2.91 2.91 1.5 5 3.59V1h2v6zm2 2h6v2h-2.59l2.09 2.09-1.41 1.41L11 12.41V15H9V9z"/></svg></button></div>' +
+      '<textarea class="ed-immersion-text" id="storyTextImmersion" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="写下这个场景的描述或台词。">' + esc(text) + '</textarea>' +
+      '<p class="ed-immersion-tip">只编辑当前场景的正文；点「完成」或手机返回键回到原编辑页，内容还是同一份。</p>' +
+      '<div class="ed-immersion-foot"><button class="btn primary" type="button" data-action="story-immersion-close">完成，回到编辑</button></div>' +
+    '</div>';
+  }
+  function openStoryImmersion() {
+    var route = state.page;
+    if (!route || route.name !== 'story-edit') return;
+    if (!syncStoryFromForm()) return;
+    saveNow();
+    route.expandText = true;
+    route.editorScroll = mainEl.scrollTop;
+    var root = $('#storyImmersion');
+    if (!root) return;
+    root.innerHTML = renderStoryImmersion(route);
+    root.hidden = false;
+    document.documentElement.classList.add('ed-immersion-open');
+    setTimeout(function () {
+      var area = $('#storyTextImmersion');
+      if (!area) return;
+      area.focus({ preventScroll: true });
+      try { area.setSelectionRange(area.value.length, area.value.length); } catch (e) { }
+    }, 40);
+  }
+  function closeStoryImmersion() {
+    var route = state.page;
+    var root = $('#storyImmersion');
+    if (!route || !route.expandText) {
+      if (root) { root.hidden = true; root.innerHTML = ''; }
+      document.documentElement.classList.remove('ed-immersion-open');
+      return;
+    }
+    syncStoryFromForm();
+    saveNow();
+    route.expandText = false;
+    if (root) { root.hidden = true; root.innerHTML = ''; }
+    document.documentElement.classList.remove('ed-immersion-open');
+    fillCurrentRoute();
+    mainEl.scrollTop = route.editorScroll || 0;
   }
 
   function newStoryNodeId(story) {
@@ -5119,7 +5408,7 @@
     var backDisabled = route.mode === 'region' && !route.id && route.__noRandom ? ' disabled' : '';
     return '<div class="button-row story-play-tools">' +
       '<button class="btn small" type="button" data-action="' + backAction + '"' + backDisabled + '>' + backLabel + '</button>' +
-      '<button class="btn small" type="button" data-action="story-play-restart"><span class="wide-label">从本次起点重开</span><span class="short-label">重新开始</span></button>' +
+      '<button class="btn small" type="button" data-action="story-play-restart">重新开始</button>' +
       '<button class="btn small" type="button" data-action="story-play-edit">' + esc(editLabel) + '</button>' +
       '<button class="btn small" type="button" data-action="story-play-exit">结束试玩</button>' +
     '</div>';
@@ -5468,12 +5757,32 @@
       }
       return;
     }
-    if (action === 'story-back-list' || action === 'story-cancel') {
+    if (action === 'story-back-list') {
       if (state.stack.length > 1) goBack();
       else openPage(studioRoute());
       return;
     }
+    if (action === 'story-cancel') { saveStoryAndLeave(); return; }
     if (action === 'story-done') { saveStoryAndLeave(); return; }
+    if (action === 'story-more-toggle') {
+      if (!route || route.name !== 'story-edit') return;
+      route.moreOpen = !route.moreOpen;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-pick-target') {
+      if (!route || route.name !== 'story-edit') return;
+      var targetKind = dataset.target === 'next' ? 'next' : 'choice';
+      var targetInput = targetKind === 'next' ? $('#storyNext') : document.querySelector('[data-choice-field="to"][data-index="' + Number(dataset.index) + '"]');
+      if (!targetInput) return;
+      targetInput.value = dataset.value || '';
+      if (!syncStoryFromForm()) return;
+      saveNow();
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-expand-text') { openStoryImmersion(); return; }
+    if (action === 'story-immersion-close') { closeStoryImmersion(); return; }
     if (action === 'studio-help') {
       if (!route || route.name !== 'studio') return;
       route.helpOpen = !route.helpOpen;
@@ -5935,6 +6244,10 @@
 
   function goBack() {
     if (storyPlayBack()) return;
+    if (state.page && state.page.name === 'story-edit' && state.page.expandText) { closeStoryImmersion(); return; }
+    if (state.page && state.page.name === 'story-edit' && !state.page.expandText) {
+      if (syncStoryFromForm()) saveNow();
+    }
     storyNotice = null;
     if (state.stack.length > 1) {
       state.stack.pop();
@@ -6593,6 +6906,7 @@
       if (e.key !== 'Escape') return;
       if (!searchLayer.hidden) { closeSearch(); return; }
       if (drawer.classList.contains('open')) closeDrawer();
+      if (state.page && state.page.name === 'story-edit' && state.page.expandText) closeStoryImmersion();
     });
 
     document.addEventListener('input', function (e) {
@@ -6610,7 +6924,24 @@
         });
         var count = $('#storyVisibleCount');
         if (count) count.textContent = '当前显示 ' + shown + ' / ' + storyRows.length + ' 个事件';
-      } else if (target && target.closest && target.closest('#storyForm')) {
+      } else if (target && target.matches && target.matches('[data-target-search]')) {
+        var picker = target.closest ? target.closest('.ed-pick-wrap') : null;
+        var pickResults = picker ? picker.querySelector('[data-target-results]') : null;
+        if (pickResults && state.page && state.page.name === 'story-edit') {
+          var pickKind = target.dataset.targetSearch === 'next' ? 'next' : 'choice';
+          pickResults.innerHTML = renderTargetSearchResults(getStory(), state.page.id, pickKind, Number(target.dataset.index), target.value);
+        }
+      } else if (target && target.matches && target.matches('[data-cond-search]')) {
+        if (state.page && state.page.name === 'story-edit') {
+          var condField = target.dataset.condSearch === 'forbidEvents' ? 'forbidEvents' : 'requireEvents';
+          state.page.condQueries = state.page.condQueries || {};
+          state.page.condQueries[condField] = target.value;
+          var condWrap = target.closest ? target.closest('[data-cond-picker]') : null;
+          var condResults = condWrap ? condWrap.querySelector('[data-cond-results]') : null;
+          var condNodeLive = getStoryNode(state.page.id);
+          if (condResults && condNodeLive) condResults.innerHTML = renderCondResults(getStory(), condField, target.value, conditionEvents(condNodeLive, condField), state.page.id);
+        }
+      } else if (target && target.closest && (target.closest('#storyForm') || target.closest('#storyImmersion'))) {
         syncStoryFromForm();
       } else if (target && target.closest && target.closest('#noteForm')) {
         syncNoteFromForm(false);
@@ -6640,6 +6971,12 @@
     document.addEventListener('change', function (e) {
       var target = e.target;
       if (!target) return;
+      if (target.id === 'storyEnabled' || target.id === 'storyDone') {
+        if (!syncStoryFromForm()) return;
+        saveNow();
+        fillCurrentRoute();
+        return;
+      }
       if (target.matches && target.matches('[data-cover-file]')) {
         handleCoverFile(target.dataset.coverFile, target.files && target.files[0]);
         return;
@@ -6833,6 +7170,10 @@
       eventSceneList: eventSceneList,
       resolveStoryScene: resolveStoryScene,
       eventPlayPositionInfo: eventPlayPositionInfo,
+      searchStoryTargets: searchStoryTargets,
+      searchConditionCandidates: searchConditionCandidates,
+      wishDisplayTitle: wishDisplayTitle,
+      wishPreview: wishPreview,
       COVER_PALETTE: COVER_PALETTE,
       COVER_DATA_URL_MAX: COVER_DATA_URL_MAX,
       COVER_TOTAL_CHARS_MAX: COVER_TOTAL_CHARS_MAX,
