@@ -1489,6 +1489,32 @@
   .ed-immersion-tip { flex: none; margin: 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
   html.ed-immersion-open, html.ed-immersion-open body { overflow: hidden; }
   html.ed-immersion-open #main { overflow: hidden; }
+  .cover-crop { position: fixed; inset: 0; z-index: 340; display: flex; justify-content: center; height: 100vh; height: 100dvh; background: var(--bg); }
+  .cover-crop[hidden] { display: none !important; }
+  .cover-crop-inner { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 440px; height: 100%; padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); }
+  .cover-crop-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cover-crop-headtext { min-width: 0; flex: 1; }
+  .cover-crop-kicker { display: block; font-size: 11px; line-height: 1.4; color: var(--gold); }
+  .cover-crop-title { display: block; margin-top: 2px; font-size: 15px; font-weight: normal; line-height: 1.45; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cover-crop-close { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; font-size: 20px; line-height: 1; color: var(--gold); background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 8px; box-shadow: 1px 1px 0 var(--shadow); }
+  .cover-crop-stage { position: relative; flex: 1; min-height: 190px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: #0d0a22; border: 2px solid var(--line-soft); border-radius: 12px; }
+  .cover-crop-stage:active { cursor: grabbing; }
+  .cover-crop-stage:focus { outline: none; border-color: var(--line-hi); }
+  .cover-crop-photo { position: absolute; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+  .cover-crop-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; box-sizing: border-box; border: 2px solid #ffe6a6; box-shadow: 0 0 0 999px rgba(6, 4, 20, .62), inset 0 0 0 1px rgba(8, 6, 25, .65); }
+  .cover-crop-frame::before, .cover-crop-frame::after { content: ''; position: absolute; width: 16px; height: 16px; border: 3px solid #ffe6a6; pointer-events: none; }
+  .cover-crop-frame::before { left: -3px; top: -3px; border-right: 0; border-bottom: 0; }
+  .cover-crop-frame::after { right: -3px; bottom: -3px; border-left: 0; border-top: 0; }
+  .cover-crop-zoomrow { flex: none; display: flex; align-items: center; gap: 7px; }
+  .cover-crop-step { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; font-size: 20px; line-height: 1; color: var(--gold); background: var(--panel-2); border: 2px solid var(--line-soft); border-radius: 8px; box-shadow: 1px 1px 0 var(--shadow); }
+  .cover-crop-zoom { flex: 1; min-width: 0; height: 32px; accent-color: var(--gold); }
+  .cover-crop-zoomval { flex: none; min-width: 46px; text-align: right; font-size: 12px; color: var(--text); }
+  .cover-crop-meta { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .cover-crop-tip { flex: none; margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  .cover-crop-foot { flex: none; display: flex; align-items: center; gap: 8px; }
+  .cover-crop-foot .btn { flex: 1; min-height: 42px; padding-left: 6px; padding-right: 6px; }
+  html.cover-crop-open, html.cover-crop-open body { overflow: hidden; }
+  html.cover-crop-open #main { overflow: hidden; }
   .ed-scene-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .ed-pick-wrap { margin-top: 4px; }
   .ed-pick-current { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: 11px; line-height: 1.55; color: var(--muted); }
@@ -1539,6 +1565,12 @@
   html[data-skin="milktea"] .cover-swatch-hit:hover { background: rgba(166, 95, 56, .1); }
   html[data-skin="milktea"] .cover-swatch-hit.is-down,
   html[data-skin="milktea"] .cover-swatch-hit:active { background: rgba(166, 95, 56, .16); }
+  html[data-skin="milktea"] .cover-crop-stage { background: #35261f; border-color: #d6b392; }
+  html[data-skin="milktea"] .cover-crop-frame { border-color: #fff6e6; box-shadow: 0 0 0 999px rgba(35, 22, 14, .58), inset 0 0 0 1px rgba(54, 34, 22, .65); }
+  html[data-skin="milktea"] .cover-crop-frame::before,
+  html[data-skin="milktea"] .cover-crop-frame::after { border-color: #fff6e6; }
+  html[data-skin="milktea"] .cover-crop-zoom { accent-color: #a65f38; }
+  html[data-skin="milktea"] .cover-crop-step { color: #7d4327; }
 </style>
 </head>
 <body>
@@ -1799,6 +1831,7 @@
   <input id="storyImportFile" type="file" accept="application/json,text/javascript,application/javascript,.json,.js" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div id="storyImmersion" class="ed-immersion" role="dialog" aria-modal="true" aria-label="沉浸写正文" hidden></div>
+  <div id="coverCropLayer" class="cover-crop" role="dialog" aria-modal="true" aria-labelledby="coverCropTitle" hidden></div>
 
 </div>
 
@@ -2085,7 +2118,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.13.1';
+  var APP_VERSION = '0.13.2';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -4386,6 +4419,294 @@
       img.src = url;
     });
   }
+  /* ---------- 配图取景裁切：原图只在内存中，确认后只把方框里的部分编码成 JPEG ---------- */
+  var coverCrop = null;
+  var COVER_CROP_MAX_ZOOM = 4;
+  function loadCoverImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('没有选择图片')); return; }
+      var type = String(file.type || '');
+      var name = String(file.name || '');
+      if ((type && type.indexOf('image/') !== 0) || (!type && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(name))) {
+        reject(new Error('请选择一张图片文件'));
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) { reject(new Error('这张图超过 25MB，先裁小一点再选')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || img.width || 0;
+        var h = img.naturalHeight || img.height || 0;
+        if (!w || !h) {
+          try { URL.revokeObjectURL(url); } catch (e) { }
+          reject(new Error('这张图片没有有效尺寸，换一张试试'));
+          return;
+        }
+        resolve({ img: img, url: url, nw: w, nh: h });
+      };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(url); } catch (e) { }
+        reject(new Error('这张图片读不出来，换一张 PNG / JPG 试试'));
+      };
+      img.src = url;
+    });
+  }
+  function encodeCoverCrop(img, sx, sy, sw, sh) {
+    var side = Math.max(1, Math.min(COVER_MAX_SIDE, Math.floor(Math.min(sw, sh))));
+    var tw = side, th = side, quality = 0.72, out = '';
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) throw new Error('当前设备无法压缩图片');
+    for (var attempt = 0; attempt < 8; attempt++) {
+      canvas.width = tw;
+      canvas.height = th;
+      ctx.fillStyle = '#f3e2cc';
+      ctx.fillRect(0, 0, tw, th);
+      try { ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th); } catch (e) { throw new Error('这张图片无法在手机上裁切，换一张试试'); }
+      try { out = canvas.toDataURL('image/jpeg', quality); } catch (e) { throw new Error('这张图片无法在手机上压缩，换一张试试'); }
+      if (out.length <= COVER_DATA_URL_MAX) return out;
+      quality = Math.max(0.38, quality - 0.08);
+      if (attempt >= 1) {
+        tw = Math.max(1, Math.round(tw * 0.82));
+        th = Math.max(1, Math.round(th * 0.82));
+      }
+    }
+    if (out.length <= COVER_DATA_URL_MAX) return out;
+    throw new Error('这张图细节太多，压到手机尺寸仍然太大；换一张简单些的图片试试');
+  }
+  function coverCropLabel(kind) {
+    return kind === 'event' ? '事件配图' : kind === 'region' ? '区域配图' : '世界配图';
+  }
+  function coverCropRender() {
+    if (!coverCrop) return '';
+    var c = coverCrop;
+    return '<div class="cover-crop-inner">' +
+      '<div class="cover-crop-head"><div class="cover-crop-headtext"><span class="cover-crop-kicker">取景裁切 · ' + esc(coverCropLabel(c.kind)) + '</span><span class="cover-crop-title" id="coverCropTitle">拖动照片，框住要用的部分</span></div>' +
+        '<button class="cover-crop-close" type="button" data-action="story-cover-crop-cancel" aria-label="取消裁切" title="取消">×</button></div>' +
+      '<div class="cover-crop-stage" id="coverCropStage" tabindex="0" aria-label="裁切取景框。单指拖动照片，双指捏合缩放。">' +
+        '<img class="cover-crop-photo" id="coverCropImg" src="' + esc(c.url) + '" alt="待裁切的原图" draggable="false">' +
+        '<div class="cover-crop-frame" data-cover-crop-frame aria-hidden="true"></div>' +
+      '</div>' +
+      '<div class="cover-crop-zoomrow"><button class="cover-crop-step" type="button" data-action="story-cover-crop-zoom-out" aria-label="缩小">−</button>' +
+        '<input class="cover-crop-zoom" id="coverCropZoom" type="range" min="1" max="' + COVER_CROP_MAX_ZOOM + '" step="0.01" value="1" aria-label="缩放照片">' +
+        '<button class="cover-crop-step" type="button" data-action="story-cover-crop-zoom-in" aria-label="放大">＋</button><span class="cover-crop-zoomval" id="coverCropZoomVal">×1.00</span></div>' +
+      '<div class="cover-crop-meta"><span>原图 ' + c.nw + ' × ' + c.nh + ' · 方形取景</span><span id="coverCropOut"></span></div>' +
+      '<p class="cover-crop-tip">单指拖动照片；双指捏合，或用滑杆 / ＋－按钮缩放。方框里就是保存的范围，原图不会入库；点取消或关闭，旧配图不变。</p>' +
+      '<div class="cover-crop-foot"><button class="btn" type="button" data-action="story-cover-crop-reset">重置</button><button class="btn" type="button" data-action="story-cover-crop-cancel">取消</button><button class="btn primary" type="button" data-action="story-cover-crop-confirm">用这块作封面</button></div>' +
+    '</div>';
+  }
+  function coverCropClamp() {
+    if (!coverCrop) return;
+    var c = coverCrop;
+    c.zoom = Math.min(COVER_CROP_MAX_ZOOM, Math.max(1, Number(c.zoom) || 1));
+    var s0 = Math.max(1 / c.nw, 1 / c.nh);
+    var maxX = Math.max(0, (c.nw * s0 * c.zoom - 1) / 2);
+    var maxY = Math.max(0, (c.nh * s0 * c.zoom - 1) / 2);
+    c.cx = Math.min(maxX, Math.max(-maxX, Number(c.cx) || 0));
+    c.cy = Math.min(maxY, Math.max(-maxY, Number(c.cy) || 0));
+  }
+  function coverCropUpdateView() {
+    if (!coverCrop) return;
+    var c = coverCrop, F = c.frameSize;
+    var img = $('#coverCropImg');
+    var stage = $('#coverCropStage');
+    if (!img || !stage || !F) return;
+    var s0 = Math.max(1 / c.nw, 1 / c.nh);
+    var dw = c.nw * s0 * c.zoom * F, dh = c.nh * s0 * c.zoom * F;
+    var offX = (stage.clientWidth - F) / 2, offY = (stage.clientHeight - F) / 2;
+    img.style.width = dw + 'px';
+    img.style.height = dh + 'px';
+    img.style.left = (offX + F / 2 + c.cx * F - dw / 2) + 'px';
+    img.style.top = (offY + F / 2 + c.cy * F - dh / 2) + 'px';
+    var slider = $('#coverCropZoom');
+    if (slider) slider.value = c.zoom.toFixed(2);
+    var val = $('#coverCropZoomVal');
+    if (val) val.textContent = '×' + c.zoom.toFixed(2);
+    var out = $('#coverCropOut');
+    if (out) {
+      var side = Math.max(1, Math.min(COVER_MAX_SIDE, Math.floor(1 / (s0 * c.zoom))));
+      out.textContent = '保存约 ' + side + ' × ' + side;
+    }
+  }
+  function coverCropLayout(resetView) {
+    if (!coverCrop) return;
+    var stage = $('#coverCropStage');
+    var frame = document.querySelector('[data-cover-crop-frame]');
+    if (!stage || !frame) return;
+    var F = Math.floor(Math.max(80, Math.min(stage.clientWidth - 32, stage.clientHeight - 32, 380)));
+    coverCrop.frameSize = F;
+    frame.style.width = F + 'px';
+    frame.style.height = F + 'px';
+    if (resetView) { coverCrop.zoom = 1; coverCrop.cx = 0; coverCrop.cy = 0; }
+    coverCropClamp();
+    coverCropUpdateView();
+  }
+  function setCoverCropZoom(nextZoom, anchorXN, anchorYN) {
+    if (!coverCrop) return;
+    var c = coverCrop;
+    var old = c.zoom;
+    var nz = Math.min(COVER_CROP_MAX_ZOOM, Math.max(1, Number(nextZoom) || 1));
+    var ax = Number(anchorXN) || 0, ay = Number(anchorYN) || 0;
+    var ratio = nz / old;
+    c.cx = ax - (ax - c.cx) * ratio;
+    c.cy = ay - (ay - c.cy) * ratio;
+    c.zoom = nz;
+    coverCropClamp();
+    coverCropUpdateView();
+  }
+  function coverCropNormClient(clientX, clientY) {
+    var stage = $('#coverCropStage');
+    if (!stage || !coverCrop) return { x: 0, y: 0 };
+    var r = stage.getBoundingClientRect(), F = coverCrop.frameSize || 1;
+    return { x: (clientX - (r.left + r.width / 2)) / F, y: (clientY - (r.top + r.height / 2)) / F };
+  }
+  function beginCoverCropGesture() {
+    if (!coverCrop) return;
+    var c = coverCrop, pts = c.pointers || [];
+    if (pts.length === 1) {
+      c.gesture = { mode: 'pan', startX: pts[0].x, startY: pts[0].y, startCx: c.cx, startCy: c.cy };
+    } else if (pts.length >= 2) {
+      var p1 = pts[0], p2 = pts[1];
+      c.gesture = {
+        mode: 'pinch',
+        startDist: Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+        startZoom: c.zoom,
+        startCx: c.cx,
+        startCy: c.cy,
+        startMid: coverCropNormClient((p1.x + p2.x) / 2, (p1.y + p2.y) / 2)
+      };
+    } else c.gesture = null;
+  }
+  function coverCropPointersMove(e, removed) {
+    if (!coverCrop) return;
+    var c = coverCrop;
+    var pts = c.pointers || [];
+    var idx = -1;
+    for (var i = 0; i < pts.length; i++) if (pts[i].id === e.pointerId) { idx = i; break; }
+    if (idx < 0) return;
+    if (removed) {
+      pts.splice(idx, 1);
+      beginCoverCropGesture();
+      return;
+    }
+    pts[idx].x = e.clientX;
+    pts[idx].y = e.clientY;
+    var g = c.gesture;
+    if (!g) return;
+    var F = c.frameSize || 1;
+    if (g.mode === 'pan' && pts.length === 1) {
+      c.cx = g.startCx + (pts[0].x - g.startX) / F;
+      c.cy = g.startCy + (pts[0].y - g.startY) / F;
+    } else if (g.mode === 'pinch' && pts.length >= 2) {
+      var p1 = pts[0], p2 = pts[1];
+      var dist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      var nz = Math.min(COVER_CROP_MAX_ZOOM, Math.max(1, g.startZoom * dist / g.startDist));
+      var ratio = nz / g.startZoom;
+      var mid = coverCropNormClient((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+      c.zoom = nz;
+      c.cx = mid.x - (g.startMid.x - g.startCx) * ratio;
+      c.cy = mid.y - (g.startMid.y - g.startCy) * ratio;
+    }
+    coverCropClamp();
+    coverCropUpdateView();
+  }
+  function bindCoverCropEvents() {
+    var root = $('#coverCropLayer');
+    if (!root) return;
+    root.addEventListener('pointerdown', function (e) {
+      if (!coverCrop) return;
+      var stage = e.target && e.target.closest ? e.target.closest('#coverCropStage') : null;
+      if (!stage) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var pts = coverCrop.pointers || (coverCrop.pointers = []);
+      if (pts.some(function (p) { return p.id === e.pointerId; })) return;
+      pts.push({ id: e.pointerId, x: e.clientX, y: e.clientY });
+      try { stage.setPointerCapture(e.pointerId); } catch (_) { }
+      beginCoverCropGesture();
+      if (e.cancelable) e.preventDefault();
+    });
+    root.addEventListener('pointermove', function (e) {
+      if (!coverCrop || !coverCrop.pointers) return;
+      if (!coverCrop.pointers.some(function (p) { return p.id === e.pointerId; })) return;
+      coverCropPointersMove(e, false);
+      if (e.cancelable) e.preventDefault();
+    });
+    function pointerEnd(e) {
+      if (!coverCrop || !coverCrop.pointers) return;
+      coverCropPointersMove(e, true);
+      var stage = $('#coverCropStage');
+      if (stage) { try { stage.releasePointerCapture(e.pointerId); } catch (_) { } }
+    }
+    root.addEventListener('pointerup', pointerEnd);
+    root.addEventListener('pointercancel', pointerEnd);
+    root.addEventListener('wheel', function (e) {
+      if (!coverCrop) return;
+      var stage = e.target && e.target.closest ? e.target.closest('#coverCropStage') : null;
+      if (!stage) return;
+      if (e.cancelable) e.preventDefault();
+      var p = coverCropNormClient(e.clientX, e.clientY);
+      var factor = Math.exp(-e.deltaY * 0.0015);
+      setCoverCropZoom(coverCrop.zoom * factor, p.x, p.y);
+    }, { passive: false });
+    root.addEventListener('input', function (e) {
+      if (!coverCrop || !e.target || e.target.id !== 'coverCropZoom') return;
+      setCoverCropZoom(parseFloat(e.target.value), 0, 0);
+    });
+  }
+  function openCoverCrop(kind, loaded, route) {
+    if (coverCrop) closeCoverCrop(false);
+    coverCrop = {
+      kind: kind, route: route, img: loaded.img, url: loaded.url, nw: loaded.nw, nh: loaded.nh,
+      zoom: 1, cx: 0, cy: 0, frameSize: 0, pointers: [], gesture: null,
+      previousFocus: document.activeElement
+    };
+    var root = $('#coverCropLayer');
+    if (!root) { try { URL.revokeObjectURL(loaded.url); } catch (e) { } coverCrop = null; return; }
+    root.innerHTML = coverCropRender();
+    root.hidden = false;
+    document.documentElement.classList.add('cover-crop-open');
+    coverCropLayout(true);
+    var closeBtn = root.querySelector('.cover-crop-close');
+    if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { } }
+  }
+  function closeCoverCrop(cancelled) {
+    if (!coverCrop) return;
+    var c = coverCrop;
+    coverCrop = null;
+    var root = $('#coverCropLayer');
+    if (root) { root.hidden = true; root.innerHTML = ''; }
+    document.documentElement.classList.remove('cover-crop-open');
+    try { URL.revokeObjectURL(c.url); } catch (e) { }
+    if (c.previousFocus && document.contains(c.previousFocus)) {
+      try { c.previousFocus.focus({ preventScroll: true }); } catch (e) { }
+    }
+    if (cancelled) showToast('已取消裁切，原来的配图没变');
+  }
+  function confirmCoverCrop() {
+    if (!coverCrop) return;
+    var c = coverCrop;
+    if (state.page !== c.route) { closeCoverCrop(false); showToast('编辑页已经变了，这次裁切没有保存'); return; }
+    var s0 = Math.max(1 / c.nw, 1 / c.nh);
+    var srcSide = 1 / (s0 * c.zoom);
+    var centerX = c.nw / 2 - c.cx / (s0 * c.zoom);
+    var centerY = c.nh / 2 - c.cy / (s0 * c.zoom);
+    var sx = Math.min(c.nw - srcSide, Math.max(0, centerX - srcSide / 2));
+    var sy = Math.min(c.nh - srcSide, Math.max(0, centerY - srcSide / 2));
+    var dataUrl = encodeCoverCrop(c.img, sx, sy, srcSide, srcSide);
+    var entity = coverEntityForRoute(c.kind, c.route, true);
+    if (!entity) { closeCoverCrop(false); showToast('先写下名字，再选配图'); return; }
+    var previous = typeof entity.coverImage === 'string' ? entity.coverImage : '';
+    if (totalCoverChars(data) - previous.length + dataUrl.length > COVER_TOTAL_CHARS_MAX) {
+      throw new Error('本机配图总量已到安全上限，先移除一两张旧图，或导出备份后清理');
+    }
+    if (!persistCoverFields(c.kind, entity, { coverImage: dataUrl, coverColor: entity.coverColor })) {
+      closeCoverCrop(false);
+      return;
+    }
+    closeCoverCrop(false);
+    fillCurrentRoute();
+    showToast('配图已更新');
+  }
   function handleCoverAction(action, kind, chosenColor) {
     var route = state.page;
     if (kind !== 'slice' && kind !== 'region' && kind !== 'event') return;
@@ -4423,18 +4744,11 @@
     if (!file) return;
     var route = state.page;
     try {
-      var dataUrl = await readCoverImageFile(file);
-      if (state.page !== route) return;
+      var loaded = await loadCoverImageFile(file);
+      if (state.page !== route) { try { URL.revokeObjectURL(loaded.url); } catch (e) { } return; }
       var entity = coverEntityForRoute(kind, route, true);
-      if (!entity) { showToast('先写下名字，再选配图'); return; }
-      var previous = typeof entity.coverImage === 'string' ? entity.coverImage : '';
-      if (totalCoverChars(data) - previous.length + dataUrl.length > COVER_TOTAL_CHARS_MAX) {
-        throw new Error('本机配图总量已到安全上限，先移除一两张旧图，或导出备份后清理');
-      }
-      if (persistCoverFields(kind, entity, { coverImage: dataUrl, coverColor: entity.coverColor })) {
-        fillCurrentRoute();
-        showToast('配图已更新');
-      }
+      if (!entity) { try { URL.revokeObjectURL(loaded.url); } catch (e) { } showToast('先写下名字，再选配图'); return; }
+      openCoverCrop(kind, loaded, route);
     } catch (e) {
       showToast((e && e.message) || '这张图片没有读出来');
     } finally {
@@ -5737,6 +6051,21 @@
     var story = getStory();
     var route = state.page;
     var dataset = (el && el.dataset) || {};
+
+    /* ---- 配图取景裁切层 ---- */
+    if (action === 'story-cover-crop-cancel') { closeCoverCrop(true); return; }
+    if (action === 'story-cover-crop-reset') {
+      if (!coverCrop) return;
+      coverCrop.zoom = 1; coverCrop.cx = 0; coverCrop.cy = 0;
+      coverCropClamp(); coverCropUpdateView();
+      return;
+    }
+    if (action === 'story-cover-crop-zoom-out') { if (coverCrop) setCoverCropZoom(coverCrop.zoom - 0.25, 0, 0); return; }
+    if (action === 'story-cover-crop-zoom-in') { if (coverCrop) setCoverCropZoom(coverCrop.zoom + 0.25, 0, 0); return; }
+    if (action === 'story-cover-crop-confirm') {
+      try { confirmCoverCrop(); } catch (e) { showToast((e && e.message) || '这张图片没有裁出来'); }
+      return;
+    }
 
     /* ---- 世界 / 区域 / 事件配图 ---- */
     var coverMatch = action.match(/^(slice|region|story)-cover-(pick|remove|color)$/);
@@ -7055,6 +7384,7 @@
     $('#backBtn').addEventListener('click', goBack);
     $('#importFile').addEventListener('change', function () { handleImportFile(this.files && this.files[0]); });
     $('#storyImportFile').addEventListener('change', function () { handleStoryImportFile(this.files && this.files[0]); });
+    bindCoverCropEvents();
 
     document.addEventListener('click', function (e) {
       var actionEl = e.target.closest('[data-action]');
@@ -7074,6 +7404,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (coverCrop) { closeCoverCrop(true); return; }
       if (!searchLayer.hidden) { closeSearch(); return; }
       if (drawer.classList.contains('open')) closeDrawer();
       if (state.page && state.page.name === 'story-edit' && state.page.expandText) closeStoryImmersion();
@@ -7275,6 +7606,7 @@
   }
 
   function handleBack() {
+    if (coverCrop) { closeCoverCrop(true); return 'handled'; }
     if (!searchLayer.hidden) { closeSearch(); return 'handled'; }
     if (drawer.classList.contains('open')) { closeDrawer(); return 'handled'; }
     if (state.page || !subpageEl.hidden) { goBack(); return 'handled'; }
@@ -7298,7 +7630,10 @@
     }
     throw startupError;
   }
-  window.addEventListener('resize', fitHeroArt);
+  window.addEventListener('resize', function () {
+    if (coverCrop) coverCropLayout(false);
+    fitHeroArt();
+  });
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') saveNow();
