@@ -787,6 +787,7 @@
   .record-main .wb-badges + .record-title { margin-top: 0; }
   .badge.loc { color: var(--sky); border-color: #3f6f8a; }
   .badge.loc.global { color: var(--gold); border-color: #7b643a; }
+  .badge.loc.common { color: var(--mint); border-color: #3f7764; }
   .badge.mode-always { color: #b9b0dd; border-color: #453c70; }
   .badge.mode-random { color: var(--sky); border-color: #477d9c; }
   .badge.mode-condition { color: var(--pink); border-color: #965779; }
@@ -822,6 +823,12 @@
   .wb-place-grid .input { padding: 9px 8px; font-size: 14px; }
   .wb-place-details > .field-help { padding: 0 10px 10px; margin-top: 8px; }
   .wb-place-hint { margin-top: 10px; }
+  .wb-scope-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 0; }
+  .wb-scope-row .filter-chip { flex: 1 1 calc(33.33% - 4px); min-height: 38px; padding: 5px 3px; font-size: 12px; white-space: nowrap; text-align: center; }
+  .wb-place-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .wb-scope-help { padding: 0 10px; margin-top: 6px; margin-bottom: 0; }
+  .wb-scope-hint { margin: 6px 0 0; padding: 0 10px 10px; font-size: 11px; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
+  .wb-common-help { margin: 0 2px 6px; }
   .wb-region-state { margin: 4px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
 
   /* 试玩：说明收进右上角问号；工具按钮一排 */
@@ -872,6 +879,8 @@
     .story-play-tools .btn { padding-left: 1px; padding-right: 1px; font-size: 11px; }
     .story-play-tools .wide-label { display: none; }
     .story-play-tools .short-label { display: inline; }
+    .wb-scope-row { gap: 4px; padding-left: 8px; padding-right: 8px; }
+    .wb-scope-row .filter-chip { font-size: 11px; padding-left: 2px; padding-right: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
@@ -1262,6 +1271,7 @@
   html[data-skin="milktea"] .badge.loc { color: #2e7690; border-color: #a4c1cc; }
   html[data-skin="milktea"] .badge.loc.global,
   html[data-skin="milktea"] .badge.warn { color: #96542e; border-color: #d4b08d; }
+  html[data-skin="milktea"] .badge.loc.common { color: #2d7c65; border-color: #9bc3b5; }
   html[data-skin="milktea"] .badge.mode-always { color: #8a6a58; border-color: #d8c1ae; }
   html[data-skin="milktea"] .badge.mode-random { color: #2e7690; border-color: #a4c1cc; }
   html[data-skin="milktea"] .badge.mode-condition { color: #a03d62; border-color: #dbb4c0; }
@@ -2075,7 +2085,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.13.0';
+  var APP_VERSION = '0.13.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2243,10 +2253,13 @@
       if (typeof node.title !== 'string') throw new Error('事件 ' + id + ' 的 title 必须是文字');
       if (node.title.length > 200) throw new Error('事件 ' + id + ' 的名称超过 200 字');
     }
-    if (node.scope !== undefined && node.scope !== 'global' && node.scope !== 'region') delete node.scope;
+    if (node.scope !== undefined && node.scope !== 'global' && node.scope !== 'region' && node.scope !== 'slice') delete node.scope;
     ['sliceId', 'regionId'].forEach(function (key) {
       if (node[key] !== undefined && typeof node[key] !== 'string') delete node[key];
     });
+    // 当前世界通用事件只属于一个切片，不属于任何单一区域；旧文件里若误带 regionId 就清掉，
+    // 避免它在别处被误认成区域事件。缺少切片时保留 scope:'slice'，让它进待归属而不是升成全局。
+    if (node.scope === 'slice') delete node.regionId;
     if (node.showMode !== undefined && node.showMode !== 'always' && node.showMode !== 'random' && node.showMode !== 'condition') delete node.showMode;
     if (node.enabled !== undefined && typeof node.enabled !== 'boolean') delete node.enabled;
     if (node.done !== undefined && typeof node.done !== 'boolean') delete node.done;
@@ -3914,7 +3927,7 @@
     return { name: 'studio', title: title || '事件工作台', icon: 'book', tone: 'violet', note: '', tab: 'world', filter: filter || 'all', query: '' };
   }
   function sliceRoute(id) {
-    return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '选一个区域，或看看全局事件。', tab: 'world' };
+    return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '选一个区域，或看看本世界通用与全局事件。', tab: 'world' };
   }
   function sliceEditRoute(id) {
     return { name: 'slice-edit', id: id || null, title: id ? '编辑切片设定' : '新切片', icon: 'globe', tone: 'sky', note: '给切片起个名字、写句简介。', tab: 'world' };
@@ -4063,7 +4076,12 @@
     if (excerpt.length > 220) excerpt = excerpt.slice(0, 220) + '…';
     return { title: title, excerpt: excerpt, sceneCount: sceneList.length };
   }
-  function eventScopeOf(node) { return node && node.scope === 'region' ? 'region' : 'global'; }
+  // 三种归属：region=指定区域；slice=当前世界通用（属于一个切片、不属于单一区域）；global=所有切片。
+  // 旧节点没有 scope 的继续按全局解释；未知值不在这里猜，normalizeEventFields 会先清掉。
+  function eventScopeOf(node) {
+    var scope = node && node.scope;
+    return scope === 'region' || scope === 'slice' ? scope : 'global';
+  }
   function eventEnabled(node) { return !!node && node.enabled !== false; }
   function eventShowMode(node) {
     var mode = node && node.showMode;
@@ -4074,16 +4092,22 @@
     return isFinite(w) && w > 0 ? Math.min(99, Math.max(1, Math.round(w))) : 1;
   }
   function eventPlacement(node) {
-    if (!node || eventScopeOf(node) === 'global') return { global: true, ok: true, slice: null, region: null };
-    var slice = getSlice(node.sliceId);
+    var scope = eventScopeOf(node);
+    if (scope === 'global') return { scope: 'global', global: true, ok: true, slice: null, region: null };
+    var slice = getSlice(node && node.sliceId);
+    if (scope === 'slice') {
+      if (!slice) return { scope: 'slice', global: false, ok: false, slice: null, region: null };
+      return { scope: 'slice', global: false, ok: true, slice: slice, region: null };
+    }
     var region = slice ? getRegion(node.sliceId, node.regionId) : null;
-    if (!slice || !region) return { global: false, ok: false, slice: slice || null, region: null };
-    return { global: false, ok: true, slice: slice, region: region };
+    if (!slice || !region) return { scope: 'region', global: false, ok: false, slice: slice || null, region: null };
+    return { scope: 'region', global: false, ok: true, slice: slice, region: region };
   }
   function eventLocationLabel(node) {
     var place = eventPlacement(node);
-    if (place.global) return '全局事件';
+    if (place.scope === 'global') return '全局事件';
     if (!place.ok) return '待归属';
+    if (place.scope === 'slice') return sliceName(place.slice) + ' · 世界通用';
     return sliceName(place.slice) + ' · ' + regionName(place.region);
   }
   function eventIdsForRegion(story, sliceId, regionId) {
@@ -4094,11 +4118,22 @@
       return eventScopeOf(node) === 'region' && node.sliceId === sliceId && node.regionId === regionId;
     });
   }
+  // 属于这个切片、只在它任意区域生效的「当前世界通用事件」。
+  function sliceCommonEventIds(story, sliceId) {
+    var nodes = story && story.nodes ? story.nodes : {};
+    return Object.keys(nodes).filter(function (id) {
+      var node = nodes[id];
+      return eventScopeOf(node) === 'slice' && node.sliceId === sliceId;
+    });
+  }
+  // 切片列表的计数口径：这个切片里有效的区域事件 + 当前世界通用事件；不含跨所有切片的全局事件。
   function eventIdsForSlice(story, sliceId) {
     var nodes = story.nodes;
     return Object.keys(nodes).filter(function (id) {
       var node = nodes[id];
-      return eventScopeOf(node) === 'region' && node.sliceId === sliceId && !!getRegion(sliceId, node.regionId);
+      var scope = eventScopeOf(node);
+      if (scope === 'slice') return node.sliceId === sliceId;
+      return scope === 'region' && node.sliceId === sliceId && !!getRegion(sliceId, node.regionId);
     });
   }
   function globalEventIds(story) {
@@ -4107,7 +4142,9 @@
   function orphanEventIds(story) {
     return Object.keys(story.nodes).filter(function (id) {
       var node = story.nodes[id];
-      if (eventScopeOf(node) !== 'region') return false;
+      var scope = eventScopeOf(node);
+      if (scope === 'slice') return !getSlice(node.sliceId);
+      if (scope !== 'region') return false;
       var slice = getSlice(node.sliceId);
       return !slice || !getRegion(node.sliceId, node.regionId);
     });
@@ -4149,7 +4186,13 @@
       var node = nodes[id];
       if (!node || node.enabled === false) return;
       var scope = eventScopeOf(node);
-      var inPool = regionMode ? (scope === 'global' || (node.sliceId === opts.sliceId && node.regionId === opts.regionId)) : scope === 'global';
+      // 区域池 = 本区域事件 + 当前切片的「世界通用」事件 + 全局事件，合成同一池。
+      // 全局事件池（GLOBAL_REGION）仍然只抽真正的全局事件。
+      var inPool;
+      if (!regionMode) inPool = scope === 'global';
+      else if (scope === 'global') inPool = true;
+      else if (scope === 'slice') inPool = node.sliceId === opts.sliceId;
+      else inPool = node.sliceId === opts.sliceId && node.regionId === opts.regionId;
       if (!inPool) return;
       var mode = eventShowMode(node);
       if (mode === 'always') {
@@ -4409,7 +4452,7 @@
       var info = eventDisplay(node);
       var mode = eventShowMode(node);
       var badges = '';
-      if (opts.showLocation) badges += '<span class="badge loc' + (eventPlacement(node).global ? ' global' : '') + '">' + esc(eventLocationLabel(node)) + '</span>';
+      if (opts.showLocation) badges += '<span class="badge loc' + (eventScopeOf(node) === 'global' ? ' global' : eventScopeOf(node) === 'slice' ? ' common' : '') + '">' + esc(eventLocationLabel(node)) + '</span>';
       badges += '<span class="badge mode-' + mode + '">' + esc(mode === 'random' ? '随机 · 权重 ' + eventWeight(node) : mode === 'condition' ? '条件出现' : '总是出现') + '</span>';
       if (info.sceneCount > 1) badges += '<span class="badge scenes">' + info.sceneCount + ' 个场景</span>';
       if (node.enabled === false) badges += '<span class="badge off">已停用</span>';
@@ -4459,7 +4502,7 @@
         html += '<button class="wb-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '">' +
           coverHtml(slice, 'slice', slice.id, 'cover-list', '世界配图') +
           '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(slice.name.trim() || '未命名切片') + '</span>' +
-          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + regions.length + ' 个区域 · ' + localCount + ' 个事件</span></span></span>' +
+          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + regions.length + ' 个区域 · ' + localCount + ' 个事件（不含全局）</span></span></span>' +
           '<span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span>' +
         '</button>';
       });
@@ -4503,7 +4546,7 @@
       return emptyWorkbench('找不到这个切片', '它可能已经被删除。世界设定还在，可以回到世界重新建一个切片。', '<button class="btn primary" type="button" data-action="world-open">回到世界</button>');
     }
     route.title = sliceName(slice);
-    route.note = '切片世界 · 选一个区域，或看看全局事件。';
+    route.note = '切片世界 · 选一个区域，或看看本世界通用与全局事件。';
     if ($('#subTitle')) $('#subTitle').textContent = route.title;
     if ($('#subNote')) $('#subNote').textContent = route.note;
     var summary = String(slice.summary || '').trim();
@@ -4524,10 +4567,23 @@
         html += '<button class="wb-entry" type="button" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '">' +
           coverHtml(reg, 'region', reg.id, 'cover-list', '区域配图') +
           '<span class="wb-entry-main"><span class="wb-entry-title">' + esc(regionName(reg)) + '</span>' +
-          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + count + ' 个事件</span></span></span>' +
+          '<span class="wb-entry-sub">' + esc(preview ? preview.slice(0, 36) + (preview.length > 36 ? '…' : '') : '还没有写简介') + '<span class="wb-entry-meta">' + count + ' 个区域事件</span></span></span>' +
           '<span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
       });
     }
+    var commonIds = sliceCommonEventIds(story, slice.id);
+    var sliceIssues = storyIssues(story, data.items, data.slices);
+    var sliceIssueByNode = {};
+    sliceIssues.forEach(function (issue) {
+      if (!issue.nodeId) return;
+      (sliceIssueByNode[issue.nodeId] = sliceIssueByNode[issue.nodeId] || []).push(issue);
+    });
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">本世界通用事件</h3><span class="wb-count">' + commonIds.length + ' 件</span><button class="btn primary small" type="button" data-action="story-new" data-new-scope="slice">＋ 新事件</button></div>' +
+      '<p class="field-help wb-common-help">只在「' + esc(sliceName(slice)) + '」任意区域生效，不挑区域、不去别的切片。试玩某个区域时会按规则自动进入候选池；没有单独的试玩池，可在下面单条试玩。</p>' +
+      '<div class="wb-events" id="sliceCommonEvents">' +
+      (commonIds.length ? renderEventRows(commonIds, story, { issueByNode: sliceIssueByNode, confirmDeleteId: route.confirmDeleteEventId || '' }) :
+        '<div class="empty-state wb-empty"><div class="empty-title">还没有本世界通用事件</div><p class="empty-text">想写一件「在这个切片里到处都可能发生、又不专属于某个区域」的事，就新建一条「当前世界通用」事件。</p><button class="btn primary" type="button" data-action="story-new" data-new-scope="slice">新建世界通用事件</button></div>') +
+      '</div>';
     var gCount = globalEventIds(story).length;
     html += '<div class="wb-section-head"><h3 class="wb-section-title">全局事件</h3><span class="wb-count">' + gCount + ' 件</span></div>' +
       '<button class="wb-entry" type="button" data-action="global-open">' +
@@ -4699,13 +4755,19 @@
       if ($('#subNote')) $('#subNote').textContent = route.note;
       var summary = String(region.summary || '').trim();
       var gIds = globalEventIds(story);
+      var commonIdsHere = sliceCommonEventIds(story, slice.id);
+      var commonEnabled = commonIdsHere.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      var globalEnabled = gIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      var poolParts = [];
+      if (commonEnabled) poolParts.push(commonEnabled + ' 件世界通用');
+      if (globalEnabled) poolParts.push(globalEnabled + ' 件全局事件');
       html += '<div class="card wb-read wb-cover-card">' +
         coverHtml(region, 'region', region.id, 'cover-banner cover-region', '区域配图') +
         '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界 · ' + esc(sliceName(slice)) + '</span>' +
         (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">' + esc(regionName(region)) + '的简介还没写；不写也不影响放事件。</p>') +
         '</div><button class="btn small wb-edit-btn" type="button" data-action="region-edit-open">编辑区域</button></div>' +
         '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩这个区域</button>' +
-        (gIds.length ? '<span class="wb-play-hint">会把 ' + gIds.length + ' 件全局事件一起算进来</span>' : '') + '</div>' +
+        (poolParts.length ? '<span class="wb-play-hint">会把 ' + esc(poolParts.join('、')) + '一起算进来</span>' : '') + '</div>' +
       '</div>';
     }
     html += '<div class="wb-section-head"><h3 class="wb-section-title">' + (isGlobal ? '全局事件' : '这个区域的事件') + '</h3><span class="wb-count">共 ' + ids.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
@@ -4721,7 +4783,11 @@
     html += '</div>';
     if (!isGlobal) {
       var gAll = globalEventIds(story);
-      html += '<div class="wb-section-head"><h3 class="wb-section-title">也会出现在这里</h3><span class="wb-count">' + gAll.length + ' 件全局事件</span></div>' +
+      var commonAll = sliceCommonEventIds(story, slice.id);
+      html += '<div class="wb-section-head"><h3 class="wb-section-title">也会出现在这里</h3><span class="wb-count">共 ' + (commonAll.length + gAll.length) + ' 件共享事件</span></div>' +
+        '<button class="wb-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '" aria-label="查看本世界通用事件">' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">本世界通用事件</span><span class="wb-entry-sub">来自切片「' + esc(sliceName(slice)) + '」 · 只在这个切片的任意区域按规则出现，不去别的切片；试玩这个区域时会一起算进来。</span></span>' +
+          '<span class="wb-entry-num">' + commonAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>' +
         '<button class="wb-entry" type="button" data-action="global-open">' +
           '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '试玩这个区域时会按规则一起出现。</span></span>' +
           '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
@@ -4755,12 +4821,12 @@
     var filterCounts = { all: allIds.length, enabled: enabledCount, unfinished: unfinishedCount, issues: issueCount, orphans: orphanCount };
     var html = '<div class="card">' +
       '<div class="studio-head"><h2 class="card-title">事件工作台</h2><button class="wb-help-btn ed-help-btn" type="button" data-action="studio-help" aria-expanded="' + (route.helpOpen ? 'true' : 'false') + '" aria-label="事件工作台说明">?</button></div>' +
-      '<div class="wb-help-panel" id="studioHelp"' + (route.helpOpen ? '' : ' hidden') + '>改动自动保存。新建的事件默认是全局事件，进编辑页可移动；也可以从切片世界的区域里新建。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置、出现规则和场景保留本机设置，本机独有事件也保留。</div>' +
+      '<div class="wb-help-panel" id="studioHelp"' + (route.helpOpen ? '' : ' hidden') + '>改动自动保存。新建的事件默认是全局事件，进编辑页可移动；也可以从切片页新建「当前世界通用」事件，或在区域里新建本区域事件。区域事件只在一个指定区域出现；当前世界通用只在一个切片的所有区域出现；全局事件在所有切片的任何区域都可能出现。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置、出现规则和场景保留本机设置，本机独有事件也保留。</div>' +
       '<div class="story-summary"><span>事件总数<b>' + allIds.length + '</b></span><span>已启用<b>' + enabledCount + '</b></span><span>未完成<b>' + unfinishedCount + '</b></span></div>' +
       '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' +
       storyNoticeHtml() +
     '</div>';
-    html += '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索事件名、正文、选项或所属区域…" value="' + esc(route.query || '') + '" aria-label="搜索事件">';
+    html += '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索事件名、正文、选项或所属位置…" value="' + esc(route.query || '') + '" aria-label="搜索事件">';
     html += '<div class="filter-row" role="group" aria-label="筛选事件">' + STUDIO_FILTERS.map(function (f) {
       return '<button class="filter-chip" type="button" data-action="story-filter" data-filter="' + f.id + '" aria-pressed="' + (filter === f.id) + '">' + f.label + ' ' + (filterCounts[f.id] || 0) + '</button>';
     }).join('') + '</div>';
@@ -4768,7 +4834,7 @@
     html += '<div class="wb-events" id="studioEvents">';
     if (!ids.length) {
       var title = !allIds.length ? '还没有事件' : filter === 'orphans' ? '没有待归属的事件' : '这个筛选下没有事件';
-      var text = !allIds.length ? '从一个区域里新建事件，或者直接新建一个全局事件。事件可以是「桌椅挪动」这样的一件小事，里面写内容和分支选项。' : filter === 'orphans' ? '所有事件都有明确的位置：要么属于某个切片里的区域，要么是全局事件。' : '换一个筛选看看；停用或已完成的事件仍保留在「全部」里。';
+      var text = !allIds.length ? '从切片页新建「当前世界通用」事件，在区域里新建本区域事件，或直接新建一个全局事件。事件可以是「桌椅挪动」这样的一件小事，里面写内容和分支选项。' : filter === 'orphans' ? '所有事件都有明确的位置：要么属于某个切片里的区域，要么是某个切片的通用事件，要么是全局事件。' : '换一个筛选看看；停用或已完成的事件仍保留在「全部」里。';
       html += '<div class="empty-state wb-empty"><div class="empty-title">' + esc(title) + '</div><p class="empty-text">' + esc(text) + '</p>' + (!allIds.length ? '<button class="btn primary" type="button" data-action="story-new">＋ 新事件</button>' : '') + '</div>';
     } else {
       html += renderEventRows(ids, story, { issueByNode: issueByNode, showLocation: true, confirmDeleteId: route.confirmDeleteEventId || '' });
@@ -4827,14 +4893,19 @@
     Object.keys(story.nodes).forEach(function (id) {
       var node = story.nodes[id];
       if (!node) return;
-      if (Array.isArray(slices) && eventScopeOf(node) === 'region') {
+      if (Array.isArray(slices) && eventScopeOf(node) !== 'global') {
+        var placeScope = eventScopeOf(node);
         var slice = null;
         for (var si = 0; si < slices.length; si++) if (slices[si] && slices[si].id === node.sliceId) { slice = slices[si]; break; }
-        var region = null;
-        if (slice && Array.isArray(slice.regions)) {
-          for (var ri = 0; ri < slice.regions.length; ri++) if (slice.regions[ri] && slice.regions[ri].id === node.regionId) { region = slice.regions[ri]; break; }
+        if (placeScope === 'slice') {
+          if (!slice) add(id, 'place-missing', 'warning', '这条「当前世界通用」事件原来所在的切片已经不存在了，试玩时不会出现在任何区域；它会留在待归属，不会变成全局事件。请到编辑页的「所属位置」重新选一个切片。', 'place');
+        } else {
+          var region = null;
+          if (slice && Array.isArray(slice.regions)) {
+            for (var ri = 0; ri < slice.regions.length; ri++) if (slice.regions[ri] && slice.regions[ri].id === node.regionId) { region = slice.regions[ri]; break; }
+          }
+          if (!slice || !region) add(id, 'place-missing', 'warning', '这条事件所属的切片或区域已经不存在，试玩时不会出现在任何区域；请到编辑页的「所属位置」重新选。', 'place');
         }
-        if (!slice || !region) add(id, 'place-missing', 'warning', '这条事件所属的切片或区域已经不存在，试玩时不会出现在任何区域；请到编辑页的「所属位置」重新选。', 'place');
       }
       var mode = eventShowMode(node);
       var req = conditionEvents(node, 'requireEvents');
@@ -4903,15 +4974,23 @@
   function jumpGroupInfo(originNode, destNode) {
     var origin = eventPlacement(originNode);
     var dest = eventPlacement(destNode);
-    if (dest.global) {
-      if (origin.global) return { key: 'global', label: '其他事件 · 全局事件（' + GLOBAL_SCOPE_SHORT + '）', order: 50 };
+    if (dest.scope === 'global') {
+      if (origin.scope === 'global') return { key: 'global', label: '其他事件 · 全局事件（' + GLOBAL_SCOPE_SHORT + '）', order: 50 };
       return { key: 'leave-world', label: '跳出世界 → 全局事件（' + GLOBAL_SCOPE_SHORT + '）', order: 50 };
     }
     if (!dest.ok) return { key: 'orphan', label: '其他事件 · 待归属', order: 60 };
+    if (dest.scope === 'slice') {
+      var commonWorld = sliceName(dest.slice);
+      if (origin.scope === 'global') return { key: 'enter-world-common:' + dest.slice.id, label: '进入世界 → ' + commonWorld + ' · 世界通用', order: 20 };
+      if (origin.ok && origin.slice.id === dest.slice.id) return { key: 'same-world-common:' + dest.slice.id, label: '同一世界通用事件 · ' + commonWorld, order: 15 };
+      return { key: 'cross-world-common:' + dest.slice.id, label: '跨世界 → ' + commonWorld + ' · 世界通用', order: 30 };
+    }
     var where = sliceName(dest.slice) + ' / ' + regionName(dest.region);
-    if (origin.global) return { key: 'enter-world:' + dest.slice.id + ':' + dest.region.id, label: '进入世界 → ' + where, order: 20 };
-    if (origin.ok && origin.slice.id === dest.slice.id) {
-      if (origin.region.id === dest.region.id) return { key: 'same-region:' + dest.region.id, label: '同一区域的其他事件 · ' + regionName(dest.region), order: 10 };
+    if (origin.scope === 'global') return { key: 'enter-world:' + dest.slice.id + ':' + dest.region.id, label: '进入世界 → ' + where, order: 20 };
+    if (!origin.ok) return { key: 'cross-world:' + dest.slice.id + ':' + dest.region.id, label: '跨世界 → ' + where, order: 30 };
+    if (origin.slice.id === dest.slice.id) {
+      if (origin.scope === 'region' && origin.region.id === dest.region.id) return { key: 'same-region:' + dest.region.id, label: '同一区域的其他事件 · ' + regionName(dest.region), order: 10 };
+      if (origin.scope === 'slice') return { key: 'same-world-region:' + dest.slice.id + ':' + dest.region.id, label: '同一世界的区域事件 · ' + where, order: 20 };
       return { key: 'same-world:' + dest.region.id, label: '同一世界的其他区域 · ' + where, order: 20 };
     }
     return { key: 'cross-world:' + dest.slice.id + ':' + dest.region.id, label: '跨世界 → ' + where, order: 30 };
@@ -4927,7 +5006,7 @@
     return {
       missing: false,
       external: true,
-      crossWorld: group.key.indexOf('cross-world:') === 0 || group.key.indexOf('enter-world:') === 0,
+      crossWorld: group.key.indexOf('cross-world') === 0 || group.key.indexOf('enter-world') === 0,
       label: group.label,
       title: info.title,
       sceneLabel: ctx.label,
@@ -5164,6 +5243,7 @@
 
     var editorHelp = '改动会自动保存；点「保存并返回」、顶部返回或手机返回都会先保存再离开。正文框右上角的双箭头可进入全屏沉浸写，只改同一份正文。' +
       '快速编写优先：先写事件名、场景正文和分支；配图、出现规则、所属位置、启用/完成都在下方「更多设置」里，默认收起。' +
+      '所属位置分三种：指定区域只在一个区域出现；当前世界通用只在一个切片的所有区域出现，不跨别的切片；全局事件在所有切片的任何区域都可能出现。' +
       '出现规则：总是出现=每次都列出；随机出现=每次进入区域按权重抽 1 个；条件出现=按本次试玩里经历过的事件判断。' +
       '一个事件可以有很多场景：点场景标签切换，点「添加场景」新增。场景 1 是开头。' +
       '跳转目标和条件候选可输入关键词搜索；单场景事件命中后一下选中，多场景事件再点具体场景。留空=结束事件、回到区域。旧跳转和高级字段会原样保留。';
@@ -5180,24 +5260,42 @@
         renderCondPicker('forbidEvents', '还没发生过', node, story, route) + '</div>';
     }
 
-    var placeBox = '';
-    if (data.slices.length) {
-      var curSliceId = place.global ? '' : (node.sliceId || '');
-      var curRegionId = place.global ? '' : (node.regionId || '');
-      var sliceOpts = '<option value="">全局</option>' + data.slices.map(function (s) {
+    var scopeNow = eventScopeOf(node);
+    var curSliceId = scopeNow === 'global' ? '' : (node.sliceId || '');
+    var curRegionId = scopeNow === 'region' ? (node.regionId || '') : '';
+    var curSlice = curSliceId ? getSlice(curSliceId) : null;
+    var curRegions = curSlice && Array.isArray(curSlice.regions) ? curSlice.regions : [];
+    var scopeButtons = [
+      { id: 'global', label: '全局事件' },
+      { id: 'slice', label: '当前世界通用' },
+      { id: 'region', label: '指定区域' }
+    ].map(function (item) {
+      return '<button class="filter-chip" type="button" data-action="story-scope-set" data-scope="' + item.id + '" aria-pressed="' + (scopeNow === item.id) + '">' + item.label + '</button>';
+    }).join('');
+    var placeBody = '<div class="wb-scope-row" role="group" aria-label="事件范围">' + scopeButtons + '</div>' +
+      '<p class="field-help wb-scope-help">全局：所有切片的任意区域。当前世界通用：只在一个切片的所有区域。指定区域：只在选定的那一个区域。</p>';
+    if (scopeNow === 'global') {
+      placeBody += '<p class="wb-scope-hint">' + esc(GLOBAL_SCOPE_COPY) + '</p>';
+    } else if (!data.slices.length) {
+      placeBody += '<p class="wb-scope-hint">还没有切片世界。先回「世界」新建一个切片，再回来选；也可以先设为全局事件。</p>';
+    } else {
+      var sliceOpts = (curSlice ? '' : '<option value="">选择切片…</option>') + data.slices.map(function (s) {
         return '<option value="' + esc(s.id) + '"' + (curSliceId === s.id ? ' selected' : '') + '>' + esc(sliceName(s)) + '</option>';
       }).join('');
-      var curSlice = curSliceId ? getSlice(curSliceId) : null;
-      var regions = curSlice && Array.isArray(curSlice.regions) ? curSlice.regions : [];
-      var regionOpts = '<option value="">选择区域…</option>' + regions.map(function (r) {
-        return '<option value="' + esc(r.id) + '"' + (curRegionId === r.id ? ' selected' : '') + '>' + esc(regionName(r)) + '</option>';
-      }).join('');
-      placeBox = '<details class="wb-place-details" data-issue-key="place"' + (route.placeOpen ? ' open' : '') + '><summary>所属位置：' + esc(placeLabel) + '（点此移动）</summary>' +
-        '<div class="wb-place-grid"><label class="field"><span class="field-label">切片世界</span><select class="input" id="storyPlaceSlice">' + sliceOpts + '</select></label>' +
-        '<label class="field"><span class="field-label">区域</span><select class="input" id="storyPlaceRegion"' + (curSliceId && regions.length ? '' : ' disabled') + '>' + regionOpts + '</select></label></div></details>';
-    } else {
-      placeBox = '<p class="field-help wb-place-hint" data-issue-key="place">所属位置：全局事件</p>';
+      var sliceSelect = '<label class="field"><span class="field-label">切片世界</span><select class="input" id="storyPlaceSlice">' + sliceOpts + '</select></label>';
+      if (scopeNow === 'slice') {
+        placeBody += '<div class="wb-place-grid is-single">' + sliceSelect + '</div>' +
+          '<p class="wb-scope-hint">' + (curSlice ? '会在「' + esc(sliceName(curSlice)) + '」的任意区域参与试玩候选，不用选区域；不会出现在别的切片。' : '原来所在的切片已经不在了。选一个新切片后，这条通用事件会回到那个切片的所有区域；不选则留在待归属，不会变成全局事件。') + '</p>';
+      } else {
+        var regionOpts = '<option value="">选择区域…</option>' + curRegions.map(function (r) {
+          return '<option value="' + esc(r.id) + '"' + (curRegionId === r.id ? ' selected' : '') + '>' + esc(regionName(r)) + '</option>';
+        }).join('');
+        placeBody += '<div class="wb-place-grid">' + sliceSelect +
+          '<label class="field"><span class="field-label">区域</span><select class="input" id="storyPlaceRegion"' + (curSlice && curRegions.length ? '' : ' disabled') + '>' + regionOpts + '</select></label></div>' +
+          (!curSlice ? '<p class="wb-scope-hint">原来所在的切片或区域已经不在了，先选切片和区域；不想局限一个区域可改用「当前世界通用」。</p>' : (!curRegions.length ? '<p class="wb-scope-hint">这个切片还没有区域。可以先回切片页新建区域，或改用「当前世界通用」。</p>' : ''));
+      }
     }
+    var placeBox = '<details class="wb-place-details" data-issue-key="place"' + (route.placeOpen ? ' open' : '') + '><summary>所属位置：' + esc(placeLabel) + '（点此移动）</summary>' + placeBody + '</details>';
 
     var choicesHtml = choices.map(function (choice, index) {
       var confirming = route.confirmChoice === index;
@@ -5233,7 +5331,7 @@
 
     return '<form id="storyForm" class="ed-form" data-id="' + esc(route.id) + '" autocomplete="off">' +
       '<div class="card ed-card">' +
-        '<div class="ed-card-head"><div class="wb-event-meta"><span class="badge loc' + (place.global ? ' global' : '') + '">' + esc(placeLabel) + '</span><span class="story-node-id">ID：' + esc(route.id) + '</span></div>' +
+        '<div class="ed-card-head"><div class="wb-event-meta"><span class="badge loc' + (place.scope === 'global' ? ' global' : place.scope === 'slice' ? ' common' : '') + '">' + esc(placeLabel) + '</span><span class="story-node-id">ID：' + esc(route.id) + '</span></div>' +
           '<button class="wb-help-btn ed-help-btn" type="button" data-action="story-editor-help" aria-expanded="' + (route.editorHelpOpen ? 'true' : 'false') + '" aria-label="编辑说明">?</button></div>' +
         '<div class="wb-help-panel" id="storyEditorHelp"' + (route.editorHelpOpen ? '' : ' hidden') + '>' + esc(editorHelp) + '</div>' +
         issueHtml +
@@ -5392,12 +5490,12 @@
 
   /* ---------- 试玩：单事件 / 区域事件池 ---------- */
   function isWorkbenchRoute(route) {
-    return !!route && (route.name === 'studio' || route.name === 'story' || route.name === 'region');
+    return !!route && (route.name === 'studio' || route.name === 'story' || route.name === 'region' || route.name === 'slice');
   }
 
   function playHelpText(mode) {
     if (mode === 'region') {
-      return '这是基础试玩。区域里会列出此刻可能出现的事件：总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入区域或点「换个场合」时按权重抽 1 个。事件看完回到这里继续。试玩只显示正文、分支和跳转，不结算正式游戏的天数、物品、旗标数值，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
+      return '这是基础试玩。区域里会列出此刻可能出现的事件：本区域的事件、本切片的「世界通用」事件和全局事件一起参与。总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入区域或点「换个场合」时，在整个可用池里按权重抽 1 个。事件看完回到这里继续。试玩只显示正文、分支和跳转，不结算正式游戏的天数、物品、旗标数值，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
     }
     return '这是基础试玩：只显示这条事件的正文、分支和跳转，不结算正式游戏的天数、物品或选项效果，也不模拟问答、收音机、专注或互动结算等特殊玩法。带这些高级字段的事件只展示普通文本。';
   }
@@ -5454,8 +5552,11 @@
     var enabledPool = Object.keys(story.nodes).filter(function (id) {
       var node = story.nodes[id];
       if (!node || node.enabled === false) return false;
-      if (isGlobal) return eventScopeOf(node) === 'global';
-      return eventScopeOf(node) === 'global' || (node.sliceId === route.sliceId && node.regionId === route.regionId);
+      var scope = eventScopeOf(node);
+      if (isGlobal) return scope === 'global';
+      if (scope === 'global') return true;
+      if (scope === 'slice') return node.sliceId === route.sliceId;
+      return node.sliceId === route.sliceId && node.regionId === route.regionId;
     }).length;
     if (route.id) {
       var playCtx = resolveStoryScene(story, route.sceneId || route.id);
@@ -5469,7 +5570,8 @@
       var crumb;
       if (trailLen) crumb = '跳转中 → ' + eventLocationLabel(node);
       else if (isGlobal) crumb = '全局事件池 · ' + eventLocationLabel(node);
-      else crumb = '区域试玩 · ' + sliceName(slice) + ' · ' + regionName(region) + (eventPlacement(node).global ? ' · 全局事件' : '');
+      else if (eventScopeOf(node) === 'slice') crumb = '区域试玩 · ' + eventLocationLabel(node);
+      else crumb = '区域试玩 · ' + sliceName(slice) + ' · ' + regionName(region) + (eventScopeOf(node) === 'global' ? ' · 全局事件' : '');
       var badges = eventDisplayBadgesHtml(node, isGlobal);
       if (playInfo.sceneCount > 1 && posInfo) badges += '<span class="badge scenes" data-play-position>' + esc(posInfo.positionText) + '</span>';
       return eventSceneHtml(route, story, playCtx.sceneNode, {
@@ -5490,7 +5592,8 @@
       var info = eventDisplay(node);
       var mode = eventShowMode(node);
       var badges = '';
-      if (!isGlobal && eventPlacement(node).global) badges += '<span class="badge loc global">全局</span>';
+      if (!isGlobal && eventScopeOf(node) === 'global') badges += '<span class="badge loc global">全局</span>';
+      else if (!isGlobal && eventScopeOf(node) === 'slice') badges += '<span class="badge loc common">世界通用</span>';
       if (mode === 'random') badges += '<span class="badge mode-random">随机抽中</span>';
       else if (mode === 'condition') badges += '<span class="badge mode-cond">条件达成</span>';
       if (info.sceneCount > 1) badges += '<span class="badge scenes">' + info.sceneCount + ' 个场景</span>';
@@ -5505,7 +5608,7 @@
       '</button>';
     }).join('');
     var empty = !visible.length ? '<div class="empty-state wb-empty"><div class="empty-title">现在没有会发生的事</div><p class="empty-text">' +
-      (enabledPool ? '可能是条件还没满足，或者随机事件还没抽到。可以点左下角「换个场合」重抽随机事件；也可以先玩玩别的事件，让前置事件发生。' : (isGlobal ? '这里还没有启用的全局事件。返回编辑新建或启用一条。' : '这个区域还没有启用的事件。返回编辑新建或启用一条；全局事件也会出现在这里。')) +
+      (enabledPool ? '可能是条件还没满足，或者随机事件还没抽到。可以点左下角「换个场合」重抽随机事件；也可以先玩玩别的事件，让前置事件发生。' : (isGlobal ? '这里还没有启用的全局事件。返回编辑新建或启用一条。' : '这个区域还没有启用的事件。返回编辑新建或启用一条；本世界通用事件和全局事件也会出现在这里。')) +
       '</p></div>' : '';
     var occurredCount = Array.isArray(route.occurred) ? route.occurred.length : 0;
     var stateLine = '<p class="wb-region-state">点一件事看看；看完会回到这里。本次已经历 ' + occurredCount + ' 件事。</p>';
@@ -5521,7 +5624,8 @@
 
   function eventDisplayBadgesHtml(node, isGlobal) {
     var badges = '';
-    if (!isGlobal && eventPlacement(node).global) badges += '<span class="badge loc global">全局</span>';
+    if (!isGlobal && eventScopeOf(node) === 'global') badges += '<span class="badge loc global">全局</span>';
+    else if (!isGlobal && eventScopeOf(node) === 'slice') badges += '<span class="badge loc common">世界通用</span>';
     var mode = eventShowMode(node);
     if (mode === 'random') badges += '<span class="badge mode-random">随机出现</span>';
     else if (mode === 'condition') badges += '<span class="badge mode-cond">条件出现</span>';
@@ -5712,12 +5816,15 @@
     if (action === 'story-open') { pushPage(studioRoute('all', '事件工作台')); return; }
     if (action === 'story-new') {
       var scope = 'global', sliceId = '', regionId = '';
-      if (route && route.name === 'region' && route.regionId && route.regionId !== GLOBAL_REGION && getRegion(route.sliceId, route.regionId)) {
+      if (dataset.newScope === 'slice' && route && route.name === 'slice' && getSlice(route.sliceId)) {
+        scope = 'slice'; sliceId = route.sliceId;
+      } else if (route && route.name === 'region' && route.regionId && route.regionId !== GLOBAL_REGION && getRegion(route.sliceId, route.regionId)) {
         scope = 'region'; sliceId = route.sliceId; regionId = route.regionId;
       }
       var id = newStoryNodeId(story);
       var newNode = { title: '', text: [], choices: [], scope: scope, showMode: 'always', enabled: true, done: false, createdAt: isoNow(), updatedAt: isoNow() };
       if (scope === 'region') { newNode.sliceId = sliceId; newNode.regionId = regionId; }
+      else if (scope === 'slice') { newNode.sliceId = sliceId; }
       story.nodes[id] = newNode;
       if (!story.start) story.start = id;
       saveNow();
@@ -5767,6 +5874,62 @@
     if (action === 'story-more-toggle') {
       if (!route || route.name !== 'story-edit') return;
       route.moreOpen = !route.moreOpen;
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-scope-set') {
+      if (!route || route.name !== 'story-edit') return;
+      var scopeNode = syncStoryFromForm();
+      if (!scopeNode) return;
+      var prevScope = eventScopeOf(scopeNode);
+      var wantedScope = dataset.scope === 'slice' || dataset.scope === 'region' ? dataset.scope : 'global';
+      if (wantedScope === 'global') {
+        scopeNode.scope = 'global';
+        delete scopeNode.sliceId;
+        delete scopeNode.regionId;
+      } else {
+        if (!data.slices.length) {
+          route.placeOpen = true;
+          showToast('还没有切片世界。先去「世界」新建切片，再把事件设到这里');
+          return;
+        }
+        var baseSlice = prevScope === 'global' ? null : getSlice(scopeNode.sliceId);
+        if (wantedScope === 'slice') {
+          // 原切片还在就留在原切片；从全局事件切换过来时先用第一个切片，用户可在下面的下拉里改。
+          if (!baseSlice) baseSlice = data.slices[0];
+          scopeNode.scope = 'slice';
+          scopeNode.sliceId = baseSlice.id;
+          delete scopeNode.regionId;
+        } else {
+          var regionSlice = baseSlice;
+          if (!regionSlice) {
+            regionSlice = null;
+            for (var sri = 0; sri < data.slices.length; sri++) {
+              var candSlice = data.slices[sri];
+              if (candSlice && Array.isArray(candSlice.regions) && candSlice.regions.length) { regionSlice = candSlice; break; }
+            }
+            if (!regionSlice) {
+              route.placeOpen = true;
+              showToast('还没有区域可放。先到切片页新建一个区域，或保留全局事件');
+              fillCurrentRoute();
+              return;
+            }
+          } else if (!Array.isArray(regionSlice.regions) || !regionSlice.regions.length) {
+            // 原本就在这个切片的通用事件，不擅自搬到别的世界；提示先建区域或保留通用。
+            route.placeOpen = true;
+            showToast('这个切片还没有区域。先新建区域，或保留「当前世界通用」');
+            fillCurrentRoute();
+            return;
+          }
+          scopeNode.scope = 'region';
+          scopeNode.sliceId = regionSlice.id;
+          var keepRegion = prevScope === 'region' && baseSlice && baseSlice.id === regionSlice.id && scopeNode.regionId && (regionSlice.regions || []).some(function (r) { return r && r.id === scopeNode.regionId; });
+          scopeNode.regionId = keepRegion ? scopeNode.regionId : regionSlice.regions[0].id;
+        }
+      }
+      route.placeOpen = true;
+      saveNow();
+      renderHome();
       fillCurrentRoute();
       return;
     }
@@ -5889,7 +6052,7 @@
     if (action === 'story-delete-node-start') { if (route) { route.confirmDeleteNode = true; fillCurrentRoute(); } return; }
     if (action === 'story-delete-node-cancel') { if (route) { route.confirmDeleteNode = false; fillCurrentRoute(); } return; }
     if (action === 'story-list-delete-start') {
-      if (!route || (route.name !== 'region' && route.name !== 'studio' && route.name !== 'story')) return;
+      if (!route || (route.name !== 'region' && route.name !== 'studio' && route.name !== 'story' && route.name !== 'slice')) return;
       if (!getStoryNode(dataset.id)) return;
       route.confirmDeleteEventId = dataset.id;
       fillCurrentRoute();
@@ -5902,7 +6065,7 @@
       return;
     }
     if (action === 'story-list-delete-confirm') {
-      if (!route || (route.name !== 'region' && route.name !== 'studio' && route.name !== 'story')) return;
+      if (!route || (route.name !== 'region' && route.name !== 'studio' && route.name !== 'story' && route.name !== 'slice')) return;
       if (!getStoryNode(dataset.id)) return;
       delete story.nodes[dataset.id];
       if (story.start === dataset.id) story.start = Object.keys(story.nodes)[0] || '';
@@ -6040,6 +6203,12 @@
     if (action === 'story-play-exit') { exitStoryPlay(); return; }
   }
 
+  function sliceCommonExportNote(story) {
+    var nodes = story && story.nodes ? story.nodes : {};
+    var hasSliceCommon = Object.keys(nodes).some(function (id) { return eventScopeOf(nodes[id]) === 'slice'; });
+    return hasSliceCommon ? '注意：其中有「当前世界通用」事件，旧版 App/网页不认识这个范围，会把它误当成全局事件；请用 0.13.1 或更新版本打开这份文件。' : '';
+  }
+
   function exportStory() {
     try {
       var text = JSON.stringify(getStory(), null, 2);
@@ -6055,7 +6224,7 @@
         } catch (bridgeError) { /* 老外壳异常时走浏览器下载 */ }
       }
       downloadText(filename, text);
-      storyNotice = { type: 'ok', text: '事件 JSON 已开始下载。这个文件包含事件、选项、所属切片/区域、出现规则和手机上保留的高级字段。' };
+      storyNotice = { type: 'ok', text: '事件 JSON 已开始下载。这个文件包含事件、选项、所属切片/区域、出现规则和手机上保留的高级字段。' + sliceCommonExportNote(getStory()) };
       fillCurrentRoute();
       showToast('事件 JSON 已导出');
       return true;
@@ -6304,7 +6473,7 @@
   function onAndroidExportResult(status) {
     if (pendingAndroidExport === 'story') {
       if (status === 'saved') {
-        storyNotice = { type: 'ok', text: '事件 JSON 已保存。可以把它交给正式版或事件工作台继续检查、合并。' };
+        storyNotice = { type: 'ok', text: '事件 JSON 已保存。可以把它交给正式版或事件工作台继续检查、合并。' + sliceCommonExportNote(getStory()) };
         showToast('事件 JSON 已保存');
       } else if (status === 'cancelled') {
         storyNotice = { type: 'ok', text: '已取消保存，本机事件没有变化。' };
@@ -6666,7 +6835,7 @@
     function add(type, typeLabel, rec, title, body, extra) {
       title = String(title || '');
       body = String(body || '');
-      var haystack = (title + '\n' + body).toLocaleLowerCase();
+      var haystack = (title + '\n' + body + (extra && extra.location ? '\n' + extra.location : '')).toLocaleLowerCase();
       if (!terms.every(function (term) { return haystack.indexOf(term) >= 0; })) return;
       var item = {
         type: type,
@@ -6711,7 +6880,7 @@
         (Array.isArray(sn.choices) ? sn.choices : []).forEach(function (c) { if (c && c.t) bodyParts.push(c.t); });
       });
       var body = bodyParts.filter(Boolean).join('\n');
-      add('event', '事件', { id: id, updatedAt: node.updatedAt || '' }, title, body);
+      add('event', '事件', { id: id, updatedAt: node.updatedAt || '' }, title, body, { location: eventLocationLabel(node) });
     });
     addGroup(groups[1]);
     addGroup(groups[2]);
@@ -6759,6 +6928,7 @@
       }
       html += '<button class="search-result" type="button" data-search-index="' + index + '" aria-label="打开' + esc(item.typeLabel) + '：' + esc(item.title) + '">' +
         '<span class="search-result-title">' + esc(item.title) + '</span>' +
+        (item.location ? '<span class="search-result-excerpt search-result-location" data-search-location>' + esc('位置：' + item.location) + '</span>' : '') +
         (item.excerpt ? '<span class="search-result-excerpt">' + esc(item.excerpt) + '</span>' : '') +
       '</button>';
     });
@@ -7012,21 +7182,31 @@
       if (target.id === 'storyPlaceSlice') {
         var placeNode = syncStoryFromForm();
         if (!placeNode) return;
-        if (!target.value) {
-          placeNode.scope = 'global';
-          delete placeNode.sliceId;
+        var placeScope = eventScopeOf(placeNode);
+        var chosenSlice = getSlice(target.value);
+        if (!chosenSlice || placeScope === 'global') {
+          showToast('先选择一个范围，再选切片世界');
+          if (state.page) state.page.placeOpen = true;
+          fillCurrentRoute();
+          return;
+        }
+        if (placeScope === 'slice') {
+          placeNode.scope = 'slice';
+          placeNode.sliceId = chosenSlice.id;
           delete placeNode.regionId;
         } else {
-          var chosenSlice = getSlice(target.value);
-          if (!chosenSlice || !Array.isArray(chosenSlice.regions) || !chosenSlice.regions.length) {
-            showToast('这个切片还没有区域，先去切片页新建区域');
+          var chosenRegions = Array.isArray(chosenSlice.regions) ? chosenSlice.regions : [];
+          if (!chosenRegions.length) {
+            showToast('这个切片还没有区域，先新建区域；或改用「当前世界通用」');
+            if (state.page) state.page.placeOpen = true;
             fillCurrentRoute();
             return;
           }
           placeNode.scope = 'region';
           placeNode.sliceId = chosenSlice.id;
-          placeNode.regionId = chosenSlice.regions[0].id;
+          placeNode.regionId = chosenRegions[0].id;
         }
+        if (state.page) state.page.placeOpen = true;
         saveNow();
         renderHome();
         fillCurrentRoute();
@@ -7035,23 +7215,32 @@
       if (target.id === 'storyPlaceRegion') {
         var placeNode2 = syncStoryFromForm();
         if (!placeNode2) return;
-        var sliceSelect = $('#storyPlaceSlice');
-        var chosenSliceId = sliceSelect ? sliceSelect.value : '';
-        if (chosenSliceId && target.value) {
-          placeNode2.scope = 'region';
-          placeNode2.sliceId = chosenSliceId;
-          placeNode2.regionId = target.value;
-        } else {
-          placeNode2.scope = 'global';
-          delete placeNode2.sliceId;
-          delete placeNode2.regionId;
+        if (eventScopeOf(placeNode2) !== 'region') return;
+        var chosenRegion = target.value ? getRegion(placeNode2.sliceId || '', target.value) : null;
+        if (!chosenRegion) {
+          showToast('选一个区域；不想局限单个区域，可改用「当前世界通用」');
+          if (state.page) state.page.placeOpen = true;
+          fillCurrentRoute();
+          return;
         }
+        placeNode2.scope = 'region';
+        placeNode2.regionId = chosenRegion.id;
+        if (state.page) state.page.placeOpen = true;
         saveNow();
         renderHome();
         fillCurrentRoute();
         return;
       }
     });
+
+    // 所属位置的折叠框：手动展开/收起后把状态留在当前内存路由里，
+    // 这样在里面切范围、换切片触发重绘时不会被自动合上。
+    document.addEventListener('toggle', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('.wb-place-details') && state.page && state.page.name === 'story-edit') {
+        state.page.placeOpen = !!t.open;
+      }
+    }, true);
 
     document.addEventListener('submit', function (e) {
       if (e.target && e.target.id === 'storyForm') {
@@ -7135,11 +7324,16 @@
       getStoryNode: getStoryNode,
       storyNodeTitle: storyNodeTitle,
       eventScopeOf: eventScopeOf,
+      eventPlacement: eventPlacement,
+      eventLocationLabel: eventLocationLabel,
       eventEnabled: eventEnabled,
       eventShowMode: eventShowMode,
       eventWeight: eventWeight,
       eventIdsForRegion: eventIdsForRegion,
+      eventIdsForSlice: eventIdsForSlice,
+      sliceCommonEventIds: sliceCommonEventIds,
       globalEventIds: globalEventIds,
+      orphanEventIds: orphanEventIds,
       orphanEventIds: orphanEventIds,
       drawRegionEvents: drawRegionEvents,
       GLOBAL_REGION: GLOBAL_REGION,
