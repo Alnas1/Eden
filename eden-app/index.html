@@ -3250,6 +3250,321 @@
     html[data-eden-view="clay"] .ed-form .wb-toolbar.ed-actions .btn { font-size: 14px; padding-left: 8px; padding-right: 8px; }
   }
 
+
+  /* ============================================================
+   * 苔纸手帖 第五批：其余页面与扫尾
+   * 作用域：.subpage[data-ed-page="…"]（fillCurrentRoute 写入的只读标记）
+   * 对应便签/物品/人物/愿望、取名与随机词汇、事件总表、全局/待归属事件、
+   * 世界/切片/区域设定编辑、问 AI 对话；世界目录/房间/区域列表、事件编辑、
+   * 沉浸/试玩/设置页的专属外观留给 batch2–4，不在本段重做。
+   * 共用细节（徽章冷蓝、表单说明小字、AI 入口卡）只做低侵入暖纸校正。
+   * ============================================================ */
+  html[data-eden-view="clay"] {
+    --moss-sprout-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14.2V7.4' fill='none' stroke='%235f7355' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M8 9.4C7.6 6.5 5.7 5 2.8 4.9c.1 2.6 1.8 4.2 5.2 4.5Z' fill='%235f7355' fill-opacity='.72'/%3E%3Cpath d='M8 7.7c.3-2.3 1.8-3.7 4.3-3.9.1 2.2-1.4 3.7-4.3 3.9Z' fill='%23c08a3e' fill-opacity='.72'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- 共用徽章：清掉旧陶土层的冷蓝，统一暖纸 + 陶土/苔绿/赭金/砖红语义 ---------- */
+  html[data-eden-view="clay"] .badge { color: #6b5f53; }
+  html[data-eden-view="clay"] .badge.gold { color: #8c3f24; border-color: #e2bfa9; background: #f6e7dc; }
+  html[data-eden-view="clay"] .badge.loc { color: #6b5a4b; border-color: #dccdb9; background: #f6f0e7; }
+  html[data-eden-view="clay"] .badge.mode-always { color: #6f5e4f; }
+  html[data-eden-view="clay"] .badge.mode-random { color: #7a5722; border-color: #e4cda4; background: #faf1e1; }
+  html[data-eden-view="clay"] .badge.off { color: #6f6255; }
+  html[data-eden-view="clay"] .story-node-id { color: #7c6f63; }
+
+  /* 表单说明小字：不要把 .card p 的 16px 正文号套到说明上 */
+  html[data-eden-view="clay"] .field-help,
+  html[data-eden-view="clay"] .card p.field-help {
+    margin-top: 6px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.72; color: #75685c;
+  }
+  html[data-eden-view="clay"] .subpage .hint { color: #75685c !important; }
+
+  /* ---------- 自己这些页面的纸卡：14px 圆角 + 1px 暖线 + 极轻纸影 ---------- */
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"], [data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="wish-prompt"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"], [data-ed-page="names"], [data-ed-page="words"], [data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="ai-chat"]) .card {
+    border: 1px solid var(--moss-line);
+    border-radius: 14px;
+    background: var(--moss-paper);
+    box-shadow: var(--moss-shadow-card);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"], [data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="wish-prompt"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"], [data-ed-page="names"], [data-ed-page="words"], [data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="ai-chat"]) .empty-state {
+    padding: 24px 16px;
+    background: rgba(252, 249, 244, .74);
+    border: 1px dashed #d8c8b4;
+    border-radius: 14px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"], [data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="wish-prompt"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"], [data-ed-page="names"], [data-ed-page="words"], [data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="ai-chat"]) .empty-state .empty-title {
+    font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--moss-ink);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"], [data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="wish-prompt"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"], [data-ed-page="names"], [data-ed-page="words"], [data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="ai-chat"]) .empty-state .empty-text {
+    margin-top: 7px; max-width: 300px; font-family: var(--font-text); font-size: 13px; line-height: 1.75; color: #6b5f53;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"], [data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="wish-prompt"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"], [data-ed-page="names"], [data-ed-page="words"], [data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="ai-chat"]) .empty-state .btn {
+    margin-top: 13px;
+  }
+
+  /* ---------- 清单页（便签 / 物品 / 人物 / 愿望）：一列安静纸卡，标题宋体、摘要无衬线 ---------- */
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .list-toolbar {
+    min-height: 40px; margin: 2px 1px 12px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .list-toolbar .list-count {
+    font-family: var(--font-text); font-size: 12.5px; line-height: 1.5; color: var(--moss-muted);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .list-toolbar .list-count::before {
+    content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px;
+    background: var(--moss-sprout-img) center / contain no-repeat; opacity: .9;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record {
+    margin-top: 0;
+    border: 1px solid var(--moss-line);
+    border-radius: 14px;
+    background: var(--moss-paper);
+    box-shadow: var(--moss-shadow-card);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record + .record { margin-top: 10px; }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record:hover {
+    border-color: #dccab6; box-shadow: 0 2px 4px rgba(68, 48, 30, .04), 0 16px 30px -22px rgba(68, 48, 30, .28);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-main {
+    padding: 13px 14px 9px; border-radius: 13px 13px 0 0;
+    transition: background-color .15s ease;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-main:hover { background: #faf5ee; }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-main.is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-main:active { background: #f4ece1; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .07); }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-title {
+    font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.42; letter-spacing: .01em; color: var(--moss-ink);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-title.done {
+    color: var(--moss-muted); text-decoration-color: rgba(124, 111, 99, .55);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-preview {
+    margin-top: 4px; font-family: var(--font-text); font-size: 14px; line-height: 1.68; color: #5f5349;
+    -webkit-line-clamp: 3;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-meta {
+    align-items: center; gap: 5px 9px; margin-top: 7px;
+    font-family: var(--font-text); font-size: 12px; line-height: 1.5; color: var(--moss-muted);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-meta .badge {
+    padding: 1px 8px; font-family: var(--font-text); font-size: 11px; line-height: 1.55;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions {
+    align-items: center; gap: 7px 8px; padding: 2px 12px 12px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn {
+    min-height: 36px; padding: 6px 11px; font-family: var(--font-text); font-size: 12.5px; font-weight: 500; line-height: 1.3; border-radius: 10px;
+  }
+  /* 列表里的删除按钮：有边有底的浅砖红，不再是无边框红字；确认删除用实心砖红 */
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger {
+    color: #96402f; background: #fbf1ea; border: 1px solid #e6c8b8;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger:hover {
+    color: #823424; background: #f7e4d7; border-color: #dcb49b;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger.is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger:active {
+    color: #7d3122; background: #efd7c7; border-color: #d2a288; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .record-confirm-text {
+    flex: 1 1 100%; padding: 0 2px; font-family: var(--font-text); font-size: 12.5px; font-weight: 500; line-height: 1.55; color: #96402f;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger[data-action$="-delete-confirm"] {
+    color: #fff8f1; background: var(--moss-danger); border-color: var(--moss-danger); font-weight: 600;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger[data-action$="-delete-confirm"]:hover {
+    color: #fff8f1; background: #963a31; border-color: #963a31;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger[data-action$="-delete-confirm"].is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions .btn.danger[data-action$="-delete-confirm"]:active {
+    color: #fff8f1; background: #87332c; border-color: #87332c; box-shadow: inset 0 1px 0 rgba(40, 12, 6, .20);
+  }
+
+  /* ---------- 编辑页的危险区：浅砖红纸卡 + 小朱砂印；删除/确认删除都有清楚边界 ---------- */
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone {
+    border-color: #ecd9cc;
+    background-color: #fdf8f3;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .card-title {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+    font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.45; color: #7a3a2a;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .card-title::before {
+    content: ""; flex: none; width: 9px; height: 9px; border: 0; border-radius: 2px;
+    background: var(--moss-accent); box-shadow: inset 0 0 0 1.5px rgba(255, 249, 242, .55); opacity: .82;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger {
+    min-height: 36px; padding: 6px 12px; font-family: var(--font-text); font-size: 12.5px; font-weight: 500; line-height: 1.3;
+    color: #96402f; background: #fbf1ea; border: 1px solid #e6c8b8; border-radius: 10px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger:hover {
+    color: #823424; background: #f7e4d7; border-color: #dcb49b;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger.is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger:active {
+    color: #7d3122; background: #efd7c7; border-color: #d2a288; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger[data-action$="-delete-confirm"] {
+    min-height: 38px; padding: 7px 13px; color: #fff8f1; background: var(--moss-danger); border-color: var(--moss-danger); font-weight: 600;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger[data-action$="-delete-confirm"]:hover {
+    color: #fff8f1; background: #963a31; border-color: #963a31;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger[data-action$="-delete-confirm"].is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="note-edit"], [data-ed-page="record-edit"], [data-ed-page="wish-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .card.danger-zone .btn.danger[data-action$="-delete-confirm"]:active {
+    color: #fff8f1; background: #87332c; border-color: #87332c; box-shadow: inset 0 1px 0 rgba(40, 12, 6, .20);
+  }
+
+  /* ---------- 愿望清单顶部的 AI 入口：窄屏改成上文下按钮，不再被按钮挤成细条 ---------- */
+  html[data-eden-view="clay"] .ai-entry { flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 13px 14px; margin-bottom: 12px; }
+  html[data-eden-view="clay"] .ai-entry-text { flex: 1 1 190px; min-width: 0; }
+  html[data-eden-view="clay"] .ai-entry-text b { font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: .01em; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .ai-entry-text b::before {
+    content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -2px;
+    background: var(--moss-sprout-img) center / contain no-repeat;
+  }
+  html[data-eden-view="clay"] .ai-entry-text p { margin-top: 5px; font-family: var(--font-text); font-size: 13px; line-height: 1.72; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .ai-entry .btn { flex: none; min-height: 40px; padding: 8px 15px; font-size: 13px; }
+  @media (max-width: 480px) {
+    html[data-eden-view="clay"] .ai-entry { flex-direction: column; align-items: stretch; gap: 10px; }
+    html[data-eden-view="clay"] .ai-entry-text { flex: none; }
+    html[data-eden-view="clay"] .ai-entry .btn { width: 100%; }
+  }
+
+  /* ---------- 事件总表 / 待归属 / 全局事件：页头工具恢复按钮边界与陶土主操作 ---------- */
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn {
+    width: 100%; min-width: 0; min-height: 40px; padding: 7px 10px;
+    font-family: var(--font-text); font-size: 13px; font-weight: 500; line-height: 1.25; letter-spacing: .01em;
+    color: var(--moss-ink); background: var(--moss-paper); border: 1px solid var(--moss-line-strong); border-radius: 10px; box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn:hover {
+    color: var(--moss-ink); background: #f7f0e6; border-color: #cfbca6;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn.is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn:active {
+    color: #8c3f24; background: #efe4d5; border-color: #d2b197; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn.primary {
+    color: #fff9f2; font-weight: 600; background: var(--moss-accent); border-color: var(--moss-accent);
+    box-shadow: 0 1px 2px rgba(60, 35, 20, .12);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn.primary:hover {
+    color: #fff9f2; background: #a3492a; border-color: #a3492a;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn.primary.is-down,
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"], [data-ed-page="world-edit"], [data-ed-page="slice-edit"], [data-ed-page="region-edit"]) .wb-toolbar .btn.primary:active {
+    color: #fff9f2; background: #944121; border-color: #944121; box-shadow: inset 0 1px 0 rgba(40, 12, 6, .20);
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .studio-head { align-items: center; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .studio-head .wb-help-btn {
+    width: 40px; height: 40px; min-height: 40px; font-size: 18px;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .studio-head .card-title {
+    display: flex; align-items: center; margin-bottom: 0;
+    font-family: var(--clay-serif); font-size: 19px; font-weight: 600; line-height: 1.4; letter-spacing: .015em; color: var(--moss-ink);
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .studio-head .card-title::before {
+    content: ""; flex: none; width: 16px; height: 16px; margin-right: 8px;
+    background: var(--moss-sprout-img) center / contain no-repeat;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .story-summary { gap: 8px; margin: 12px 0 2px; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .story-summary span {
+    padding: 8px 6px 7px; font-family: var(--font-text); font-size: 12px; line-height: 1.4;
+    color: var(--moss-muted); background: #f8f3ea; border: 1px solid var(--moss-line); border-radius: 10px;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .story-summary b {
+    display: block; margin-top: 2px; font-family: var(--font-text); font-size: 19px; font-weight: 650; line-height: 1.2;
+    color: var(--moss-ink); font-variant-numeric: tabular-nums;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .wb-help-panel {
+    margin-top: 8px; padding: 10px 12px; font-family: var(--font-text); font-size: 13px; line-height: 1.78;
+    color: #5a4e44; background: #f8f3ea; border: 1px solid #ebe1d3; border-radius: 12px;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="studio"] .list-count { font-family: var(--font-text); font-size: 12.5px; line-height: 1.5; color: var(--moss-muted); }
+
+  /* 总表 / 待归属 / 全局：事件卡仍用同一份结构，纸面与暖色语义统一到苔纸；按钮不低于 36px */
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card {
+    border: 1px solid var(--moss-line); border-radius: 14px; background: var(--moss-paper);
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .03), 0 8px 18px -18px rgba(68, 48, 30, .22);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card:hover {
+    border-color: #d3bfa9; box-shadow: 0 2px 4px rgba(68, 48, 30, .04), 0 14px 26px -20px rgba(68, 48, 30, .26);
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card .record-main {
+    min-height: 92px; padding: 10px 102px 9px 12px; border-radius: 13px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card .wb-badges { gap: 4px 5px; margin-bottom: 3px; }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card:not(.has-cover) .record-title { font-size: 17px; line-height: 1.4; }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card:not(.has-cover) .record-excerpt {
+    margin-top: 3px; font-size: 13px; line-height: 1.55; color: #62564b; -webkit-line-clamp: 2;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card:not(.has-cover) .story-node-issue {
+    margin-top: 3px; font-size: 12px; line-height: 1.5; color: #96402f; white-space: normal;
+    display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions:not(.is-confirming) { top: 8px; right: 8px; width: 76px; }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-top-actions { width: 76px; gap: 4px; }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions .clay-event-icon {
+    width: 36px; height: 36px; min-height: 36px; font-size: 14px; border-radius: 10px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions .clay-event-edit {
+    width: 76px; height: 36px; min-height: 36px; padding: 0 8px 0 10px; font-size: 12.5px; border-radius: 10px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions.is-confirming .btn {
+    min-height: 36px; padding: 5px 10px; font-size: 12px; border-radius: 9px;
+  }
+  html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions.is-confirming .record-confirm-text { font-size: 12px; line-height: 1.45; color: #8f3a2e; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="global"] .wb-kicker { font-size: 12px; letter-spacing: .08em; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="global"] .wb-summary,
+  html[data-eden-view="clay"] .subpage[data-ed-page="global"] .wb-summary.is-placeholder {
+    margin-top: 6px; font-family: var(--font-text); font-size: 16px; line-height: 1.72; color: #4e443b;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="global"] .wb-section-title {
+    display: flex; align-items: center;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="global"] .wb-section-title::before {
+    content: ""; flex: none; width: 16px; height: 16px; margin-right: 7px;
+    background: var(--moss-sprout-img) center / contain no-repeat;
+  }
+
+  /* ---------- 随机词汇 / 取名：上一组按钮够大、历史正文清楚；小标题旁留一枚叶芽 ---------- */
+  html[data-eden-view="clay"] .subpage[data-ed-page="words"] .card-title {
+    font-family: var(--clay-serif); font-size: 18px; font-weight: 600; line-height: 1.45; color: var(--moss-ink);
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="words"] .card-title { display: flex; align-items: center; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="words"] .card-title::before {
+    content: ""; flex: none; width: 15px; height: 15px; margin-right: 7px;
+    background: var(--moss-sprout-img) center / contain no-repeat;
+  }
+  html[data-eden-view="clay"] .subpage[data-ed-page="words"] .word-history-words { margin-bottom: 7px; font-family: var(--font-text); font-size: 14.5px; line-height: 1.75; color: #4e443b; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="words"] .word-history-row .btn { min-height: 36px; padding: 6px 11px; font-size: 12.5px; border-radius: 10px; }
+
+  /* ---------- 问 AI 对话：纸面气泡、宋体角色小签、正文留出行距 ---------- */
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-status-row { align-items: center; gap: 8px; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-badge { padding: 3px 10px; font-size: 12px; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-badge:not(.is-ok):not(.is-warn) { color: #6b5f53; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-bridge-note { font-size: 12.5px !important; line-height: 1.72; color: #75685c !important; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-empty { padding: 16px 14px; font-size: 13.5px; line-height: 1.78; color: #6f6357; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-msg { padding: 11px 12px; border-radius: 14px; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-msg.is-user { background: #f7e9de; border-color: #e8ccb9; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-msg.is-assistant { background: #fffdf9; border-color: var(--moss-line); }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-msg-role { margin-bottom: 4px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.5; letter-spacing: .03em; color: #855234; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-msg-text { font-family: var(--font-text); font-size: 16px; line-height: 1.78; color: #3a3029; white-space: pre-wrap; overflow-wrap: anywhere; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-msg-actions { gap: 7px; margin-top: 9px; }
+  html[data-eden-view="clay"] .subpage[data-ed-page="ai-chat"] .ai-privacy { margin-top: 9px; font-size: 12px !important; line-height: 1.7; color: #75685c !important; }
+
+  /* 320–350 窄屏：动作列保持 36px，同时收紧卡片内边距，避免长标题被挤成竖条 */
+  @media (max-width: 350px) {
+    html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-card .record-main { padding-left: 10px; padding-right: 96px; }
+    html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions:not(.is-confirming) { right: 6px; }
+    html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-main { padding-left: 12px; padding-right: 12px; }
+    html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions { padding-left: 10px; padding-right: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -3818,7 +4133,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.15.1';
+  var APP_VERSION = '0.15.2';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -4666,6 +4981,10 @@
     $('#subNote').textContent = route.note || '';
     $('#backBtn').setAttribute('aria-label', state.stack.length > 1 ? '返回上一页' : '返回首页');
     var content = $('#pageContent');
+    // 0.15.0 第五批：给当前子页标一个只读版式标记，供《苔纸手帖》按页面作用域收尾；不改路由、字段或交互。
+    var edPage = route.name === 'region' && route.regionId === GLOBAL_REGION ? 'global' : String(route.name || '');
+    if (edPage === 'story' || edPage === 'events') edPage = 'studio';
+    subpageEl.setAttribute('data-ed-page', edPage);
     if (route.name === 'events') content.innerHTML = renderEvents(route);
     else if (route.name === 'event-edit') content.innerHTML = renderEventEditor(route);
     else if (route.name === 'notes') content.innerHTML = renderNotes();
