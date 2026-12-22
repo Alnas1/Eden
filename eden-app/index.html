@@ -3870,6 +3870,343 @@
     html[data-eden-view="clay"] .settings-page .data-counts b { font-size: 20px; }
     html[data-eden-view="clay"] .settings-page .settings-actions .btn { font-size: 12.5px; padding-left: 8px; padding-right: 8px; }
   }
+
+  /* 苔纸手帖 第二批：世界线 */
+  html[data-eden-view="clay"] .sub-head[data-clay-head="world"],
+  html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] {
+    display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; align-items: start;
+    margin: 0 0 12px;
+  }
+  html[data-eden-view="clay"] .sub-head[data-clay-head="world"] .sub-icon,
+  html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] .sub-icon {
+    display: grid; place-items: center; width: 26px; height: 26px; margin-top: 5px; padding: 0;
+    color: #5f7355; background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .sub-head[data-clay-head="world"] .sub-icon svg,
+  html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] .sub-icon svg { width: 26px; height: 26px; }
+  html[data-eden-view="clay"] .sub-head[data-clay-head="world"] .sub-heading,
+  html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] .sub-heading { grid-column: 2; width: auto; min-width: 0; }
+  html[data-eden-view="clay"] .sub-head[data-clay-head="world"] .sub-title,
+  html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] .sub-title {
+    margin: 0; font-family: var(--clay-serif); font-size: 30px; font-weight: 600; line-height: 1.28;
+    letter-spacing: .015em; color: #2b241f; overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .sub-head[data-clay-head="world"] .sub-note,
+  html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] .sub-note {
+    margin-top: 4px; font-family: var(--font-text); font-size: 12.5px; font-weight: 400; line-height: 1.65;
+    letter-spacing: 0; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .sub-head[data-clay-head="region"] { display: none; }
+
+  /* 世界目录：暖纸索引卡 + 不挑地方的事件 */
+  html[data-eden-view="clay"] .clay-world-page .clay-index-summary {
+    margin: 0 2px 15px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.6;
+    letter-spacing: .01em; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-section-head { margin: 20px 2px 9px; align-items: center; gap: 8px; }
+  html[data-eden-view="clay"] .clay-world-page .wb-section-head.wb-section-first { margin-top: 0; }
+  html[data-eden-view="clay"] .clay-sprout {
+    width: 13px; height: 13px; flex: none; margin-right: 5px; vertical-align: -1px;
+    color: #c08a3e; opacity: .86;
+  }
+  html[data-eden-view="clay"] .clay-world-page .clay-world-list {
+    padding: 2px 14px; background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .04), 0 12px 26px -22px rgba(68, 48, 30, .24);
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row {
+    width: calc(100% + 20px); margin: 0 -10px; padding: 14px 10px; gap: 8px;
+    border: 0; border-radius: 12px; background: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row + .wb-entry.clay-world-row::before {
+    background: #e4d8c8; opacity: .78;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row:hover {
+    background: #f8f2e9; border: 0; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row.is-down,
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row:active {
+    background: #f1e7da; border: 0; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row .wb-entry-title {
+    font-family: var(--clay-serif); font-size: 20.5px; font-weight: 600; line-height: 1.38; letter-spacing: .01em; color: #2b241f;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row .wb-entry-sub { margin-top: 4px; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row .wb-entry-meta {
+    margin-left: 0; font-family: var(--font-text); font-size: 12px; line-height: 1.5; letter-spacing: .01em; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row .wb-entry-arrow { width: 18px; height: 18px; color: #9b8e7d; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row .wb-entry-arrow svg { width: 15px; height: 15px; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-world-row:hover .wb-entry-arrow { color: #b4532f; }
+  html[data-eden-view="clay"] .clay-world-page .clay-loose-list { display: flex; flex-direction: column; gap: 9px; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card {
+    width: 100%; margin-top: 0; padding: 13px 12px 13px 14px; gap: 9px; align-items: center; text-align: left;
+    background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .035), 0 8px 18px -20px rgba(68, 48, 30, .22);
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card:hover {
+    background: #fbf6ef; border-color: #dccbb8;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card.is-down,
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card:active {
+    background: #f5ebdf; border-color: #d7b89f; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .06);
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card .wb-entry-title {
+    font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: .01em; color: #2b241f;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card .wb-entry-sub {
+    margin-top: 3px; font-family: var(--font-text); font-size: 12px; line-height: 1.68; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card .wb-entry-num,
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip .wb-entry-num,
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry .wb-entry-num {
+    flex: none; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 2px; min-width: 34px;
+    text-align: right; font-family: var(--font-text); font-size: 14px; font-weight: 600; line-height: 1.2;
+    color: #8c3f24; letter-spacing: 0;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card .wb-entry-num small,
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip .wb-entry-num small,
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry .wb-entry-num small {
+    display: inline; margin: 0; font-family: var(--font-text); font-size: 10.5px; font-weight: 400; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card .wb-entry-arrow { width: 18px; height: 18px; color: #9b8e7d; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-loose-card:hover .wb-entry-arrow { color: #b4532f; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card {
+    background: #fbf3e4; border-color: #e0bf8a;
+    box-shadow: 0 1px 2px rgba(120, 84, 35, .045), 0 8px 18px -20px rgba(120, 84, 35, .22);
+  }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card:hover { background: #f9efdb; border-color: #d4ac6c; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card.is-down,
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card:active {
+    background: #f4e7cf; border-color: #c99a54; box-shadow: inset 0 1px 0 rgba(100, 64, 20, .08);
+  }
+  html[data-eden-view="clay"] .clay-world-page .clay-warn-icon { flex: none; display: grid; place-items: center; width: 22px; height: 22px; color: #b07a2e; }
+  html[data-eden-view="clay"] .clay-world-page .clay-warn-icon svg { display: block; width: 20px; height: 20px; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card .wb-entry-title { color: #5a4124; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card .wb-entry-sub { color: #7d623d; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card .wb-entry-num { color: #96641f; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card .wb-entry-num small { color: #8b6c43; }
+  html[data-eden-view="clay"] .clay-world-page .wb-entry.clay-orphan-card .wb-entry-arrow { color: #b38d5b; }
+
+  /* 切片 / 区域顶部封面卡：有图用真图，无图自动落到暖杏色纸纹横幅 */
+  html[data-eden-view="clay"] .clay-slice-page .wb-cover-card,
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card {
+    margin: 0; padding: 12px 13px 14px; background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .04), 0 12px 26px -22px rgba(68, 48, 30, .24);
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-cover-card .cover-banner {
+    height: 132px; margin: 0 0 12px; border: 1px solid rgba(120, 76, 45, .10); border-radius: 14px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .cover-banner {
+    height: 120px; margin: 0 0 12px; border: 1px solid rgba(120, 76, 45, .10); border-radius: 14px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] [data-clay-page] .wb-cover-card .cover.cover-solid {
+    background-color: #ddb89f;
+    background-image:
+      radial-gradient(circle at 18% 22%, rgba(255, 250, 241, .46) 0, rgba(255, 250, 241, 0) 42%),
+      radial-gradient(circle at 86% 84%, rgba(176, 98, 67, .24) 0, rgba(176, 98, 67, 0) 55%),
+      repeating-linear-gradient(118deg, rgba(255, 246, 232, .16) 0 1px, rgba(255, 246, 232, 0) 1px 7px),
+      linear-gradient(135deg, #ead0bc 0%, #ddb89f 48%, #d2a78d 100%);
+  }
+  html[data-eden-view="clay"] [data-clay-page] .wb-cover-card .cover.cover-has-image {
+    border-color: rgba(120, 76, 45, .14); background: #e7d4c3;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-cover-card .wb-head,
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-head { align-items: flex-start; gap: 10px; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-cover-card .wb-kicker,
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-kicker {
+    margin-bottom: 3px; font-family: var(--font-text); font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #9a4f2f;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-cover-card .wb-summary,
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-summary {
+    margin: 0; font-family: var(--font-text); font-size: 16px; line-height: 1.66; color: #4e443b; overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-cover-card .wb-summary.is-placeholder,
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-summary.is-placeholder { color: #7c6f63; }
+  html[data-eden-view="clay"] [data-clay-page] .wb-cover-card .wb-edit-btn {
+    flex: none; min-height: 36px; padding: 6px 11px; font-family: var(--font-text); font-size: 12px; font-weight: 500; line-height: 1.2;
+    color: #b4532f; background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .04); white-space: nowrap;
+  }
+  html[data-eden-view="clay"] [data-clay-page] .wb-cover-card .wb-edit-btn:hover {
+    color: #a44727; background: #f8f1e8; border-color: #d9c5b0;
+  }
+  html[data-eden-view="clay"] [data-clay-page] .wb-cover-card .wb-edit-btn.is-down,
+  html[data-eden-view="clay"] [data-clay-page] .wb-cover-card .wb-edit-btn:active {
+    color: #8f3c21; background: #f0e4d6; border-color: #d6b397; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08);
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .clay-region-name {
+    margin: 1px 0 5px; font-family: var(--clay-serif); font-size: 26px; font-weight: 600; line-height: 1.28;
+    letter-spacing: .015em; color: #2b241f; overflow-wrap: anywhere;
+  }
+
+  /* 世界线分节头与文字按钮 */
+  html[data-eden-view="clay"] .clay-slice-page .wb-section-head,
+  html[data-eden-view="clay"] .clay-region-page .wb-section-head { margin: 20px 2px 9px; align-items: center; gap: 8px; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-section-head.clay-room-head { align-items: baseline; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-section-head .btn.primary,
+  html[data-eden-view="clay"] .clay-region-page .wb-section-head .btn.primary {
+    flex: none; min-height: 36px; padding: 6px 7px 6px 10px; font-family: var(--font-text); font-size: 12.5px; font-weight: 500; line-height: 1.2;
+    color: #b4532f; background: transparent; border-color: transparent; box-shadow: none; white-space: nowrap;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-section-head .btn.primary:hover,
+  html[data-eden-view="clay"] .clay-region-page .wb-section-head .btn.primary:hover {
+    color: #a44727; background: rgba(180, 83, 47, .07);
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-section-head .btn.primary.is-down,
+  html[data-eden-view="clay"] .clay-slice-page .wb-section-head .btn.primary:active,
+  html[data-eden-view="clay"] .clay-region-page .wb-section-head .btn.primary.is-down,
+  html[data-eden-view="clay"] .clay-region-page .wb-section-head .btn.primary:active {
+    color: #8f3c21; background: rgba(180, 83, 47, .13); border-color: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .clay-map-note {
+    margin-left: 7px; font-family: var(--font-text); font-size: 11.5px; font-weight: 400; letter-spacing: 0; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-common-head { justify-content: flex-start; gap: 7px; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-common-head .btn.primary { margin-left: auto; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-common-help {
+    margin: 0 2px 10px; font-family: var(--font-text); font-size: 12px; line-height: 1.72; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-events { margin-top: 0; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip {
+    width: 100%; margin-top: 18px; padding: 12px 12px 12px 14px; gap: 9px; align-items: center;
+    background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .035), 0 8px 18px -20px rgba(68, 48, 30, .22);
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip:hover { background: #fbf6ef; border-color: #dccab7; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip.is-down,
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip:active {
+    background: #f4eadf; border-color: #d7b89f; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .06);
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip .wb-entry-title {
+    font-family: var(--clay-serif); font-size: 15.5px; font-weight: 600; line-height: 1.4; color: #2b241f;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip .wb-entry-sub {
+    margin-top: 2px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.64; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip .wb-entry-arrow { color: #9b8e7d; }
+
+  /* 房间拼图：五色印纸、奶白首字章、零位移按压 */
+  html[data-eden-view="clay"] .clay-slice-page .clay-mosaic { gap: 8px; margin-top: 0; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-mosaic-row { gap: 8px; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room {
+    --clay-tone: #976727; --clay-tone-soft: #ead9b6; --clay-tone-press: #e1cda2;
+    padding: 10px 10px 10px; border-radius: 16px; border: 1px solid rgba(92, 66, 36, .11);
+    background-color: var(--clay-tone-soft);
+    background-image:
+      radial-gradient(rgba(84, 60, 32, .075) .65px, transparent .85px),
+      linear-gradient(152deg, rgba(255, 251, 243, .40) 0%, rgba(255, 251, 243, 0) 56%);
+    background-size: 7px 7px, 100% 100%;
+    box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room.clay-tone-gold { --clay-tone: #976727; --clay-tone-soft: #ead9b6; --clay-tone-press: #e1cda2; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room.clay-tone-mint { --clay-tone: #55764f; --clay-tone-soft: #dce5d2; --clay-tone-press: #d0dec4; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room.clay-tone-sky { --clay-tone: #476f80; --clay-tone-soft: #dde8eb; --clay-tone-press: #cfdfe5; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room.clay-tone-pink { --clay-tone: #9c5c46; --clay-tone-soft: #f3e1d9; --clay-tone-press: #ecd3c8; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room.clay-tone-violet { --clay-tone: #785d77; --clay-tone-soft: #eae1e8; --clay-tone-press: #e0d3e1; }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room:hover {
+    border-color: rgba(92, 66, 36, .20); background-color: var(--clay-tone-soft);
+    box-shadow: 0 8px 16px -14px rgba(60, 38, 18, .42);
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room.is-down,
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room:active {
+    background-color: var(--clay-tone-press); border-color: var(--clay-tone);
+    box-shadow: inset 0 1px 4px rgba(60, 38, 18, .10); filter: none;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-top { align-items: flex-start; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-seal {
+    width: 26px; height: 26px; border-radius: 8px; background: #fffaf1; color: var(--clay-tone);
+    border: 1px solid rgba(255, 252, 246, .85); box-shadow: 0 1px 2px rgba(92, 66, 36, .12);
+    font-family: var(--clay-serif); font-size: 13px; font-weight: 600; line-height: 1;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-go {
+    flex: none; font-family: var(--font-text); font-size: 16px; font-weight: 400; line-height: 1; color: var(--clay-tone); opacity: .62;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-main {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; min-width: 0; margin-top: auto;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-title {
+    display: -webkit-box; font-family: var(--clay-serif); font-size: 16px; font-weight: 600; line-height: 1.32;
+    letter-spacing: .01em; color: #2b241f; overflow-wrap: anywhere; overflow: hidden;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-meta {
+    display: block; margin: 0; font-family: var(--font-text); font-size: 10.5px; line-height: 1.45;
+    letter-spacing: 0; color: #5b4c3e; white-space: normal; overflow-wrap: anywhere;
+  }
+  @media (max-width: 380px) {
+    html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding-left: 8px; padding-right: 8px; }
+    html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-title { font-size: 15.5px; letter-spacing: 0; }
+  }
+  @media (max-width: 350px) {
+    html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 8px 7px 8px; border-radius: 14px; }
+    html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-title { font-size: 14.5px; line-height: 1.3; }
+    html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-meta { font-size: 9.5px; line-height: 1.4; }
+    html[data-eden-view="clay"] .clay-slice-page .clay-room-seal { width: 22px; height: 22px; border-radius: 7px; font-size: 11.5px; }
+    html[data-eden-view="clay"] .clay-slice-page .clay-room-go { font-size: 14px; }
+  }
+
+  /* 区域事件列表：暖杏封面卡、试玩主按钮、纸面工具栏、共享入口 */
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-play-row { margin-top: 12px; gap: 7px 10px; align-items: center; }
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-play-row .btn.primary {
+    min-height: 40px; padding: 8px 16px; border-radius: 11px; font-family: var(--font-text); font-size: 13.5px; font-weight: 600;
+    letter-spacing: .01em; color: #fff9f2; background: #b4532f; border-color: #b4532f; box-shadow: 0 1px 2px rgba(60, 35, 20, .12);
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-play-row .btn.primary:hover {
+    color: #fff9f2; background: #a4472a; border-color: #a4472a;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-play-row .btn.primary.is-down,
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-play-row .btn.primary:active {
+    color: #fff9f2; background: #963f24; border-color: #963f24; box-shadow: inset 0 1px 0 rgba(40, 16, 6, .18);
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-cover-card .wb-play-hint {
+    flex: 1 1 150px; min-width: 0; font-family: var(--font-text); font-size: 11.5px; line-height: 1.6; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .9fr) minmax(0, .9fr); gap: 8px; margin: 10px 0;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn {
+    min-height: 38px; padding: 6px 8px; font-family: var(--font-text); font-size: 13px; font-weight: 500; line-height: 1.2;
+    color: #4e443b; background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 11px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .04); white-space: nowrap;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn:hover {
+    color: #2b241f; background: #f8f2e9; border-color: #d8c6b2;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.is-down,
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn:active {
+    color: #8c3f24; background: #f1e6d9; border-color: #d8b79f; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08);
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary {
+    color: #b4532f; font-weight: 600; background: transparent; border-color: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary:hover {
+    color: #a44727; background: rgba(180, 83, 47, .07); border-color: transparent;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary.is-down,
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary:active {
+    color: #8f3c21; background: rgba(180, 83, 47, .13); border-color: transparent; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-events { margin-top: 1px; }
+  html[data-eden-view="clay"] .clay-region-page .clay-shared-head { margin-top: 22px; }
+  html[data-eden-view="clay"] .clay-region-page .clay-shared-list { display: flex; flex-direction: column; gap: 8px; }
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry {
+    width: 100%; margin-top: 0; padding: 11px 11px 11px 13px; gap: 9px; align-items: center;
+    background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .035), 0 8px 18px -20px rgba(68, 48, 30, .22);
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry:hover { background: #fbf6ef; border-color: #dccab7; }
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry.is-down,
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry:active {
+    background: #f4eadf; border-color: #d7b89f; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .06);
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry .wb-entry-title {
+    font-family: var(--clay-serif); font-size: 15.5px; font-weight: 600; line-height: 1.4; color: #2b241f;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry .wb-entry-sub {
+    margin-top: 2px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.64; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .clay-region-page .wb-entry.clay-shared-entry .wb-entry-arrow { color: #9b8e7d; }
+  html[data-eden-view="clay"] [data-clay-page] button:focus-visible { outline: 2px solid #c08a3e; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -4438,7 +4775,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.15.3';
+  var APP_VERSION = '0.15.4';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5280,6 +5617,13 @@
     var route = state.page;
     if (!route) return;
     syncClayView(route);
+    var claySubHead = document.querySelector('.sub-head');
+    if (claySubHead) {
+      var clayHeadKind = route.name === 'world' ? 'world' : route.name === 'slice' ? 'slice'
+        : (route.name === 'region' && route.regionId !== GLOBAL_REGION) ? 'region' : '';
+      if (clayHeadKind) claySubHead.setAttribute('data-clay-head', clayHeadKind);
+      else claySubHead.removeAttribute('data-clay-head');
+    }
     $('#subIcon').innerHTML = iconSvg(route.icon || 'sparkle', 3);
     $('#subIcon').dataset.tone = route.tone || 'violet';
     $('#subTitle').textContent = route.title;
@@ -7613,6 +7957,15 @@
 
   /* ---------- 世界目录与房间拼图：陶土设计的数据驱动布局 ---------- */
   var CLAY_ROOM_TONES = ['gold', 'mint', 'sky', 'pink', 'violet'];
+  function claySproutSvg() {
+    return '<svg class="clay-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M12 20V9"/><path d="M12 12.4c-3.5-.2-5.8-2.1-6.4-5.7 3.8.2 6 1.8 6.4 5.7Z"/>' +
+      '<path d="M12 15.4c3.1-.2 5.3-1.8 6.2-4.8-3.4.1-5.6 1.6-6.2 4.8Z"/><path d="M8.4 20h7.2"/></svg>';
+  }
+  function clayWarnSvg() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M12 4.4 3.8 18.6h16.4L12 4.4Z"/><path d="M12 9.5v4.2"/><path d="M12 16.3v.01"/></svg>';
+  }
   function clayRoomTone(region, id) {
     // 只读现有 coverColorOf / ID 派生纸片色，不往区域对象里新增 tone 字段。
     var hex = String(coverColorOf(region, 'region', id || (region && region.id) || '')).replace('#', '');
@@ -7624,18 +7977,34 @@
     var list = Array.isArray(rooms) ? rooms : [];
     var n = list.length;
     if (!n) return [];
-    var rowCount = n <= 3 ? 1 : Math.ceil(n / 2.5);
-    var base = Math.floor(n / rowCount), rem = n % rowCount, pos = 0, out = [];
+    // 一行最多 3 间；余数分给靠后的行，前面的行更少、单间更大：
+    // 4→2+2，5→2+3，7→2+2+3，8→2+3+3，10→2+2+3+3 …
+    var rowCount = Math.ceil(n / 3), sizes = [];
+    if (rowCount === 1) {
+      sizes = [n];
+    } else {
+      var rem = n % 3;
+      var twos = rem === 0 ? 0 : (rem === 1 ? 2 : 1);
+      var threes = rowCount - twos;
+      for (var s = 0; s < twos; s++) sizes.push(2);
+      for (var t = 0; t < threes; t++) sizes.push(3);
+    }
+    var pos = 0, out = [];
     for (var i = 0; i < rowCount; i++) {
-      var size = base + (i < rem ? 1 : 0);
-      var row = list.slice(pos, pos + size);
-      pos += size;
+      var row = list.slice(pos, pos + sizes[i]);
+      pos += sizes[i];
       var top = 0;
+      var longestName = 0;
       row.forEach(function (room) {
         var count = typeof room.count === 'number' ? room.count : (Array.isArray(room.events) ? room.events.length : 0);
         if (count > top) top = count;
+        var nm = room && room.region && typeof room.region.name === 'string' ? room.region.name.trim()
+          : (room && typeof room.name === 'string' ? room.name.trim() : '');
+        if (nm.length > longestName) longestName = nm.length;
       });
-      out.push({ rooms: row, top: top, h: Math.min(160, 84 + top * 18) });
+      // 行高仍由事件数驱动；窄屏下超过 4 个字的房间名最多折两行，补 24px 防止文字被裁切。
+      var nameBump = longestName > 4 ? 24 : 0;
+      out.push({ rooms: row, top: top, h: Math.min(160, 84 + top * 18 + nameBump) });
     }
     return out;
   }
@@ -7665,8 +8034,9 @@
     var totalRegions = 0;
     data.slices.forEach(function (slice) { totalRegions += Array.isArray(slice.regions) ? slice.regions.length : 0; });
     // 顶层的「世界」只负责浏览切片世界；列表行只留名字、统计与箭头，不放简介/封面/首字色块。
-    var html = '<p class="clay-index-summary" data-clay-index-summary>' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + allIds.length + ' 件事件</p>' +
-      '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">世界目录</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
+    var html = '<div class="clay-world-page" data-clay-page="world">' +
+      '<p class="clay-index-summary" data-clay-index-summary>' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + allIds.length + ' 件事件</p>' +
+      '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">' + claySproutSvg() + '世界目录</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
     if (!data.slices.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">还没有切片世界</div><p class="empty-text">切片就是一个完整的小世界，比如一座闹鬼别墅。建好切片，再在里面划出客厅、卧室这些区域，把事件放进去。</p><button class="btn primary" type="button" data-action="slice-new">新建第一个切片</button></div>';
     } else {
@@ -7686,16 +8056,18 @@
 
     var globalCount = globalEventIds(story).length;
     var orphanCount = orphanEventIds(story).length;
-    var enabledCount = allIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">不挑地方的事件</h3><span class="wb-count">共 ' + (globalCount + orphanCount) + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
-    html += '<button class="wb-entry" type="button" data-action="global-open" aria-label="打开全局事件">' +
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">' + claySproutSvg() + '不挑地方的事件</h3></div>' +
+      '<div class="clay-loose-list">';
+    html += '<button class="wb-entry clay-loose-card clay-global-card" type="button" data-action="global-open" aria-label="打开全局事件，共 ' + globalCount + ' 件">' +
       '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
       '<span class="wb-entry-num">' + globalCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     if (orphanCount) {
-      html += '<button class="wb-entry wb-entry-warn" type="button" data-action="orphan-open" aria-label="处理待归属事件">' +
+      html += '<button class="wb-entry clay-loose-card clay-orphan-card wb-entry-warn" type="button" data-action="orphan-open" aria-label="处理待归属事件，共 ' + orphanCount + ' 件">' +
+        '<span class="clay-warn-icon" aria-hidden="true">' + clayWarnSvg() + '</span>' +
         '<span class="wb-entry-main"><span class="wb-entry-title">待归属事件</span><span class="wb-entry-sub">原来所在的切片或区域不在了，事件没丢，等你重新安排</span></span>' +
         '<span class="wb-entry-num">' + orphanCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     }
+    html += '</div></div>';
     return html;
   }
 
@@ -7727,13 +8099,14 @@
     if ($('#subNote')) $('#subNote').textContent = route.note;
     var summary = String(slice.summary || '').trim();
     var regions = Array.isArray(slice.regions) ? slice.regions : [];
-    var html = '<div class="card wb-read wb-cover-card">' +
+    var html = '<div class="clay-slice-page" data-clay-page="slice">' +
+      '<div class="card wb-read wb-cover-card">' +
       coverHtml(slice, 'slice', slice.id, 'cover-banner cover-world', '世界配图') +
       '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界</span>' +
       (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">还没有写下这个切片的简介和入口。点右边「编辑设定」补上。</p>') +
       '</div><button class="btn small wb-edit-btn" type="button" data-action="slice-edit-open">编辑设定</button></div>' +
-    '</div>';
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">房间<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 间 · 事件越多，房间越大</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
+      '</div>';
+    html += '<div class="wb-section-head clay-room-head"><h3 class="wb-section-title">' + claySproutSvg() + '房间<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 间 · 事件越多，房间越大</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
     if (!regions.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">还没有区域</div><p class="empty-text">像别墅里的客厅、卧室、地下室——先划出地点，再把会在那里发生的事件放进去。</p><button class="btn primary" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">新建第一个区域</button></div>';
     } else {
@@ -7746,17 +8119,17 @@
       if (!issue.nodeId) return;
       (sliceIssueByNode[issue.nodeId] = sliceIssueByNode[issue.nodeId] || []).push(issue);
     });
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">本世界通用事件</h3><span class="wb-count">' + commonIds.length + ' 件</span><button class="btn primary small" type="button" data-action="story-new" data-new-scope="slice">＋ 新事件</button></div>' +
+    html += '<div class="wb-section-head wb-common-head"><h3 class="wb-section-title">' + claySproutSvg() + '本世界通用事件</h3><span class="wb-count">' + commonIds.length + ' 件</span><button class="btn primary small" type="button" data-action="story-new" data-new-scope="slice">＋ 新事件</button></div>' +
       '<p class="field-help wb-common-help">只在「' + esc(sliceName(slice)) + '」任意区域生效，不挑区域、不去别的切片。试玩某个区域时会按规则自动进入候选池；没有单独的试玩池，可在下面单条试玩。</p>' +
       '<div class="wb-events" id="sliceCommonEvents">' +
       (commonIds.length ? renderEventRows(commonIds, story, { issueByNode: sliceIssueByNode, confirmDeleteId: route.confirmDeleteEventId || '' }) :
         '<div class="empty-state wb-empty"><div class="empty-title">还没有本世界通用事件</div><p class="empty-text">想写一件「在这个切片里到处都可能发生、又不专属于某个区域」的事，就新建一条「当前世界通用」事件。</p><button class="btn primary" type="button" data-action="story-new" data-new-scope="slice">新建世界通用事件</button></div>') +
       '</div>';
     var gCount = globalEventIds(story).length;
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">全局事件</h3><span class="wb-count">' + gCount + ' 件</span></div>' +
-      '<button class="wb-entry" type="button" data-action="global-open">' +
+    html += '<button class="wb-entry clay-global-strip" type="button" data-action="global-open" data-clay-global-entry>' +
         '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
         '<span class="wb-entry-num">' + gCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+    html += '</div>';
     return html;
   }
 
@@ -7926,19 +8299,18 @@
       var commonIdsHere = sliceCommonEventIds(story, slice.id);
       var commonEnabled = commonIdsHere.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
       var globalEnabled = gIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
-      var poolParts = [];
-      if (commonEnabled) poolParts.push(commonEnabled + ' 件世界通用');
-      if (globalEnabled) poolParts.push(globalEnabled + ' 件全局事件');
-      html += '<div class="card wb-read wb-cover-card">' +
+      html += '<div class="clay-region-page" data-clay-page="region">' +
+        '<div class="card wb-read wb-cover-card clay-region-cover">' +
         coverHtml(region, 'region', region.id, 'cover-banner cover-region', '区域配图') +
         '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界 · ' + esc(sliceName(slice)) + '</span>' +
+        '<h2 class="clay-region-name">' + esc(regionName(region)) + '</h2>' +
         (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">' + esc(regionName(region)) + '的简介还没写；不写也不影响放事件。</p>') +
         '</div><button class="btn small wb-edit-btn" type="button" data-action="region-edit-open">编辑区域</button></div>' +
         '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩这个区域</button>' +
-        (poolParts.length ? '<span class="wb-play-hint">会把 ' + esc(poolParts.join('、')) + '一起算进来</span>' : '') + '</div>' +
-      '</div>';
+        '<span class="wb-play-hint">会把 ' + commonEnabled + ' 件世界通用、' + globalEnabled + ' 件全局事件一起算进来</span></div>' +
+        '</div>';
     }
-    html += '<div class="wb-section-head"><h3 class="wb-section-title">' + (isGlobal ? '全局事件' : '这个区域的事件') + '</h3><span class="wb-count">共 ' + ids.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
+    html += '<div class="wb-section-head"><h3 class="wb-section-title">' + (isGlobal ? '全局事件' : claySproutSvg() + '这个区域的事件') + '</h3><span class="wb-count">共 ' + ids.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
     html += '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' + storyNoticeHtml();
     html += '<div class="wb-events" id="regionEventList">';
     if (!ids.length) {
@@ -7952,13 +8324,15 @@
     if (!isGlobal) {
       var gAll = globalEventIds(story);
       var commonAll = sliceCommonEventIds(story, slice.id);
-      html += '<div class="wb-section-head"><h3 class="wb-section-title">也会出现在这里</h3><span class="wb-count">共 ' + (commonAll.length + gAll.length) + ' 件共享事件</span></div>' +
-        '<button class="wb-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '" aria-label="查看本世界通用事件">' +
+      html += '<div class="wb-section-head clay-shared-head"><h3 class="wb-section-title">' + claySproutSvg() + '也会出现在这里</h3><span class="wb-count">共 ' + (commonAll.length + gAll.length) + ' 件共享事件</span></div>' +
+        '<div class="clay-shared-list">' +
+        '<button class="wb-entry clay-shared-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '" aria-label="查看本世界通用事件">' +
           '<span class="wb-entry-main"><span class="wb-entry-title">本世界通用事件</span><span class="wb-entry-sub">来自切片「' + esc(sliceName(slice)) + '」 · 只在这个切片的任意区域按规则出现，不去别的切片；试玩这个区域时会一起算进来。</span></span>' +
           '<span class="wb-entry-num">' + commonAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>' +
-        '<button class="wb-entry" type="button" data-action="global-open">' +
+        '<button class="wb-entry clay-shared-entry" type="button" data-action="global-open" aria-label="查看全局事件">' +
           '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '试玩这个区域时会按规则一起出现。</span></span>' +
-          '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
+          '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>' +
+        '</div></div>';
     }
     return html;
   }
