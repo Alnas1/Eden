@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-eden-view="clay">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#130f2c">
+<meta name="theme-color" content="#f3eee5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>EDEN · 写作工作台</title>
@@ -2318,6 +2318,441 @@
     html[data-eden-view="clay"] .clay-event-actions.is-confirming { inset: 4px; padding: 5px 6px; gap: 5px; }
     html[data-eden-view="clay"] .clay-event-actions.is-confirming .btn { min-height: 32px; padding: 4px 7px; font-size: 11px; }
   }
+
+  /* ============================================================
+   * 0.15.0 《苔纸手帖》第一批：全站视觉底座 + 顶栏 / 底栏 / 首页
+   * 用户决定（2026-12-22 晚）：只用这一套；星夜紫 / 奶茶色下线，
+   * 旧 settings.skin 字段保留不迁移、不生效；首页灯塔插画（上方
+   * inline SVG）原样保留，不改颜色不改像素。本段全部以
+   * html[data-eden-view="clay"] 为作用域，任何路由都常开。
+   * ============================================================ */
+  html[data-eden-view="clay"] {
+    --moss-bg: #f3eee5;
+    --moss-paper: #fcf9f4;
+    --moss-ink: #2b241f;
+    --moss-text: #4e443b;
+    --moss-muted: #7c6f63;
+    --moss-line: #e4d8c8;
+    --moss-line-strong: #d8c8b4;
+    --moss-accent: #b4532f;
+    --moss-accent-ink: #8c3f24;
+    --moss-accent-soft: #f4e2d5;
+    --moss-moss: #5f7355;
+    --moss-ochre: #c08a3e;
+    --moss-blush: #bf6a55;
+    --moss-danger: #a8453b;
+    --moss-shadow-card: 0 1px 2px rgba(68, 48, 30, .035), 0 10px 24px -20px rgba(68, 48, 30, .22);
+    --moss-shadow-lift: 0 2px 4px rgba(68, 48, 30, .045), 0 16px 30px -22px rgba(68, 48, 30, .28);
+  }
+  html[data-eden-view="clay"] body {
+    color: var(--moss-text);
+    font-family: var(--font-text);
+    background-color: #ebe2d5;
+    background-image:
+      radial-gradient(900px 620px at 14% 8%, rgba(180, 83, 47, .055), transparent 62%),
+      radial-gradient(760px 520px at 92% 96%, rgba(95, 115, 85, .07), transparent 62%);
+  }
+  html[data-eden-view="clay"] .app {
+    color: var(--moss-text);
+    font-family: var(--font-text);
+    background-color: #f3eee5;
+    /* 纸纤维：只叠极淡的斜向细纹和两团纸面晕色，不引外链、不加载图片 */
+    background-image:
+      radial-gradient(circle at 18% 10%, rgba(180, 83, 47, .032), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(95, 115, 85, .038), transparent 44%),
+      repeating-linear-gradient(112deg, rgba(118, 94, 68, .020) 0 1px, transparent 1px 8px),
+      repeating-linear-gradient(24deg, rgba(118, 94, 68, .013) 0 1px, transparent 1px 12px);
+  }
+  @media (min-width: 560px) and (min-height: 640px) {
+    html[data-eden-view="clay"] .app {
+      border: 1px solid #e4d8c8;
+      border-radius: 30px;
+      box-shadow: 0 0 0 8px #eee7db, 0 0 0 9px #d9cab6, 0 34px 64px -34px rgba(60, 40, 24, .38);
+    }
+  }
+
+  /* ---------- 顶栏：暖纸、1px 暖线、衬线 EDEN 字标 ---------- */
+  html[data-eden-view="clay"] .topbar {
+    min-height: 56px;
+    padding: 6px 10px;
+    gap: 6px;
+    background: rgba(252, 249, 244, .94);
+    border-bottom: 1px solid var(--moss-line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .62);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  html[data-eden-view="clay"] .icon-btn {
+    width: 44px;
+    height: 44px;
+    color: var(--moss-text);
+    border-radius: 12px;
+  }
+  html[data-eden-view="clay"] .icon-btn:hover { background: #f4ede3; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .icon-btn.is-down,
+  html[data-eden-view="clay"] .icon-btn:active { background: #ece2d3; color: var(--moss-accent); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .10); }
+  html[data-eden-view="clay"] .icon-btn svg { width: 24px; height: 24px; }
+  html[data-eden-view="clay"] .logo {
+    flex: 1;
+    margin: 0;
+    padding-left: .14em; /* 补偿字距在末字后的留白，让字标视觉居中 */
+    font-family: var(--clay-serif);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .14em;
+    color: var(--moss-ink);
+    text-align: center;
+    white-space: nowrap;
+    filter: none;
+  }
+
+  /* ---------- 底栏：纸白、线性图标 + 清晰标签，陶土选中 ---------- */
+  html[data-eden-view="clay"] .tabbar {
+    gap: 0;
+    padding: 5px 4px calc(7px + env(safe-area-inset-bottom));
+    background: rgba(252, 249, 244, .97);
+    border-top: 1px solid var(--moss-line);
+    box-shadow: 0 -10px 22px -20px rgba(68, 48, 30, .30);
+  }
+  html[data-eden-view="clay"] .tab {
+    min-height: 56px;
+    gap: 4px;
+    padding: 8px 0 5px;
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: .02em;
+    color: #877a6d;
+    border-radius: 12px;
+    transition: color .12s ease, background-color .12s ease, box-shadow .12s ease;
+  }
+  html[data-eden-view="clay"] .tab svg { width: 24px; height: 24px; color: inherit; }
+  html[data-eden-view="clay"] .tab:hover { color: var(--moss-text); background: rgba(180, 83, 47, .035); }
+  html[data-eden-view="clay"] .tab.is-down,
+  html[data-eden-view="clay"] .tab:active { color: var(--moss-accent); background: rgba(180, 83, 47, .075); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .07); }
+  html[data-eden-view="clay"] .tab.active { color: var(--moss-accent); font-weight: 600; }
+  html[data-eden-view="clay"] .tab.active svg { color: currentColor; }
+  html[data-eden-view="clay"] .tab.active::before {
+    content: ""; position: absolute; top: 0; left: 50%; width: 16px; height: 2px; margin-left: -8px;
+    background: var(--moss-accent); border-radius: 2px;
+  }
+
+  /* ---------- 首页：暖墨渐变压在灯塔插画下部（插画本身一字不动） ---------- */
+  html[data-eden-view="clay"] .home { padding: 14px 0 14px; }
+  html[data-eden-view="clay"] .hero { position: relative; margin: 0 14px; }
+  html[data-eden-view="clay"] .hero-art-wrap {
+    height: 240px;
+    border: 1px solid var(--moss-line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #120b2e 0%, #261758 40%, #553086 68%, #a04a83 86%, #e8897a 100%);
+    box-shadow: var(--moss-shadow-lift);
+  }
+  html[data-eden-view="clay"] .art-tag { display: none; }
+  html[data-eden-view="clay"] .hero-info {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    width: 100%; margin: 0; padding: 46px 12px 13px 16px;
+    align-items: flex-end; gap: 8px;
+    color: #fff8ef;
+    background: linear-gradient(180deg, rgba(28, 20, 14, 0) 0%, rgba(28, 20, 14, .40) 36%, rgba(30, 21, 15, .86) 100%);
+    border: 0; border-radius: 0 0 15px 15px; box-shadow: none;
+    transition: background-color .15s ease, box-shadow .15s ease, filter .1s ease;
+  }
+  html[data-eden-view="clay"] .hero-text { display: block; flex: 1; min-width: 0; }
+  html[data-eden-view="clay"] .hero-name {
+    display: block; max-width: 100%;
+    font-family: var(--clay-serif); font-size: 26px; font-weight: 600; line-height: 1.25;
+    letter-spacing: .04em; color: #fffaf3; text-shadow: 0 1px 12px rgba(16, 10, 6, .45);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-eden-view="clay"] .hero-sub {
+    display: block; margin-top: 4px; font-family: var(--font-text); font-size: 12px; font-weight: 400;
+    line-height: 1.45; letter-spacing: .02em; color: rgba(255, 243, 230, .82); text-shadow: 0 1px 6px rgba(16, 10, 6, .4);
+  }
+  html[data-eden-view="clay"] .hero-sub b { color: #ffe6cc; font-weight: 500; }
+  html[data-eden-view="clay"] .hero-arrow {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; align-self: center;
+    color: #fff1e0; opacity: .94; text-shadow: 0 1px 6px rgba(16, 10, 6, .4);
+  }
+  html[data-eden-view="clay"] .hero-arrow svg { width: 22px; height: 22px; }
+  html[data-eden-view="clay"] .hero-info:hover {
+    background: linear-gradient(180deg, rgba(26, 18, 12, 0) 0%, rgba(26, 18, 12, .46) 36%, rgba(22, 15, 10, .92) 100%);
+    box-shadow: inset 0 -18px 24px -18px rgba(255, 220, 185, .28);
+  }
+  html[data-eden-view="clay"] .hero-info:hover .hero-arrow { color: #ffd8b5; }
+  html[data-eden-view="clay"] .hero-info.is-down,
+  html[data-eden-view="clay"] .hero-info:active {
+    background: linear-gradient(180deg, rgba(20, 14, 9, .04) 0%, rgba(20, 14, 9, .58) 36%, rgba(17, 11, 7, .95) 100%);
+    box-shadow: inset 0 -22px 28px -18px rgba(0, 0, 0, .40);
+    filter: brightness(.97);
+  }
+
+  /* ---------- 四格数据：2×2 纸卡，线性小图标 + 无衬线大数字 ---------- */
+  html[data-eden-view="clay"] .stats { gap: 12px; margin: 14px 14px 0; }
+  html[data-eden-view="clay"] .tile {
+    justify-content: flex-start; gap: 0; min-height: 112px; padding: 12px 14px 11px;
+    text-align: left; background: #fcf9f4; border: 1px solid var(--moss-line); border-radius: 14px;
+    box-shadow: var(--moss-shadow-card);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .tile:hover { background: #fffdf9; border-color: #d3bfa9; box-shadow: var(--moss-shadow-lift); }
+  html[data-eden-view="clay"] .tile.is-down,
+  html[data-eden-view="clay"] .tile:active { background: #f4ece1; border-color: #c69b80; box-shadow: inset 0 2px 4px rgba(60, 38, 20, .10); }
+  html[data-eden-view="clay"] .tile-top { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; min-height: 0; }
+  html[data-eden-view="clay"] .tile-ico { display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
+  html[data-eden-view="clay"] .tile-ico svg { width: 24px; height: 24px; }
+  html[data-eden-view="clay"] .tile[data-tone="gold"] .tile-ico { color: #b4532f; }
+  html[data-eden-view="clay"] .tile[data-tone="sky"] .tile-ico { color: #5f7355; }
+  html[data-eden-view="clay"] .tile[data-tone="violet"] .tile-ico { color: #c08a3e; }
+  html[data-eden-view="clay"] .tile[data-tone="pink"] .tile-ico { color: #bf6a55; }
+  html[data-eden-view="clay"] .tile-num {
+    display: block; height: auto; font-family: var(--font-text); font-size: 28px; font-weight: 650;
+    line-height: 1.05; letter-spacing: -.02em; color: #2b241f; font-variant-numeric: tabular-nums;
+  }
+  html[data-eden-view="clay"] .tile[data-tone] .tile-num { color: #2b241f; }
+  html[data-eden-view="clay"] .tile-label {
+    margin-top: 3px; font-family: var(--font-text); font-size: 12.5px; font-weight: 400;
+    line-height: 1.3; letter-spacing: .02em; color: #7c6f63;
+  }
+
+  /* ---------- 三快捷：三列纸面小卡，细线图标在上、单行标签在下 ---------- */
+  html[data-eden-view="clay"] .quick { gap: 10px; margin: 14px 14px 0; }
+  html[data-eden-view="clay"] .quick-btn {
+    flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    min-height: 64px; padding: 8px 4px 7px;
+    font-family: var(--font-text); font-size: 13px; font-weight: 500; line-height: 1.25; letter-spacing: .02em;
+    color: #4a3f36; text-align: center; background: #fcf9f4; border: 1px solid var(--moss-line); border-radius: 14px;
+    box-shadow: var(--moss-shadow-card);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  }
+  html[data-eden-view="clay"] .quick-btn .qicon { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: #5f7355; }
+  html[data-eden-view="clay"] .quick-btn .qicon svg { width: 24px; height: 24px; }
+  html[data-eden-view="clay"] .quick-btn .qlabel { display: block; white-space: nowrap; }
+  html[data-eden-view="clay"] .quick-btn:hover { background: #fffdf9; border-color: #d3bfa9; box-shadow: var(--moss-shadow-lift); color: #2b241f; }
+  html[data-eden-view="clay"] .quick-btn.is-down,
+  html[data-eden-view="clay"] .quick-btn:active { background: #f4ece1; border-color: #c69b80; box-shadow: inset 0 2px 4px rgba(60, 38, 20, .10); color: #8c3f24; }
+  html[data-eden-view="clay"] .quick-btn.is-down .qicon,
+  html[data-eden-view="clay"] .quick-btn:active .qicon { color: #b4532f; }
+
+  /* ---------- 空库引导：只在空库出现，暖纸 + 陶土主按钮 ---------- */
+  html[data-eden-view="clay"] .home-start {
+    gap: 6px; margin: 8px 14px 0; padding: 6px 6px 6px 12px;
+    background: #fcf9f4; border: 1px solid var(--moss-line); border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .03), 0 8px 20px -18px rgba(68, 48, 30, .24);
+  }
+  html[data-eden-view="clay"] .home-start-text { gap: 1px; font-family: var(--font-text); }
+  html[data-eden-view="clay"] .home-start-text b { font-size: 13px; font-weight: 600; line-height: 1.3; color: #2b241f; }
+  html[data-eden-view="clay"] .home-start-text span { margin-top: 0; font-size: 11.5px; line-height: 1.4; color: #7c6f63; }
+  html[data-eden-view="clay"] .home-start .home-start-go { min-height: 38px; padding: 6px 12px; font-size: 12.5px; font-weight: 500; border-radius: 10px; }
+  html[data-eden-view="clay"] .home-start .home-start-close {
+    width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0;
+    font-size: 18px; line-height: 1; color: #7c6f63; background: transparent; border: 1px solid transparent;
+    border-radius: 10px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .home-start .home-start-close:hover { color: #2b241f; background: #f4ede3; border-color: transparent; }
+  html[data-eden-view="clay"] .home-start .home-start-close.is-down,
+  html[data-eden-view="clay"] .home-start .home-start-close:active { color: #8c3f24; background: #efe4d6; border-color: transparent; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08); }
+
+  /* ---------- 抽屉：暖纸侧页，旧深紫底全部替换 ---------- */
+  html[data-eden-view="clay"] .scrim { background: rgba(43, 32, 24, .36); }
+  html[data-eden-view="clay"] .drawer {
+    background: linear-gradient(180deg, #fcf9f4 0%, #f3ece1 100%);
+    border-right: 1px solid var(--moss-line);
+    box-shadow: 16px 0 40px -28px rgba(43, 32, 24, .38);
+  }
+  html[data-eden-view="clay"] .drawer-head { padding: 2px 0 0 8px; }
+  html[data-eden-view="clay"] .drawer-title { font-family: var(--clay-serif); font-size: 26px; font-weight: 600; letter-spacing: .08em; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .drawer-sub { padding: 4px 8px 12px; font-family: var(--font-text); font-size: 12px; font-weight: 400; letter-spacing: .02em; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .drawer-list { gap: 8px; margin-top: 8px; }
+  html[data-eden-view="clay"] .drawer-item {
+    gap: 11px; padding: 11px 12px;
+    font-family: var(--font-text); font-size: 17px; font-weight: 500; letter-spacing: .01em; line-height: 1.3;
+    color: #3f352d; background: #fcf9f4; border: 1px solid var(--moss-line); border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .03), 0 8px 18px -16px rgba(68, 48, 30, .20);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  }
+  html[data-eden-view="clay"] .drawer-item .dico { color: #7c6f63; }
+  html[data-eden-view="clay"] .drawer-item .dico svg { width: 24px; height: 24px; }
+  html[data-eden-view="clay"] .drawer-item .dnow { padding: 1px 8px; font-family: var(--font-text); font-size: 10.5px; font-weight: 500; letter-spacing: .04em; color: var(--moss-accent-ink); background: var(--moss-accent-soft); border: 1px solid #e7c7b3; border-radius: 999px; }
+  html[data-eden-view="clay"] .drawer-item:hover { background: #fffdf9; border-color: #d3bfa9; }
+  html[data-eden-view="clay"] .drawer-item.is-down,
+  html[data-eden-view="clay"] .drawer-item:active { background: #f1e7da; border-color: #d0b59c; color: #8c3f24; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08); }
+  html[data-eden-view="clay"] .drawer-item.active { background: #fdf9f3; border-color: #d8b8a0; color: var(--moss-ink); box-shadow: inset 3px 0 0 var(--moss-accent), 0 8px 18px -16px rgba(68, 48, 30, .20); }
+  html[data-eden-view="clay"] .drawer-item.active .dico { color: var(--moss-accent); }
+  html[data-eden-view="clay"] .drawer-item.active.is-down,
+  html[data-eden-view="clay"] .drawer-item.active:active { background: #f1e7da; border-color: #d0b59c; color: #8c3f24; box-shadow: inset 3px 0 0 var(--moss-accent), inset 0 1px 0 rgba(60, 38, 20, .08); }
+  html[data-eden-view="clay"] .drawer-foot { padding: 10px 8px 2px; font-family: var(--font-text); font-size: 11.5px; letter-spacing: .08em; color: #85786b; }
+
+  /* ---------- 搜索层：纸面浮层 + 暖线输入 ---------- */
+  html[data-eden-view="clay"] .search-layer { padding: 10px 10px 0; background: rgba(43, 32, 24, .38); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  html[data-eden-view="clay"] .search-panel { max-height: calc(100% - 10px); padding: 12px; background: #fcf9f4; border: 1px solid var(--moss-line); border-radius: 18px; box-shadow: 0 22px 46px -24px rgba(43, 32, 24, .46); }
+  html[data-eden-view="clay"] .search-row { gap: 8px; }
+  html[data-eden-view="clay"] .search-field { height: 46px; padding: 0 12px; gap: 8px; color: var(--moss-muted); background: #fffdf9; border: 1px solid var(--moss-line); border-radius: 12px; }
+  html[data-eden-view="clay"] .search-field svg { width: 22px; height: 22px; }
+  html[data-eden-view="clay"] .search-field:focus-within { border-color: #c68a6f; color: var(--moss-accent); box-shadow: 0 0 0 3px rgba(180, 83, 47, .10); }
+  html[data-eden-view="clay"] .search-field input { font-family: var(--font-text); font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .search-field input::placeholder { color: #a39586; }
+  html[data-eden-view="clay"] .search-cancel { height: 46px; padding: 0 11px; font-family: var(--font-text); font-size: 14px; font-weight: 500; color: var(--moss-accent-ink); border: 1px solid transparent; border-radius: 12px; }
+  html[data-eden-view="clay"] .search-cancel:hover { background: #f4ede3; border-color: transparent; }
+  html[data-eden-view="clay"] .search-cancel.is-down,
+  html[data-eden-view="clay"] .search-cancel:active { background: #efe3d3; border-color: #d8b8a0; color: var(--moss-accent-ink); box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08); }
+  html[data-eden-view="clay"] .search-tip { margin: 10px 4px 6px; font-family: var(--font-text); font-size: 12px; line-height: 1.65; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .search-results { padding: 0 0 12px; }
+  html[data-eden-view="clay"] .search-group-title { margin: 10px 0 6px; padding: 4px 6px; font-family: var(--font-text); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; color: var(--moss-accent-ink); background: #fcf9f4; }
+  html[data-eden-view="clay"] .search-result { margin: 7px 0; padding: 10px 12px; color: #3f352d; background: #fffdf9; border: 1px solid var(--moss-line); border-radius: 12px; box-shadow: none; }
+  html[data-eden-view="clay"] .search-result:hover { background: #fffefc; border-color: #d3bfa9; }
+  html[data-eden-view="clay"] .search-result.is-down,
+  html[data-eden-view="clay"] .search-result:active { background: #f5ede2; border-color: #c99a7f; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .07); }
+  html[data-eden-view="clay"] .search-result-title { display: block; font-family: var(--clay-serif); font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .search-result-excerpt { display: block; margin-top: 3px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .search-empty { padding: 20px 8px 26px; font-family: var(--font-text); font-size: 13px; line-height: 1.8; color: var(--moss-muted); }
+
+  /* ---------- 全站文字 / 表单 / 提示：正文与输入区 16px ---------- */
+  html[data-eden-view="clay"] .card p { font-family: var(--font-text); font-size: 16px; line-height: 1.72; color: #5a4e44; }
+  html[data-eden-view="clay"] .card p.hint { font-size: 12.5px !important; line-height: 1.7 !important; color: #85786b !important; }
+  html[data-eden-view="clay"] .hint { font-size: 12.5px !important; line-height: 1.7 !important; color: #85786b !important; }
+  html[data-eden-view="clay"] .hint strong { color: #6b5d50; }
+  html[data-eden-view="clay"] .save-line { font-family: var(--font-text); font-size: 12.5px; line-height: 1.5; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .save-dot { background: #6f8a62; box-shadow: 0 0 0 2px rgba(95, 115, 85, .12); }
+  html[data-eden-view="clay"] .save-line[data-state="saving"] .save-dot { background: var(--moss-ochre); }
+  html[data-eden-view="clay"] .save-line[data-state="error"] .save-dot { background: var(--moss-danger); }
+  html[data-eden-view="clay"] .data-counts { gap: 10px 14px; margin-top: 14px; font-family: var(--font-text); font-size: 13px; line-height: 1.5; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .data-counts b { float: right; font-family: var(--font-text); font-size: 15px; font-weight: 600; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .about-line { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--moss-line); font-family: var(--font-text); font-size: 11.5px; line-height: 1.85; color: #7c6f63; }
+  html[data-eden-view="clay"] .btn { font-family: var(--font-text); }
+  html[data-eden-view="clay"] .input,
+  html[data-eden-view="clay"] .textarea,
+  html[data-eden-view="clay"] .select,
+  html[data-eden-view="clay"] .story-search,
+  html[data-eden-view="clay"] .ed-pick-search,
+  html[data-eden-view="clay"] .ai-input,
+  html[data-eden-view="clay"] .ai-key-input,
+  html[data-eden-view="clay"] .ed-story-text,
+  html[data-eden-view="clay"] .ed-immersion-text { font-family: var(--font-text); font-size: 16px; }
+  html[data-eden-view="clay"] .field-label,
+  html[data-eden-view="clay"] .check-label { color: #5b4a3d; }
+  html[data-eden-view="clay"] .toast {
+    padding: 8px 14px; font-family: var(--font-text); font-size: 13px; font-weight: 500; line-height: 1.5;
+    color: #fff8ef; background: #30261f; border: 1px solid #4e4036; border-radius: 12px;
+    box-shadow: 0 12px 26px -14px rgba(30, 20, 12, .62);
+  }
+  html[data-eden-view="clay"] .story-advanced { color: #6b5d50; background: #f8f3ea; border-left-color: #d6b69f; }
+  html[data-eden-view="clay"] .editor-error { padding: 9px 11px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; color: #8f3a2e; background: #f9e8e2; border: 1px solid #e8c3b8; border-radius: 10px; }
+  html[data-eden-view="clay"] .danger-zone { border-top-color: var(--moss-line); }
+  html[data-eden-view="clay"] .record-confirm-text { color: var(--moss-danger); }
+  html[data-eden-view="clay"] .sub-note { color: var(--clay-muted); }
+  html[data-eden-view="clay"] .ed-immersion-title { font-family: var(--clay-serif); font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .ed-immersion-kicker,
+  html[data-eden-view="clay"] .cover-crop-kicker { color: var(--moss-accent-ink); letter-spacing: .04em; }
+
+  /* ---------- 设置页 AI 卡片 / 问 AI 对话：把旧的浅色字全部换到暖纸上 ---------- */
+  html[data-eden-view="clay"] .ai-key-state { margin: 8px 0 0; padding: 8px 10px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; color: #6b5d50; background: #f4eee4; border: 1px solid var(--moss-line); border-radius: 10px; }
+  html[data-eden-view="clay"] .ai-key-state.is-ok { color: #3e5f47; background: #edf3ea; border-color: #c9d8c1; }
+  html[data-eden-view="clay"] .ai-key-state.is-warn { color: #8a4a2c; background: #fbeee4; border-color: #ecd0bd; }
+  html[data-eden-view="clay"] .ai-settings .field { margin-top: 10px; }
+  html[data-eden-view="clay"] .ai-key-help { margin: 7px 0 0; font-family: var(--font-text); font-size: 12px !important; line-height: 1.7; color: #85786b !important; }
+  html[data-eden-view="clay"] .ai-actions { gap: 8px; margin-top: 10px; }
+  html[data-eden-view="clay"] .ai-actions .btn { min-height: 40px; }
+  html[data-eden-view="clay"] .ai-entry { background: var(--moss-paper); border: 1px solid var(--moss-line); border-radius: 14px; box-shadow: none; }
+  html[data-eden-view="clay"] .ai-entry-text b { color: var(--moss-ink); }
+  html[data-eden-view="clay"] .ai-entry-text p { color: var(--moss-muted); }
+  html[data-eden-view="clay"] .ai-badge { display: inline-block; padding: 2px 8px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; color: var(--moss-muted); background: #f4eee4; border: 1px solid var(--moss-line); border-radius: 999px; }
+  html[data-eden-view="clay"] .ai-badge.is-ok { color: #3e5f47; background: #edf3ea; border-color: #c9d8c1; }
+  html[data-eden-view="clay"] .ai-badge.is-warn { color: #8a4a2c; background: #fbeee4; border-color: #ecd0bd; }
+  html[data-eden-view="clay"] .ai-bridge-note { margin: 6px 0 0; font-family: var(--font-text); font-size: 12px !important; line-height: 1.7; color: #85786b !important; }
+  html[data-eden-view="clay"] .ai-messages { gap: 10px; margin: 10px 0; }
+  html[data-eden-view="clay"] .ai-empty { padding: 16px 14px; font-family: var(--font-text); font-size: 13px; line-height: 1.75; color: var(--moss-muted); background: #f8f3ea; border: 1px dashed #d9cbb8; border-radius: 12px; }
+  html[data-eden-view="clay"] .ai-msg { background: #f8f3ea; border: 1px solid var(--moss-line); border-radius: 14px; box-shadow: none; }
+  html[data-eden-view="clay"] .ai-msg.is-user { background: #f6e7dc; border-color: #e6c8b4; }
+  html[data-eden-view="clay"] .ai-msg.is-assistant { background: #fffdf9; }
+  html[data-eden-view="clay"] .ai-msg-role { margin-bottom: 3px; font-family: var(--font-text); font-size: 10.5px; line-height: 1.5; letter-spacing: .04em; color: #95603f; }
+  html[data-eden-view="clay"] .ai-msg-text { font-family: var(--font-text); font-size: 16px; line-height: 1.75; color: #3a3029; }
+  html[data-eden-view="clay"] .ai-msg-actions .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+  html[data-eden-view="clay"] .ai-pending { font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .ai-error { margin: 8px 0; padding: 9px 11px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; color: #8f3a2e; background: #f9e8e2; border: 1px solid #e8c3b8; border-radius: 10px; }
+  html[data-eden-view="clay"] .ai-attach { font-family: var(--font-text); font-size: 12px; line-height: 1.65; color: #6b5d50; }
+  html[data-eden-view="clay"] .ai-attach input { accent-color: var(--moss-accent); }
+  html[data-eden-view="clay"] .ai-attach b { color: var(--moss-ink); font-weight: 600; }
+  html[data-eden-view="clay"] .ai-privacy { margin: 7px 0 0; font-family: var(--font-text); font-size: 11.5px !important; line-height: 1.7; color: #8b7d6e !important; }
+
+  /* ---------- 试玩 / 阅读：纸卡 + 宋体标题 + 无衬线正文（对照度取深墨） ---------- */
+  html[data-eden-view="clay"] .story-play-head { margin-bottom: 8px; }
+  html[data-eden-view="clay"] .wb-play-headtext { flex: 1; min-width: 0; }
+  html[data-eden-view="clay"] .wb-play-crumb { display: block; margin-bottom: 4px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; letter-spacing: .03em; color: #9a6a4b; }
+  html[data-eden-view="clay"] .wb-play-title { margin: 0; font-family: var(--clay-serif); font-size: 23px; font-weight: 600; line-height: 1.32; letter-spacing: .015em; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .wb-help-btn { width: 34px; height: 34px; font-family: Georgia, "Times New Roman", serif; font-size: 16px; color: var(--moss-accent-ink); background: #f6efe4; border: 1px solid var(--moss-line); border-radius: 50%; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-help-btn:hover { background: #fbf1e8; border-color: #d8b8a0; }
+  html[data-eden-view="clay"] .wb-help-btn[aria-expanded="true"] { color: #fff9f2; background: var(--moss-accent); border-color: var(--moss-accent); }
+  html[data-eden-view="clay"] .wb-help-btn.is-down,
+  html[data-eden-view="clay"] .wb-help-btn:active { color: #fff9f2; background: #994525; border-color: #994525; box-shadow: inset 0 1px 0 rgba(40, 12, 6, .22); }
+  html[data-eden-view="clay"] .wb-help-panel { margin-top: 8px; padding: 10px 12px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.78; color: #5a4e44; background: #f8f3ea; border: 1px solid #ebe1d3; border-radius: 12px; }
+  html[data-eden-view="clay"] .wb-play-events { gap: 9px; margin-top: 12px; }
+  html[data-eden-view="clay"] .wb-play-event {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; text-align: left;
+    background: var(--moss-paper); border: 1px solid var(--moss-line); border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .03), 0 8px 18px -17px rgba(68, 48, 30, .22);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .wb-play-event:hover { background: #fffdf9; border-color: #d3bfa9; }
+  html[data-eden-view="clay"] .wb-play-event.is-down,
+  html[data-eden-view="clay"] .wb-play-event:active { background: #f4ece1; border-color: #c69b80; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08); }
+  html[data-eden-view="clay"] .wb-play-event-title { display: block; font-family: var(--clay-serif); font-size: 17px; font-weight: 600; line-height: 1.42; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .wb-play-event-excerpt { display: -webkit-box; margin-top: 3px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.62; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .wb-play-event .cover-list { width: 46px; height: 46px; height: 46px; border: 1px solid var(--moss-line); border-radius: 10px; box-shadow: none; }
+  html[data-eden-view="clay"] .card p.wb-region-state { margin-top: 8px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; color: #85786b; }
+  html[data-eden-view="clay"] .story-play-scene { min-height: 280px; }
+  html[data-eden-view="clay"] .story-play-hint { margin: 10px 0 0; font-family: var(--font-text); font-size: 12px; line-height: 1.75; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .story-play-from { margin: 8px 0 0; padding: 7px 10px; font-family: var(--font-text); font-size: 12px; line-height: 1.65; color: #6b5d50; background: #f8f3ea; border-left: 2px solid #d6b69f; border-radius: 0 10px 10px 0; }
+  html[data-eden-view="clay"] .story-play-speaker { margin: 16px 0 6px; font-family: var(--font-text); font-size: 13px; font-weight: 600; letter-spacing: .04em; color: #95603f; }
+  html[data-eden-view="clay"] .story-play-text { font-family: var(--font-text); font-size: 17px; line-height: 1.95; color: #3a3029; }
+  html[data-eden-view="clay"] .story-play-text p { margin: 0 0 14px; }
+  html[data-eden-view="clay"] .story-play-text .is-empty { font-size: 14px; color: #85786b; }
+  html[data-eden-view="clay"] .story-play-choices { gap: 10px; margin-top: 20px; }
+  html[data-eden-view="clay"] .story-play-choice { min-height: 48px; justify-content: space-between; padding: 10px 14px; font-family: var(--font-text); font-size: 15px; line-height: 1.4; border-radius: 12px; }
+  html[data-eden-view="clay"] .story-play-choice small { flex: none; max-width: 38%; font-family: var(--font-text); font-size: 11px; line-height: 1.45; color: var(--moss-muted); overflow-wrap: anywhere; }
+  html[data-eden-view="clay"] .story-play-end { margin-top: 16px; padding: 13px 14px; font-family: var(--font-text); font-size: 13px; line-height: 1.75; color: #4c6a52; background: #eef3eb; border: 1px solid #c7d6bf; border-radius: 12px; }
+  html[data-eden-view="clay"] .story-play-tools { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--moss-line); }
+
+  /* ---------- 其余共用旧组件：字帖 / 便签 / 词汇 / 取名 / 配图裁切的暖纸兜底 ---------- */
+  html[data-eden-view="clay"] .word-chip { padding: 8px 12px; font-family: var(--font-text); font-size: 16px; line-height: 1.4; color: var(--moss-text); background: var(--moss-paper); border: 1px solid var(--moss-line); border-radius: 10px; box-shadow: 0 1px 2px rgba(68, 48, 30, .03); }
+  html[data-eden-view="clay"] .word-chip:nth-child(3n+2) { color: #4c6448; background: #f2f6ef; border-color: #cdd9c5; }
+  html[data-eden-view="clay"] .word-chip:nth-child(3n) { color: #8c4a30; background: #fbf0e8; border-color: #e6cdbd; }
+  html[data-eden-view="clay"] .word-history-row { padding: 11px 2px; border-top: 1px dashed var(--moss-line); }
+  html[data-eden-view="clay"] .word-history-words { font-family: var(--font-text); color: var(--moss-text); }
+  html[data-eden-view="clay"] .name-card { padding: 12px; background: var(--moss-paper); border: 1px solid var(--moss-line); border-radius: 14px; box-shadow: var(--moss-shadow-card); }
+  html[data-eden-view="clay"] .name-value { font-family: var(--clay-serif); font-size: 21px; font-weight: 600; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .name-style { font-family: var(--font-text); font-size: 12px; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .candidate { font-family: var(--font-text); font-size: 16px; color: var(--moss-ink); background: var(--moss-paper); border: 1px solid var(--moss-line); border-radius: 12px; }
+  html[data-eden-view="clay"] .candidate:hover { background: #fffdf9; border-color: #d3bfa9; }
+  html[data-eden-view="clay"] .candidate.is-down,
+  html[data-eden-view="clay"] .candidate:active { background: #f4ece1; border-color: #c69b80; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .08); }
+  html[data-eden-view="clay"] .cover-crop,
+  html[data-eden-view="clay"] .cover-crop-inner { background: var(--moss-bg); }
+  html[data-eden-view="clay"] .cover-crop-stage { background: #35261f; border-color: var(--moss-line); border-radius: 14px; }
+  html[data-eden-view="clay"] .cover-crop-frame { border-color: #fff6e6; box-shadow: 0 0 0 999px rgba(32, 22, 15, .58), inset 0 0 0 1px rgba(54, 34, 22, .65); }
+  html[data-eden-view="clay"] .cover-crop-frame::before,
+  html[data-eden-view="clay"] .cover-crop-frame::after { border-color: #fff6e6; }
+  html[data-eden-view="clay"] .cover-crop-zoom { accent-color: var(--moss-accent); }
+  html[data-eden-view="clay"] .cover-crop-zoomval { color: var(--moss-ink); }
+  html[data-eden-view="clay"] .cover-crop-close,
+  html[data-eden-view="clay"] .cover-crop-step { color: var(--moss-accent-ink); background: #f6efe4; border: 1px solid var(--moss-line); border-radius: 10px; box-shadow: none; }
+  html[data-eden-view="clay"] .cover-crop-title { font-family: var(--clay-serif); font-size: 18px; font-weight: 600; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .cover-crop-meta,
+  html[data-eden-view="clay"] .cover-crop-tip { color: var(--moss-muted); }
+  @media (max-width: 350px) {
+    html[data-eden-view="clay"] .home { padding-left: 0; padding-right: 0; }
+    html[data-eden-view="clay"] .hero,
+    html[data-eden-view="clay"] .stats,
+    html[data-eden-view="clay"] .quick,
+    html[data-eden-view="clay"] .home-start { margin-left: 12px; margin-right: 12px; }
+    html[data-eden-view="clay"] .stats { gap: 10px; }
+    html[data-eden-view="clay"] .quick { gap: 8px; }
+    html[data-eden-view="clay"] .tile { padding-left: 12px; padding-right: 12px; }
+    html[data-eden-view="clay"] .quick-btn { font-size: 12.5px; }
+    html[data-eden-view="clay"] .logo { font-size: 24px; }
+    html[data-eden-view="clay"] .drawer-item { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -2327,7 +2762,7 @@
     <button class="icon-btn" id="btnMenu" type="button" aria-label="打开菜单" aria-controls="drawer" aria-expanded="false">
       <span data-icon="menu" data-scale="2"></span>
     </button>
-    <div class="logo" data-glyphs="EDEN" data-scale="4" role="img" aria-label="EDEN"></div>
+    <div class="logo" role="img" aria-label="EDEN">EDEN</div>
     <button class="icon-btn" id="btnSearch" type="button" aria-label="搜索">
       <span data-icon="search" data-scale="2"></span>
     </button>
@@ -2857,15 +3292,36 @@
     return pixelSvg(rows, scale);
   }
 
+  /* 0.15.0 苔纸手帖：手刻感线性图标（24 网格，圆头圆角，1.8 细线）。
+   * 旧的像素 ICONS 表保留在源码里但不再用于界面；名字缺失时回退到四角星，不输出空。 */
+  var LINE_ICONS = {
+    menu: '<path d="M4 7h16M4 12h13.5M4 17h16"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.2"/><path d="M15.4 15.4 20 20"/>',
+    close: '<path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/>',
+    chevron: '<path d="m9.2 5.6 6.4 6.4-6.4 6.4"/>',
+    bolt: '<path d="M12 20v-7.6"/><path d="M12 12.4c.1-3.3 2.3-5.5 5.9-5.9.1 3.6-2.2 5.9-5.9 5.9Z"/><path d="M12 15.6c-3.4 0-5.7-1.8-6.4-5.1 3.5 0 6 1.7 6.4 5.1Z"/>',
+    question: '<circle cx="12" cy="12" r="8.6"/><path d="M9.4 9.5a2.7 2.7 0 1 1 4.2 2.3c-1 .7-1.6 1.2-1.6 2.3"/><path d="M12 17.1v.01"/>',
+    sparkle: '<path d="M11 3.6c.5 4.2 2.2 5.9 6.4 6.4-4.2.5-5.9 2.2-6.4 6.4-.5-4.2-2.2-5.9-6.4-6.4 4.2-.5 5.9-2.2 6.4-6.4Z"/><path d="M18.3 15c.2 1.5.8 2.1 2.3 2.3-1.5.2-2.1.8-2.3 2.3-.2-1.5-.8-2.1-2.3-2.3 1.5-.2 2.1-.8 2.3-2.3Z"/>',
+    home: '<path d="M3.8 10.8 12 4l8.2 6.8"/><path d="M5.8 9.4V19a1 1 0 0 0 1 1H10.2v-5.4h3.6V20h3.4a1 1 0 0 0 1-1V9.4"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.7 2.3 4 5.1 4 8.5s-1.3 6.2-4 8.5c-2.7-2.3-4-5.1-4-8.5s1.3-6.2 4-8.5Z"/><path d="M5.1 8.1c2.1.8 4.4 1.2 6.9 1.2s4.8-.4 6.9-1.2M5.1 15.9c2.1-.8 4.4-1.2 6.9-1.2s4.8.4 6.9 1.2"/>',
+    box: '<path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2V8.2Z"/><path d="M4 8.2l8 4.2 8-4.2M12 12.4V20"/><path d="M8 6.1l8 4.2v3.2"/>',
+    person: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.9 3.3-6 7.2-6s6.6 2.1 7.2 6"/>',
+    gear: '<path d="M12.2 2.8h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.5l-.4.25a1.8 1.8 0 0 1-1.8 0l-.15-.08a1.8 1.8 0 0 0-2.4.66l-.2.35a1.8 1.8 0 0 0 .65 2.45l.15.09a1.8 1.8 0 0 1 .9 1.56v.46a1.8 1.8 0 0 1-.9 1.56l-.15.09a1.8 1.8 0 0 0-.65 2.45l.2.35a1.8 1.8 0 0 0 2.4.66l.15-.08a1.8 1.8 0 0 1 1.8 0l.4.25a1.8 1.8 0 0 1 .9 1.5v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.5l.4-.25a1.8 1.8 0 0 1 1.8 0l.15.08a1.8 1.8 0 0 0 2.4-.66l.2-.35a1.8 1.8 0 0 0-.65-2.45l-.15-.09a1.8 1.8 0 0 1-.9-1.56v-.46a1.8 1.8 0 0 1 .9-1.56l.15-.09a1.8 1.8 0 0 0 .65-2.45l-.2-.35a1.8 1.8 0 0 0-2.4-.66l-.15.08a1.8 1.8 0 0 1-1.8 0l-.4-.25a1.8 1.8 0 0 1-.9-1.5v-.2a1.8 1.8 0 0 0-1.8-1.8Z"/><circle cx="12" cy="12" r="3"/>',
+    book: '<path d="M12 6.6C10.2 5.3 8 4.7 5 4.9H3.5v13.6H5c3-.2 5.2.4 7 1.7 1.8-1.3 4-1.9 7-1.7h1.5V4.9H19c-3-.2-5.2.4-7 1.7Z"/><path d="M12 6.6v13.6"/>',
+    dice: '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2"/><circle cx="8.7" cy="8.7" r=".95" fill="currentColor" stroke="none"/><circle cx="15.3" cy="8.7" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="8.7" cy="15.3" r=".95" fill="currentColor" stroke="none"/><circle cx="15.3" cy="15.3" r=".95" fill="currentColor" stroke="none"/>',
+    chat: '<path d="M20 11.4a7.6 7.6 0 0 1-8 7.6 8.4 8.4 0 0 1-3.1-.6L4 20l1.5-4.1a7.1 7.1 0 0 1-1-3.7 7.6 7.6 0 0 1 8-7.4 7.6 7.6 0 0 1 7.5 6.6Z"/><path d="M8.6 11.4h.01M12 11.4h.01M15.4 11.4h.01"/>'
+  };
   function iconSvg(name, scale) {
-    var m = ICONS[name];
-    return m ? pixelSvg(m, scale) : '';
+    var s = Number(scale) > 0 ? Number(scale) : 2;
+    var px = 12 * s;
+    var body = LINE_ICONS[name] || LINE_ICONS.sparkle;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
   }
 
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.14.1';
+  var APP_VERSION = '0.15.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -2897,9 +3353,10 @@
   var COVER_DATA_URL_MAX = 240000;
   var COVER_TOTAL_CHARS_MAX = 1600000;
   var COVER_MAX_SIDE = 640;
+  // 0.15.0 起只保留《苔纸手帖》一套主题；SKINS 仅作旧调试钩子的只读说明。
+  // 旧存档里的 settings.skin 字段原样保留、不迁移、不删除，也不再生效。
   var SKINS = [
-    { id: 'default', label: '星夜紫', note: '原来的深紫星夜' },
-    { id: 'milktea', label: '奶茶色', note: '奶油、焦糖、焙茶' }
+    { id: 'default', label: '苔纸手帖', note: '暖纸、宋体标题、手刻线性图标' }
   ];
   function isCoverColor(value) {
     return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
@@ -2933,15 +3390,16 @@
     return target;
   }
   function currentSkinId() {
-    var id = data && data.settings && data.settings.skin;
-    return id === 'milktea' ? 'milktea' : 'default';
+    // 不再读取 data.settings.skin：旧存档里写的是什么都不生效。
+    return 'default';
   }
   function applySkin() {
-    var skin = currentSkinId();
-    document.documentElement.dataset.skin = skin;
+    var root = document.documentElement;
+    // 任何路由都固定戴同一套苔纸手帖；清掉可能残留的旧 data-skin 属性，避免命中历史选择器。
+    root.setAttribute('data-eden-view', 'clay');
+    if (root.hasAttribute('data-skin')) root.removeAttribute('data-skin');
     var meta = document.querySelector('meta[name="theme-color"]');
-    var clayOn = document.documentElement.getAttribute('data-eden-view') === 'clay';
-    if (meta) meta.setAttribute('content', clayOn ? '#f3eee5' : (skin === 'milktea' ? '#fbefdd' : '#130f2c'));
+    if (meta) meta.setAttribute('content', '#f3eee5');
   }
 
   var DATA = {
@@ -2952,9 +3410,9 @@
       { id: 'wishes',     icon: 'sparkle',  num: '0', label: '向AI大人许愿', tone: 'pink',   note: '先把想让 AI 帮忙的事情记下来；当前没有接入 AI，不会假装回复。' }
     ],
     quick: [
-      { id: 'note',   label: '灵感<br>便签', title: '灵感便签', icon: 'book' },
-      { id: 'names',  label: '取名<br>助手', title: '取名助手', icon: 'person' },
-      { id: 'words',  label: '随机<br>词汇', title: '随机词汇', icon: 'dice' }
+      { id: 'note',   label: '灵感便签', title: '灵感便签', icon: 'book' },
+      { id: 'names',  label: '取名助手', title: '取名助手', icon: 'person' },
+      { id: 'words',  label: '随机词汇', title: '随机词汇', icon: 'dice' }
     ],
     tabs: [
       { key: 'home',     label: '首页', icon: 'home' },
@@ -3573,9 +4031,6 @@
     $$('[data-icon]').forEach(function (el) {
       el.innerHTML = iconSvg(el.dataset.icon, Number(el.dataset.scale) || 2);
     });
-    $$('[data-glyphs]').forEach(function (el) {
-      el.innerHTML = glyphSvg(el.dataset.glyphs, Number(el.dataset.scale) || 3);
-    });
   }
 
   function renderHome() {
@@ -3589,14 +4044,17 @@
       return '<button class="tile" type="button" data-tone="' + s.tone + '" data-open="stat:' + s.id + '" aria-label="' + s.label + ' ' + num + '">' +
         '<span class="tile-top">' +
           '<span class="tile-ico">' + iconSvg(s.icon, 2) + '</span>' +
-          '<span class="tile-num">' + glyphSvg(num, 3) + '</span>' +
+          '<span class="tile-num">' + esc(num) + '</span>' +
         '</span>' +
         '<span class="tile-label">' + s.label + '</span>' +
       '</button>';
     }).join('');
 
     $('#quick').innerHTML = DATA.quick.map(function (q) {
-      return '<button class="quick-btn" type="button" data-open="quick:' + q.id + '" aria-label="' + q.title + '">' + q.label + '</button>';
+      return '<button class="quick-btn" type="button" data-open="quick:' + q.id + '" aria-label="' + q.title + '">' +
+        '<span class="qicon" aria-hidden="true">' + iconSvg(q.icon, 2) + '</span>' +
+        '<span class="qlabel">' + esc(q.label) + '</span>' +
+      '</button>';
     }).join('');
     renderHomeGuide();
   }
@@ -3693,17 +4151,12 @@
     return typeof def === 'string' ? rootRoute(def) : def;
   }
 
-  // 陶土只接管世界/房间/区域/事件列表与编辑页；首页、设置、试玩页保持原皮肤。
-  var CLAY_VIEW_ROUTES = {
-    world: true, 'world-edit': true, slice: true, 'slice-edit': true,
-    region: true, 'region-edit': true, studio: true, story: true, 'story-edit': true
-  };
+  // 0.15.0 起不再按路由开关主题：所有页面、所有路由都固定是《苔纸手帖》。
+  // 保留函数名给现有调用处，route 参数不再参与判断。
   function syncClayView(route) {
-    var on = !!(route && CLAY_VIEW_ROUTES[route.name]);
-    if (on) document.documentElement.setAttribute('data-eden-view', 'clay');
-    else document.documentElement.removeAttribute('data-eden-view');
+    document.documentElement.setAttribute('data-eden-view', 'clay');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', on ? '#f3eee5' : (currentSkinId() === 'milktea' ? '#fbefdd' : '#130f2c'));
+    if (meta) meta.setAttribute('content', '#f3eee5');
   }
 
   function fillCurrentRoute() {
@@ -4557,7 +5010,7 @@
   /* EDEN_AI_GUIDE_BEGIN */
   /* 由 _tools/_sync_eden_ai_guide.py 从 eden-app/EDEN_AI_GUIDE.md 生成；改工具书请改 md 后重跑同步脚本，不要手改这段 */
   var AI_GUIDE_TITLE = "Eden 写作台 AI 工具书";
-  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.13.5（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-21\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 皮肤有星夜紫（默认）和奶茶色，只换配色不改内容；皮肤随备份保留。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
+  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.15.0（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-22\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效，首页灯塔插画保持原样。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
   /* EDEN_AI_GUIDE_END */
   /* ---- Key 只放闭包变量与独立的 localStorage 项，不进写作数据 / 备份 / 导出 / 导出状态 ---- */
   function aiTrimKey(value) { return String(value == null ? '' : value).replace(/^\s+|\s+$/g, ''); }
@@ -8107,15 +8560,6 @@
     var c = countRecords(data);
     var notice = settingsNotice ? '<div class="notice ' + (settingsNotice.type === 'error' ? 'error' : '') + '" id="settingsNotice">' + esc(settingsNotice.text) + '</div>' : '';
     var storyCount = Object.keys(getStory().nodes).length;
-    var skin = currentSkinId();
-    var skinChoices = SKINS.map(function (s) {
-      var active = skin === s.id;
-      return '<button class="skin-choice skin-' + s.id + (active ? ' is-active' : '') + '" type="button" data-action="skin-set" data-skin-id="' + s.id + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-        '<span class="skin-demo" aria-hidden="true"><i></i><i></i><i></i></span>' +
-        '<span class="skin-name">' + esc(s.label) + '<small>' + esc(s.note) + '</small></span>' +
-        '<span class="skin-check" aria-hidden="true">' + (active ? '当前' : '换上') + '</span>' +
-      '</button>';
-    }).join('');
     var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片世界、许愿和事件的高级字段都会从这台设备删除。已经导出的备份或事件 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
     return aiSettingsCardHtml() + '<div class="card">' +
       '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
@@ -8124,9 +8568,8 @@
       '<div class="button-row"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
       '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份包含文字和世界 / 区域 / 事件的配图，不含 APK；带图后文件会变大。</p>' + notice +
     '</div>' + confirm +
-    '<div class="card skin-card"><h2 class="card-title">皮肤</h2><div class="skin-grid" role="group" aria-label="界面皮肤">' + skinChoices + '</div><p class="hint">只换界面配色，不改写作内容；点选就自动保存在本机。</p></div>' +
     '<div class="card"><h2 class="card-title">清空数据</h2><p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button></div></div>' +
-    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面使用内嵌 Fusion Pixel 像素字，写作输入区使用系统清晰字体。<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>';
+    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面统一为《苔纸手帖》主题：暖纸底、宋体标题、手刻线性图标，正文与输入区使用系统清晰字体，没有多套皮肤可选。<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>';
   }
 
   function clearPageTimer() {
@@ -8579,17 +9022,8 @@
       handleRecordAction(action, el);
       return;
     }
-    if (action === 'skin-set') {
-      var nextSkin = el.dataset.skinId === 'milktea' ? 'milktea' : 'default';
-      if (currentSkinId() === nextSkin) return;
-      data.settings.skin = nextSkin;
-      applySkin();
-      saveNow();
-      renderHome();
-      if (state.page && state.page.name === 'settings') fillCurrentRoute();
-      showToast(nextSkin === 'milktea' ? '已换上奶茶色皮肤' : '已换回星夜紫皮肤');
-      return;
-    }
+    // 0.15.0 起没有换肤：旧按钮若还在页面上也一律不处理，旧 settings.skin 不改不删。
+    if (action === 'skin-set') return;
     if (action === 'export-backup') { exportBackup(); return; }
     if (action === 'import-backup') {
       if (needsAndroidFileUpdate(location.search)) { showAndroidUpdateRequired(); return; }
@@ -8830,7 +9264,11 @@
     var need = homeEl.scrollHeight;
     homeEl.style.minHeight = prevMin;
     var extra = mainEl.clientHeight - need;
-    var art = Math.max(196, Math.min(300, 196 + extra));
+    // 空库有引导条时画框上限 300px，给引导留位置；没有引导时让画框长高接住余量，
+    // 390×844 首屏不被留白或滚动条打扰（灯塔插画本身仍是同一份 inline SVG，只换可视高度）。
+    var guideEl = $('#homeGuide');
+    var maxArt = guideEl && guideEl.hidden ? 380 : 300;
+    var art = Math.max(196, Math.min(maxArt, 196 + extra));
     wrap.style.height = art + 'px';
   }
 
@@ -9223,6 +9661,8 @@
       COVER_DATA_URL_MAX: COVER_DATA_URL_MAX,
       COVER_TOTAL_CHARS_MAX: COVER_TOTAL_CHARS_MAX,
       SKINS: SKINS,
+      currentSkinId: currentSkinId,
+      applySkin: applySkin,
       isCoverColor: isCoverColor,
       defaultCoverColor: defaultCoverColor,
       coverColorOf: coverColorOf,
