@@ -3564,6 +3564,311 @@
     html[data-eden-view="clay"] .subpage:is([data-ed-page="studio"], [data-ed-page="global"]) .clay-event-actions:not(.is-confirming) { right: 6px; }
     html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record .record-main { padding-left: 12px; padding-right: 12px; }
     html[data-eden-view="clay"] .subpage:is([data-ed-page="notes"], [data-ed-page="items"], [data-ed-page="chars"], [data-ed-page="wishes"]) .record > .record-actions { padding-left: 10px; padding-right: 10px; }
+
+  }
+
+  /* ============================================================
+   * 苔纸手帖 第四批：试玩与设置
+   * 事件 / 区域试玩是一页安静的阅读纸；设置是书房里的纸卡。
+   * 仅调整 clay 主题下的版式与细节，不改数据、路由、AI 协议或 Key 存储。
+   * ============================================================ */
+  /* ---------- 试玩：阅读纸、位置、标题与徽章 ---------- */
+  html[data-eden-view="clay"] .story-play-scene {
+    padding: 18px 16px 16px;
+    background: var(--moss-paper);
+    border: 1px solid var(--moss-line);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .035), 0 12px 26px -22px rgba(68, 48, 30, .24);
+  }
+  html[data-eden-view="clay"] .story-play-head { align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  html[data-eden-view="clay"] .wb-play-crumb {
+    display: block; margin: 0 0 5px; font-family: var(--font-text); font-size: 12px; font-weight: 500;
+    line-height: 1.55; letter-spacing: .035em; color: #9a6a4b; overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .story-play-scene .wb-play-title {
+    margin: 0; font-family: var(--clay-serif); font-size: 26px; font-weight: 600;
+    line-height: 1.3; letter-spacing: .015em; color: var(--moss-ink); overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-head .wb-badges { margin-top: 9px; margin-bottom: 0; line-height: 1.6; }
+  html[data-eden-view="clay"] .story-play-scene .badge {
+    display: inline-block; margin: 0 4px 3px 0; padding: 2px 8px; font-family: var(--font-text);
+    font-size: 11px; font-weight: 500; line-height: 1.55; color: var(--moss-muted);
+    background: #f4eee4; border: 1px solid var(--moss-line); border-radius: 999px;
+  }
+  html[data-eden-view="clay"] .story-play-scene .badge.mode-always,
+  html[data-eden-view="clay"] .story-play-scene .badge.on { color: #4e6447; background: #edf3ea; border-color: #c9d8c1; }
+  html[data-eden-view="clay"] .story-play-scene .badge.scenes { color: #6e5f51; background: #f4eee4; border-color: #e1d6c7; }
+  html[data-eden-view="clay"] .story-play-scene .badge.mode-random { color: #8a5824; background: #fbf0de; border-color: #e1c49c; }
+  html[data-eden-view="clay"] .story-play-scene .badge.mode-cond,
+  html[data-eden-view="clay"] .story-play-scene .badge.mode-condition { color: #925140; background: #f9eae3; border-color: #dfb8aa; }
+  html[data-eden-view="clay"] .story-play-scene .badge.loc { color: #557c8d; background: #eef4f6; border-color: #bcd0d8; }
+  html[data-eden-view="clay"] .story-play-scene .badge.loc.global { color: #8c3f24; background: #f8e9df; border-color: #e2bfa9; }
+  html[data-eden-view="clay"] .story-play-scene .badge.loc.common { color: #4e6447; background: #edf3ea; border-color: #c9d8c1; }
+  html[data-eden-view="clay"] .story-play-scene .badge.warn { color: #8a5824; background: #fbf0de; border-color: #e1c49c; }
+  html[data-eden-view="clay"] .story-play-scene .badge.off { color: #7c6f63; background: #f4eee4; border-color: #e1d6c7; }
+  html[data-eden-view="clay"] .story-play-scene .wb-help-btn {
+    flex: none; width: 40px; height: 40px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1;
+    color: #8c3f24; background: #f6efe4; border: 1px solid var(--moss-line); border-radius: 50%; box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .story-play-scene .wb-help-btn:hover { background: #fbf1e8; border-color: #d8b8a0; }
+  html[data-eden-view="clay"] .story-play-scene .wb-help-btn[aria-expanded="true"] { color: #fff9f2; background: var(--moss-accent); border-color: var(--moss-accent); }
+  html[data-eden-view="clay"] .story-play-scene .wb-help-btn.is-down,
+  html[data-eden-view="clay"] .story-play-scene .wb-help-btn:active { color: #fff9f2; background: #994525; border-color: #994525; box-shadow: inset 0 1px 0 rgba(40, 12, 6, .22); }
+
+  /* ---------- 试玩：配图横幅（有图显示真图，无图保留淡纸色块） ---------- */
+  html[data-eden-view="clay"] .story-play-scene .cover-banner {
+    width: 100%; height: 148px; margin: 0 0 16px; border: 1px solid var(--moss-line);
+    border-radius: 14px; box-shadow: none; background-color: #ebe2d4;
+  }
+  html[data-eden-view="clay"] .story-play-scene .cover-banner.cover-solid { opacity: .58; filter: saturate(.72); }
+
+  /* ---------- 试玩：帮助、提示、说话人与正文 ---------- */
+  html[data-eden-view="clay"] .story-play-scene .wb-help-panel {
+    margin: 0 0 12px; padding: 10px 12px; font-family: var(--font-text); font-size: 12.5px;
+    line-height: 1.75; color: #5a4e44; background: #f8f3ea; border: 1px solid #ebe1d3; border-radius: 12px;
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-hint { margin: 10px 0 0; font-family: var(--font-text); font-size: 12px; line-height: 1.7; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .story-play-scene .story-play-from {
+    margin: 10px 0 0; padding: 6px 10px; font-family: var(--font-text); font-size: 12px; line-height: 1.65;
+    color: #6b5d50; background: #f8f3ea; border-left: 2px solid #d6b69f; border-radius: 0 10px 10px 0;
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-notice { margin: 10px 0 0; padding: 9px 11px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.7; border-radius: 10px; }
+  html[data-eden-view="clay"] .story-play-scene .story-notice.error { color: #8f3a2e; background: #f9e8e2; border: 1px solid #e8c3b8; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-speaker {
+    display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-family: var(--font-text);
+    font-size: 14px; font-weight: 600; line-height: 1.45; letter-spacing: .05em; color: var(--moss-accent);
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-speaker::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; opacity: .72; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-text { font-family: var(--font-text); font-size: 17px; line-height: 1.9; color: #2f2823; overflow-wrap: anywhere; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-text p { margin: 0 0 15px; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-text p:last-child { margin-bottom: 0; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-text .is-empty { margin: 0; font-size: 14px; line-height: 1.8; color: var(--moss-muted); }
+
+  /* ---------- 试玩：整行分支按钮（左侧叶芽点、右侧细箭头，按压只变底色/阴影） ---------- */
+  html[data-eden-view="clay"] .story-play-scene .story-play-choices { display: grid; gap: 12px; margin-top: 22px; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 52px; margin: 0; padding: 13px 42px 13px 42px; text-align: left;
+    font-family: var(--font-text); font-size: 16px; font-weight: 500; line-height: 1.45; letter-spacing: 0;
+    color: var(--moss-ink); background: #fffdf9; border: 1.5px solid #c98d72; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .035); transform: none; filter: none; overflow-wrap: anywhere;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice::before {
+    content: ""; position: absolute; left: 18px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+    border-radius: 50% 50% 50% 1px; background: var(--moss-accent); transform: rotate(-45deg); opacity: .9;
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice::after {
+    content: ""; position: absolute; right: 19px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+    border-top: 1.5px solid #b07a60; border-right: 1.5px solid #b07a60; transform: rotate(45deg);
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice:hover { background: #fffefb; border-color: var(--moss-accent); box-shadow: 0 2px 8px -3px rgba(180, 83, 47, .22); }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.is-down,
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice:active {
+    color: var(--moss-ink); background: #f6ecdf; border-color: #b07a60;
+    box-shadow: inset 0 1px 2px rgba(60, 38, 20, .08); transform: none; filter: none;
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice small { flex: none; max-width: 38%; font-family: var(--font-text); font-size: 11px; line-height: 1.45; color: var(--moss-muted); overflow-wrap: anywhere; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.primary {
+    color: #fff9f2; background: var(--moss-accent); border-color: var(--moss-accent); font-weight: 600;
+    box-shadow: 0 2px 8px -4px rgba(120, 55, 25, .42);
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.primary::before { background: #fff9f2; opacity: .92; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.primary::after { border-color: #fff9f2; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.primary:hover { color: #fff9f2; background: #a3492a; border-color: #a3492a; }
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.primary.is-down,
+  html[data-eden-view="clay"] .story-play-scene .story-play-choice.primary:active {
+    color: #fff9f2; background: #974324; border-color: #974324; box-shadow: inset 0 1px 2px rgba(40, 12, 6, .22);
+  }
+  html[data-eden-view="clay"] .story-play-scene .story-play-end {
+    margin-top: 20px; padding: 15px 16px; font-family: var(--font-text); font-size: 14px; line-height: 1.8;
+    color: #4e5d45; text-align: center; background: #f2f5ee; border: 1px solid #d5dfcc; border-radius: 14px;
+  }
+
+  /* ---------- 试玩：底部四枚紧凑纸面工具按钮 ---------- */
+  html[data-eden-view="clay"] .story-play-scene .story-play-tools {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    margin: 18px 0 0; padding: 14px 0 0; border-top: 1px dashed var(--moss-line);
+  }
+  html[data-eden-view="clay"] .story-play-tools .btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; min-width: 0;
+    height: 38px; min-height: 38px; padding: 5px 2px; font-family: var(--font-text); font-size: 11.5px;
+    font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: nowrap; color: #6e6052;
+    background: #faf5ee; border: 1px solid var(--moss-line); border-radius: 10px; box-shadow: none; transform: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .story-play-tools .btn:hover { color: var(--moss-ink); background: #f4ede3; border-color: #d8c8b4; }
+  html[data-eden-view="clay"] .story-play-tools .btn.is-down,
+  html[data-eden-view="clay"] .story-play-tools .btn:active {
+    color: var(--moss-accent-ink); background: #ece3d5; border-color: #ccb79f;
+    box-shadow: inset 0 1px 0 rgba(60, 38, 20, .06); transform: none; filter: none;
+  }
+  html[data-eden-view="clay"] .story-play-tools .btn[disabled] { opacity: .42; }
+
+  /* ---------- 区域试玩：事件清单与空态 ---------- */
+  html[data-eden-view="clay"] .wb-region-play .wb-region-state { margin: 10px 0 0; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; color: #76695c; }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-events { display: grid; gap: 10px; margin-top: 14px; }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 13px; text-align: left;
+    background: #fffdf9; border: 1px solid #e9dfd1; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .03), 0 8px 18px -18px rgba(68, 48, 30, .24); transform: none;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event:hover { background: #fffefc; border-color: #d3bfa9; }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event.is-down,
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event:active {
+    background: #f5ede2; border-color: #c69b80; box-shadow: inset 0 1px 0 rgba(60, 38, 20, .07); transform: none; filter: none;
+  }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event-title { display: block; font-family: var(--clay-serif); font-size: 18px; font-weight: 600; line-height: 1.42; color: var(--moss-ink); overflow-wrap: anywhere; }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event-excerpt { display: -webkit-box; margin-top: 4px; font-family: var(--font-text); font-size: 13px; line-height: 1.68; color: var(--moss-muted); -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event .cover-list { width: 48px; height: 48px; border: 1px solid var(--moss-line); border-radius: 10px; box-shadow: none; }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-event .wb-badges { display: block; margin: 0 0 4px; line-height: 1.6; }
+  html[data-eden-view="clay"] .wb-region-play .wb-empty { margin: 0; padding: 24px 16px; text-align: center; background: #f9f4ec; border: 1px dashed #dccfbd; border-radius: 14px; }
+  html[data-eden-view="clay"] .wb-region-play .wb-empty .empty-title { font-family: var(--clay-serif); font-size: 18px; font-weight: 600; color: var(--moss-ink); }
+  html[data-eden-view="clay"] .wb-region-play .wb-empty .empty-text { margin: 6px auto 0; max-width: 280px; font-family: var(--font-text); font-size: 13px; line-height: 1.75; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .wb-region-play .wb-play-hint { margin-top: 10px; font-family: var(--font-text); font-size: 12px; line-height: 1.7; color: var(--moss-muted); }
+  html[data-eden-view="clay"] .story-play-scene button:focus-visible { outline: 2px solid rgba(180, 83, 47, .55); outline-offset: 2px; }
+
+  /* ---------- 设置页：纸卡、卡片标题与小图标 ---------- */
+  html[data-eden-view="clay"] .settings-page { display: block; }
+  html[data-eden-view="clay"] .settings-page .card {
+    margin-top: 12px; padding: 16px 15px 15px;
+    background: var(--moss-paper); border: 1px solid var(--moss-line); border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(68, 48, 30, .035), 0 12px 26px -24px rgba(68, 48, 30, .24);
+  }
+  html[data-eden-view="clay"] .settings-page > .card:first-child { margin-top: 0; }
+  html[data-eden-view="clay"] .settings-card-head { display: flex; align-items: center; gap: 9px; margin: 0 0 9px; }
+  html[data-eden-view="clay"] .settings-card-icon {
+    width: 28px; height: 28px; flex: none; display: inline-grid; place-items: center;
+    color: var(--moss-accent); background: #f7eee4; border: 1px solid #eedfce; border-radius: 9px;
+  }
+  html[data-eden-view="clay"] .settings-card-icon.is-moss { color: var(--moss-moss); background: #eff4ec; border-color: #d6e1ce; }
+  html[data-eden-view="clay"] .settings-card-icon svg { display: block; width: 17px; height: 17px; }
+  html[data-eden-view="clay"] .settings-page .card-title {
+    margin: 0; font-family: var(--clay-serif); font-size: 18px; font-weight: 600;
+    line-height: 1.4; letter-spacing: .015em; color: var(--moss-ink);
+  }
+  html[data-eden-view="clay"] .settings-page .card p { font-family: var(--font-text); }
+  html[data-eden-view="clay"] .settings-page .card p.settings-lead { margin: 0; font-size: 14px; line-height: 1.7; color: #5a4e44; }
+
+  /* ---------- 设置：AI 助手卡（状态圆点、密码框、按钮与说明） ---------- */
+  html[data-eden-view="clay"] .settings-page .ai-key-state {
+    display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 8px 11px 8px 12px;
+    font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; color: #6b5d50;
+    background: #f4eee4; border: 1px solid var(--moss-line); border-radius: 10px; overflow-wrap: anywhere;
+  }
+  html[data-eden-view="clay"] .settings-page .ai-key-state::before {
+    content: ""; flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%;
+    background: #b3a596; box-shadow: 0 0 0 2px rgba(179, 165, 150, .16);
+  }
+  html[data-eden-view="clay"] .settings-page .ai-key-state.is-ok { color: #3e5f47; background: #edf3ea; border-color: #c9d8c1; }
+  html[data-eden-view="clay"] .settings-page .ai-key-state.is-ok::before { background: #5f7355; box-shadow: 0 0 0 2px rgba(95, 115, 85, .14); }
+  html[data-eden-view="clay"] .settings-page .ai-key-state.is-warn { color: #8a4a2c; background: #fbeee4; border-color: #ecd0bd; }
+  html[data-eden-view="clay"] .settings-page .ai-key-state.is-warn::before { background: #a8453b; box-shadow: 0 0 0 2px rgba(168, 69, 59, .12); }
+  html[data-eden-view="clay"] .settings-page .ai-key-state[data-ai-test="saved"]::before { background: #5f7355; box-shadow: 0 0 0 2px rgba(95, 115, 85, .14); }
+  html[data-eden-view="clay"] .settings-page .ai-key-state[data-ai-test="busy"]::before { background: #c08a3e; box-shadow: 0 0 0 2px rgba(192, 138, 62, .14); }
+  html[data-eden-view="clay"] .settings-page .ai-settings .field { display: block; margin: 10px 0 0; }
+  html[data-eden-view="clay"] .settings-page .ai-settings .field-label { display: block; margin-bottom: 5px; font-family: var(--font-text); font-size: 12px; font-weight: 500; line-height: 1.4; color: #6b5d50; }
+  html[data-eden-view="clay"] .settings-page .ai-key-input {
+    width: 100%; min-height: 44px; padding: 10px 12px; font-family: var(--font-text); font-size: 16px; line-height: 1.5;
+    color: #2c2620; background: #fffdf9; border: 1px solid var(--moss-line-strong); border-radius: 11px; box-shadow: none;
+  }
+  html[data-eden-view="clay"] .settings-page .ai-key-input:focus { border-color: #c68a6f; box-shadow: 0 0 0 3px rgba(180, 83, 47, .10); outline: none; }
+  html[data-eden-view="clay"] .settings-page .ai-key-input::placeholder { color: #a99b8c; }
+  html[data-eden-view="clay"] .settings-page .ai-actions {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch; gap: 8px; margin-top: 12px;
+  }
+  html[data-eden-view="clay"] .settings-page .ai-actions .btn { width: 100%; min-width: 0; min-height: 42px; padding: 8px 5px; font-family: var(--font-text); font-size: 13px; line-height: 1.2; white-space: nowrap; }
+  html[data-eden-view="clay"] .settings-page .ai-actions .btn.primary { flex: none; min-width: 0; }
+  html[data-eden-view="clay"] .settings-page .ai-key-notes { margin-top: 12px; padding: 10px 12px; background: #f8f3ea; border: 1px solid #eee4d6; border-radius: 12px; }
+  html[data-eden-view="clay"] .settings-page .card p.ai-key-help { margin: 0; font-family: var(--font-text); font-size: 12px !important; line-height: 1.7; color: #6f6256 !important; }
+  html[data-eden-view="clay"] .settings-page .card p.ai-key-help + p.ai-key-help { margin-top: 6px; }
+
+  /* ---------- 设置：数据卡（六格真实统计、备份按钮） ---------- */
+  html[data-eden-view="clay"] .settings-page .save-line { gap: 8px; margin-top: 2px; font-family: var(--font-text); font-size: 13px; font-weight: 500; line-height: 1.5; color: #3f5f47; }
+  html[data-eden-view="clay"] .settings-page .save-dot { width: 8px; height: 8px; border-radius: 50%; background: #6f8a62; box-shadow: 0 0 0 2px rgba(95, 115, 85, .14); }
+  html[data-eden-view="clay"] .settings-page .save-line[data-state="saving"] .save-dot { background: #c08a3e; box-shadow: 0 0 0 2px rgba(192, 138, 62, .14); }
+  html[data-eden-view="clay"] .settings-page .save-line[data-state="error"] .save-dot { background: #a8453b; box-shadow: 0 0 0 2px rgba(168, 69, 59, .12); }
+  html[data-eden-view="clay"] .settings-page .card p.hint { margin: 8px 0 0; font-family: var(--font-text); font-size: 12.5px !important; line-height: 1.72 !important; color: #6f6256 !important; }
+  html[data-eden-view="clay"] .settings-page .card p.hint strong { font-weight: 600; color: #574b40 !important; }
+  html[data-eden-view="clay"] .settings-page .data-counts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px;
+    font-family: var(--font-text); font-size: 11px; line-height: 1.4; color: #6f6256;
+  }
+  html[data-eden-view="clay"] .settings-page .data-count {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 58px; padding: 8px 4px 7px; background: #f8f3ea; border: 1px solid #eee4d6; border-radius: 12px;
+  }
+  html[data-eden-view="clay"] .settings-page .data-count-label { display: block; font-family: var(--font-text); font-size: 11px; line-height: 1.4; letter-spacing: .06em; color: #6f6256; }
+  html[data-eden-view="clay"] .settings-page .data-counts b {
+    float: none; display: block; font-family: var(--font-text); font-size: 21px; font-weight: 600;
+    line-height: 1.2; color: #2b241f;
+  }
+  html[data-eden-view="clay"] .settings-page .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  html[data-eden-view="clay"] .settings-page .settings-actions .btn { flex: 1 1 120px; min-height: 42px; padding: 8px 12px; font-family: var(--font-text); font-size: 13px; white-space: nowrap; }
+  html[data-eden-view="clay"] .settings-page .notice { margin-top: 10px; padding: 8px 10px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; border-radius: 10px; }
+
+  /* ---------- 设置：清空数据与二次确认 ---------- */
+  html[data-eden-view="clay"] .settings-page .settings-card-clear { padding: 14px 15px 15px; background: #fbf8f2; border-color: #e7ddcf; }
+  html[data-eden-view="clay"] .settings-page .settings-danger-title { margin: 0; font-size: 16px; color: #5e4a3f; }
+  html[data-eden-view="clay"] .settings-page .settings-card-clear p { margin: 7px 0 0; font-size: 12.5px; line-height: 1.7; color: #6f6256; }
+  html[data-eden-view="clay"] .settings-page .settings-danger-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 11px; }
+  html[data-eden-view="clay"] .settings-page .settings-danger-btn {
+    min-height: 40px; padding: 8px 14px; font-family: var(--font-text); font-size: 13px; font-weight: 500; line-height: 1.2;
+    color: #a8453b; background: #fffaf6; border: 1px solid #d9a69b; border-radius: 11px; box-shadow: none; transform: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  html[data-eden-view="clay"] .settings-page .settings-danger-btn:hover { color: #963a31; background: #fbede8; border-color: #c9897d; }
+  html[data-eden-view="clay"] .settings-page .settings-danger-btn.is-down,
+  html[data-eden-view="clay"] .settings-page .settings-danger-btn:active {
+    color: #8f352c; background: #f5e0da; border-color: #a8453b; box-shadow: inset 0 1px 0 rgba(80, 25, 18, .08); transform: none; filter: none;
+  }
+  html[data-eden-view="clay"] .settings-page .settings-danger-note { font-family: var(--font-text); font-size: 11.5px; line-height: 1.5; color: #6f6256; }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-card {
+    background: #fbf1ec; border-color: #e5c5b9;
+    box-shadow: 0 1px 2px rgba(110, 50, 30, .04), 0 10px 22px -20px rgba(110, 50, 30, .25);
+  }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-card .card-title { margin: 0; font-size: 17px; color: #7d342b; }
+  html[data-eden-view="clay"] .settings-page .card p.settings-confirm-copy,
+  html[data-eden-view="clay"] .settings-page .settings-confirm-card p { margin: 8px 0 0; font-size: 13px; line-height: 1.72; color: #6f5147; }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-actions { gap: 8px; margin-top: 12px; }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-actions .btn { min-height: 40px; font-family: var(--font-text); font-size: 13px; }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-actions .btn.danger { color: #fff9f2; background: #a8453b; border-color: #a8453b; }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-actions .btn.danger:hover { background: #953a31; border-color: #953a31; }
+  html[data-eden-view="clay"] .settings-page .settings-confirm-actions .btn.danger:active,
+  html[data-eden-view="clay"] .settings-page .settings-confirm-actions .btn.danger.is-down { color: #fff9f2; background: #873128; border-color: #873128; }
+  html[data-eden-view="clay"] .settings-page .about-line {
+    margin: 16px 2px 0; padding: 12px 2px 2px; border-top: 1px dashed var(--moss-line);
+    font-family: var(--font-text); font-size: 11.5px; line-height: 1.85; color: #7c6f63;
+  }
+  html[data-eden-view="clay"] .settings-page button:focus-visible,
+  html[data-eden-view="clay"] .settings-page input:focus-visible { outline: 2px solid rgba(180, 83, 47, .55); outline-offset: 2px; }
+
+  /* ---------- 320 宽：试玩与设置都不挤爆、不裁字 ---------- */
+  @media (max-width: 350px) {
+    html[data-eden-view="clay"] .story-play-scene { padding: 15px 12px 13px; border-radius: 15px; }
+    html[data-eden-view="clay"] .story-play-head { gap: 8px; margin-bottom: 9px; }
+    html[data-eden-view="clay"] .story-play-scene .wb-play-title { font-size: 23px; }
+    html[data-eden-view="clay"] .story-play-scene .wb-help-btn { width: 36px; height: 36px; font-size: 15px; }
+    html[data-eden-view="clay"] .story-play-scene .cover-banner { height: 126px; margin-bottom: 14px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-speaker { margin-top: 15px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-text { font-size: 17px; line-height: 1.85; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-text p { margin-bottom: 13px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-choices { gap: 10px; margin-top: 18px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-choice { min-height: 50px; padding: 12px 36px 12px 38px; font-size: 15.5px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-choice::before { left: 16px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-choice::after { right: 17px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-tools { gap: 5px; margin-top: 16px; padding-top: 12px; }
+    html[data-eden-view="clay"] .story-play-scene .story-play-tools .btn { height: 38px; min-height: 38px; padding: 4px 1px; font-size: 11px; border-radius: 9px; }
+    html[data-eden-view="clay"] .wb-region-play .wb-play-event { padding: 11px 11px; gap: 10px; }
+    html[data-eden-view="clay"] .wb-region-play .wb-play-event-title { font-size: 17px; }
+    html[data-eden-view="clay"] .settings-page .card { padding: 14px 12px 13px; }
+    html[data-eden-view="clay"] .settings-page .ai-actions .btn { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+    html[data-eden-view="clay"] .settings-page .data-count { min-height: 54px; }
+    html[data-eden-view="clay"] .settings-page .data-counts b { font-size: 20px; }
+    html[data-eden-view="clay"] .settings-page .settings-actions .btn { font-size: 12.5px; padding-left: 8px; padding-right: 8px; }
   }
 </style>
 </head>
@@ -4133,7 +4438,7 @@
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.15.2';
+  var APP_VERSION = '0.15.3';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5913,9 +6218,12 @@
     var st = aiKeyStatusView();
     var configured = !!aiKey;
     var testing = !!(state.aiChat.test && state.aiChat.test.busy);
-    return '<div class="card ai-settings" data-ai-settings>' +
-      '<h2 class="card-title">AI 助手（DeepSeek 官方）</h2>' +
-      '<p>填你自己的 DeepSeek API Key，就能在 Eden 里联网问 AI：读工具书答疑、帮写剧情。电脑、手机、线上网页都能用；需要联网，按用量从你的 DeepSeek 账户扣费。</p>' +
+    return '<div class="card ai-settings settings-card settings-card-ai" data-ai-settings>' +
+      '<div class="settings-card-head">' +
+        '<span class="settings-card-icon" aria-hidden="true">' + iconSvg('sparkle', 2) + '</span>' +
+        '<h2 class="card-title">AI 助手（DeepSeek 官方）</h2>' +
+      '</div>' +
+      '<p class="settings-lead">填你自己的 DeepSeek API Key，就能在 Eden 里联网问 AI：读工具书答疑、帮写剧情。</p>' +
       '<p class="ai-key-state ' + st.cls + '" id="aiKeyState" data-ai-test="' + st.attr + '" role="status">' + esc(st.text) + '</p>' +
       '<label class="field"><span class="field-label">DeepSeek API Key</span>' +
         '<input class="input ai-key-input" type="password" id="aiKeyInput" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (configured ? '已保存；要更换就粘贴新的 Key' : '粘贴 DeepSeek API Key（sk- 开头）') + '"></label>' +
@@ -5924,8 +6232,11 @@
         '<button class="btn" type="button" data-action="ai-key-clear"' + (configured ? '' : ' disabled') + '>清除 Key</button>' +
         '<button class="btn" type="button" data-action="ai-open">进入问 AI</button>' +
       '</div>' +
-      '<p class="ai-key-help">Key 只保存在这台设备的浏览器/App 里，单独存放：不进写作数据、备份、导出，也不写进网页源码。共用设备用完请点「清除 Key」；不放心可以到 DeepSeek 开放平台重新生成。</p>' +
-      '<p class="ai-key-help">用的是 DeepSeek 官方接口和 ' + esc(AI_MODEL) + ' 模型；Key 由你自备，费用从你的 DeepSeek 账户按用量扣。「保存并测试」只检查 Key 和模型是否可用，不花对话额度。</p>' +
+      '<div class="ai-key-notes">' +
+        '<p class="ai-key-help">电脑、手机、线上网页都能用；需要联网，按用量从你的 DeepSeek 账户扣费。</p>' +
+        '<p class="ai-key-help">Key 只保存在这台设备的浏览器/App 里，单独存放：不进写作数据、备份、导出，也不写进网页源码。共用设备用完请点「清除 Key」；不放心可以到 DeepSeek 开放平台重新生成。</p>' +
+        '<p class="ai-key-help">用的是 DeepSeek 官方接口和 ' + esc(AI_MODEL) + ' 模型；Key 由你自备，费用从你的 DeepSeek 账户按用量扣。「保存并测试」只检查 Key 和模型是否可用，不花对话额度。</p>' +
+      '</div>' +
     '</div>';
   }
   function aiConfigView() {
@@ -8554,8 +8865,8 @@
     var badges = options.badges || '';
     var cover = options.eventNode ? coverHtml(options.eventNode, 'event', options.eventId || route.id, 'cover-banner cover-event', '事件配图') : '';
     return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '" data-scene="' + esc(route.sceneId || route.id) + '">' +
-      cover +
       '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(options.crumb || '') + '</span><h2 class="wb-play-title">' + esc(options.title || '事件') + '</h2>' + (badges ? '<div class="wb-badges">' + badges + '</div>' : '') + '</div>' + playHelpButtonHtml(route) + '</div>' +
+      cover +
       '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('event')) + '</div>' +
       special + missing + fromSource + speaker +
       '<div class="story-play-text">' + (paragraphs.length ? paragraphs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') : '<p class="is-empty">（这件事还没有正文）</p>') + '</div>' +
@@ -8654,10 +8965,15 @@
     var badges = '';
     if (!isGlobal && eventScopeOf(node) === 'global') badges += '<span class="badge loc global">全局</span>';
     else if (!isGlobal && eventScopeOf(node) === 'slice') badges += '<span class="badge loc common">世界通用</span>';
-    var mode = eventShowMode(node);
-    if (mode === 'random') badges += '<span class="badge mode-random">随机出现</span>';
-    else if (mode === 'condition') badges += '<span class="badge mode-cond">条件出现</span>';
+    badges += eventRuleBadgeHtml(node);
     return badges;
+  }
+
+  function eventRuleBadgeHtml(node) {
+    var mode = eventShowMode(node);
+    if (mode === 'random') return '<span class="badge mode-random">随机出现</span>';
+    if (mode === 'condition') return '<span class="badge mode-cond">条件出现</span>';
+    return '<span class="badge mode-always">总是出现</span>';
   }
 
   function renderStoryPlay(route) {
@@ -8669,7 +8985,7 @@
     }
     var info = eventDisplay(ctx.eventNode);
     var posInfo = eventPlayPositionInfo(story, route);
-    var playBadges = posInfo && posInfo.sceneCount > 1 ? '<span class="badge scenes" data-play-position>' + esc(posInfo.positionText) + '</span>' : '';
+    var playBadges = eventRuleBadgeHtml(ctx.eventNode) + (posInfo && posInfo.sceneCount > 1 ? '<span class="badge scenes" data-play-position>' + esc(posInfo.positionText) + '</span>' : '');
     var jumpCrumb = Array.isArray(route.trail) && route.trail.length ? '跳转中 → ' : '事件试玩 · ';
     return eventSceneHtml(route, story, ctx.sceneNode, {
       crumb: jumpCrumb + eventLocationLabel(ctx.eventNode),
@@ -9374,20 +9690,40 @@
   }
 
   function renderSettings() {
-    var counts = statsFromData(data);
-    var c = countRecords(data);
     var notice = settingsNotice ? '<div class="notice ' + (settingsNotice.type === 'error' ? 'error' : '') + '" id="settingsNotice">' + esc(settingsNotice.text) + '</div>' : '';
     var storyCount = Object.keys(getStory().nodes).length;
-    var confirm = clearConfirm ? '<div class="card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片世界、许愿和事件的高级字段都会从这台设备删除。已经导出的备份或事件 JSON 不受影响。这个操作不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
-    return aiSettingsCardHtml() + '<div class="card">' +
-      '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
-      '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
-      '<div class="data-counts"><span>事件<b>' + storyCount + '</b></span><span>切片<b>' + data.slices.length + '</b></span><span>便签<b>' + data.notes.length + '</b></span><span>许愿<b>' + data.wishes.length + '</b></span><span>物品<b>' + data.items.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span></div>' +
-      '<div class="button-row"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
-      '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份包含文字和世界 / 区域 / 事件的配图，不含 APK；带图后文件会变大。</p>' + notice +
-    '</div>' + confirm +
-    '<div class="card"><h2 class="card-title">清空数据</h2><p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p><div class="button-row"><button class="btn danger" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button></div></div>' +
-    '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面统一为《苔纸手帖》主题：暖纸底、宋体标题、手刻线性图标，正文与输入区使用系统清晰字体，没有多套皮肤可选。<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>';
+    var confirm = clearConfirm ? '<div class="card settings-confirm-card"><h2 class="card-title">确定清空本机全部内容？</h2><p>便签、事件、人物、物品、切片世界、许愿和事件的高级字段都会从这台设备删除。已经导出的备份或事件 JSON 不受影响。这个操作不能撤销。</p><div class="button-row settings-confirm-actions"><button class="btn danger" type="button" data-action="clear-data-confirm">确认全部清空</button><button class="btn" type="button" data-action="clear-data-cancel">取消</button></div></div>' : '';
+    var countRows = [
+      ['事件', storyCount],
+      ['切片', data.slices.length],
+      ['便签', data.notes.length],
+      ['许愿', data.wishes.length],
+      ['物品', data.items.length],
+      ['人物', data.chars.length]
+    ];
+    var countsHtml = countRows.map(function (row) {
+      return '<span class="data-count"><span class="data-count-label">' + row[0] + '</span><b>' + row[1] + '</b></span>';
+    }).join('');
+    return '<div class="settings-page" data-settings-page>' +
+      aiSettingsCardHtml() +
+      '<div class="card settings-card settings-card-data">' +
+        '<div class="settings-card-head">' +
+          '<span class="settings-card-icon is-moss" aria-hidden="true">' + iconSvg('box', 2) + '</span>' +
+          '<h2 class="card-title">数据</h2>' +
+        '</div>' +
+        '<div class="save-line" id="saveLine" data-state="' + esc(saveState) + '"><span class="save-dot"></span><span id="saveText">' + (saveState === 'error' ? '保存失败，请立即导出备份' : saveState === 'saving' ? '正在保存到本机…' : '已自动保存在这台设备') + '</span></div>' +
+        '<p class="hint"><strong>不用登录，也不用联网。</strong>内容保存在当前浏览器 / WebView 的本机存储里。清理网站数据、卸载 App、换手机或换浏览器，都可能让它消失；请定期导出备份。</p>' +
+        '<div class="data-counts" aria-label="本机写作数据统计">' + countsHtml + '</div>' +
+        '<div class="button-row settings-actions"><button class="btn primary" type="button" data-action="export-backup">导出备份文件</button><button class="btn" type="button" data-action="import-backup">导入并合并备份</button></div>' +
+        '<p class="hint">导入会按记录 ID 合并：同一条记录以备份为准，本机独有的记录会保留。备份包含文字和世界 / 区域 / 事件的配图，不含 APK；带图后文件会变大。</p>' + notice +
+      '</div>' + confirm +
+      '<div class="card settings-card settings-card-clear">' +
+        '<h2 class="card-title settings-danger-title">清空数据</h2>' +
+        '<p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p>' +
+        '<div class="settings-danger-row"><button class="btn danger settings-danger-btn" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button><span class="settings-danger-note">只清本机，会再次确认</span></div>' +
+      '</div>' +
+      '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面统一为《苔纸手帖》主题：暖纸底、宋体标题、手刻线性图标，正文与输入区使用系统清晰字体，没有多套皮肤可选。<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>' +
+    '</div>';
   }
 
   function clearPageTimer() {
