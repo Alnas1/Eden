@@ -4725,6 +4725,14 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
 html[data-eden-view="clay"] .ed-form .ed-scene-name-field { margin-top: 0; margin-bottom: 12px; }
 html[data-eden-view="clay"] .ed-form .ed-scene-name-field .field-label small { margin-left: 6px; font-family: var(--font-text); font-size: 11px; color: #7c6f63; }
 html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: var(--clay-serif); font-size: 16px; font-weight: 600; }
+
+/* 分支处直接新建当前事件场景并连接（0.18.0） */
+html[data-eden-view="clay"] .ed-form .ed-pick-current { flex-wrap: wrap; row-gap: 6px; }
+html[data-eden-view="clay"] .ed-form .ed-pick-current-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+html[data-eden-view="clay"] .ed-form .ed-pick-current-actions .btn.ed-pick-newscene { color: #8c3f24; background: #f7ede2; border: 1px solid #ebd7c4; box-shadow: none; }
+html[data-eden-view="clay"] .ed-form .ed-pick-current-actions .btn.ed-pick-newscene:hover { color: #7d361f; background: #f4e2d5; border-color: #e7c7b3; }
+html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm { margin: 0 0 8px; padding: 10px 11px; }
+html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; color: #8f3724; }
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
 </head>
@@ -5317,7 +5325,7 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.18.0';
+  var APP_VERSION = '0.18.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -10157,9 +10165,12 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
     var key = targetTreeKey(kind, index);
     var open = !!(state.page && state.page.targetOpen && state.page.targetOpen[key]);
     var holder = isNext ? 'id="storyNext"' : 'data-choice-field="to" data-index="' + index + '"';
+    var confirmNewScene = state.page && state.page.newSceneConfirm;
+    if (confirmNewScene && (confirmNewScene.key !== key || confirmNewScene.oldValue !== (selected || '') || confirmNewScene.sceneId !== (state.page.sceneId || state.page.id))) confirmNewScene = null;
     return '<div class="ed-pick-wrap" data-target-picker="' + esc(kind) + '" data-index="' + index + '">' +
       '<input type="hidden" ' + holder + ' value="' + esc(selected || '') + '">' +
-      '<div class="ed-pick-current"><span data-pick-current>当前：' + esc(targetDisplayText(selected, story, eventId, emptyLabel)) + '</span><span class="ed-pick-current-actions"><button class="btn small ed-pick-clear" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="">留空</button><button class="btn small ed-pick-open" type="button" data-action="story-target-tree-open" data-target="' + esc(kind) + '" data-index="' + index + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="pickResults-' + esc(kind) + '-' + Number(index) + '">' + (open ? '收起' : '展开') + '</button></span></div>' +
+      '<div class="ed-pick-current"><span data-pick-current>当前：' + esc(targetDisplayText(selected, story, eventId, emptyLabel)) + '</span><span class="ed-pick-current-actions"><button class="btn small ed-pick-clear" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + index + '" data-value="">留空</button><button class="btn small ed-pick-open" type="button" data-action="story-target-tree-open" data-target="' + esc(kind) + '" data-index="' + index + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="pickResults-' + esc(kind) + '-' + Number(index) + '">' + (open ? '收起' : '展开') + '</button><button class="btn small ed-pick-newscene" type="button" data-action="story-new-scene-start" data-target="' + esc(kind) + '" data-index="' + index + '" title="在当前事件里新建一个场景，并把它设为这里的跳转目标" aria-label="新建本事件场景并连接">＋ 新建场景</button></span></div>' +
+      (confirmNewScene ? '<div class="story-notice ed-new-scene-confirm" data-new-scene-confirm="' + esc(key) + '"><p>当前已经连到「' + esc(targetDisplayText(selected, story, eventId, emptyLabel)) + '」。新建一个本事件场景并改连过去？旧场景和里面的内容不会被删除。</p><div class="button-row"><button class="btn primary small" type="button" data-action="story-new-scene-confirm">新建并改连</button><button class="btn small" type="button" data-action="story-new-scene-cancel">取消</button></div></div>' : '') +
       '<input class="input ed-pick-search" type="text" data-target-search="' + esc(kind) + '" data-index="' + index + '" placeholder="搜索事件名 / ID / 世界·区域 / 场景" autocomplete="off" aria-label="搜索跳转目标">' +
       '<div class="ed-pick-hint">点「展开」按 世界 → 区域 → 事件 → 场景 逐层选；也可输入关键词快速筛，单场景命中后一下选中。</div>' +
       '<div class="ed-pick-results' + (open ? ' is-tree' : '') + '" id="pickResults-' + esc(kind) + '-' + Number(index) + '" data-target-results="' + esc(kind) + '" data-index="' + index + '">' + renderTargetResultsHtml(story, eventId, kind, index, '', selected || '', state.page) + '</div>' +
@@ -10911,6 +10922,33 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
     }
   }
 
+  // 分支处直接新建「当前事件」的场景并连接：先收好当前表单，再复用 newSceneId 追加场景；
+  // 只改当前场景的 next 或当前选项的 to，不切场景、不跳页，旧目标场景和内容都不删。
+  function createLinkedSceneForPicker(route, kind, index) {
+    if (!route || route.name !== 'story-edit') return null;
+    var node = syncStoryFromForm();
+    if (!node) return null;
+    var active = activeEditorScene(route);
+    if (!active) return null;
+    var scene = active.sceneNode;
+    if (kind === 'choice' && (!Array.isArray(scene.choices) || !scene.choices[Number(index)])) return null;
+    if (!Array.isArray(node.scenes)) node.scenes = [];
+    if (node.scenes.length >= 99) { showToast('一个事件最多加 99 个额外场景'); return null; }
+    var newId = newSceneId(getStory());
+    var newScene = { id: newId, speaker: '', text: [], choices: [] };
+    node.scenes.push(newScene);
+    if (kind === 'next') scene.next = newId;
+    else scene.choices[Number(index)].to = newId;
+    route.newSceneConfirm = null;
+    route.confirmChoice = null;
+    route.confirmDeleteScene = null;
+    saveNow();
+    rerenderStoryEditorKeepScroll();
+    var newLabel = sceneBaseLabel(newScene, node.scenes.length);
+    showToast('已新建「' + newLabel + '」并连接，可点上方场景标签开始写');
+    return newId;
+  }
+
   function handleStoryAction(action, el) {
     var story = getStory();
     var route = state.page;
@@ -11226,6 +11264,7 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
       var treeOpenKey = targetTreeKey(treeOpenKind, Number(dataset.index));
       route.targetOpen = route.targetOpen || {};
       route.targetOpen[treeOpenKey] = !route.targetOpen[treeOpenKey];
+      route.newSceneConfirm = null;
       if (route.targetOpen[treeOpenKey]) {
         var treeOpenFolders = ensureTargetFolders(route, treeOpenKey);
         var treeOpenSelected = treeOpenKind === 'next' ? $('#storyNext') : document.querySelector('[data-choice-field="to"][data-index="' + Number(dataset.index) + '"]');
@@ -11268,6 +11307,35 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
       rerenderStoryEditorKeepScroll();
       return;
     }
+    if (action === 'story-new-scene-start') {
+      if (!route || route.name !== 'story-edit') return;
+      if (!syncStoryFromForm()) return;
+      var nsKind = dataset.target === 'next' ? 'next' : 'choice';
+      var nsIndex = Number(dataset.index);
+      var nsInput = nsKind === 'next' ? $('#storyNext') : document.querySelector('[data-choice-field="to"][data-index="' + nsIndex + '"]');
+      if (!nsInput) return;
+      if (!nsInput.value) { createLinkedSceneForPicker(route, nsKind, nsIndex); return; }
+      route.newSceneConfirm = { key: targetTreeKey(nsKind, nsIndex), sceneId: route.sceneId || route.id, oldValue: nsInput.value, kind: nsKind, index: nsIndex };
+      rerenderStoryEditorKeepScroll();
+      return;
+    }
+    if (action === 'story-new-scene-confirm') {
+      if (!route || route.name !== 'story-edit') return;
+      var nsConfirm = route.newSceneConfirm;
+      if (!nsConfirm) return;
+      var nsConfirmKind = nsConfirm.kind === 'next' ? 'next' : 'choice';
+      var nsConfirmIndex = Number(nsConfirm.index);
+      var nsConfirmInput = nsConfirmKind === 'next' ? $('#storyNext') : document.querySelector('[data-choice-field="to"][data-index="' + nsConfirmIndex + '"]');
+      if (!nsConfirmInput || nsConfirmInput.value !== nsConfirm.oldValue) { route.newSceneConfirm = null; rerenderStoryEditorKeepScroll(); return; }
+      createLinkedSceneForPicker(route, nsConfirmKind, nsConfirmIndex);
+      return;
+    }
+    if (action === 'story-new-scene-cancel') {
+      if (!route || route.name !== 'story-edit') return;
+      route.newSceneConfirm = null;
+      rerenderStoryEditorKeepScroll();
+      return;
+    }
     if (action === 'story-pick-target') {
       if (!route || route.name !== 'story-edit') return;
       var targetKind = dataset.target === 'next' ? 'next' : 'choice';
@@ -11275,6 +11343,7 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
       if (!targetInput) return;
       targetInput.value = dataset.value || '';
       if (!syncStoryFromForm()) return;
+      route.newSceneConfirm = null;
       var chosenTreeKey = targetTreeKey(targetKind, Number(dataset.index));
       if (dataset.value && route.targetOpen && route.targetOpen[chosenTreeKey]) {
         var chosenFolders = ensureTargetFolders(route, chosenTreeKey);
@@ -11304,11 +11373,13 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
       var sceneEvent = getStoryNode(route && route.id);
       if (!sceneEvent) return;
       if (!Array.isArray(sceneEvent.scenes)) sceneEvent.scenes = [];
+      if (sceneEvent.scenes.length >= 99) { showToast('一个事件最多加 99 个额外场景'); return; }
       var addedSceneId = newSceneId(story);
       sceneEvent.scenes.push({ id: addedSceneId, speaker: '', text: [], choices: [] });
       route.sceneId = addedSceneId;
       route.confirmChoice = null;
       route.confirmDeleteScene = null;
+      route.newSceneConfirm = null;
       route.editorHelpOpen = false;
       saveNow();
       fillCurrentRoute();
@@ -11323,6 +11394,7 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
       route.sceneId = wantedScene.sceneId;
       route.confirmChoice = null;
       route.confirmDeleteScene = null;
+      route.newSceneConfirm = null;
       saveNow();
       fillCurrentRoute();
       return;
@@ -11331,6 +11403,7 @@ html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: 
       var delActive = activeEditorScene(route);
       if (!route || !delActive || delActive.main) return;
       route.confirmDeleteScene = delActive.sceneId;
+      route.newSceneConfirm = null;
       fillCurrentRoute();
       return;
     }
