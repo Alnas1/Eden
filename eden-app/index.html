@@ -4720,6 +4720,11 @@ html[data-eden-view="clay"] .ps-foot { display: flex; flex-direction: column; ga
 html[data-eden-view="clay"] .ps-start { width: 100%; min-height: 46px; font-size: 14px; font-weight: 600; border-radius: 13px; }
 html[data-eden-view="clay"] .ps-start[disabled] { opacity: .48; cursor: default; }
 html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-family: var(--font-text); font-size: 11.5px; line-height: 1.5; color: #7c6f63; }
+
+/* 场景命名（0.18.0）：事件编辑页的场景名输入 */
+html[data-eden-view="clay"] .ed-form .ed-scene-name-field { margin-top: 0; margin-bottom: 12px; }
+html[data-eden-view="clay"] .ed-form .ed-scene-name-field .field-label small { margin-left: 6px; font-family: var(--font-text); font-size: 11px; color: #7c6f63; }
+html[data-eden-view="clay"] .ed-form .ed-scene-name-field .input { font-family: var(--clay-serif); font-size: 16px; font-weight: 600; }
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
 </head>
@@ -5312,7 +5317,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.17.1';
+  var APP_VERSION = '0.18.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5481,9 +5486,22 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
 
   // 事件（原来的「剧情场景」）额外带的可选摆放与出现规则。没有这些字段的正式剧情节点
   // 一律按「全局事件、总是出现、启用」对待，所以旧 data.js 和旧备份仍然能原样导入。
-  var EVENT_LOCAL_FIELDS = ['title', 'scope', 'sliceId', 'regionId', 'enabled', 'done', 'showMode', 'weight', 'requireEvents', 'forbidEvents', 'scenes', 'coverImage', 'coverColor'];
+  var EVENT_LOCAL_FIELDS = ['title', 'scope', 'sliceId', 'regionId', 'enabled', 'done', 'showMode', 'weight', 'requireEvents', 'forbidEvents', 'scenes', 'sceneName', 'coverImage', 'coverColor'];
+
+  // 场景名（0.18.0）：每个场景可选的自定义名字，只用于工作台里辨认场景，不改变跳转 ID 与正文。
+  // 第 1 个场景存在事件节点的 sceneName 上，其余场景各存在自己的 sceneName 上；留空/清空就按序号显示。
+  var SCENE_NAME_MAX = 40;
+  function cleanSceneName(value) {
+    if (typeof value !== 'string') return '';
+    return value.replace(/\s+/g, ' ').trim().slice(0, SCENE_NAME_MAX);
+  }
 
   function normalizeSceneContent(scene, label) {
+    if (scene.sceneName !== undefined) {
+      var cleanName = cleanSceneName(scene.sceneName);
+      if (cleanName) scene.sceneName = cleanName;
+      else delete scene.sceneName;
+    }
     if (scene.text !== undefined) {
       if (typeof scene.text === 'string') scene.text = scene.text ? scene.text.split(/\r?\n/) : [];
       else if (!Array.isArray(scene.text) || scene.text.some(function (line) { return typeof line !== 'string'; })) {
@@ -7111,7 +7129,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
   /* EDEN_AI_GUIDE_BEGIN */
   /* 由 _tools/_sync_eden_ai_guide.py 从 eden-app/EDEN_AI_GUIDE.md 生成；改工具书请改 md 后重跑同步脚本，不要手改这段 */
   var AI_GUIDE_TITLE = "Eden 写作台 AI 工具书";
-  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.15.0（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-22\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。`pinned` / `favorite` 是 0.16.0 票券卡新增的可选布尔字段（置顶 / 收藏），随事件保存和备份；旧数据没有就是未置顶、未收藏。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 事件列表是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题、同一行的「N 个场景」与出现规则（总是出现 / 条件出现 / 随机 · 权重 N，停用带「已停用」）、摘要最多 3 行；整张票点按进入编辑，票根右上圆钮试玩；整张票左滑露出托盘（置顶 / 收藏 / 删除）；删除只弹复核气泡，点「确认撕掉…？」才逐帧撕开，撕完原位是透明底的虚线占位 + 「撤销 · 放回原样」，不是白底卡片。置顶与收藏是真实事件字段（`pinned` / `favorite`），置顶排最前、收藏次之。\n- 世界页不再显示大标题「世界」和说明，第一行是统计与「切片世界目录」；切片页原来的独立标题行已收进卡片：有图时图片作底图、无图就是紧凑纸卡，卡片内是「切片名 + 标签（固定的「切片世界」+ 可配置标签，如「会有鬼」）+ 说明（系统提示 · 切片简介）+ 底部统计（N 个区域 · N 件事件）与「编辑设定」按钮」，点编辑可改「标签配置」；切片/区域顶部卡有图时图片作底图、文字压在上面，无图就是紧凑纸卡；页面里统一叫「区域」，不再叫「房间」，切片页里有配图的区域用配图作底图；区域试玩的页头两行已移除。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
+  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.15.0（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-22\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"sceneName\": \"开头场景的名字（可选）\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"sceneName\": \"回声\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。0.18.0 新增可选 `sceneName`（最长 40 字）：第 1 个场景写在事件节点上，其余场景各写在自己的对象上；只用于工作台里辨认场景（场景标签、跳转选择、树、试玩来源等），留空就按「场景 1、场景 2…」显示，不改变 `id`、`next`、`choices[].to` 或试玩逻辑。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、`sceneName`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。`pinned` / `favorite` 是 0.16.0 票券卡新增的可选布尔字段（置顶 / 收藏），随事件保存和备份；旧数据没有就是未置顶、未收藏。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 事件列表是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题、同一行的「N 个场景」与出现规则（总是出现 / 条件出现 / 随机 · 权重 N，停用带「已停用」）、摘要最多 3 行；整张票点按进入编辑，票根右上圆钮试玩；整张票左滑露出托盘（置顶 / 收藏 / 删除）；删除只弹复核气泡，点「确认撕掉…？」才逐帧撕开，撕完原位是透明底的虚线占位 + 「撤销 · 放回原样」，不是白底卡片。置顶与收藏是真实事件字段（`pinned` / `favorite`），置顶排最前、收藏次之。\n- 世界页不再显示大标题「世界」和说明，第一行是统计与「切片世界目录」；切片页原来的独立标题行已收进卡片：有图时图片作底图、无图就是紧凑纸卡，卡片内是「切片名 + 标签（固定的「切片世界」+ 可配置标签，如「会有鬼」）+ 说明（系统提示 · 切片简介）+ 底部统计（N 个区域 · N 件事件）与「编辑设定」按钮」，点编辑可改「标签配置」；切片/区域顶部卡有图时图片作底图、文字压在上面，无图就是紧凑纸卡；页面里统一叫「区域」，不再叫「房间」，切片页里有配图的区域用配图作底图；区域试玩的页头两行已移除。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
   /* EDEN_AI_GUIDE_END */
   /* ---- Key 只放闭包变量与独立的 localStorage 项，不进写作数据 / 备份 / 导出 / 导出状态 ---- */
   function aiTrimKey(value) { return String(value == null ? '' : value).replace(/^\s+|\s+$/g, ''); }
@@ -7165,7 +7183,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     var lines = [
       '事件名称：' + info.title,
       '所属位置：' + eventLocationLabel(node),
-      '当前场景：' + (ctx.main ? '场景 1（开头）' : ctx.label) + ' · 本事件共 ' + eventSceneList(node, lastEditedEventId).length + ' 个场景；这里只附了正在编辑的这个场景。'
+      '当前场景：' + sceneDisplayLabel(ctx) + ' · 本事件共 ' + eventSceneList(node, lastEditedEventId).length + ' 个场景；这里只附了正在编辑的这个场景。'
     ];
     if (sceneNode.speaker) lines.push('说话人：' + sceneNode.speaker);
     lines.push('当前场景正文：');
@@ -7793,12 +7811,22 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
   }
   // 一个事件由 1 个或多个场景组成：第 1 个场景就是事件节点本身（id 与事件相同，兼容旧数据与正式剧情），
   // 其余场景放在 node.scenes 数组里。这里统一列出某个事件的全部场景。
+  // 场景显示名：有自定义场景名就用它，否则沿用「场景 N」。开头场景在列表/选择器里另带「（开头）」。
+  function sceneBaseLabel(scene, index) {
+    var i = typeof index === 'number' && index >= 0 ? index : 0;
+    return cleanSceneName(scene && scene.sceneName) || ('场景 ' + (i + 1));
+  }
+  function sceneDisplayLabel(ctx) {
+    if (!ctx) return '';
+    var label = ctx.label || sceneBaseLabel(ctx.node || ctx.sceneNode, ctx.index || 0);
+    return ctx.main ? label + '（开头）' : label;
+  }
   function eventSceneList(eventNode, eventId) {
-    var list = [{ id: eventId, node: eventNode, main: true, index: 0, label: '场景 1' }];
+    var list = [{ id: eventId, node: eventNode, main: true, index: 0, label: sceneBaseLabel(eventNode, 0) }];
     var extras = eventNode && Array.isArray(eventNode.scenes) ? eventNode.scenes : [];
     extras.forEach(function (scene, index) {
       if (!scene || !scene.id) return;
-      list.push({ id: scene.id, node: scene, main: false, index: index + 1, label: '场景 ' + (index + 2) });
+      list.push({ id: scene.id, node: scene, main: false, index: index + 1, label: sceneBaseLabel(scene, index + 1) });
     });
     return list;
   }
@@ -7807,7 +7835,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     if (!story || !sceneId) return null;
     var nodes = story.nodes || {};
     if (Object.prototype.hasOwnProperty.call(nodes, sceneId)) {
-      return { eventId: sceneId, sceneId: sceneId, eventNode: nodes[sceneId], sceneNode: nodes[sceneId], main: true, index: 0, label: '场景 1' };
+      return { eventId: sceneId, sceneId: sceneId, eventNode: nodes[sceneId], sceneNode: nodes[sceneId], main: true, index: 0, label: sceneBaseLabel(nodes[sceneId], 0) };
     }
     var eventIds = Object.keys(nodes);
     for (var i = 0; i < eventIds.length; i++) {
@@ -7815,7 +7843,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
       var extras = eventNode && Array.isArray(eventNode.scenes) ? eventNode.scenes : [];
       for (var j = 0; j < extras.length; j++) {
         if (extras[j] && extras[j].id === sceneId) {
-          return { eventId: eventIds[i], sceneId: sceneId, eventNode: eventNode, sceneNode: extras[j], main: false, index: j + 1, label: '场景 ' + (j + 2) };
+          return { eventId: eventIds[i], sceneId: sceneId, eventNode: eventNode, sceneNode: extras[j], main: false, index: j + 1, label: sceneBaseLabel(extras[j], j + 1) };
         }
       }
     }
@@ -9871,7 +9899,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
       if (selected === scene.id) found = true;
       var preview = storyPreview(scene.node);
       var tail = preview ? ' · ' + preview.slice(0, 12) + (preview.length > 12 ? '…' : '') : ' · 还没有正文';
-      var label = scene.main ? '场景 1（开头）' : scene.label;
+      var label = sceneDisplayLabel(scene);
       return '<option value="' + esc(scene.id) + '"' + (selected === scene.id ? ' selected' : '') + '>' + esc(label + tail) + '</option>';
     }).join('') + '</optgroup>';
     var groups = [], groupMap = {};
@@ -9890,7 +9918,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
         if (selected === scene.id) found = true;
         var preview = storyPreview(scene.node);
         var tail = preview ? ' · ' + preview.slice(0, 10) + (preview.length > 10 ? '…' : '') : ' · 还没有正文';
-        var sceneText = scene.main ? '场景 1（开头）' : scene.label;
+        var sceneText = sceneDisplayLabel(scene);
         groupMap[group.key].options.push({ value: scene.id, label: destTitle + ' · ' + sceneText + tail });
       });
     });
@@ -9935,7 +9963,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
       var hay = targetSearchText(story, id, node);
       if (!tokens.every(function (t) { return hay.indexOf(t) >= 0; })) return;
       var scenes = eventSceneList(node, id).map(function (scene) {
-        return { id: scene.id, label: scene.main ? '场景 1（开头）' : scene.label, main: !!scene.main };
+        return { id: scene.id, label: sceneDisplayLabel(scene), main: !!scene.main };
       });
       var group = id === originId ? { key: 'self', label: '本事件的场景（场景 1 是开头）', order: 0 } : jumpGroupInfo(story.nodes[originId], node);
       matched.push({ eventId: id, title: eventDisplay(node).title, location: eventLocationLabel(node), scenes: scenes, group: group });
@@ -9957,7 +9985,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     if (!selected) return emptyLabel || '不跳转';
     var ctx = resolveStoryScene(story, selected);
     if (!ctx) return '断链：' + selected + '（不存在）';
-    if (ctx.eventId === eventId) return '本事件 · ' + (ctx.main ? '场景 1（开头）' : ctx.label);
+    if (ctx.eventId === eventId) return '本事件 · ' + sceneDisplayLabel(ctx);
     var jump = storyJumpInfo(selected, story, eventId);
     return jump && !jump.missing ? jump.text : '断链：' + selected;
   }
@@ -10052,7 +10080,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     var f = folders || {}, roots = buildStoryForest(story), pathMap = {};
     eventFolderPathKeys(story, originId).forEach(function (k) { pathMap[k] = true; });
     var ctx = resolveStoryScene(story, currentSceneId || originId);
-    var nowText = ctx ? eventDisplay(ctx.eventNode).title + ' · ' + (ctx.main ? '场景 1（开头）' : ctx.label) : '当前事件';
+    var nowText = ctx ? eventDisplay(ctx.eventNode).title + ' · ' + sceneDisplayLabel(ctx) : '当前事件';
     var attrs = 'data-action="story-target-tree-toggle" data-target="' + esc(kind) + '" data-index="' + Number(index) + '"';
     var html = '<div class="ed-tree" data-target-tree="' + esc(kind) + '" data-index="' + Number(index) + '" aria-label="按世界、区域、事件、场景逐层选择跳转目标">' +
       '<div class="ed-tree-now" data-tree-current><span class="ed-tree-now-tag">当前</span><span>' + esc(nowText) + '</span></div>';
@@ -10064,7 +10092,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
       var scenesHtml = '<div class="ed-tree-scenes">' + scenes.map(function (scene) {
         var isCurrent = scene.id === currentSceneId, isSelected = scene.id === selected;
         return '<button class="ed-tree-scene' + (isCurrent ? ' is-current-scene' : '') + (isSelected ? ' is-selected' : '') + '" type="button" data-action="story-pick-target" data-target="' + esc(kind) + '" data-index="' + Number(index) + '" data-value="' + esc(scene.id) + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '"' + (isCurrent ? ' aria-current="true"' : '') + '>' +
-          '<span>' + esc(scene.main ? '场景 1（开头）' : scene.label) + '</span>' + (isCurrent ? '<em>当前</em>' : '') + (isSelected ? '<b class="ed-tree-check" aria-label="已选">✓</b>' : '') + '</button>';
+          '<span>' + esc(sceneDisplayLabel(scene)) + '</span>' + (isCurrent ? '<em>当前</em>' : '') + (isSelected ? '<b class="ed-tree-check" aria-label="已选">✓</b>' : '') + '</button>';
       }).join('') + '</div>';
       var view = { kind: 'event', key: item.key, label: '事件 · ' + item.title, sub: (item.id === originId ? '当前事件 · ' : '') + item.location };
       var extra = (pathMap[item.key] ? 'is-current-path ' : '') + (item.id === originId ? 'is-origin-event' : '');
@@ -10085,7 +10113,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     eventFolderPathKeys(story, originId).forEach(function (k) { pathMap[k] = true; });
     selected.forEach(function (id) { selectedMap[id] = true; });
     var active = activeEditorScene(state.page), ctx = active || resolveStoryScene(story, originId);
-    var nowText = ctx ? eventDisplay(ctx.eventNode).title + ' · ' + (ctx.main ? '场景 1（开头）' : ctx.label) : '当前事件';
+    var nowText = ctx ? eventDisplay(ctx.eventNode).title + ' · ' + sceneDisplayLabel(ctx) : '当前事件';
     var attrs = 'data-action="story-cond-tree-toggle" data-field="' + esc(field) + '"';
     var html = '<div class="ed-tree" data-cond-tree="' + esc(field) + '" aria-label="按世界、区域、事件逐层勾选条件事件">' +
       '<div class="ed-tree-now" data-tree-current><span class="ed-tree-now-tag">当前</span><span>' + esc(nowText) + '</span></div>';
@@ -10322,7 +10350,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     var sceneTabs = scenes.map(function (scene) {
       var count = allNodeIssues.filter(function (issue) { return issue.sceneId === scene.id; }).length;
       var selected = scene.id === active.sceneId;
-      return '<button class="ed-scene-tab' + (selected ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (selected ? 'true' : 'false') + '" data-action="story-scene-select" data-scene-id="' + esc(scene.id) + '">' + esc(scene.label) +
+      return '<button class="ed-scene-tab' + (selected ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (selected ? 'true' : 'false') + '" data-action="story-scene-select" data-scene-id="' + esc(scene.id) + '"><span class="ed-scene-tab-label">' + esc(scene.label) + '</span>' +
         (count ? '<span class="ed-tab-count">' + count + '</span>' : '') + '</button>';
     }).join('');
 
@@ -10353,6 +10381,7 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
         '<div class="ed-sec-head"><h2 class="ed-sec-title">场景<span class="ed-scene-total">' + scenes.length + '</span></h2><button class="btn primary small" type="button" data-action="story-add-scene">＋ 添加场景</button></div>' +
         '<div class="ed-scene-tabs" role="tablist" aria-label="事件里的场景">' + sceneTabs + '</div>' +
         '<div class="ed-scene-panel" data-ed-scene="' + esc(active.sceneId) + '">' +
+          '<label class="field ed-scene-name-field"><span class="field-label">场景名<small>选填，留空按序号显示</small></span><input class="input" id="storySceneName" maxlength="40" value="' + esc(activeNode.sceneName || '') + '" placeholder="给这个场景起个名字，在多场景里一眼认出它"></label>' +
           '<div class="ed-scene-grid">' +
             '<label class="field ed-speaker-field"><span class="field-label">说话人</span><input class="input" id="storySpeaker" maxlength="200" value="' + esc(activeNode.speaker || '') + '" placeholder="可留空"></label>' +
             '<div class="field ed-next-field"><span class="field-label">无选项时继续到</span>' + targetPickerHtml('next', -1, typeof activeNode.next === 'string' ? activeNode.next : '', story, route.id, '不继续') + '</div>' +
@@ -10406,6 +10435,12 @@ html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-
     if ($('#storyDone')) node.done = $('#storyDone').checked;
     var scene = active.sceneNode;
     scene.speaker = $('#storySpeaker') ? $('#storySpeaker').value : '';
+    if ($('#storySceneName')) {
+      var sceneNameValue = cleanSceneName($('#storySceneName').value);
+      if (sceneNameValue) scene.sceneName = sceneNameValue; else delete scene.sceneName;
+      var sceneNameTab = document.querySelector('.ed-scene-tab.is-active .ed-scene-tab-label');
+      if (sceneNameTab) sceneNameTab.textContent = sceneBaseLabel(scene, active.index);
+    }
     var text = activeStoryTextEl().value;
     scene.text = text ? text.split(/\r?\n/) : [];
     var next = $('#storyNext') ? $('#storyNext').value : '';
