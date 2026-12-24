@@ -4319,8 +4319,8 @@ html[data-eden-view="clay"] .wb-events { gap: 9px; }
 }
 .tk-piece.tk-face {
   position: relative; left: 0; top: 0; z-index: 5; display: flex; flex-direction: column; align-items: stretch;
-  width: 70%; height: auto; min-height: calc(var(--tk-w) * 116 / 256);
-  padding: 6% 4.2% 6.4% 15%;
+  width: 70%; height: auto; min-height: calc(var(--tk-w) * 92 / 256);
+  padding: 4.6% 4% 5.2% 15%;
   background-image: var(--mat-face); filter: var(--paper-shadow); text-align: left;
   cursor: pointer; pointer-events: auto;
 }
@@ -4331,24 +4331,25 @@ html[data-eden-view="clay"] .wb-events { gap: 9px; }
 .tk-face.is-down .tk-copy, .tk-face:active .tk-copy { opacity: .72; }
 .tk-copy { position: relative; z-index: 2; display: block; flex: 1 1 auto; min-width: 0; text-align: left; color: var(--ink-desc); mix-blend-mode: multiply; filter: url(#tkInkPress); pointer-events: none; }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-title {
-  display: block; margin: 0 0 .16em; font-family: var(--clay-serif, Georgia, "Songti SC", serif); font-weight: 700;
+  display: block; margin: 0 0 .1em; font-family: var(--clay-serif, Georgia, "Songti SC", serif); font-weight: 700;
   font-size: clamp(19px, 6.1vw, 25px); line-height: 1.2; letter-spacing: .012em; color: var(--ink-title);
   white-space: normal; overflow-wrap: anywhere; text-shadow: 0 .28px .25px rgba(30, 16, 6, .24);
 }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-title.done { color: var(--ink-title); text-decoration: line-through; text-decoration-thickness: 1px; opacity: .86; }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-title.is-long-title { font-size: clamp(16px, 4.8vw, 20px); line-height: 1.24; }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-title.is-xlong-title { font-size: clamp(14px, 4.1vw, 17px); line-height: 1.27; letter-spacing: .004em; }
+/* 0.17.0 瘦身：场景数与出现规则并成同一行，字号/间距收一档，窄屏仍完整不挤爆 */
+.tk-copy .tk-meta-row { display: flex; align-items: center; gap: .3em; margin: .2em 0 0; min-width: 0; }
 .tk-copy .tk-meta {
-  display: flex; align-items: center; gap: .42em; margin: .22em 0 0; min-width: 0;
-  font-family: var(--font-text, "Microsoft YaHei UI", "PingFang SC", sans-serif); font-size: clamp(11.5px, 3.55vw, 14px);
-  line-height: 1.32; font-weight: 500; letter-spacing: .006em; color: var(--ink-meta);
+  display: inline-flex; align-items: center; gap: .2em; margin: 0; min-width: 0; flex: 0 1 auto;
+  font-family: var(--font-text, "Microsoft YaHei UI", "PingFang SC", sans-serif); font-size: clamp(10.6px, 3.15vw, 12.3px);
+  line-height: 1.3; font-weight: 500; letter-spacing: .002em; color: var(--ink-meta);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.tk-copy .tk-meta + .tk-meta { margin-top: .12em; }
-.tk-copy .tk-meta svg { width: 1.08em; height: 1.08em; flex: none; display: block; color: var(--ink-icon); }
+.tk-copy .tk-meta svg { width: .94em; height: .94em; flex: none; display: block; color: var(--ink-icon); }
 .tk-copy .tk-meta span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-excerpt {
-  display: -webkit-box; margin: .45em 0 0; font-family: var(--font-text, "Microsoft YaHei UI", "PingFang SC", sans-serif);
+  display: -webkit-box; margin: .3em 0 0; font-family: var(--font-text, "Microsoft YaHei UI", "PingFang SC", sans-serif);
   font-size: clamp(12px, 3.85vw, 15px); line-height: 1.36; font-weight: 500; letter-spacing: .008em; color: var(--ink-desc);
   white-space: normal; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere;
 }
@@ -4459,7 +4460,7 @@ html[data-eden-view="clay"] .tk-ticket .tk-copy .record-excerpt {
 /* ---------------- 撕掉后的原位占位 + 撤销 ---------------- */
 .tk-gone {
   position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  padding: 8px; border: 1.5px dashed var(--gone-line); border-radius: 14px; background: rgba(255, 253, 248, .35);
+  padding: 8px; border: 1.5px dashed var(--gone-line); border-radius: 14px; background: transparent;
   color: var(--gone-ink); font-family: var(--font-text, sans-serif); font-size: 13px; line-height: 1.3; letter-spacing: .02em; text-align: center;
 }
 .tk-slot.is-gone .tk-gone { display: flex; }
@@ -4560,6 +4561,89 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
 
 @media (prefers-reduced-motion: reduce) {
   .tk-tray, .tk-act, .tk-confirm-pop, .tk-bubble, .tk-play, .tk-undo { transition-duration: .01ms !important; }
+}
+
+/* =====================================================================
+   2026-12-24 0.17.0：切片卡（标题入卡 + 标签配置）、区域文案/边距、票根瘦身补充
+   ===================================================================== */
+/* 切片页：原来独立的一行「切片世界 + 标题 + 说明」整块收进卡片内部（#subTitle 仍留在 DOM 里给路由/读屏） */
+html[data-eden-view="clay"] .sub-head[data-clay-head="slice"] { display: none; }
+html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover,
+html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover.has-cover-image {
+  padding: 12px 14px 11px; min-height: 0;
+}
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-body {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-globe { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: #5f7355; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-globe svg { display: block; width: 23px; height: 23px; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-name {
+  margin: 0; min-width: 0; font-family: var(--clay-serif); font-size: clamp(21px, 6.5vw, 26px); font-weight: 600;
+  line-height: 1.24; letter-spacing: .015em; color: #2b241f; overflow-wrap: anywhere;
+}
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; min-width: 0; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-tag {
+  display: inline-flex; align-items: center; min-height: 20px; max-width: 100%; padding: 1px 8px; margin: 0;
+  border-radius: 999px; border: 1px solid rgba(124, 111, 99, .18); background: rgba(124, 111, 99, .08);
+  font-family: var(--font-text); font-size: 11px; font-weight: 500; line-height: 1.45; letter-spacing: .02em;
+  color: #5b4c3e; overflow-wrap: anywhere;
+}
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-tag.wb-kicker.is-system {
+  margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: #9a4f2f;
+  background: rgba(180, 83, 47, .08); border-color: rgba(180, 83, 47, .2);
+}
+html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-name { color: #fffaf3; text-shadow: 0 1px 8px rgba(15, 10, 6, .6); }
+html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-globe { color: #d6e5c8; filter: drop-shadow(0 1px 4px rgba(10, 8, 5, .55)); }
+html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-tag {
+  color: #fff3e4; background: rgba(22, 16, 12, .42); border-color: rgba(255, 236, 214, .38); text-shadow: 0 1px 4px rgba(10, 8, 5, .55);
+}
+html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-tag.wb-kicker.is-system { color: #ffe2c5; background: rgba(22, 16, 12, .42); border-color: rgba(255, 236, 214, .38); }
+html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover .wb-summary {
+  display: -webkit-box; margin: 1px 0 0; font-family: var(--font-text); font-size: 14px; line-height: 1.56; color: #4e443b;
+  overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover.has-cover-image .wb-summary { color: #fffaf3; text-shadow: 0 1px 6px rgba(15, 10, 6, .6); }
+html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover .wb-summary.is-placeholder { color: #7c6f63; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; min-width: 0; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-stats {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-family: var(--font-text); font-size: 11.5px; line-height: 1.4; color: #7c6f63;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-stats svg { flex: none; display: block; width: 15px; height: 15px; color: #8c7a67; }
+html[data-eden-view="clay"] .clay-slice-cover .clay-slice-stats span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-stats { color: rgba(255, 246, 235, .94); text-shadow: 0 1px 5px rgba(10, 8, 5, .6); }
+html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-stats svg { color: #ffe8d1; }
+html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover .wb-edit-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 6px 11px; }
+html[data-eden-view="clay"] .clay-slice-cover .wb-edit-btn .clay-edit-ico { display: inline-grid; place-items: center; }
+html[data-eden-view="clay"] .clay-slice-cover .wb-edit-btn .clay-edit-ico svg { display: block; }
+
+html[data-eden-view="clay"] .tk-ticket .tk-copy .tk-meta-row .tk-meta-scenes { flex: none; }
+
+/* 票券文章本体：底板 .wb-event 的暖白纸底/描边在票券上是多余的——尤其是撕掉后的占位会把它露成一块白底。
+   只让票面/票根两张纸片有颜色，文章与票槽永远透明（边框宽度保留、颜色透明，布局不变）。 */
+html[data-eden-view="clay"] .wb-event.tk-ticket,
+html[data-eden-view="clay"] .wb-event.tk-ticket:hover,
+html[data-eden-view="clay"] .wb-event.tk-ticket:active,
+html[data-eden-view="clay"] .wb-event.tk-ticket.is-down,
+html[data-eden-view="clay"] .wb-event.tk-ticket.tk-torn-card {
+  background: transparent !important; background-color: transparent !important; background-image: none !important;
+  border-color: transparent !important; box-shadow: none !important;
+}
+
+/* 区域小卡：左右内边距放宽，文案/计数不贴边；行高与拼图算法不动，上下仍留 10px 给 84px 的零事件行 */
+html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px 13px 10px; }
+@media (max-width: 380px) {
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px 11px 10px; }
+}
+@media (max-width: 350px) {
+  html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 9px 9px 8px; }
+}
+/* 320 窄屏：区域分节头（区域 + 小字 + ＋新区域）保持一行，小字收一档不把「大」挤到第二行 */
+@media (max-width: 350px) {
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-head { gap: 5px; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-head .clay-map-note { margin-left: 3px; font-size: 10px; letter-spacing: 0; }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-head .btn.primary { padding: 6px 5px 6px 7px; }
 }
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
@@ -5153,7 +5237,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.16.0';
+  var APP_VERSION = '0.17.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5621,6 +5705,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
       rec.summary = readString(raw, 'summary', 500000);
       if (kind === 'slices') {
         rec.regions = normalizeRegions(raw.regions);
+        if (raw.tags !== undefined) { var normTags = parseSliceTags(raw.tags); if (normTags.length) rec.tags = normTags; }
         if (raw.coverImage !== undefined) rec.coverImage = raw.coverImage;
         if (raw.coverColor !== undefined) rec.coverColor = raw.coverColor;
         normalizeCoverFields(rec, '切片');
@@ -6916,7 +7001,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
   /* EDEN_AI_GUIDE_BEGIN */
   /* 由 _tools/_sync_eden_ai_guide.py 从 eden-app/EDEN_AI_GUIDE.md 生成；改工具书请改 md 后重跑同步脚本，不要手改这段 */
   var AI_GUIDE_TITLE = "Eden 写作台 AI 工具书";
-  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.15.0（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-22\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。`pinned` / `favorite` 是 0.16.0 票券卡新增的可选布尔字段（置顶 / 收藏），随事件保存和备份；旧数据没有就是未置顶、未收藏。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 事件列表是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；整张票点按进入编辑，票根右上圆钮试玩；整张票左滑露出托盘（置顶 / 收藏 / 删除）；删除只弹复核气泡，点「确认撕掉…？」才逐帧撕开，撕完原位可撤销。置顶与收藏是真实事件字段（`pinned` / `favorite`），置顶排最前、收藏次之。\n- 世界页不再显示大标题「世界」和说明，第一行是统计与「切片世界目录」；切片 / 区域顶部卡有图时图片作底图、文字压在上面，无图就是紧凑纸卡；切片页里有配图的房间用配图作底图；区域试玩的页头两行已移除。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
+  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.15.0（设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-22\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；如果用户勾选了“附上最近编辑的事件”，本次请求还会附上一小段当前事件内容。用户没勾时，你看不到任何手稿，不要假装看过。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n区域试玩（单事件试玩的规则更简单）每次把三类来源合成同一个候选池：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n然后看每条事件的启用状态与出现规则：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：每次进入这个区域都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n“试玩”只是基础试玩：显示正文、说话人、分支、普通继续和跳转，不结算正式游戏的天数、物品、数值、选项效果，也不模拟问答、收音机、专注、聊天、落座等特殊互动。带高级字段只会保留字段或展示普通文本，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。`pinned` / `favorite` 是 0.16.0 票券卡新增的可选布尔字段（置顶 / 收藏），随事件保存和备份；旧数据没有就是未置顶、未收藏。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 事件列表是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题、同一行的「N 个场景」与出现规则（总是出现 / 条件出现 / 随机 · 权重 N，停用带「已停用」）、摘要最多 3 行；整张票点按进入编辑，票根右上圆钮试玩；整张票左滑露出托盘（置顶 / 收藏 / 删除）；删除只弹复核气泡，点「确认撕掉…？」才逐帧撕开，撕完原位是透明底的虚线占位 + 「撤销 · 放回原样」，不是白底卡片。置顶与收藏是真实事件字段（`pinned` / `favorite`），置顶排最前、收藏次之。\n- 世界页不再显示大标题「世界」和说明，第一行是统计与「切片世界目录」；切片页原来的独立标题行已收进卡片：有图时图片作底图、无图就是紧凑纸卡，卡片内是「切片名 + 标签（固定的「切片世界」+ 可配置标签，如「会有鬼」）+ 说明（系统提示 · 切片简介）+ 底部统计（N 个区域 · N 件事件）与「编辑设定」按钮」，点编辑可改「标签配置」；切片/区域顶部卡有图时图片作底图、文字压在上面，无图就是紧凑纸卡；页面里统一叫「区域」，不再叫「房间」，切片页里有配图的区域用配图作底图；区域试玩的页头两行已移除。\n- 世界/切片/区域的设定平时只读缩略，点小编辑按钮才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域删除在各自编辑页。\n- 备份是 JSON 文件，包含文字和配图、事件本机字段，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装带 0.13.5 的新版 App（或打开新网页）、在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 区域池把三类来源的随机事件合成一个池，按权重抽 1 个，不是每类各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、区域池是否包含它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则时有没有按最新语义：三种范围、统一试玩池、文件夹树与空着也能展开、当前路径高亮、留空只清值？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
   /* EDEN_AI_GUIDE_END */
   /* ---- Key 只放闭包变量与独立的 localStorage 项，不进写作数据 / 备份 / 导出 / 导出状态 ---- */
   function aiTrimKey(value) { return String(value == null ? '' : value).replace(/^\s+|\s+$/g, ''); }
@@ -7552,7 +7637,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
     return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '选一个区域，或看看本世界通用与全局事件。', tab: 'world' };
   }
   function sliceEditRoute(id) {
-    return { name: 'slice-edit', id: id || null, title: id ? '编辑切片设定' : '新切片', icon: 'globe', tone: 'sky', note: '给切片起个名字、写句简介。', tab: 'world' };
+    return { name: 'slice-edit', id: id || null, title: id ? '编辑切片设定' : '新切片', icon: 'globe', tone: 'sky', note: '给切片起个名字、写句简介，配图和标签可选。', tab: 'world' };
   }
   function regionRoute(sliceId, regionId) {
     var isGlobal = regionId === GLOBAL_REGION;
@@ -7660,6 +7745,25 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
   }
   function regionName(reg) { return reg ? ((reg.name || '').trim() || '未命名区域') : '未命名区域'; }
   function sliceName(slice) { return slice ? ((slice.name || '').trim() || '未命名切片') : '未命名切片'; }
+  // 0.17.0 切片标签（可选字段 slice.tags，字符串数组，最多 8 个、每个 ≤16 字）；逗号/顿号/分号/换行都能分隔。
+  function parseSliceTags(value) {
+    var list = [];
+    if (Array.isArray(value)) list = value.slice();
+    else if (typeof value === 'string') list = value.split(/[,，、;；\n\r]+/);
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      if (out.length >= 8) break;
+      var item = list[i];
+      if (typeof item !== 'string' && typeof item !== 'number') continue;
+      var tag = String(item).replace(/\s+/g, ' ').trim();
+      if (!tag) continue;
+      if (tag.length > 16) tag = tag.slice(0, 16);
+      if (out.indexOf(tag) >= 0) continue;
+      out.push(tag);
+    }
+    return out;
+  }
+  function sliceTagsOf(slice) { return slice && Array.isArray(slice.tags) ? slice.tags.filter(function (t) { return typeof t === 'string' && t; }) : []; }
 
   function storyPreview(node) {
     if (!node) return '';
@@ -8467,6 +8571,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
     var mode = eventShowMode(node);
     var isOff = node.enabled === false;
     var ruleText = (isOff ? '已停用 · ' : '') + (mode === 'random' ? '随机 · 权重 ' + eventWeight(node) : mode === 'condition' ? '条件出现' : '总是出现');
+    // 0.17.0 瘦身：票面只一行标签，停用事件可见文字收成「已停用」（完整规则仍在 aria 与隐藏徽章里），避免窄屏把两个标签都截断。
+    var ruleShortText = isOff ? '已停用' : ruleText;
     var sceneText = info.sceneCount + ' 个场景';
     if (o.showLocation) sceneText += ' · ' + eventLocationLabel(node);
     var issues = (o.issueByNode && o.issueByNode[id]) || [];
@@ -8485,8 +8591,10 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
     var titleSizeCls = title.length > 26 ? ' is-xlong-title' : title.length > 13 ? ' is-long-title' : '';
     var copy = '<span class="tk-copy wb-event-text">' +
         '<span class="record-title' + (node.done ? ' done' : '') + titleSizeCls + '">' + esc(title) + marksHtml + '</span>' +
-        '<span class="tk-meta">' + TK_ICO.shuffle + '<span>' + esc(ruleText) + '</span></span>' +
-        '<span class="tk-meta">' + TK_ICO.box + '<span>' + esc(sceneText) + '</span></span>' +
+        '<span class="tk-meta-row">' +
+          '<span class="tk-meta tk-meta-scenes">' + TK_ICO.box + '<span>' + esc(sceneText) + '</span></span>' +
+          '<span class="tk-meta tk-meta-rule">' + TK_ICO.shuffle + '<span>' + esc(ruleShortText) + '</span></span>' +
+        '</span>' +
         (info.excerpt ? '<span class="record-excerpt">' + esc(info.excerpt) + '</span>' : '') +
         (messages.length ? '<span class="story-node-issue tk-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个提醒）' : '') + '</span>' : '') +
         '<span class="wb-badges tk-badges" aria-hidden="true">' + badges + '</span>' +
@@ -9039,12 +9147,12 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
       return { region: reg, count: count, tone: clayRoomTone(reg, reg.id) };
     });
     var rows = clayRoomRows(rooms);
-    return '<div class="clay-mosaic" data-clay-mosaic aria-label="房间格子，按事件数调整大小">' + rows.map(function (row, ri) {
+    return '<div class="clay-mosaic" data-clay-mosaic aria-label="区域格子，按事件数调整大小">' + rows.map(function (row, ri) {
       return '<div class="clay-mosaic-row" style="height:' + row.h + 'px" data-row="' + ri + '" data-row-h="' + row.h + '">' + row.rooms.map(function (room) {
         var reg = room.region, count = room.count, name = regionName(reg);
         var meta = count + ' 个区域事件';
         var roomCover = imageDataUrlOf(reg);
-        return '<button class="wb-entry clay-room clay-tone-' + room.tone + (roomCover ? ' clay-room-has-image' : '') + '" type="button" style="flex-grow:' + (count + 2) + '" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '" data-evcount="' + count + '" aria-label="进入房间：' + esc(name) + '，' + meta + '">' +
+        return '<button class="wb-entry clay-room clay-tone-' + room.tone + (roomCover ? ' clay-room-has-image' : '') + '" type="button" style="flex-grow:' + (count + 2) + '" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '" data-evcount="' + count + '" aria-label="进入区域：' + esc(name) + '，' + meta + '">' +
           (roomCover ? '<span class="clay-room-bg" aria-hidden="true"><img src="' + esc(roomCover) + '" alt="" draggable="false"></span><span class="clay-room-scrim" aria-hidden="true"></span>' : '') +
           '<span class="clay-room-top"><span class="clay-room-seal" aria-hidden="true">' + esc(name.charAt(0)) + '</span><span class="clay-room-go" aria-hidden="true">↗</span></span>' +
           '<span class="wb-entry-main clay-room-bottom"><span class="wb-entry-title clay-room-name">' + esc(name) + '</span><span class="wb-entry-meta clay-room-meta">' + meta + '</span></span>' +
@@ -9126,14 +9234,28 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
     var summary = String(slice.summary || '').trim();
     var regions = Array.isArray(slice.regions) ? slice.regions : [];
     var sliceCover = imageDataUrlOf(slice);
+    // 0.17.0：原来的独立标题行收进卡片——标题 + 标签（切片世界 + 可配置标签）+ 说明 + 底部统计/编辑按钮。
+    var sliceTags = sliceTagsOf(slice);
+    var sliceHint = '选一个区域，或看看本世界通用与全局事件';
+    var sliceDesc = summary ? (sliceHint + ' · ' + summary) : sliceHint;
+    var sliceLocalCount = eventIdsForSlice(story, slice.id).length;
+    var sliceStats = regions.length + ' 个区域 · ' + sliceLocalCount + ' 件事件';
+    var sliceTagsHtml = '<span class="wb-kicker clay-slice-tag is-system">切片世界</span>' + sliceTags.map(function (tag) {
+      return '<span class="clay-slice-tag is-custom">' + esc(tag) + '</span>';
+    }).join('');
+    var sliceEditIco = '<span class="clay-edit-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.6 4.2a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19 4 20Z"/><path d="M14.8 6l3.2 3.2"/></svg></span>';
     var html = '<div class="clay-slice-page" data-clay-page="slice">' +
       '<div class="card wb-read wb-cover-card clay-slice-cover' + (sliceCover ? ' has-cover-image' : '') + '">' +
       (sliceCover ? '<span class="clay-cover-bg" aria-hidden="true"><img src="' + esc(sliceCover) + '" alt="" draggable="false"></span><span class="clay-cover-scrim" aria-hidden="true"></span>' : '') +
-      '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界</span>' +
-      (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">还没有写下这个切片的简介和入口。点右边「编辑设定」补上。</p>') +
-      '</div><button class="btn small wb-edit-btn" type="button" data-action="slice-edit-open">编辑设定</button></div>' +
+      '<div class="clay-slice-body">' +
+        '<div class="clay-slice-title-row"><span class="clay-slice-globe" aria-hidden="true">' + iconSvg('globe', 2) + '</span><h2 class="clay-slice-name">' + esc(sliceName(slice)) + '</h2></div>' +
+        '<div class="clay-slice-tags" aria-label="标签">' + sliceTagsHtml + '</div>' +
+        '<p class="wb-summary' + (summary ? '' : ' is-placeholder') + '">' + esc(sliceDesc) + '</p>' +
+        '<div class="clay-slice-foot"><span class="clay-slice-stats">' + iconSvg('box', 1.5) + '<span>' + esc(sliceStats) + '</span></span>' +
+        '<button class="btn small wb-edit-btn" type="button" data-action="slice-edit-open">' + sliceEditIco + '编辑设定</button></div>' +
+      '</div>' +
       '</div>';
-    html += '<div class="wb-section-head clay-room-head"><h3 class="wb-section-title">' + claySproutSvg() + '房间<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 间 · 事件越多，房间越大</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
+    html += '<div class="wb-section-head clay-room-head"><h3 class="wb-section-title">' + claySproutSvg() + '区域<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 个区域 · 事件越多，区域越大</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
     if (!regions.length) {
       html += '<div class="empty-state wb-empty"><div class="empty-title">还没有区域</div><p class="empty-text">像别墅里的客厅、卧室、地下室——先划出地点，再把会在那里发生的事件放进去。</p><button class="btn primary" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">新建第一个区域</button></div>';
     } else {
@@ -9171,6 +9293,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
       '<div class="card">' +
         renderCoverEditor('slice', rec, rec ? rec.id : 'draft-slice', { label: '世界配图 · 选一张图代表这个切片世界', inputId: 'sliceCoverFile' }) +
         '<label class="field"><span class="field-label">切片名（世界名）</span><input class="input" id="sliceName" maxlength="200" placeholder="比如：闹鬼别墅" value="' + esc(name) + '"></label>' +
+        '<label class="field"><span class="field-label">标签配置</span><input class="input" id="sliceTags" maxlength="200" placeholder="比如：会有鬼、夜里断电（用逗号或顿号隔开）" value="' + esc(sliceTagsOf(rec).join('、')) + '"></label>' +
+        '<p class="field-help">这些标签显示在切片卡片的「切片世界」旁边，比如「会有鬼」；留空就不显示。最多 8 个，每个 16 字以内。</p>' +
         '<label class="field"><span class="field-label">简介 / 入口（可留空）</span><textarea class="textarea small" id="sliceSummary" maxlength="500000" placeholder="这是一个怎样的切片世界？从哪里进去？">' + esc(summary) + '</textarea></label>' +
         '<p class="field-help">切片就是一个完整的小世界；里面的不同地点叫「区域」，区域里放零散的事件。</p>' +
         '<div class="editor-error" id="sliceError" hidden>先写一个切片名，再保存。</div>' +
@@ -9194,6 +9318,9 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
     }
     rec.name = nameEl.value;
     rec.summary = $('#sliceSummary') ? $('#sliceSummary').value : '';
+    var tagsInput = $('#sliceTags');
+    var nextTags = parseSliceTags(tagsInput ? tagsInput.value : (rec.tags || []));
+    if (nextTags.length) rec.tags = nextTags; else delete rec.tags;
     if (!Array.isArray(rec.regions)) rec.regions = [];
     rec.updatedAt = isoNow();
     scheduleSave();
@@ -12293,6 +12420,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:activ
       storyTargetNoteHtml: storyTargetNoteHtml,
       clayRoomRows: clayRoomRows,
       clayRoomTone: clayRoomTone,
+      parseSliceTags: parseSliceTags,
+      sliceTagsOf: sliceTagsOf,
       AI_MODEL: AI_MODEL,
       AI_API_BASE: AI_API_BASE,
       AI_KEY_STORAGE: AI_KEY_STORAGE,
