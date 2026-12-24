@@ -1974,11 +1974,6 @@
     box-shadow: inset 0 2px 4px rgba(60, 38, 18, .09); filter: brightness(.985);
   }
   html[data-eden-view="clay"] .clay-room-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-  html[data-eden-view="clay"] .clay-room-seal {
-    width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 9px; background: rgba(255, 255, 255, .55); color: var(--clay-tone);
-    font-family: var(--clay-serif); font-size: 13px; font-weight: 600; line-height: 1;
-  }
   html[data-eden-view="clay"] .clay-room-go { flex: none; font-family: Georgia, serif; font-size: 15px; line-height: 1; color: var(--clay-tone); opacity: .55; }
   html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-title {
@@ -1997,7 +1992,6 @@
     html[data-eden-view="clay"] .wb-entry.clay-room { padding: 10px 8px 9px; border-radius: 16px; }
     html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-title { font-size: 15px; }
     html[data-eden-view="clay"] .wb-entry.clay-room .wb-entry-meta { font-size: 9.5px; }
-    html[data-eden-view="clay"] .clay-room-seal { width: 24px; height: 24px; font-size: 12px; }
   }
 
   /* 事件编辑页与共用编辑控件：把旧深紫底统一换成暖纸，不动字段和交互 */
@@ -4085,7 +4079,7 @@
   }
   html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-global-strip .wb-entry-arrow { color: #9b8e7d; }
 
-  /* 房间拼图：五色印纸、奶白首字章、零位移按压 */
+  /* 房间拼图：五色印纸、零位移按压 */
   html[data-eden-view="clay"] .clay-slice-page .clay-mosaic { gap: 8px; margin-top: 0; }
   html[data-eden-view="clay"] .clay-slice-page .clay-mosaic-row { gap: 8px; }
   html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room {
@@ -4112,12 +4106,7 @@
     background-color: var(--clay-tone-press); border-color: var(--clay-tone);
     box-shadow: inset 0 1px 4px rgba(60, 38, 18, .10); filter: none;
   }
-  html[data-eden-view="clay"] .clay-slice-page .clay-room-top { align-items: flex-start; }
-  html[data-eden-view="clay"] .clay-slice-page .clay-room-seal {
-    width: 26px; height: 26px; border-radius: 8px; background: #fffaf1; color: var(--clay-tone);
-    border: 1px solid rgba(255, 252, 246, .85); box-shadow: 0 1px 2px rgba(92, 66, 36, .12);
-    font-family: var(--clay-serif); font-size: 13px; font-weight: 600; line-height: 1;
-  }
+  html[data-eden-view="clay"] .clay-slice-page .clay-room-top { justify-content: flex-end; min-height: 16px; }
   html[data-eden-view="clay"] .clay-slice-page .clay-room-go {
     flex: none; font-family: var(--font-text); font-size: 16px; font-weight: 400; line-height: 1; color: var(--clay-tone); opacity: .62;
   }
@@ -4141,7 +4130,6 @@
     html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 8px 7px 8px; border-radius: 14px; }
     html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-title { font-size: 14.5px; line-height: 1.3; }
     html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room .wb-entry-meta { font-size: 9.5px; line-height: 1.4; }
-    html[data-eden-view="clay"] .clay-slice-page .clay-room-seal { width: 22px; height: 22px; border-radius: 7px; font-size: 11.5px; }
     html[data-eden-view="clay"] .clay-slice-page .clay-room-go { font-size: 14px; }
   }
 
@@ -4308,7 +4296,7 @@ html[data-eden-view="clay"] .wb-events { gap: 9px; }
 .tk-act.is-on { background: var(--act-on-bg); border-color: var(--act-on-border); box-shadow: inset 0 1px 2px rgba(60, 35, 16, .22), 0 1px 0 rgba(255, 246, 230, .55); }
 @media (hover: hover) { .tk-act:hover { background: var(--act-hover); } }
 .tk-act:active { background: var(--act-active); transform: translateY(1px) scale(.975); box-shadow: inset 0 2px 3px rgba(60, 35, 16, .22); }
-.tk-act:focus-visible, .tk-bubble:focus-visible, .tk-bubble-x:focus-visible, .tk-undo:focus-visible, .tk-play:focus-visible, .tk-face:focus-visible { outline: 2px solid #7c5538; outline-offset: 2px; }
+.tk-act:focus-visible, .tk-bubble:focus-visible, .tk-bubble-x:focus-visible, .tk-face:focus-visible { outline: 2px solid #7c5538; outline-offset: 2px; }
 
 /* ---------------- 票面 / 票根两张纸片 ---------------- */
 .tk-piece {
@@ -4320,7 +4308,7 @@ html[data-eden-view="clay"] .wb-events { gap: 9px; }
 .tk-piece.tk-face {
   position: relative; left: 0; top: 0; z-index: 5; display: flex; flex-direction: column; align-items: stretch;
   width: 70%; height: auto; min-height: calc(var(--tk-w) * 92 / 256);
-  padding: 4.6% 4% 5.2% 15%;
+  padding: 4.6% 8.5% 5.2%;
   background-image: var(--mat-face); filter: var(--paper-shadow); text-align: left;
   cursor: pointer; pointer-events: auto;
 }
@@ -4329,7 +4317,7 @@ html[data-eden-view="clay"] .wb-events { gap: 9px; }
   cursor: pointer; pointer-events: auto;
 }
 .tk-face.is-down .tk-copy, .tk-face:active .tk-copy { opacity: .72; }
-.tk-copy { position: relative; z-index: 2; display: block; flex: 1 1 auto; min-width: 0; text-align: left; color: var(--ink-desc); mix-blend-mode: multiply; filter: url(#tkInkPress); pointer-events: none; }
+.tk-copy { position: relative; z-index: 2; display: block; flex: 0 1 auto; width: 100%; min-width: 0; margin: auto 0; text-align: left; color: var(--ink-desc); mix-blend-mode: multiply; filter: url(#tkInkPress); pointer-events: none; }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-title {
   display: block; margin: 0 0 .1em; font-family: var(--clay-serif, Georgia, "Songti SC", serif); font-weight: 700;
   font-size: clamp(19px, 6.1vw, 25px); line-height: 1.2; letter-spacing: .012em; color: var(--ink-title);
@@ -4349,9 +4337,9 @@ html[data-eden-view="clay"] .tk-ticket .tk-copy .record-title.is-xlong-title { f
 .tk-copy .tk-meta svg { width: .94em; height: .94em; flex: none; display: block; color: var(--ink-icon); }
 .tk-copy .tk-meta span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html[data-eden-view="clay"] .tk-ticket .tk-copy .record-excerpt {
-  display: -webkit-box; margin: .3em 0 0; font-family: var(--font-text, "Microsoft YaHei UI", "PingFang SC", sans-serif);
+  display: block; margin: .3em 0 0; font-family: var(--font-text, "Microsoft YaHei UI", "PingFang SC", sans-serif);
   font-size: clamp(12px, 3.85vw, 15px); line-height: 1.36; font-weight: 500; letter-spacing: .008em; color: var(--ink-desc);
-  white-space: normal; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal;
 }
 .tk-copy .tk-issue { display: block; margin-top: .32em; font-family: var(--font-text, sans-serif); font-size: 10.5px; line-height: 1.35; color: #9a3b2a; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; mix-blend-mode: normal; }
 .tk-copy .tk-marks { display: inline-flex; align-items: center; gap: 3px; margin-left: .35em; vertical-align: -.12em; color: var(--ink-icon); }
@@ -4405,19 +4393,6 @@ html[data-eden-view="clay"] .tk-ticket .tk-copy .record-excerpt {
 }
 .tk-ticket.tk-skin-museum .tk-piece.tk-stub .tk-stamp { left: 22.08%; }
 
-/* 票根右上角「试玩」圆钮：始终可见，可点，不再靠猜 */
-.tk-play {
-  position: absolute; top: 4.5%; right: 4.5%; z-index: 6; width: clamp(36px, 9.4vw, 40px); height: clamp(36px, 9.4vw, 40px);
-  display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; pointer-events: auto;
-  border: 1px solid var(--act-border); border-radius: 50%; background: var(--act-bg); color: var(--act-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 252, 242, .7), 0 1px 4px rgba(58, 35, 16, .24);
-  -webkit-tap-highlight-color: transparent;
-}
-.tk-play svg { display: block; width: 44%; height: 44%; margin-left: 6%; }
-.tk-play.is-on, .tk-play[aria-pressed="true"] { background: var(--act-on-bg); border-color: var(--act-on-border); }
-@media (hover: hover) { .tk-play:hover { background: var(--act-hover); } }
-.tk-play:active { background: var(--act-active); transform: translateY(1px) scale(.96); box-shadow: inset 0 2px 3px rgba(60, 35, 16, .22); }
-
 /* ---------------- 撕口纤维层 ---------------- */
 .tk-tear-fringe { position: absolute; top: 0; height: 100%; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .tk-tear-fringe.face { left: 0; width: 70%; z-index: 4; }
@@ -4426,7 +4401,7 @@ html[data-eden-view="clay"] .tk-ticket .tk-copy .record-excerpt {
 .tk-tear-fringe.face i { right: -10px; background-image: var(--mat-tear-face); }
 .tk-tear-fringe.stub i { left: -10px; background-image: var(--mat-tear-stub); }
 .tk-slot.is-tearing .tk-tear-fringe, .tk-slot.is-torn-view .tk-tear-fringe { visibility: visible; }
-.tk-slot.is-tearing .tk-play, .tk-slot.is-tearing .tk-tray, .tk-slot.is-gone .tk-play { pointer-events: none; }
+.tk-slot.is-tearing .tk-tray { pointer-events: none; }
 
 /* ---------------- 复核气泡 ---------------- */
 .tk-confirm-pop {
@@ -4456,25 +4431,6 @@ html[data-eden-view="clay"] .tk-ticket .tk-copy .record-excerpt {
 }
 .tk-bubble-x:hover { background: #fff; }
 .tk-bubble-x:active { background: #eee8dc; }
-
-/* ---------------- 撕掉后的原位占位 + 撤销 ---------------- */
-.tk-gone {
-  position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  padding: 8px; border: 1.5px dashed var(--gone-line); border-radius: 14px; background: transparent;
-  color: var(--gone-ink); font-family: var(--font-text, sans-serif); font-size: 13px; line-height: 1.3; letter-spacing: .02em; text-align: center;
-}
-.tk-slot.is-gone .tk-gone { display: flex; }
-.tk-gone > span { opacity: .94; }
-.tk-undo {
-  min-height: 40px; padding: 0 16px 1px; border-radius: 10px; border: 1px solid var(--undo-border);
-  background: var(--undo-bg); color: var(--undo-ink); font-family: var(--font-text, sans-serif); font-size: 13px; line-height: 1;
-  font-weight: 600; letter-spacing: .02em; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 1px 2px rgba(60, 40, 20, .12);
-  transition: background .12s ease, transform .1s ease; -webkit-tap-highlight-color: transparent;
-}
-.tk-undo:hover { background: var(--undo-hover); }
-.tk-undo:active { transform: translateY(1px); }
-.tk-slot.is-gone .tk-piece { visibility: hidden; opacity: 0 !important; }
-.tk-slot.is-gone .tk-tear-fringe, .tk-slot.is-gone .tk-confirm-pop { display: none; }
 
 /* =====================================================================
    图片描述的其余页面修改
@@ -4560,7 +4516,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image.is-do
 html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room-has-image:active { border-color: rgba(255, 238, 220, .7); box-shadow: inset 0 1px 5px rgba(0, 0, 0, .24); filter: brightness(.9); }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk-tray, .tk-act, .tk-confirm-pop, .tk-bubble, .tk-play, .tk-undo { transition-duration: .01ms !important; }
+  .tk-tray, .tk-act, .tk-confirm-pop, .tk-bubble { transition-duration: .01ms !important; }
 }
 
 /* =====================================================================
@@ -4600,8 +4556,8 @@ html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-tag {
 }
 html[data-eden-view="clay"] .clay-slice-cover.has-cover-image .clay-slice-tag.wb-kicker.is-system { color: #ffe2c5; background: rgba(22, 16, 12, .42); border-color: rgba(255, 236, 214, .38); }
 html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover .wb-summary {
-  display: -webkit-box; margin: 1px 0 0; font-family: var(--font-text); font-size: 14px; line-height: 1.56; color: #4e443b;
-  overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+  display: -webkit-box; margin: 1px 0 0; font-family: var(--font-text); font-size: 13px; line-height: 1.5; color: #4e443b;
+  overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
 }
 html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover.has-cover-image .wb-summary { color: #fffaf3; text-shadow: 0 1px 6px rgba(15, 10, 6, .6); }
 html[data-eden-view="clay"] .clay-slice-page .wb-cover-card.clay-slice-cover .wb-summary.is-placeholder { color: #7c6f63; }
@@ -4645,6 +4601,125 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   html[data-eden-view="clay"] .clay-slice-page .clay-room-head .clay-map-note { margin-left: 3px; font-size: 10px; letter-spacing: 0; }
   html[data-eden-view="clay"] .clay-slice-page .clay-room-head .btn.primary { padding: 6px 5px 6px 7px; }
 }
+
+/* =====================================================================
+   2026-12-24 晚：票券托盘收藏改试玩、新事件实心主按钮、垃圾桶、试玩范围页
+   ===================================================================== */
+/* 「＋ 新事件」做成实心陶土主按钮（区域页、全局事件页、事件工作台、切片通用事件） */
+html[data-eden-view="clay"] .wb-toolbar .btn.primary[data-action="story-new"],
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary[data-action="story-new"],
+html[data-eden-view="clay"] .wb-section-head .btn.primary[data-action="story-new"] {
+  color: #fff9f2; font-weight: 600; background: #b4532f; border-color: #b4532f;
+  box-shadow: 0 1px 2px rgba(60, 35, 20, .14);
+}
+html[data-eden-view="clay"] .wb-toolbar .btn.primary[data-action="story-new"]:hover,
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary[data-action="story-new"]:hover,
+html[data-eden-view="clay"] .wb-section-head .btn.primary[data-action="story-new"]:hover {
+  color: #fff9f2; background: #a4472a; border-color: #a4472a;
+}
+html[data-eden-view="clay"] .wb-toolbar .btn.primary[data-action="story-new"].is-down,
+html[data-eden-view="clay"] .wb-toolbar .btn.primary[data-action="story-new"]:active,
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary[data-action="story-new"].is-down,
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.primary[data-action="story-new"]:active,
+html[data-eden-view="clay"] .wb-section-head .btn.primary[data-action="story-new"].is-down,
+html[data-eden-view="clay"] .wb-section-head .btn.primary[data-action="story-new"]:active {
+  color: #fff9f2; background: #963f24; border-color: #963f24; box-shadow: inset 0 1px 0 rgba(40, 16, 6, .18);
+}
+
+/* 事件列表四格工具条：新事件 / 导入 / 导出 / 垃圾桶 */
+html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top { grid-template-columns: minmax(0, 1.08fr) minmax(0, .76fr) minmax(0, .76fr) minmax(0, .95fr); gap: 7px; }
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top { grid-template-columns: minmax(0, 1.08fr) minmax(0, .76fr) minmax(0, .76fr) minmax(0, .95fr); gap: 7px; }
+/* 覆盖第五批给 studio/global 等页面的 auto-fit 三列规则：事件列表四格工具条始终同一排 */
+html[data-eden-view="clay"] .subpage[data-ed-page] .wb-toolbar.wb-toolbar-top { grid-template-columns: minmax(0, 1.08fr) minmax(0, .76fr) minmax(0, .76fr) minmax(0, .95fr); gap: 7px; }
+html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top .btn { padding-left: 4px; padding-right: 4px; }
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry,
+html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  color: #5f5246; background: #fcf9f4; border: 1px solid #e4d8c8;
+}
+html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry:hover,
+html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry:hover { color: #2b241f; background: #f8f2e9; border-color: #d8c6b2; }
+.tk-trash-entry .tk-trash-ico { display: inline-grid; place-items: center; flex: none; }
+.tk-trash-entry .tk-trash-ico svg { display: block; width: 14px; height: 14px; }
+.tk-trash-entry .tk-trash-num {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 1px;
+  border-radius: 999px; background: #b4532f; color: #fff9f2; font-family: var(--font-text); font-size: 10px; font-weight: 700; line-height: 1;
+}
+html[data-eden-view="clay"] .wb-section-head .btn.clay-trash-inline { min-height: 34px; padding: 5px 8px; margin-left: 4px; display: inline-flex; align-items: center; gap: 3px; }
+html[data-eden-view="clay"] .wb-section-head .btn.clay-trash-inline .tk-trash-ico svg { display: block; width: 14px; height: 14px; }
+@media (max-width: 350px) {
+  html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top,
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top,
+  html[data-eden-view="clay"] .subpage[data-ed-page] .wb-toolbar.wb-toolbar-top { gap: 5px; }
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn,
+  html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top .btn,
+  html[data-eden-view="clay"] .subpage[data-ed-page] .wb-toolbar.wb-toolbar-top .btn { font-size: 12px; padding-left: 3px; padding-right: 3px; }
+  html[data-eden-view="clay"] .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry .tk-trash-num,
+  html[data-eden-view="clay"] .clay-region-page .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry .tk-trash-num,
+  html[data-eden-view="clay"] .subpage[data-ed-page] .wb-toolbar.wb-toolbar-top .btn.tk-trash-entry .tk-trash-num { display: none; }
+}
+
+/* 世界页顶部：统计 + 垃圾桶 + 试玩入口 */
+html[data-eden-view="clay"] .clay-world-page .clay-world-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 12px; }
+html[data-eden-view="clay"] .clay-world-page .clay-world-top .clay-index-summary { margin: 0; min-width: 0; flex: 1 1 auto; }
+html[data-eden-view="clay"] .clay-world-top .btn.clay-trash-inline.tk-world-trash { flex: none; min-height: 36px; min-width: 36px; padding: 5px 9px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #5f5246; background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 999px; }
+html[data-eden-view="clay"] .clay-world-top .btn.clay-trash-inline.tk-world-trash .tk-trash-ico { display: inline-grid; place-items: center; flex: none; }
+html[data-eden-view="clay"] .clay-world-top .btn.clay-trash-inline.tk-world-trash .tk-trash-ico svg { display: block; width: 15px; height: 15px; }
+html[data-eden-view="clay"] .clay-world-top .clay-play-scope-entry { flex: none; min-height: 36px; padding: 5px 11px; color: #7a3a22; background: #fcf9f4; border: 1px solid #e4d8c8; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+/* 垃圾桶页面 */
+html[data-eden-view="clay"] .trash-page { display: flex; flex-direction: column; gap: 10px; }
+html[data-eden-view="clay"] .trash-page .trash-head { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+html[data-eden-view="clay"] .trash-page .trash-intro { margin: 0; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; color: #7c6f63; }
+html[data-eden-view="clay"] .trash-page .trash-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html[data-eden-view="clay"] .trash-page .trash-count { font-family: var(--font-text); font-size: 12px; color: #7c6f63; }
+html[data-eden-view="clay"] .trash-page .trash-confirm { padding: 10px 11px; border: 1px solid #ecd3c9; border-radius: 11px; background: #fdf3ee; }
+html[data-eden-view="clay"] .trash-page .trash-confirm p { margin: 0 0 8px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.55; color: #8f3724; }
+html[data-eden-view="clay"] .trash-page .trash-list { display: flex; flex-direction: column; gap: 8px; }
+html[data-eden-view="clay"] .trash-page .trash-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+html[data-eden-view="clay"] .trash-page .trash-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html[data-eden-view="clay"] .trash-page .trash-item-title { font-family: var(--clay-serif); font-size: 16px; font-weight: 600; line-height: 1.35; color: #2b241f; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .trash-page .trash-item-meta { font-family: var(--font-text); font-size: 11.5px; line-height: 1.45; color: #7c6f63; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .trash-page .trash-restore { flex: none; min-height: 38px; padding: 6px 12px; color: #7a3a22; background: #fcf9f4; border: 1px solid #dccbb8; border-radius: 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+
+/* 试玩范围选择页 */
+html[data-eden-view="clay"] .play-scope-page { display: flex; flex-direction: column; gap: 10px; }
+html[data-eden-view="clay"] .ps-head { display: flex; flex-direction: column; gap: 9px; padding: 12px 14px; }
+html[data-eden-view="clay"] .ps-intro { margin: 0; font-family: var(--font-text); font-size: 12.5px; line-height: 1.65; color: #7c6f63; }
+html[data-eden-view="clay"] .ps-quick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+html[data-eden-view="clay"] .ps-picked { flex: 1 1 auto; min-width: 0; font-family: var(--font-text); font-size: 11.5px; line-height: 1.5; color: #7c6f63; overflow: hidden; text-overflow: ellipsis; }
+html[data-eden-view="clay"] .ps-quick .btn { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 999px; }
+html[data-eden-view="clay"] .ps-groups { display: flex; flex-direction: column; gap: 9px; }
+html[data-eden-view="clay"] .ps-group { padding: 3px 6px; display: flex; flex-direction: column; }
+html[data-eden-view="clay"] .ps-children { display: flex; flex-direction: column; }
+html[data-eden-view="clay"] .ps-opt {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 42px; margin: 0; padding: 6px 8px;
+  background: transparent; border: 0; border-radius: 10px; color: #2b241f; text-align: left; cursor: pointer;
+  font-family: var(--font-text); -webkit-tap-highlight-color: transparent;
+}
+html[data-eden-view="clay"] .ps-opt + .ps-opt { border-top: 1px solid rgba(124, 111, 99, .12); }
+html[data-eden-view="clay"] .ps-children .ps-opt { padding-left: 24px; }
+html[data-eden-view="clay"] .ps-opt:hover { background: #f8f2e9; }
+html[data-eden-view="clay"] .ps-opt:active { background: #f1e6d9; }
+html[data-eden-view="clay"] .ps-check {
+  position: relative; flex: none; width: 19px; height: 19px; border-radius: 6px; border: 1.6px solid #c9b7a2; background: #fdfaf5;
+  box-shadow: inset 0 1px 1px rgba(60, 35, 16, .06);
+}
+html[data-eden-view="clay"] .ps-opt.is-on .ps-check { border-color: #b4532f; background: #b4532f; }
+html[data-eden-view="clay"] .ps-opt.is-on .ps-check::after {
+  content: ''; position: absolute; left: 5px; top: 1.5px; width: 5px; height: 10px;
+  border-right: 2px solid #fff9f2; border-bottom: 2px solid #fff9f2; transform: rotate(42deg);
+}
+html[data-eden-view="clay"] .ps-opt.is-partial .ps-check { border-color: #b4532f; background: linear-gradient(90deg, #b4532f 0 50%, #fdfaf5 50% 100%); }
+html[data-eden-view="clay"] .ps-opt-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+html[data-eden-view="clay"] .ps-opt-title { font-size: 13.5px; font-weight: 500; line-height: 1.35; color: #2b241f; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ps-opt-all .ps-opt-title { font-family: var(--clay-serif); font-size: 16px; font-weight: 600; }
+html[data-eden-view="clay"] .ps-opt-sub { font-size: 11px; line-height: 1.35; color: #7c6f63; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ps-opt-count { flex: none; font-size: 11.5px; color: #7c6f63; white-space: nowrap; }
+html[data-eden-view="clay"] .ps-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+html[data-eden-view="clay"] .ps-start { width: 100%; min-height: 46px; font-size: 14px; font-weight: 600; border-radius: 13px; }
+html[data-eden-view="clay"] .ps-start[disabled] { opacity: .48; cursor: default; }
+html[data-eden-view="clay"] .ps-foot-hint { margin: 0; text-align: center; font-family: var(--font-text); font-size: 11.5px; line-height: 1.5; color: #7c6f63; }
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
 </head>
@@ -5237,7 +5312,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.17.0';
+  var APP_VERSION = '0.17.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5330,9 +5405,9 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   var DATA = {
     stats: [
       { id: 'events',     icon: 'bolt',     num: '0', label: '已启用事件',   tone: 'gold',   note: '' },
-      { id: 'slices',     icon: 'globe',    num: '0', label: '可进入切片',   tone: 'sky',    note: '这里统计你建立的世界切片。' },
-      { id: 'unfinished', icon: 'question', num: '0', label: '未完成',       tone: 'violet', note: '还没在事件编辑页勾选「编写完成」的事件都会计入未完成。' },
-      { id: 'wishes',     icon: 'sparkle',  num: '0', label: '向AI大人许愿', tone: 'pink',   note: '先把想让 AI 帮忙的事情记下来；当前没有接入 AI，不会假装回复。' }
+      { id: 'slices',     icon: 'globe',    num: '0', label: '可进入切片',   tone: 'sky',    note: '' },
+      { id: 'unfinished', icon: 'question', num: '0', label: '未完成',       tone: 'violet', note: '' },
+      { id: 'wishes',     icon: 'sparkle',  num: '0', label: '向AI大人许愿', tone: 'pink',   note: '' }
     ],
     quick: [
       { id: 'note',   label: '灵感便签', title: '灵感便签', icon: 'book' },
@@ -5367,6 +5442,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       chars: [],
       wordHistory: [],
       story: createEmptyStory(),
+      trash: [],
       settings: {},
       meta: { createdAt: t, updatedAt: t }
     };
@@ -5741,6 +5817,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
 
     out.story = migrateLegacyEvents(normalizeStory(raw.story), out.events);
     out.events = [];
+    // 0.17.x 垃圾桶：撕掉的票先留在本机存档里（随备份走，不进事件 JSON 导出）；放回原样时回到原位置。
+    out.trash = normalizeTrash(raw.trash).filter(function (t) { return !Object.prototype.hasOwnProperty.call(out.story.nodes, t.id); });
 
     var settings = raw.settings || {};
     if (typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings 必须是对象');
@@ -5756,6 +5834,28 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       createdAt: normalizeTime(meta.createdAt, empty.meta.createdAt),
       updatedAt: normalizeTime(meta.updatedAt, empty.meta.updatedAt)
     };
+    return out;
+  }
+
+  function normalizeTrash(raw) {
+    if (raw === undefined || raw === null) return [];
+    if (!Array.isArray(raw)) throw new Error('垃圾桶记录必须是数组');
+    if (raw.length > 3000) throw new Error('垃圾桶里的记录过多，暂时无法安全导入');
+    var seen = {};
+    var out = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('垃圾桶里混进了不是对象的记录');
+      var id = item.id;
+      if (typeof id !== 'string' || !id || id.length > 200 || !safeStoryKey(id)) throw new Error('垃圾桶里有无效的事件 ID');
+      if (seen[id]) return;
+      seen[id] = true;
+      var node = cloneStoryValue(item.node, 0);
+      if (!isStoryMap(node)) throw new Error('垃圾桶里的事件「' + id + '」内容无效');
+      normalizeSceneContent(node, '垃圾桶事件 ' + id);
+      normalizeEventFields(id, node);
+      var idx = typeof item.nodeIndex === 'number' && isFinite(item.nodeIndex) ? Math.max(0, Math.floor(item.nodeIndex)) : 0;
+      out.push({ id: id, node: node, nodeIndex: idx, wasStart: item.wasStart === true, deletedAt: normalizeTime(item.deletedAt, isoNow()) });
+    });
     return out;
   }
 
@@ -5780,6 +5880,16 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     if (incoming.world.name.trim()) base.world.name = incoming.world.name;
     if (incoming.world.summary.trim()) base.world.summary = incoming.world.summary;
     base.story = mergeStory(base.story, incoming.story);
+    // 垃圾桶也按 ID 合并：本机在用的同 ID 事件优先；已经在使用的事件不会被备份里的垃圾桶记录拖回去。
+    var trashSeen = {};
+    var mergedTrash = [];
+    base.trash.concat(incoming.trash).forEach(function (t) {
+      if (!t || trashSeen[t.id]) return;
+      if (Object.prototype.hasOwnProperty.call(base.story.nodes, t.id)) return;
+      trashSeen[t.id] = true;
+      mergedTrash.push(t);
+    });
+    base.trash = mergedTrash;
     Object.keys(incoming.settings).forEach(function (key) { base.settings[key] = incoming.settings[key]; });
     base.meta.updatedAt = isoNow();
     return normalizeData(base);
@@ -6100,14 +6210,14 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       return { name: stat.id, title: stat.label, icon: stat.icon, tone: stat.tone, note: stat.note, tab: 'home' };
     }
     if (quick) {
-      return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: '内容保存在本机，刷新后还在。', tab: 'home' };
+        return { name: quick.id === 'note' ? 'notes' : quick.id, title: quick.title, icon: quick.icon, tone: 'violet', note: '', tab: 'home' };
     }
     if (tab) {
       var notes = {
-        world: '从一个切片走进去：切片世界 → 区域 → 事件。',
-        items: '记录道具、地点物件与关键物品。',
-        chars: '记录人物身份、关系与小传。',
-        settings: '备份、恢复和清空这台设备上的写作数据。'
+        world: '',
+        items: '',
+        chars: '',
+        settings: ''
       };
       return { name: tab.key, title: tab.label, icon: tab.icon, tone: tab.key === 'settings' ? 'mint' : 'violet', note: notes[tab.key] || '', tab: tab.key };
     }
@@ -6144,7 +6254,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     if (claySubHead) {
       var clayHeadKind = route.name === 'world' ? 'world' : route.name === 'slice' ? 'slice'
         : (route.name === 'region' && route.regionId !== GLOBAL_REGION) ? 'region'
-        : (route.name === 'story-play' && route.mode === 'region') ? 'region-play' : '';
+        : (route.name === 'story-play' && (route.mode === 'region' || route.mode === 'scope')) ? 'region-play' : '';
       if (clayHeadKind) claySubHead.setAttribute('data-clay-head', clayHeadKind);
       else claySubHead.removeAttribute('data-clay-head');
     }
@@ -6179,6 +6289,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     else if (route.name === 'wish-prompt') content.innerHTML = renderWishPrompt(route);
     else if (route.name === 'story-edit') content.innerHTML = renderStoryEditor(route);
     else if (route.name === 'story-play') content.innerHTML = renderStoryPlay(route);
+    else if (route.name === 'play-scope') content.innerHTML = renderPlayScope(route);
+    else if (route.name === 'trash') content.innerHTML = renderTrash(route);
     else if (route.name === 'ai-chat') content.innerHTML = renderAiChat(route);
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
@@ -6228,9 +6340,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
 
     var body;
     if (!list.length) {
-      var emptyText = !data.events.length ?
-        '还没有事件。先写下一个即将发生的变化，比如「第一次听见回声」。' :
-        '这个筛选下没有事件。可以换一个筛选，或新增一条事件。';
+      var emptyText = !data.events.length ? '' : '这个筛选下没有事件。';
       body = '<div class="empty-state"><div class="empty-title">' + (data.events.length ? '这里空空的' : '写下第一件事') + '</div><p class="empty-text">' + esc(emptyText) + '</p><button class="btn primary" type="button" data-action="event-new">新增事件</button></div>';
     } else {
       body = list.map(function (rec) {
@@ -6266,7 +6376,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         '<label class="field"><span class="field-label">事件名</span><input class="input" id="eventTitle" name="title" maxlength="200" placeholder="比如：第一次听见回声" value="' + esc(title) + '"></label>' +
         '<label class="field"><span class="field-label">发生了什么</span><textarea class="textarea" id="eventBody" name="body" maxlength="500000" placeholder="写下场景、变化、人物反应……">' + esc(body) + '</textarea></label>' +
         '<div class="check-row"><label class="check-label"><input type="checkbox" id="eventEnabled"' + (enabled ? ' checked' : '') + '> 启用这条事件</label><label class="check-label"><input type="checkbox" id="eventDone"' + (done ? ' checked' : '') + '> 已完成</label></div>' +
-        '<p class="field-help">已有事件的改动会自动保存。新事件填写事件名后也会自动保存；事件名是必填项。</p>' +
+        '<p class="field-help">事件名必填；改动会自动保存。</p>' +
         '<div class="editor-error" id="eventError" hidden>先写一个事件名，再点完成。</div>' +
         '<div class="button-row"><button class="btn primary" type="button" data-action="event-done">完成并返回</button><button class="btn" type="button" data-action="event-cancel">返回列表</button></div>' +
       '</div>' +
@@ -6339,7 +6449,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var toolbar = '<div class="list-toolbar"><span class="list-count">共 ' + list.length + ' 条便签 · 置顶优先</span><button class="btn primary small" type="button" data-action="note-new">+ 写便签</button></div>';
     var body;
     if (!list.length) {
-      body = '<div class="empty-state"><div class="empty-title">随手记一点</div><p class="empty-text">台词、画面、灵感片段都可以。标题可留空，正文会自动取第一行当标题。</p><button class="btn primary" type="button" data-action="note-new">写第一条便签</button></div>';
+      body = '<div class="empty-state"><div class="empty-title">随手记一点</div><p class="empty-text"></p><button class="btn primary" type="button" data-action="note-new">写第一条便签</button></div>';
     } else {
       body = list.map(function (rec) {
         var title = noteDisplayTitle(rec);
@@ -6373,7 +6483,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         '<label class="field"><span class="field-label">标题（可留空）</span><input class="input" id="noteTitle" name="title" maxlength="200" placeholder="给这个片段起个名字" value="' + esc(title) + '"></label>' +
         '<label class="field"><span class="field-label">正文</span><textarea class="textarea" id="noteBody" name="body" maxlength="500000" placeholder="想到什么就写什么……">' + esc(body) + '</textarea></label>' +
         '<div class="check-row"><label class="check-label"><input type="checkbox" id="notePinned"' + (pinned ? ' checked' : '') + '> 置顶这条便签</label></div>' +
-        '<p class="field-help">标题或正文有内容后会自动保存。标题留空时，列表用正文第一行当标题。</p>' +
+        '<p class="field-help">改动会自动保存。</p>' +
         '<div class="editor-error" id="noteError" hidden>写一个标题或一点正文，再完成。</div>' +
         '<div class="button-row"><button class="btn primary" type="button" data-action="note-done">完成并返回</button><button class="btn" type="button" data-action="note-cancel">返回列表</button></div>' +
       '</div>' +
@@ -6479,7 +6589,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var currentWords = current ? current.words : [];
     var wordGrid = currentWords.length ?
       '<div class="word-grid" id="wordResults" aria-live="polite">' + currentWords.map(function (word) { return '<span class="word-chip">' + esc(word) + '</span>'; }).join('') + '</div>' :
-      '<div class="empty-state"><div class="empty-title">抽一组写作火种</div><p class="empty-text">从场景、物件、动作、情绪和意象里抽几个词。先挑一个有感觉的，再把它写成便签。</p></div>';
+      '<div class="empty-state"><div class="empty-title">抽一组写作火种</div><p class="empty-text"></p></div>';
     var currentButtons = '<div class="button-row">' +
       '<button class="btn primary" type="button" data-action="word-draw">' + (current ? '换一组' : '抽第一组') + '</button>' +
       (current ? '<button class="btn" type="button" data-action="word-save-note" data-id="' + esc(current.id) + '">这组存成便签</button>' : '') +
@@ -6492,7 +6602,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       }).join('') + '</div>';
     }
     return wordFilterChips(route) +
-      '<div class="card"><div class="list-count">' + (current ? '这一组 · ' + esc(fmtDate(current.updatedAt)) + ' · 本地词库共 ' + wordPoolForCategory('all').length + ' 个词' : '还没有抽取记录 · 本地词库共 ' + wordPoolForCategory('all').length + ' 个词') + '</div>' + wordGrid + currentButtons + '<p class="field-help">分类和词数只影响下一次抽取；最近两组用过的词会尽量避开，词不够时允许重复。想多抽几个可以选 12 个词。</p></div>' + history;
+      '<div class="card"><div class="list-count">' + (current ? '这一组 · ' + esc(fmtDate(current.updatedAt)) + ' · 本地词库共 ' + wordPoolForCategory('all').length + ' 个词' : '还没有抽取记录 · 本地词库共 ' + wordPoolForCategory('all').length + ' 个词') + '</div>' + wordGrid + currentButtons + '<p class="field-help">分类和词数只影响下一次抽取；词不够时允许重复。</p></div>' + history;
   }
 
   var NAME_STYLES = [
@@ -6653,7 +6763,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '</div>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="name-draw">' + (route.candidates.length ? '换一组名字' : '生成一组名字') + '</button>' +
       (route.candidates.length ? '<button class="btn" type="button" data-action="name-save-group">整组存成便签</button>' : '') + '</div>' +
-      '<p class="field-help">本地字库随机组合，不联网。四套语系各有清冷、温柔、灵动、沉稳四种气质（欧式、奇幻是「名·姓/氏族名」，中文、日式是「姓+名」）。候选只保留在当前页面；喜欢的名字存成便签后才会进入本机备份。</p>' +
+      '<p class="field-help">候选仅保留在本页；存成便签后才会进入本机备份。</p>' +
     '</form>';
     var results = '';
     if (route.candidates.length) {
@@ -6661,7 +6771,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         return '<article class="name-card"><p class="name-value">' + esc(name) + '</p><span class="name-style">' + esc(nameCultureLabel(route.culture) + ' · ' + nameStyleLabel(route.style)) + '</span><button class="btn small" type="button" data-action="name-save-one" data-index="' + index + '">存成便签</button></article>';
       }).join('') + '</div>';
     } else {
-      results = '<div class="empty-state"><div class="empty-title">给角色取个名字</div><p class="empty-text">中文、欧式、日式、奇幻四套语系随你挑，可以指定姓氏，也可以随机搭配；选一种气质，生成后把喜欢的名字存进便签。</p></div>';
+      results = '<div class="empty-state"><div class="empty-title">给角色取个名字</div><p class="empty-text"></p></div>';
     }
     return controls + results;
   }
@@ -6670,19 +6780,19 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     chars: {
       singular: '人物', title: '人物', nameLabel: '人物名', namePlaceholder: '比如：阿灯',
       bodyLabel: '身份、关系与小传', bodyPlaceholder: 'TA 是谁？从哪里来？和世界里的其他人有什么关系？',
-      emptyTitle: '还没有人物', emptyText: '先写下一个角色的名字；身份、关系和故事可以之后慢慢补。',
+      emptyTitle: '还没有人物', emptyText: '',
       icon: 'person', prefix: 'char'
     },
     items: {
       singular: '物品', title: '物品', nameLabel: '物品名', namePlaceholder: '比如：铜钥匙',
       bodyLabel: '描述、来历与用法', bodyPlaceholder: '它长什么样？谁用过？打开过哪扇门？',
-      emptyTitle: '还没有物品', emptyText: '关键道具、随身物件和重要地点物品都可以记在这里。',
+      emptyTitle: '还没有物品', emptyText: '',
       icon: 'box', prefix: 'item'
     },
     slices: {
       singular: '切片', title: '可进入切片', nameLabel: '切片名', namePlaceholder: '比如：01 · 回声车站',
       bodyLabel: '场景与入口简介', bodyPlaceholder: '这是哪里？从哪里进入？里面正在发生什么？',
-      emptyTitle: '还没有切片', emptyText: '把世界里的一个地点或一段剧情建成切片，首页的切片统计会跟着更新。',
+      emptyTitle: '还没有切片', emptyText: '',
       icon: 'globe', prefix: 'slice'
     }
   };
@@ -6700,7 +6810,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '<div class="card">' +
         '<label class="field"><span class="field-label">世界名称</span><input class="input" id="worldNameInput" maxlength="120" placeholder="比如：回声站" value="' + esc(data.world.name) + '"></label>' +
         '<label class="field"><span class="field-label">世界简介与规则</span><textarea class="textarea" id="worldSummaryInput" maxlength="500000" placeholder="这是一个怎样的世界？有哪些基调、规则和尚未解开的谜？">' + esc(data.world.summary) + '</textarea></label>' +
-        '<p class="field-help">输入会自动保存在这台设备；名称留空时，首页显示「未命名世界」。</p>' +
+        '<p class="field-help">改动自动保存；名称留空时显示「未命名世界」。</p>' +
         '<div class="button-row"><button class="btn primary" type="button" data-action="world-done">完成并返回</button></div>' +
       '</div>' +
       '<div class="card"><h2 class="card-title">世界里的内容</h2><div class="data-counts"><span>切片<b>' + data.slices.length + '</b></span><span>事件<b>' + data.events.length + '</b></span><span>人物<b>' + data.chars.length + '</b></span><span>物品<b>' + data.items.length + '</b></span></div><div class="button-row"><button class="btn" type="button" data-action="world-open-slices">管理世界切片</button><button class="btn primary" type="button" data-action="story-open">编辑 Eden 剧情</button></div></div>' +
@@ -6767,7 +6877,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '<div class="card">' +
         '<label class="field"><span class="field-label">' + cfg.nameLabel + '</span><input class="input" id="recordName" maxlength="200" placeholder="' + esc(cfg.namePlaceholder) + '" value="' + esc(name) + '"></label>' +
         '<label class="field"><span class="field-label">' + cfg.bodyLabel + '</span><textarea class="textarea" id="recordSummary" maxlength="500000" placeholder="' + esc(cfg.bodyPlaceholder) + '">' + esc(summary) + '</textarea></label>' +
-        '<p class="field-help">已有记录的改动会自动保存。新记录填写名称后也会自动保存；名称是必填项。</p>' +
+        '<p class="field-help">名称必填；改动会自动保存。</p>' +
         '<div class="editor-error" id="recordError" hidden>先写一个名称，再点完成。</div>' +
         '<div class="button-row"><button class="btn primary" type="button" data-action="record-done">完成并返回</button><button class="btn" type="button" data-action="record-cancel">返回列表</button></div>' +
       '</div>' +
@@ -6823,7 +6933,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       pushPage({
         name: 'record-edit', kind: kind, id: null,
         title: '新增' + cfg.singular, icon: cfg.icon, tone: 'violet',
-        note: '名称和简介会自动保存在本机。', tab: kind === 'slices' ? 'world' : kind
+        note: '', tab: kind === 'slices' ? 'world' : kind
       });
       return;
     }
@@ -6834,7 +6944,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       pushPage({
         name: 'record-edit', kind: editKind, id: el.dataset.id,
         title: '编辑' + editCfg.singular, icon: editCfg.icon, tone: 'violet',
-        note: '名称和简介会自动保存在本机。', tab: editKind === 'slices' ? 'world' : editKind
+        note: '', tab: editKind === 'slices' ? 'world' : editKind
       });
       return;
     }
@@ -6945,7 +7055,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var body;
     var confirmId = route.confirmDeleteWishId || '';
     if (!list.length) {
-      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '这里是本地愿望清单，不会自动发送；要用真正联网的 AI，点上方「进入问 AI」（先在设置里填好 DeepSeek API Key）。也可以先写下愿望，再复制提示词带到任意 AI 对话里。') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
+      body = '<div class="empty-state"><div class="empty-title">' + (data.wishes.length ? '这个筛选下没有愿望' : '把想让 AI 帮忙的事写下来') + '</div><p class="empty-text">' + (data.wishes.length ? '换个筛选，或写下一个新的创作愿望。' : '') + '</p><button class="btn primary" type="button" data-action="wish-new">写下愿望</button></div>';
     } else {
       body = list.map(function (rec) {
         var title = wishDisplayTitle(rec);
@@ -6977,7 +7087,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '<div class="card">' +
         '<label class="field"><span class="field-label">想让 AI 帮你做什么</span><textarea class="textarea" id="wishBody" maxlength="20000" placeholder="比如：帮我写一段回声站的开场，要有雾、灯光和末班车。">' + esc(body) + '</textarea></label>' +
         '<label class="check-label"><input type="checkbox" id="wishDone"' + (done ? ' checked' : '') + '> 这个愿望已经完成</label>' +
-        '<p class="field-help" id="wishLocalHelp">正文填写后自动保存。这里只记录愿望和生成提示词，不会真的调用 AI；需要时到愿望清单里复制提示词，自己粘贴到别的 AI。</p>' +
+        '<p class="field-help" id="wishLocalHelp">改动自动保存；这里只记录愿望和生成提示词，不会自动发送。</p>' +
         '<div class="editor-error" id="wishError" hidden>先写下愿望内容，再点完成。</div>' +
         '<div class="button-row"><button class="btn primary" type="button" data-action="wish-done">完成并返回</button><button class="btn" type="button" data-action="wish-cancel">返回清单</button></div>' +
       '</div>' +
@@ -6989,7 +7099,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var includeWorld = route.includeWorld !== false;
     var prompt = buildWishPrompt(route.wishBody || '', data.world, includeWorld);
     return '<div class="card">' +
-      '<p class="hint">这个提示词页只负责复制，不会替你发送；复制后粘贴到任意 AI 对话即可。真正联网的对话请用愿望清单顶部的「进入问 AI」（先在设置里填好 DeepSeek API Key）。</p>' +
+      '<p class="hint">这里只复制提示词，不会自动发送。</p>' +
       (data.world.name || data.world.summary ? '<label class="check-label"><input type="checkbox" id="promptIncludeWorld"' + (includeWorld ? ' checked' : '') + '> 附上当前世界名称与设定（最多 4000 字）</label>' : '') +
       '<label class="field"><span class="field-label">提示词</span><textarea class="textarea" id="promptText" readonly>' + esc(prompt) + '</textarea></label>' +
       '<div class="button-row"><button class="btn primary" type="button" data-action="wish-copy-prompt">复制提示词</button></div>' +
@@ -7035,11 +7145,11 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   function aiGuideChars() { return typeof AI_GUIDE_TEXT === 'string' ? AI_GUIDE_TEXT.length : 0; }
 
   function aiRoute() {
-    return { name: 'ai-chat', title: '问 AI', icon: 'sparkle', tone: 'gold', note: 'DeepSeek 官方联网对话：先在设置里配置 Key；电脑、手机、线上可用，需联网。', tab: 'home', attachEvent: true };
+    return { name: 'ai-chat', title: '问 AI', icon: 'sparkle', tone: 'gold', note: 'DeepSeek 官方联网对话，需先配置 Key。', tab: 'home', attachEvent: true };
   }
   function aiEntryHtml() {
     return '<div class="card ai-entry" data-ai-entry>' +
-      '<div class="ai-entry-text"><b>问 AI（DeepSeek 官方）</b><p>能读 Eden 工具书答疑，也能帮你写剧情。先在设置里填 DeepSeek API Key；电脑、手机、线上都能用，需要联网，按用量从你的 DeepSeek 账户扣费。</p></div>' +
+      '<div class="ai-entry-text"><b>问 AI（DeepSeek 官方）</b><p>需在设置里填写自己的 DeepSeek API Key；联网使用，费用按用量从你的账户扣除。</p></div>' +
       '<button class="btn primary small" type="button" data-action="ai-open">进入问 AI</button>' +
     '</div>';
   }
@@ -7093,7 +7203,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         '<span class="settings-card-icon" aria-hidden="true">' + iconSvg('sparkle', 2) + '</span>' +
         '<h2 class="card-title">AI 助手（DeepSeek 官方）</h2>' +
       '</div>' +
-      '<p class="settings-lead">填你自己的 DeepSeek API Key，就能在 Eden 里联网问 AI：读工具书答疑、帮写剧情。</p>' +
+      '<p class="settings-lead">使用你自己的 DeepSeek API Key。</p>' +
       '<p class="ai-key-state ' + st.cls + '" id="aiKeyState" data-ai-test="' + st.attr + '" role="status">' + esc(st.text) + '</p>' +
       '<label class="field"><span class="field-label">DeepSeek API Key</span>' +
         '<input class="input ai-key-input" type="password" id="aiKeyInput" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (configured ? '已保存；要更换就粘贴新的 Key' : '粘贴 DeepSeek API Key（sk- 开头）') + '"></label>' +
@@ -7103,9 +7213,9 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         '<button class="btn" type="button" data-action="ai-open">进入问 AI</button>' +
       '</div>' +
       '<div class="ai-key-notes">' +
-        '<p class="ai-key-help">电脑、手机、线上网页都能用；需要联网，按用量从你的 DeepSeek 账户扣费。</p>' +
+        '<p class="ai-key-help">需要联网，按用量从你的 DeepSeek 账户扣费。</p>' +
         '<p class="ai-key-help">Key 只保存在这台设备的浏览器/App 里，单独存放：不进写作数据、备份、导出，也不写进网页源码。共用设备用完请点「清除 Key」；不放心可以到 DeepSeek 开放平台重新生成。</p>' +
-        '<p class="ai-key-help">用的是 DeepSeek 官方接口和 ' + esc(AI_MODEL) + ' 模型；Key 由你自备，费用从你的 DeepSeek 账户按用量扣。「保存并测试」只检查 Key 和模型是否可用，不花对话额度。</p>' +
+        '<p class="ai-key-help">DeepSeek 官方接口，模型 ' + esc(AI_MODEL) + '；「保存并测试」只检查 Key 和模型是否可用，不花对话额度。</p>' +
       '</div>' +
     '</div>';
   }
@@ -7115,7 +7225,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         ok: true,
         cls: 'is-ok',
         text: '已配置 DeepSeek Key · ' + AI_MODEL,
-        note: '工具书《' + aiGuideTitle() + '》已内嵌（' + aiGuideChars() + ' 字）。对话只留本次打开、不进备份；不勾当前事件时只发送工具书和聊天文字。需要联网，回复由 DeepSeek 生成。'
+      note: '工具书《' + aiGuideTitle() + '》已内嵌（' + aiGuideChars() + ' 字）。对话只留本次打开、不进备份；不勾当前事件时只发送工具书和聊天文字。'
       };
     }
     return {
@@ -7134,7 +7244,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var busy = !!chat.busy;
     var messagesHtml = '';
     if (!chat.messages.length) {
-      messagesHtml = '<div class="ai-empty" data-ai-empty>还没有对话。可以问 Eden 规则，比如“全局和世界通用有什么区别？”；也可以让它写一段剧情，比如“帮我给码头写一段夜里的开场，给两个分支”。</div>';
+      messagesHtml = '<div class="ai-empty" data-ai-empty>还没有对话。</div>';
     } else {
       messagesHtml = chat.messages.map(function (msg, index) {
         if (!msg || (msg.role !== 'user' && msg.role !== 'assistant')) return '';
@@ -7156,7 +7266,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         (chat.error ? '<div class="ai-error" id="aiError" role="alert">' + esc(chat.error) + '</div>' : '') +
         '<label class="field ai-input-label"><span class="field-label">想问什么，或想让 AI 写哪一段？</span><textarea class="textarea ai-input" id="aiInput" rows="3" maxlength="8000" placeholder="比如：这间客厅的钟为什么会倒着走？帮我写一段接下来发生的事，给两个分支。"></textarea></label>' +
         '<label class="ai-attach"><input type="checkbox" id="aiAttachEvent"' + (attachChecked ? ' checked' : '') + (ctx ? '' : ' disabled') + '><span>' +
-          (ctx ? '附上最近编辑的事件：<b>' + esc((getStoryNode(lastEditedEventId) ? eventDisplay(getStoryNode(lastEditedEventId)).title : '当前事件')) + '</b>（只发当前场景正文和按钮文字，不发送其他手稿、便签或备份；不勾就不发。）' : '还没有最近编辑的事件。先去一件事的编辑页看一眼，再回来就能勾上附上它；现在只发送工具书和聊天文字。') +
+          (ctx ? '附上最近编辑的事件：<b>' + esc((getStoryNode(lastEditedEventId) ? eventDisplay(getStoryNode(lastEditedEventId)).title : '当前事件')) + '</b>（只发当前场景正文和按钮文字，不发送其他手稿、便签或备份；不勾就不发。）' : '还没有最近编辑的事件；现在只发送工具书和聊天文字。') +
         '</span></label>' +
         '<div class="ai-actions"><button class="btn primary" type="button" data-action="ai-send"' + (busy || !hasKey ? ' disabled' : '') + '>' + (busy ? '等 AI 回复…' : (!hasKey ? '先到设置填 Key' : '发送')) + '</button><button class="btn" type="button" data-action="ai-clear-chat">清空对话</button></div>' +
         '<p class="ai-privacy">需要联网。Key 只从这台设备发给你自己的 DeepSeek 请求；AI 不会直接改你的稿子，只有你手动点“放进新便签 / 新建事件草稿”才会落地。对话只留本次打开的内存，不进备份。</p>' +
@@ -7514,7 +7624,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       return;
     }
     if (action === 'wish-new') {
-      pushPage({ name: 'wish-edit', id: null, title: '新愿望', icon: 'sparkle', tone: 'pink', note: '写下想让 AI 帮忙的事；不会自动发送。', tab: 'home' });
+      pushPage({ name: 'wish-edit', id: null, title: '新愿望', icon: 'sparkle', tone: 'pink', note: '不会自动发送。', tab: 'home' });
       return;
     }
     if (action === 'wish-edit') {
@@ -7609,7 +7719,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
    *    怎么出现。所有旧的高级字段原样保留。
    * ============================================================ */
   var GLOBAL_REGION = '__global__';
-  var GLOBAL_SCOPE_COPY = '不挑世界、不挑区域；在所有切片的任何区域里都可能发生。';
+  var GLOBAL_SCOPE_COPY = '所有切片的任意区域都可能出现。';
   var GLOBAL_SCOPE_SHORT = '不挑世界、不挑区域';
   var EVENT_MODES = [
     { id: 'always', label: '总是出现' },
@@ -7625,26 +7735,26 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   ];
 
   function worldRoute() {
-    return { name: 'world', title: '世界', icon: 'globe', tone: 'sky', note: '从一个切片走进去：切片世界 → 区域 → 事件。', tab: 'world' };
+    return { name: 'world', title: '世界', icon: 'globe', tone: 'sky', note: '', tab: 'world' };
   }
   function worldEditRoute() {
-    return { name: 'world-edit', title: '编辑世界设定', icon: 'globe', tone: 'sky', note: '名称和简介会保存在本机。写好后平时只看不改。', tab: 'world' };
+    return { name: 'world-edit', title: '编辑世界设定', icon: 'globe', tone: 'sky', note: '', tab: 'world' };
   }
   function studioRoute(filter, title) {
     return { name: 'studio', title: title || '事件工作台', icon: 'book', tone: 'violet', note: '', tab: 'world', filter: filter || 'all', query: '' };
   }
   function sliceRoute(id) {
-    return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '选一个区域，或看看本世界通用与全局事件。', tab: 'world' };
+    return { name: 'slice', sliceId: id, title: '切片世界', icon: 'globe', tone: 'sky', note: '', tab: 'world' };
   }
   function sliceEditRoute(id) {
-    return { name: 'slice-edit', id: id || null, title: id ? '编辑切片设定' : '新切片', icon: 'globe', tone: 'sky', note: '给切片起个名字、写句简介，配图和标签可选。', tab: 'world' };
+    return { name: 'slice-edit', id: id || null, title: id ? '编辑切片设定' : '新切片', icon: 'globe', tone: 'sky', note: '', tab: 'world' };
   }
   function regionRoute(sliceId, regionId) {
     var isGlobal = regionId === GLOBAL_REGION;
-    return { name: 'region', sliceId: sliceId || '', regionId: regionId || '', title: isGlobal ? '全局事件' : '区域', icon: isGlobal ? 'sparkle' : 'book', tone: isGlobal ? 'gold' : 'violet', note: isGlobal ? GLOBAL_SCOPE_COPY : '这个区域里可能发生的事。', tab: 'world' };
+    return { name: 'region', sliceId: sliceId || '', regionId: regionId || '', title: isGlobal ? '全局事件' : '区域', icon: isGlobal ? 'sparkle' : 'book', tone: isGlobal ? 'gold' : 'violet', note: isGlobal ? GLOBAL_SCOPE_COPY : '', tab: 'world' };
   }
   function regionEditRoute(sliceId, regionId) {
-    return { name: 'region-edit', sliceId: sliceId, regionId: regionId || null, title: regionId ? '编辑区域' : '新区域', icon: 'book', tone: 'violet', note: '区域是切片里的一个地点，比如客厅、卧室。', tab: 'world' };
+    return { name: 'region-edit', sliceId: sliceId, regionId: regionId || null, title: regionId ? '编辑区域' : '新区域', icon: 'book', tone: 'violet', note: '', tab: 'world' };
   }
   function storyEditorRoute(id, isNew) {
     return { name: 'story-edit', id: id, title: isNew ? '新事件' : '编辑事件', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
@@ -7653,12 +7763,22 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     return { name: 'story-play', mode: 'event', id: id, sceneId: id, originId: originId || id, trail: [], missing: '', ended: false, helpOpen: false, title: '事件试玩', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
   }
   function regionPlayRoute(sliceId, regionId) {
-    var route = {
-      name: 'story-play', mode: 'region', sliceId: sliceId || '', regionId: regionId, id: '', sceneId: '', originId: '',
-      trail: [], occurred: [], randomId: '', missing: '', ended: false, helpOpen: false,
-      title: '区域试玩', icon: 'book', tone: 'violet', note: '看这个区域里可能发生什么。', tab: state.page && state.page.tab || 'world'
+    return scopePlayRoute(regionId === GLOBAL_REGION ? [SCOPE_GLOBAL_TOKEN] : [scopeTokenRegion(sliceId, regionId), scopeTokenCommon(sliceId), SCOPE_GLOBAL_TOKEN]);
+  }
+  function playScopeRoute(tokens) {
+    return {
+      name: 'play-scope', title: '试玩范围', icon: 'book', tone: 'violet', note: '',
+      tab: state.page && state.page.tab || 'world',
+      selected: Array.prototype.slice.call(tokens || [])
     };
-    var draw = drawRegionEvents(getStory(), { sliceId: route.sliceId, regionId: route.regionId, occurred: {}, randomId: '' });
+  }
+  function scopePlayRoute(tokens) {
+    var route = {
+      name: 'story-play', mode: 'scope', tokens: Array.prototype.slice.call(tokens || []),
+      id: '', sceneId: '', originId: '', trail: [], occurred: [], randomId: '', missing: '', ended: false, helpOpen: false,
+      title: '区域试玩', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world'
+    };
+    var draw = drawRegionEvents(getStory(), { tokens: route.tokens, occurred: {}, randomId: '' });
     route.randomId = draw.pickedRandom || '';
     return route;
   }
@@ -7907,6 +8027,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var nodes = story && story.nodes ? story.nodes : {};
     var occurred = opts.occurred || {};
     var regionMode = opts.regionId !== GLOBAL_REGION;
+    var scopeTokens = Array.isArray(opts.tokens) ? opts.tokens : null;
     var always = [], conditional = [], random = [], visible = [];
     Object.keys(nodes).forEach(function (id) {
       var node = nodes[id];
@@ -7914,8 +8035,10 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       var scope = eventScopeOf(node);
       // 区域池 = 本区域事件 + 当前切片的「世界通用」事件 + 全局事件，合成同一池。
       // 全局事件池（GLOBAL_REGION）仍然只抽真正的全局事件。
+      // 0.17.x 晚：「试玩范围」把勾选的范围展开成 token 集合（区域 / 世界通用 / 全局），合并成一个池。
       var inPool;
-      if (!regionMode) inPool = scope === 'global';
+      if (scopeTokens) inPool = eventInScopeTokens(node, scopeTokens);
+      else if (!regionMode) inPool = scope === 'global';
       else if (scope === 'global') inPool = true;
       else if (scope === 'slice') inPool = node.sliceId === opts.sliceId;
       else inPool = node.sliceId === opts.sliceId && node.regionId === opts.regionId;
@@ -8547,13 +8670,6 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     });
     TICKET_STATES = keep;
   }
-  function ticketHasTornFor(route, listKey) {
-    if (!route || !route.torn || !listKey) return false;
-    return Object.keys(route.torn).some(function (k) {
-      var t = route.torn[k];
-      return t && t.listKey === listKey;
-    });
-  }
   function findTicketState(id) {
     for (var i = 0; i < TICKET_STATES.length; i++) {
       var S = TICKET_STATES[i];
@@ -8562,6 +8678,81 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     return null;
   }
   function ticketFocus(el) { if (!el) return; try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+
+  /* ---------- 垃圾桶：撕掉的票进 data.trash，不再留在原位占位 ---------- */
+  function trashEntries() { return Array.isArray(data.trash) ? data.trash : (data.trash = []); }
+  function trashRoute() {
+    return { name: 'trash', title: '垃圾桶', icon: 'box', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world', confirmClearTrash: false };
+  }
+  function moveEventToTrash(id) {
+    var story = getStory();
+    var node = story.nodes[id];
+    if (!node) return null;
+    var keys = Object.keys(story.nodes);
+    var nodeIndex = keys.indexOf(id);
+    var wasStart = story.start === id;
+    var snapshot = cloneStoryValue(node, 0);
+    delete story.nodes[id];
+    if (wasStart) story.start = Object.keys(story.nodes)[0] || '';
+    var list = trashEntries().filter(function (t) { return t && t.id !== id; });
+    var entry = { id: id, node: snapshot, nodeIndex: nodeIndex, wasStart: wasStart, deletedAt: isoNow() };
+    list.unshift(entry);
+    data.trash = list;
+    return entry;
+  }
+  function restoreTrashEvent(id) {
+    var list = trashEntries();
+    var at = -1;
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { at = i; break; }
+    if (at < 0) return false;
+    var entry = list[at];
+    var story = getStory();
+    if (Object.prototype.hasOwnProperty.call(story.nodes, id)) { showToast('列表里已经有同一 ID 的事件，没有覆盖'); return false; }
+    var keys = Object.keys(story.nodes);
+    var insertAt = Math.max(0, Math.min(keys.length, typeof entry.nodeIndex === 'number' ? entry.nodeIndex : keys.length));
+    var rebuilt = {};
+    var inserted = false;
+    keys.forEach(function (k, idx) {
+      if (!inserted && idx === insertAt) { rebuilt[id] = cloneStoryValue(entry.node, 0); inserted = true; }
+      rebuilt[k] = story.nodes[k];
+    });
+    if (!inserted) rebuilt[id] = cloneStoryValue(entry.node, 0);
+    story.nodes = rebuilt;
+    if (entry.wasStart) story.start = id;
+    list.splice(at, 1);
+    saveNow();
+    renderHome();
+    if (state.page) fillCurrentRoute();
+    showToast('已放回「' + eventDisplay(entry.node).title + '」');
+    return true;
+  }
+  function renderTrash(route) {
+    var items = trashEntries().slice();
+    var html = '<div class="trash-page" data-clay-page="trash">';
+    html += '<div class="card trash-head"><p class="trash-intro">撕掉的票先放在这里，不参与事件列表和统计。放回原样会回到原来的位置；清空后不能恢复。</p>';
+    if (items.length) {
+      html += '<div class="trash-head-row"><span class="trash-count">共 ' + items.length + ' 张</span>' +
+        '<button class="btn danger small" type="button" data-action="trash-clear-start"' + (route.confirmClearTrash ? ' hidden' : '') + '>清空垃圾桶</button></div>';
+      if (route.confirmClearTrash) {
+        html += '<div class="trash-confirm" id="trashClearConfirm"><p>确定清空垃圾桶里的 ' + items.length + ' 张票？清空后不能找回。</p>' +
+          '<div class="button-row"><button class="btn danger" type="button" data-action="trash-clear-confirm">确认清空</button><button class="btn" type="button" data-action="trash-clear-cancel">取消</button></div></div>';
+      }
+    }
+    html += '</div>';
+    if (!items.length) {
+      html += '<div class="empty-state wb-empty"><div class="empty-title">垃圾桶是空的</div><p class="empty-text"></p></div></div>';
+      return html;
+    }
+    html += '<div class="trash-list">' + items.map(function (t) {
+      var title = eventDisplay(t.node).title;
+      return '<article class="card trash-item" data-trash-id="' + esc(t.id) + '">' +
+        '<div class="trash-item-main"><span class="trash-item-title">' + esc(title) + '</span>' +
+        '<span class="trash-item-meta">' + esc(eventLocationLabel(t.node)) + ' · 撕掉于 ' + esc(fmtDate(t.deletedAt)) + '</span></div>' +
+        '<button class="btn small trash-restore" type="button" data-action="trash-restore" data-id="' + esc(t.id) + '" aria-label="放回原样：' + esc(title) + '">放回原样</button>' +
+      '</article>';
+    }).join('') + '</div></div>';
+    return html;
+  }
 
   function buildTicketMarkup(id, node, opts, extra) {
     var o = opts || {}, x = extra || {};
@@ -8583,10 +8774,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     if (info.sceneCount > 1) badges += '<span class="badge scenes">' + info.sceneCount + ' 个场景</span>';
     if (isOff) badges += '<span class="badge off">已停用</span>';
     if (issues.length) badges += '<span class="badge warn">待检查 ' + issues.length + '</span>';
-    var marks = '';
-    if (node.pinned === true) marks += TK_ICO.pin;
-    if (node.favorite === true) marks += TK_ICO.star;
-    var marksHtml = marks ? '<span class="tk-marks" title="' + (node.pinned === true && node.favorite === true ? '已置顶 · 已收藏' : node.pinned === true ? '已置顶' : '已收藏') + '">' + marks + '</span>' : '';
+    // 0.17.x 晚：托盘里的「收藏」改成「试玩」，票面不再显示收藏星标；旧存档的 favorite 字段原样保留但不参与显示和排序。
+    var marksHtml = node.pinned === true ? '<span class="tk-marks" title="已置顶">' + TK_ICO.pin + '</span>' : '';
     var aria = '编辑事件：' + title + '。' + ruleText + '，' + sceneText + (info.excerpt ? '。' + info.excerpt : '');
     var titleSizeCls = title.length > 26 ? ' is-xlong-title' : title.length > 13 ? ' is-long-title' : '';
     var copy = '<span class="tk-copy wb-event-text">' +
@@ -8599,47 +8788,33 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         (messages.length ? '<span class="story-node-issue tk-issue">' + esc(messages[0]) + (messages.length > 1 ? '（共 ' + messages.length + ' 个提醒）' : '') + '</span>' : '') +
         '<span class="wb-badges tk-badges" aria-hidden="true">' + badges + '</span>' +
       '</span>';
-    var faceAttrs = x.torn
-      ? ' type="button" disabled aria-hidden="true" tabindex="-1"'
-      : ' type="button" data-action="story-edit" data-id="' + esc(id) + '" aria-label="' + esc(aria) + '"';
+    var faceAttrs = ' type="button" data-action="story-edit" data-id="' + esc(id) + '" aria-label="' + esc(aria) + '"';
     var face = '<button class="tk-piece tk-face"' + faceAttrs + '>' + copy + '<span class="tk-stamp" aria-hidden="true">入场</span></button>';
-    var stub = '';
-    if (!x.torn) {
-      var extras = '';
-      if (skin === 'vintage') extras = '<span class="tk-evt-code" aria-hidden="true">' + esc(ticketSerialFor(id)) + '</span>';
-      else if (skin === 'thermal') {
-        var digits = ticketBarcodeFor(id);
-        extras = '<span class="tk-barcode-box" aria-hidden="true"><span class="tk-barcode" data-barcode="' + esc(digits) + '"></span><span class="tk-barcode-num">' + esc(digits) + '</span></span>';
-      }
-      stub = '<span class="tk-piece tk-stub" data-action="story-edit" data-id="' + esc(id) + '" aria-hidden="false">' + extras +
-        '<span class="tk-stamp" aria-hidden="true">入场</span>' +
-        '<button class="tk-play" type="button" data-action="story-play" data-id="' + esc(id) + '" aria-label="试玩事件：' + esc(title) + '" title="试玩事件">' + TK_ICO.play + '</button>' +
-        '</span>';
+    var extras = '';
+    if (skin === 'vintage') extras = '<span class="tk-evt-code" aria-hidden="true">' + esc(ticketSerialFor(id)) + '</span>';
+    else if (skin === 'thermal') {
+      var digits = ticketBarcodeFor(id);
+      extras = '<span class="tk-barcode-box" aria-hidden="true"><span class="tk-barcode" data-barcode="' + esc(digits) + '"></span><span class="tk-barcode-num">' + esc(digits) + '</span></span>';
     }
-    var tray = '';
-    if (!x.torn) {
-      var pinOn = node.pinned === true, favOn = node.favorite === true;
-      tray = '<div class="tk-tray" role="group" aria-label="' + esc(title) + ' 的票券操作">' +
-        '<button class="tk-act tk-act-pin' + (pinOn ? ' is-on' : '') + '" type="button" data-action="story-pin" data-id="' + esc(id) + '" aria-pressed="' + (pinOn ? 'true' : 'false') + '" aria-label="' + (pinOn ? '取消置顶' : '置顶') + '「' + esc(title) + '」">' + TK_ICO.pin + '<span>置顶</span></button>' +
-        '<button class="tk-act tk-act-fav' + (favOn ? ' is-on' : '') + '" type="button" data-action="story-fav" data-id="' + esc(id) + '" aria-pressed="' + (favOn ? 'true' : 'false') + '" aria-label="' + (favOn ? '取消收藏' : '收藏') + '「' + esc(title) + '」">' + (favOn ? TK_ICO.star : TK_ICO.starLine) + '<span>收藏</span></button>' +
-        '<button class="tk-act tk-act-del" type="button" data-action="story-list-delete-start" data-id="' + esc(id) + '" aria-label="删除「' + esc(title) + '」">' + TK_ICO.trash + '<span>删除</span></button>' +
-        '</div>';
-    }
-    var confirmPop = x.torn ? '' :
-      '<div class="tk-confirm-pop">' +
-        '<button class="tk-bubble" type="button" data-action="story-list-delete-confirm" data-id="' + esc(id) + '" aria-label="确认撕掉「' + esc(title) + '」"><span class="tk-bubble-text">确认撕掉「' + esc(title) + '」？</span></button>' +
-        '<button class="tk-bubble-x" type="button" data-action="story-list-delete-cancel" data-id="' + esc(id) + '" aria-label="留着，不撕">×</button>' +
+    var stub = '<span class="tk-piece tk-stub" data-action="story-edit" data-id="' + esc(id) + '" aria-hidden="false">' + extras +
+      '<span class="tk-stamp" aria-hidden="true">入场</span></span>';
+    var pinOn = node.pinned === true;
+    var tray = '<div class="tk-tray" role="group" aria-label="' + esc(title) + ' 的票券操作">' +
+      '<button class="tk-act tk-act-pin' + (pinOn ? ' is-on' : '') + '" type="button" data-action="story-pin" data-id="' + esc(id) + '" aria-pressed="' + (pinOn ? 'true' : 'false') + '" aria-label="' + (pinOn ? '取消置顶' : '置顶') + '「' + esc(title) + '」">' + TK_ICO.pin + '<span>置顶</span></button>' +
+      '<button class="tk-act tk-act-play" type="button" data-action="story-play" data-id="' + esc(id) + '" aria-label="试玩事件：' + esc(title) + '">' + TK_ICO.play + '<span>试玩</span></button>' +
+      '<button class="tk-act tk-act-del" type="button" data-action="story-list-delete-start" data-id="' + esc(id) + '" aria-label="删除「' + esc(title) + '」">' + TK_ICO.trash + '<span>删除</span></button>' +
       '</div>';
-    var gone = '<div class="tk-gone" role="status"><span>这张票已撕掉</span>' +
-      (x.torn ? '<button class="tk-undo" type="button" data-action="story-list-delete-undo" data-id="' + esc(id) + '" aria-label="撤销，放回「' + esc(title) + '」">撤销 · 放回原样</button>' : '') + '</div>';
+    var confirmPop = '<div class="tk-confirm-pop">' +
+      '<button class="tk-bubble" type="button" data-action="story-list-delete-confirm" data-id="' + esc(id) + '" aria-label="确认撕掉「' + esc(title) + '」"><span class="tk-bubble-text">确认撕掉「' + esc(title) + '」？</span></button>' +
+      '<button class="tk-bubble-x" type="button" data-action="story-list-delete-cancel" data-id="' + esc(id) + '" aria-label="留着，不撕">×</button>' +
+      '</div>';
     var fringes = '<div class="tk-tear-fringe face" aria-hidden="true"><i></i></div><div class="tk-tear-fringe stub" aria-hidden="true"><i></i></div>';
-    var slotCls = 'tk-slot' + (x.confirming ? ' is-confirming is-pop-in' : '') + (x.torn ? ' is-gone' : '');
+    var slotCls = 'tk-slot' + (x.confirming ? ' is-confirming is-pop-in' : '');
     var slotAttrs = ' data-id="' + esc(id) + '" data-skin="' + skin + '" data-index="' + Number(x.index || 0) + '"';
-    if (x.torn) slotAttrs += ' data-torn="1"';
-    else slotAttrs += ' role="group" aria-label="' + esc(title + '，' + ruleText + '，' + sceneText) + '"';
-    var articleCls = 'record wb-event tk-ticket tk-skin-' + skin + (x.confirming ? ' is-confirming' : '') + (x.torn ? ' tk-torn-card' : '');
+    slotAttrs += ' role="group" aria-label="' + esc(title + '，' + ruleText + '，' + sceneText) + '"';
+    var articleCls = 'record wb-event tk-ticket tk-skin-' + skin + (x.confirming ? ' is-confirming' : '');
     return '<article class="' + articleCls + '" data-story-row data-id="' + esc(id) + '" data-list-key="' + esc(o.listKey || '') + '" data-index="' + Number(x.index || 0) + '">' +
-      '<div class="' + slotCls + '"' + slotAttrs + '>' + tray + stub + face + fringes + confirmPop + gone + '</div>' +
+      '<div class="' + slotCls + '"' + slotAttrs + '>' + tray + stub + face + fringes + confirmPop + '</div>' +
     '</article>';
   }
 
@@ -8649,34 +8824,15 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       issueByNode: opts.issueByNode || {},
       showLocation: !!opts.showLocation,
       confirmDeleteId: opts.confirmDeleteId || '',
-      listKey: opts.listKey || '',
-      torn: opts.torn || null
+      listKey: opts.listKey || ''
     };
     var live = (Array.isArray(ids) ? ids.slice() : []).filter(function (id) { return !!story.nodes[id]; });
-    // 排序：置顶 > 收藏 > 其余；同组保持原来的先后顺序（稳）。
+    // 排序：置顶在前，其余保持原来的先后顺序（稳）；旧的 favorite 字段不再参与排序。
     live.sort(function (a, b) {
-      function rank(n) { return (n && n.pinned === true ? 0 : 2) + (n && n.favorite === true ? 0 : 1); }
+      function rank(n) { return n && n.pinned === true ? 0 : 1; }
       return rank(story.nodes[a]) - rank(story.nodes[b]);
     });
-    var items = live.map(function (id) { return { kind: 'live', id: id }; });
-    if (opts2.torn && opts2.listKey) {
-      var tornList = [];
-      Object.keys(opts2.torn).forEach(function (k) {
-        var t = opts2.torn[k];
-        if (t && t.listKey === opts2.listKey && !story.nodes[t.id]) tornList.push(t);
-      });
-      tornList.sort(function (a, b) { return (a.index - b.index) || ((a.seq || 0) - (b.seq || 0)); });
-      tornList.forEach(function (t) {
-        var at = Math.max(0, Math.min(items.length, Number(t.index) || 0));
-        items.splice(at, 0, { kind: 'torn', entry: t });
-      });
-    }
-    return items.map(function (item, idx) {
-      if (item.kind === 'torn') {
-        var t = item.entry;
-        return buildTicketMarkup(t.id, t.node, opts2, { skin: ticketSkinFor(t.id), index: idx, torn: true });
-      }
-      var id = item.id;
+    return live.map(function (id, idx) {
       return buildTicketMarkup(id, story.nodes[id], opts2, {
         index: idx,
         confirming: opts2.confirmDeleteId === id
@@ -8936,38 +9092,23 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     if (S.tearRaf) { cancelAnimationFrame(S.tearRaf); S.tearRaf = 0; }
     S.tearing = false; S.busy = false; S.done = true; S.mode = 'idle'; S.x = 0; S.v = 0; S.pid = null; S.expanded = false;
     S.slot.classList.remove('is-tearing', 'is-split', 'is-revealed', 'is-dragging', 'is-confirming', 'is-pop-in');
-    S.slot.classList.add('is-gone');
     ticketCompleteDelete(S);
   }
   function ticketCompleteDelete(S) {
     var route = S.route || state.page;
     var story = getStory();
-    var node = story.nodes[S.id];
-    if (!node) return;
-    var keys = Object.keys(story.nodes);
-    var nodeIndex = keys.indexOf(S.id);
-    var wasStart = story.start === S.id;
-    var snapshot = cloneStoryValue(node, 0);
-    delete story.nodes[S.id];
-    if (wasStart) story.start = Object.keys(story.nodes)[0] || '';
-    if (route) {
-      if (route.confirmDeleteEventId === S.id) route.confirmDeleteEventId = '';
-      var listKey = S.listKey || '';
-      var inRoute = (route.name === 'region' || route.name === 'studio' || route.name === 'story' || route.name === 'slice');
-      if (inRoute && listKey) {
-        route.torn = route.torn || {};
-        route.torn[S.id] = { id: S.id, node: snapshot, index: Number(S.index) || 0, nodeIndex: nodeIndex, wasStart: wasStart, listKey: listKey, seq: ++tornTicketSeq };
-      }
-    }
+    if (!story.nodes[S.id]) return;
+    moveEventToTrash(S.id);
+    if (route && route.confirmDeleteEventId === S.id) route.confirmDeleteEventId = '';
     saveNow();
     renderHome();
     if (route && state.page === route) {
       fillCurrentRoute();
-      var undoBtns = $$('[data-action="story-list-delete-undo"]');
-      for (var i = 0; i < undoBtns.length; i++) {
-        if (undoBtns[i].dataset.id === S.id) { ticketFocus(undoBtns[i]); break; }
-      }
+      // 撕掉后原位不留占位；焦点落到列表里的垃圾桶入口，想看还能不能找回时马上能找到。
+      var trashBtn = document.querySelector('#main [data-action="trash-open"]');
+      if (trashBtn) ticketFocus(trashBtn);
     }
+    showToast('已丢进垃圾桶');
   }
 
   /* 初始化一段新渲染出的票券槽 */
@@ -9154,7 +9295,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         var roomCover = imageDataUrlOf(reg);
         return '<button class="wb-entry clay-room clay-tone-' + room.tone + (roomCover ? ' clay-room-has-image' : '') + '" type="button" style="flex-grow:' + (count + 2) + '" data-action="region-open" data-slice-id="' + esc(slice.id) + '" data-id="' + esc(reg.id) + '" data-evcount="' + count + '" aria-label="进入区域：' + esc(name) + '，' + meta + '">' +
           (roomCover ? '<span class="clay-room-bg" aria-hidden="true"><img src="' + esc(roomCover) + '" alt="" draggable="false"></span><span class="clay-room-scrim" aria-hidden="true"></span>' : '') +
-          '<span class="clay-room-top"><span class="clay-room-seal" aria-hidden="true">' + esc(name.charAt(0)) + '</span><span class="clay-room-go" aria-hidden="true">↗</span></span>' +
+          '<span class="clay-room-top"><span class="clay-room-go" aria-hidden="true">↗</span></span>' +
           '<span class="wb-entry-main clay-room-bottom"><span class="wb-entry-title clay-room-name">' + esc(name) + '</span><span class="wb-entry-meta clay-room-meta">' + meta + '</span></span>' +
         '</button>';
       }).join('') + '</div>';
@@ -9168,11 +9309,14 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var totalRegions = 0;
     data.slices.forEach(function (slice) { totalRegions += Array.isArray(slice.regions) ? slice.regions.length : 0; });
     // 顶层的「世界」只负责浏览切片世界；列表行只留名字、统计与箭头，不放简介/封面/首字色块。
+    var worldTrashN = trashEntries().length;
     var html = '<div class="clay-world-page" data-clay-page="world">' +
-      '<p class="clay-index-summary" data-clay-index-summary>' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + allIds.length + ' 件事件</p>' +
+      '<div class="clay-world-top"><p class="clay-index-summary" data-clay-index-summary>' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + allIds.length + ' 件事件</p>' +
+      '<button class="btn small tk-trash-entry clay-trash-inline tk-world-trash" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + worldTrashN + ' 张撕掉的票" title="垃圾桶"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span>' + (worldTrashN ? '<span class="tk-trash-num">' + worldTrashN + '</span>' : '') + '</button>' +
+      '<button class="btn small clay-play-scope-entry" type="button" data-action="play-scope-open" aria-label="选择试玩范围">▶ 试玩</button></div>' +
       '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">' + claySproutSvg() + '切片世界目录</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
     if (!data.slices.length) {
-      html += '<div class="empty-state wb-empty"><div class="empty-title">还没有切片世界</div><p class="empty-text">切片就是一个完整的小世界，比如一座闹鬼别墅。建好切片，再在里面划出客厅、卧室这些区域，把事件放进去。</p><button class="btn primary" type="button" data-action="slice-new">新建第一个切片</button></div>';
+      html += '<div class="empty-state wb-empty"><div class="empty-title">还没有切片世界</div><p class="empty-text"></p><button class="btn primary" type="button" data-action="slice-new">新建第一个切片</button></div>';
     } else {
       html += '<div class="clay-world-list" data-clay-world-list>';
       data.slices.forEach(function (slice) {
@@ -9210,7 +9354,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '<div class="card">' +
         '<label class="field"><span class="field-label">世界名称</span><input class="input" id="worldNameInput" maxlength="120" placeholder="比如：回声站" value="' + esc(data.world.name) + '"></label>' +
         '<label class="field"><span class="field-label">世界简介与规则</span><textarea class="textarea" id="worldSummaryInput" maxlength="500000" placeholder="这是一个怎样的世界？有哪些基调、规则和尚未解开的谜？">' + esc(data.world.summary) + '</textarea></label>' +
-        '<p class="field-help">写好后保存，平时回到世界页只看缩略内容；名称留空时显示「未命名世界」。</p>' +
+        '<p class="field-help">改动自动保存；名称留空时显示「未命名世界」。</p>' +
         '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="world-done">保存并返回</button><button class="btn" type="button" data-action="world-cancel">返回</button></div>' +
       '</div>' +
     '</form>';
@@ -9228,7 +9372,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       return emptyWorkbench('找不到这个切片', '它可能已经被删除。世界设定还在，可以回到世界重新建一个切片。', '<button class="btn primary" type="button" data-action="world-open">回到世界</button>');
     }
     route.title = sliceName(slice);
-    route.note = '切片世界 · 选一个区域，或看看本世界通用与全局事件。';
+    route.note = '切片世界';
     if ($('#subTitle')) $('#subTitle').textContent = route.title;
     if ($('#subNote')) $('#subNote').textContent = route.note;
     var summary = String(slice.summary || '').trim();
@@ -9236,8 +9380,6 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var sliceCover = imageDataUrlOf(slice);
     // 0.17.0：原来的独立标题行收进卡片——标题 + 标签（切片世界 + 可配置标签）+ 说明 + 底部统计/编辑按钮。
     var sliceTags = sliceTagsOf(slice);
-    var sliceHint = '选一个区域，或看看本世界通用与全局事件';
-    var sliceDesc = summary ? (sliceHint + ' · ' + summary) : sliceHint;
     var sliceLocalCount = eventIdsForSlice(story, slice.id).length;
     var sliceStats = regions.length + ' 个区域 · ' + sliceLocalCount + ' 件事件';
     var sliceTagsHtml = '<span class="wb-kicker clay-slice-tag is-system">切片世界</span>' + sliceTags.map(function (tag) {
@@ -9250,14 +9392,14 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '<div class="clay-slice-body">' +
         '<div class="clay-slice-title-row"><span class="clay-slice-globe" aria-hidden="true">' + iconSvg('globe', 2) + '</span><h2 class="clay-slice-name">' + esc(sliceName(slice)) + '</h2></div>' +
         '<div class="clay-slice-tags" aria-label="标签">' + sliceTagsHtml + '</div>' +
-        '<p class="wb-summary' + (summary ? '' : ' is-placeholder') + '">' + esc(sliceDesc) + '</p>' +
+        (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '') +
         '<div class="clay-slice-foot"><span class="clay-slice-stats">' + iconSvg('box', 1.5) + '<span>' + esc(sliceStats) + '</span></span>' +
         '<button class="btn small wb-edit-btn" type="button" data-action="slice-edit-open">' + sliceEditIco + '编辑设定</button></div>' +
       '</div>' +
       '</div>';
-    html += '<div class="wb-section-head clay-room-head"><h3 class="wb-section-title">' + claySproutSvg() + '区域<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 个区域 · 事件越多，区域越大</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
+    html += '<div class="wb-section-head clay-room-head"><h3 class="wb-section-title">' + claySproutSvg() + '区域<span class="clay-map-note" data-clay-map-note>' + regions.length + ' 个区域</span></h3><button class="btn primary small" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">＋ 新区域</button></div>';
     if (!regions.length) {
-      html += '<div class="empty-state wb-empty"><div class="empty-title">还没有区域</div><p class="empty-text">像别墅里的客厅、卧室、地下室——先划出地点，再把会在那里发生的事件放进去。</p><button class="btn primary" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">新建第一个区域</button></div>';
+      html += '<div class="empty-state wb-empty"><div class="empty-title">还没有区域</div><button class="btn primary" type="button" data-action="region-new" data-slice-id="' + esc(slice.id) + '">新建第一个区域</button></div>';
     } else {
       html += renderClayRooms(slice, story);
     }
@@ -9268,11 +9410,13 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       if (!issue.nodeId) return;
       (sliceIssueByNode[issue.nodeId] = sliceIssueByNode[issue.nodeId] || []).push(issue);
     });
-    html += '<div class="wb-section-head wb-common-head"><h3 class="wb-section-title">' + claySproutSvg() + '本世界通用事件</h3><span class="wb-count">' + commonIds.length + ' 件</span><button class="btn primary small" type="button" data-action="story-new" data-new-scope="slice">＋ 新事件</button></div>' +
-      '<p class="field-help wb-common-help">只在「' + esc(sliceName(slice)) + '」任意区域生效，不挑区域、不去别的切片。试玩某个区域时会按规则自动进入候选池；没有单独的试玩池，可在下面单条试玩。</p>' +
+    var sliceTrashN = trashEntries().length;
+    html += '<div class="wb-section-head wb-common-head"><h3 class="wb-section-title">' + claySproutSvg() + '本世界通用事件</h3><span class="wb-count">' + commonIds.length + ' 件</span>' +
+      '<button class="btn small clay-trash-inline" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + sliceTrashN + ' 张撕掉的票" title="垃圾桶"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span>' + (sliceTrashN ? '<span class="tk-trash-num">' + sliceTrashN + '</span>' : '') + '</button>' +
+      '<button class="btn primary small" type="button" data-action="story-new" data-new-scope="slice">＋ 新事件</button></div>' +
       '<div class="wb-events" id="sliceCommonEvents">' +
-      (commonIds.length || ticketHasTornFor(route, 'slice:' + slice.id) ? renderEventRows(commonIds, story, { issueByNode: sliceIssueByNode, confirmDeleteId: route.confirmDeleteEventId || '', listKey: 'slice:' + slice.id, torn: route.torn }) :
-        '<div class="empty-state wb-empty"><div class="empty-title">还没有本世界通用事件</div><p class="empty-text">想写一件「在这个切片里到处都可能发生、又不专属于某个区域」的事，就新建一条「当前世界通用」事件。</p><button class="btn primary" type="button" data-action="story-new" data-new-scope="slice">新建世界通用事件</button></div>') +
+      (commonIds.length ? renderEventRows(commonIds, story, { issueByNode: sliceIssueByNode, confirmDeleteId: route.confirmDeleteEventId || '', listKey: 'slice:' + slice.id }) :
+        '<div class="empty-state wb-empty"><div class="empty-title">还没有本世界通用事件</div><button class="btn primary" type="button" data-action="story-new" data-new-scope="slice">新建世界通用事件</button></div>') +
       '</div>';
     var gCount = globalEventIds(story).length;
     html += '<button class="wb-entry clay-global-strip" type="button" data-action="global-open" data-clay-global-entry>' +
@@ -9296,7 +9440,6 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         '<label class="field"><span class="field-label">标签配置</span><input class="input" id="sliceTags" maxlength="200" placeholder="比如：会有鬼、夜里断电（用逗号或顿号隔开）" value="' + esc(sliceTagsOf(rec).join('、')) + '"></label>' +
         '<p class="field-help">这些标签显示在切片卡片的「切片世界」旁边，比如「会有鬼」；留空就不显示。最多 8 个，每个 16 字以内。</p>' +
         '<label class="field"><span class="field-label">简介 / 入口（可留空）</span><textarea class="textarea small" id="sliceSummary" maxlength="500000" placeholder="这是一个怎样的切片世界？从哪里进去？">' + esc(summary) + '</textarea></label>' +
-        '<p class="field-help">切片就是一个完整的小世界；里面的不同地点叫「区域」，区域里放零散的事件。</p>' +
         '<div class="editor-error" id="sliceError" hidden>先写一个切片名，再保存。</div>' +
         '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="slice-save">保存</button><button class="btn" type="button" data-action="slice-cancel">返回</button></div>' +
       '</div>' +
@@ -9361,7 +9504,6 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         renderCoverEditor('region', rec, rec ? rec.id : 'draft-region', { label: '区域配图 · 选一张图代表这个地点', inputId: 'regionCoverFile' }) +
         '<label class="field"><span class="field-label">区域名</span><input class="input" id="regionName" maxlength="200" placeholder="比如：客厅" value="' + esc(rec ? rec.name : '') + '"></label>' +
         '<label class="field"><span class="field-label">这个区域的简介（可留空）</span><textarea class="textarea small" id="regionSummary" maxlength="500000" placeholder="这里是什么样子？有什么不对劲的地方？">' + esc(rec ? rec.summary : '') + '</textarea></label>' +
-        '<p class="field-help">区域是切片里的一个地点，比如别墅的客厅、卧室。不同区域有不同的事件。</p>' +
         '<div class="editor-error" id="regionError" hidden>先写一个区域名，再保存。</div>' +
         '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="region-save">保存</button><button class="btn" type="button" data-action="region-cancel">返回</button></div>' +
       '</div>' +
@@ -9440,12 +9582,12 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       if ($('#subTitle')) $('#subTitle').textContent = route.title;
       if ($('#subNote')) $('#subNote').textContent = route.note;
       html += '<div class="card wb-read"><div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">全局事件池</span>' +
-        '<p class="wb-summary' + (ids.length ? ' is-placeholder' : '') + '">' + (ids.length ? '全局事件' + esc(GLOBAL_SCOPE_COPY) + '只要满足出现规则，它们都可能出现。' : '还没有全局事件。' + esc(GLOBAL_SCOPE_COPY) + '在这里新建的事件默认是全局事件；也可以把已有事件的「所属位置」改到全局。') + '</p></div></div>' +
+        '<p class="wb-summary' + (ids.length ? ' is-placeholder' : '') + '">' + (ids.length ? '' : '还没有全局事件。') + '</p></div></div>' +
         (enabledCount ? '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩全局事件</button></div>' : '') +
       '</div>';
     } else {
       route.title = regionName(region);
-      route.note = '在切片世界「' + sliceName(slice) + '」里 · 这个区域可能发生的事。';
+      route.note = '切片世界「' + sliceName(slice) + '」';
       if ($('#subTitle')) $('#subTitle').textContent = route.title;
       if ($('#subNote')) $('#subNote').textContent = route.note;
       var summary = String(region.summary || '').trim();
@@ -9459,22 +9601,22 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         (regionCover ? '<span class="clay-cover-bg" aria-hidden="true"><img src="' + esc(regionCover) + '" alt="" draggable="false"></span><span class="clay-cover-scrim" aria-hidden="true"></span>' : '') +
         '<div class="wb-head"><div class="wb-headtext"><span class="wb-kicker">切片世界 · ' + esc(sliceName(slice)) + '</span>' +
         '<h2 class="clay-region-name">' + esc(regionName(region)) + '</h2>' +
-        (summary ? '<p class="wb-summary">' + esc(summary) + '</p>' : '<p class="wb-summary is-placeholder">' + esc(regionName(region)) + '的简介还没写；不写也不影响放事件。</p>') +
+        '<p class="wb-summary' + (summary ? '' : ' is-placeholder') + '">' + esc(summary) + '</p>' +
         '</div><button class="btn small wb-edit-btn" type="button" data-action="region-edit-open">编辑区域</button></div>' +
         '<div class="wb-play-row"><button class="btn primary" type="button" data-action="region-play">▶ 试玩这个区域</button>' +
         '<span class="wb-play-hint">会把 ' + commonEnabled + ' 件世界通用、' + globalEnabled + ' 件全局事件一起算进来</span></div>' +
         '</div>';
     }
     html += '<div class="wb-section-head"><h3 class="wb-section-title">' + (isGlobal ? '全局事件' : claySproutSvg() + '这个区域的事件') + '</h3><span class="wb-count">共 ' + ids.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
-    html += '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' + storyNoticeHtml();
+    var regionTrashN = trashEntries().length;
+    html += '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button>' +
+      '<button class="btn tk-trash-entry" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + regionTrashN + ' 张撕掉的票"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span><span>垃圾桶</span>' + (regionTrashN ? '<span class="tk-trash-num">' + regionTrashN + '</span>' : '') + '</button></div>' + storyNoticeHtml();
     html += '<div class="wb-events" id="regionEventList">';
     var ticketListKey = isGlobal ? 'global' : ('region:' + slice.id + ':' + region.id);
-    if (!ids.length && !ticketHasTornFor(route, ticketListKey)) {
-      html += '<div class="empty-state wb-empty"><div class="empty-title">' + (isGlobal ? '还没有全局事件' : '这里还没有事件') + '</div><p class="empty-text">' +
-        (isGlobal ? '全局事件' + esc(GLOBAL_SCOPE_COPY) : '把会在「' + esc(regionName(region)) + '」里发生的小事件放进来，比如「桌椅挪动」。') +
-        '</p><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button></div>';
+    if (!ids.length) {
+      html += '<div class="empty-state wb-empty"><div class="empty-title">' + (isGlobal ? '还没有全局事件' : '这里还没有事件') + '</div><p class="empty-text"></p><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button></div>';
     } else {
-      html += renderEventRows(ids, story, { issueByNode: issueByNode, confirmDeleteId: route.confirmDeleteEventId || '', listKey: ticketListKey, torn: route.torn });
+      html += renderEventRows(ids, story, { issueByNode: issueByNode, confirmDeleteId: route.confirmDeleteEventId || '', listKey: ticketListKey });
     }
     html += '</div>';
     if (!isGlobal) {
@@ -9483,10 +9625,10 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       html += '<div class="wb-section-head clay-shared-head"><h3 class="wb-section-title">' + claySproutSvg() + '也会出现在这里</h3><span class="wb-count">共 ' + (commonAll.length + gAll.length) + ' 件共享事件</span></div>' +
         '<div class="clay-shared-list">' +
         '<button class="wb-entry clay-shared-entry" type="button" data-action="slice-open" data-id="' + esc(slice.id) + '" aria-label="查看本世界通用事件">' +
-          '<span class="wb-entry-main"><span class="wb-entry-title">本世界通用事件</span><span class="wb-entry-sub">来自切片「' + esc(sliceName(slice)) + '」 · 只在这个切片的任意区域按规则出现，不去别的切片；试玩这个区域时会一起算进来。</span></span>' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">本世界通用事件</span><span class="wb-entry-sub">来自切片「' + esc(sliceName(slice)) + '」</span></span>' +
           '<span class="wb-entry-num">' + commonAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>' +
         '<button class="wb-entry clay-shared-entry" type="button" data-action="global-open" aria-label="查看全局事件">' +
-          '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '试玩这个区域时会按规则一起出现。</span></span>' +
+          '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
           '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>' +
         '</div></div>';
     }
@@ -9521,7 +9663,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '<div class="studio-head"><h2 class="card-title">事件工作台</h2><button class="wb-help-btn ed-help-btn" type="button" data-action="studio-help" aria-expanded="' + (route.helpOpen ? 'true' : 'false') + '" aria-label="事件工作台说明">?</button></div>' +
       '<div class="wb-help-panel" id="studioHelp"' + (route.helpOpen ? '' : ' hidden') + '>改动自动保存。新建的事件默认是全局事件，进编辑页可移动；也可以从切片页新建「当前世界通用」事件，或在区域里新建本区域事件。区域事件只在一个指定区域出现；当前世界通用只在一个切片的所有区域出现；全局事件在所有切片的任何区域都可能出现。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置、出现规则和场景保留本机设置，本机独有事件也保留。</div>' +
       '<div class="story-summary"><span>事件总数<b>' + allIds.length + '</b></span><span>已启用<b>' + enabledCount + '</b></span><span>未完成<b>' + unfinishedCount + '</b></span></div>' +
-      '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button></div>' +
+      '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button>' +
+        '<button class="btn tk-trash-entry" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + trashEntries().length + ' 张撕掉的票"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span><span>垃圾桶</span>' + (trashEntries().length ? '<span class="tk-trash-num">' + trashEntries().length + '</span>' : '') + '</button></div>' +
       storyNoticeHtml() +
     '</div>';
     html += '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索事件名、正文、选项或所属位置…" value="' + esc(route.query || '') + '" aria-label="搜索事件">';
@@ -9530,12 +9673,12 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     }).join('') + '</div>';
     html += '<p class="list-count" id="storyVisibleCount">当前显示 ' + ids.length + ' / ' + ids.length + ' 个事件</p>';
     html += '<div class="wb-events" id="studioEvents">';
-    if (!ids.length && !ticketHasTornFor(route, 'studio:' + filter)) {
+    if (!ids.length) {
       var title = !allIds.length ? '还没有事件' : filter === 'orphans' ? '没有待归属的事件' : '这个筛选下没有事件';
-      var text = !allIds.length ? '从切片页新建「当前世界通用」事件，在区域里新建本区域事件，或直接新建一个全局事件。事件可以是「桌椅挪动」这样的一件小事，里面写内容和分支选项。' : filter === 'orphans' ? '所有事件都有明确的位置：要么属于某个切片里的区域，要么是某个切片的通用事件，要么是全局事件。' : '换一个筛选看看；停用或已完成的事件仍保留在「全部」里。';
+      var text = !allIds.length ? '' : filter === 'orphans' ? '' : '停用或已完成的事件仍保留在「全部」里。';
       html += '<div class="empty-state wb-empty"><div class="empty-title">' + esc(title) + '</div><p class="empty-text">' + esc(text) + '</p>' + (!allIds.length ? '<button class="btn primary" type="button" data-action="story-new">＋ 新事件</button>' : '') + '</div>';
     } else {
-      html += renderEventRows(ids, story, { issueByNode: issueByNode, showLocation: true, confirmDeleteId: route.confirmDeleteEventId || '', listKey: 'studio:' + filter, torn: route.torn });
+      html += renderEventRows(ids, story, { issueByNode: issueByNode, showLocation: true, confirmDeleteId: route.confirmDeleteEventId || '', listKey: 'studio:' + filter });
     }
     html += '</div>';
     return html;
@@ -10141,7 +10284,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       return '<button class="filter-chip" type="button" data-action="story-scope-set" data-scope="' + item.id + '" aria-pressed="' + (scopeNow === item.id) + '">' + item.label + '</button>';
     }).join('');
     var placeBody = '<div class="wb-scope-row" role="group" aria-label="事件范围">' + scopeButtons + '</div>' +
-      '<p class="field-help wb-scope-help">全局：所有切片的任意区域。当前世界通用：只在一个切片的所有区域。指定区域：只在选定的那一个区域。</p>';
+      '<p class="field-help wb-scope-help">指定区域仅用于所选区域。</p>';
     if (scopeNow === 'global') {
       placeBody += '<p class="wb-scope-hint">' + esc(GLOBAL_SCOPE_COPY) + '</p>';
     } else if (!data.slices.length) {
@@ -10358,22 +10501,129 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     target.scrollIntoView({ block: 'center', behavior: 'auto' });
   }
 
-  /* ---------- 试玩：单事件 / 区域事件池 ---------- */
+  /* ---------- 试玩范围：把勾选的范围（区域 / 世界通用 / 全局）展开成事件 token ---------- */
+  var SCOPE_GLOBAL_TOKEN = 'g';
+  function scopeTokenRegion(sliceId, regionId) { return 'r:' + sliceId + ':' + regionId; }
+  function scopeTokenCommon(sliceId) { return 'c:' + sliceId; }
+  function eventMatchesScopeToken(node, token) {
+    if (!node || typeof token !== 'string') return false;
+    var scope = eventScopeOf(node);
+    if (token === SCOPE_GLOBAL_TOKEN) return scope === 'global';
+    if (token.indexOf('c:') === 0) return scope === 'slice' && node.sliceId === token.slice(2);
+    if (token.indexOf('r:') === 0) {
+      var parts = token.slice(2).split(':');
+      return scope === 'region' && node.sliceId === parts[0] && node.regionId === parts.slice(1).join(':');
+    }
+    return false;
+  }
+  function eventInScopeTokens(node, tokens) {
+    if (!Array.isArray(tokens) || !tokens.length) return false;
+    for (var i = 0; i < tokens.length; i++) {
+      if (eventMatchesScopeToken(node, tokens[i])) return true;
+    }
+    return false;
+  }
+  function scopeSliceTokens(slice) {
+    var toks = [scopeTokenCommon(slice.id)];
+    (Array.isArray(slice.regions) ? slice.regions : []).forEach(function (r) { toks.push(scopeTokenRegion(slice.id, r.id)); });
+    return toks;
+  }
+  function allScopeTokens(slices) {
+    var toks = [];
+    (slices || []).forEach(function (sl) { toks = toks.concat(scopeSliceTokens(sl)); });
+    toks.push(SCOPE_GLOBAL_TOKEN);
+    return toks;
+  }
+  function scopeEnabledCount(story, tokens) {
+    var nodes = story && story.nodes ? story.nodes : {};
+    return Object.keys(nodes).filter(function (id) {
+      var n = nodes[id];
+      return n && n.enabled !== false && eventInScopeTokens(n, tokens);
+    }).length;
+  }
+  function scopeTokenCount(story, token) { return scopeEnabledCount(story, [token]); }
+  function scopeSummaryText(tokens) {
+    var list = Array.isArray(tokens) ? tokens : [];
+    var regions = 0, commons = 0, glob = false;
+    list.forEach(function (t) {
+      if (t === SCOPE_GLOBAL_TOKEN) glob = true;
+      else if (t.indexOf('r:') === 0) regions++;
+      else if (t.indexOf('c:') === 0) commons++;
+    });
+    var parts = [];
+    if (regions) parts.push(regions + ' 个区域');
+    if (commons) parts.push(commons === 1 ? '1 个世界的通用事件' : commons + ' 个世界的通用事件');
+    if (glob) parts.push('全局事件');
+    return parts.join(' · ');
+  }
+
+  /* ---------- 试玩范围选择页 ---------- */
+  function renderPlayScope(route) {
+    var story = getStory();
+    if (!Array.isArray(route.selected)) route.selected = [];
+    var selected = route.selected;
+    function hasToken(tk) { return selected.indexOf(tk) >= 0; }
+    var count = scopeEnabledCount(story, selected);
+    var html = '<div class="play-scope-page" data-clay-page="play-scope">';
+    html += '<div class="card ps-head"><p class="ps-intro">勾选想一起试玩的范围，可以跨区域、跨世界。只算已启用的事件。</p>' +
+      '<div class="ps-quick"><span class="ps-picked" id="playScopePicked">' + esc(selected.length ? ('已选：' + scopeSummaryText(selected)) : '还没选范围') + '</span>' +
+      '<button class="btn small" type="button" data-action="play-scope-all">全选</button>' +
+      '<button class="btn small" type="button" data-action="play-scope-clear">清空</button></div></div>';
+    html += '<div class="ps-groups">';
+    var slices = Array.isArray(data.slices) ? data.slices : [];
+    slices.forEach(function (slice) {
+      var stoks = scopeSliceTokens(slice);
+      var onCount = stoks.filter(hasToken).length;
+      var allOn = onCount === stoks.length;
+      var someOn = onCount > 0 && !allOn;
+      html += '<section class="card ps-group" data-ps-slice="' + esc(slice.id) + '">' +
+        '<button class="ps-opt ps-opt-all' + (allOn ? ' is-on' : someOn ? ' is-partial' : '') + '" type="button" data-action="play-scope-slice" data-slice-id="' + esc(slice.id) + '" aria-pressed="' + (allOn ? 'true' : 'false') + '" aria-label="整个世界：' + esc(sliceName(slice)) + '">' +
+          '<span class="ps-check" aria-hidden="true"></span>' +
+          '<span class="ps-opt-main"><span class="ps-opt-title">' + esc(sliceName(slice)) + '</span><span class="ps-opt-sub">整个世界</span></span>' +
+          '<span class="ps-opt-count">' + scopeEnabledCount(story, stoks) + ' 件</span></button>' +
+        '<div class="ps-children">';
+      (Array.isArray(slice.regions) ? slice.regions : []).forEach(function (reg) {
+        var tk = scopeTokenRegion(slice.id, reg.id);
+        html += '<button class="ps-opt' + (hasToken(tk) ? ' is-on' : '') + '" type="button" data-action="play-scope-toggle" data-token="' + esc(tk) + '" aria-pressed="' + (hasToken(tk) ? 'true' : 'false') + '">' +
+          '<span class="ps-check" aria-hidden="true"></span>' +
+          '<span class="ps-opt-main"><span class="ps-opt-title">' + esc(regionName(reg)) + '</span></span>' +
+          '<span class="ps-opt-count">' + scopeTokenCount(story, tk) + ' 件</span></button>';
+      });
+      var ctk = scopeTokenCommon(slice.id);
+      html += '<button class="ps-opt' + (hasToken(ctk) ? ' is-on' : '') + '" type="button" data-action="play-scope-toggle" data-token="' + esc(ctk) + '" aria-pressed="' + (hasToken(ctk) ? 'true' : 'false') + '">' +
+          '<span class="ps-check" aria-hidden="true"></span>' +
+          '<span class="ps-opt-main"><span class="ps-opt-title">世界通用</span><span class="ps-opt-sub">本世界任意区域都可能出现</span></span>' +
+          '<span class="ps-opt-count">' + scopeTokenCount(story, ctk) + ' 件</span></button>';
+      html += '</div></section>';
+    });
+    var gOn = hasToken(SCOPE_GLOBAL_TOKEN);
+    html += '<section class="card ps-group ps-group-global"><button class="ps-opt' + (gOn ? ' is-on' : '') + '" type="button" data-action="play-scope-toggle" data-token="' + SCOPE_GLOBAL_TOKEN + '" aria-pressed="' + (gOn ? 'true' : 'false') + '">' +
+        '<span class="ps-check" aria-hidden="true"></span>' +
+        '<span class="ps-opt-main"><span class="ps-opt-title">全局事件</span><span class="ps-opt-sub">所有世界都可能出现</span></span>' +
+        '<span class="ps-opt-count">' + scopeTokenCount(story, SCOPE_GLOBAL_TOKEN) + ' 件</span></button></section>';
+    html += '</div>';
+    html += '<div class="ps-foot"><button class="btn primary ps-start" type="button" data-action="play-scope-start"' + (count ? '' : ' disabled') + '>▶ 开始试玩 · ' + count + ' 件</button>' +
+      '<p class="ps-foot-hint">' + (count ? '总是出现的都会列出；随机事件每次抽 1 件，可点「换个场合」重抽。' : '选中的范围里还没有已启用的事件，先勾选一个范围。') + '</p></div>';
+    return html + '</div>';
+  }
+
+  /* ---------- 试玩：单事件 / 范围事件池 ---------- */
   function isWorkbenchRoute(route) {
     return !!route && (route.name === 'studio' || route.name === 'story' || route.name === 'region' || route.name === 'slice');
   }
 
   function playHelpText(mode) {
-    if (mode === 'region') {
-      return '这是基础试玩。区域里会列出此刻可能出现的事件：本区域的事件、本切片的「世界通用」事件和全局事件一起参与。总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入区域或点「换个场合」时，在整个可用池里按权重抽 1 个。事件看完回到这里继续。试玩只显示正文、分支和跳转，不结算正式游戏的天数、物品、旗标数值，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
+    if (mode !== 'event') {
+      return '这是基础试玩。试玩范围里会列出此刻可能出现的事件：勾选的区域事件、世界通用事件和全局事件一起参与。总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入范围或点「换个场合」时，在整个可用池里按权重抽 1 个。事件看完回到这里继续。试玩只显示正文、分支和跳转，不结算正式游戏的天数、物品、旗标数值，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
     }
     return '这是基础试玩：只显示这条事件的正文、分支和跳转，不结算正式游戏的天数、物品或选项效果，也不模拟问答、收音机、专注或互动结算等特殊玩法。带这些高级字段的事件只展示普通文本。';
   }
 
   function playToolsHtml(route, editLabel) {
-    var backLabel = route.mode === 'region' && !route.id ? '换个场合' : '上一场景';
-    var backAction = route.mode === 'region' && !route.id ? 'story-play-redraw' : 'story-play-back';
-    var backDisabled = route.mode === 'region' && !route.id && route.__noRandom ? ' disabled' : '';
+    var isPool = (route.mode === 'region' || route.mode === 'scope') && !route.id;
+    var backLabel = isPool ? '换个场合' : '上一场景';
+    var backAction = isPool ? 'story-play-redraw' : 'story-play-back';
+    var backDisabled = isPool && route.__noRandom ? ' disabled' : '';
     return '<div class="button-row story-play-tools">' +
       '<button class="btn small" type="button" data-action="' + backAction + '"' + backDisabled + '>' + backLabel + '</button>' +
       '<button class="btn small" type="button" data-action="story-play-restart">重新开始</button>' +
@@ -10410,30 +10660,39 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     '</div>';
   }
 
+  function playModeTokens(route) {
+    if (route && Array.isArray(route.tokens)) return route.tokens;
+    if (route && route.regionId === GLOBAL_REGION) return [SCOPE_GLOBAL_TOKEN];
+    return route ? [scopeTokenRegion(route.sliceId, route.regionId), scopeTokenCommon(route.sliceId), SCOPE_GLOBAL_TOKEN] : [];
+  }
+  function singleRegionFromTokens(tokens) {
+    if (!Array.isArray(tokens) || tokens.length !== 3) return null;
+    var rTok = '', cTok = '', hasGlobal = false;
+    tokens.forEach(function (t) { if (t.indexOf('r:') === 0) rTok = t; else if (t.indexOf('c:') === 0) cTok = t; else if (t === SCOPE_GLOBAL_TOKEN) hasGlobal = true; });
+    if (!rTok || !cTok || !hasGlobal) return null;
+    var rest = rTok.slice(2), cut = rest.indexOf(':');
+    if (cut < 0) return null;
+    var sid = rest.slice(0, cut), rid = rest.slice(cut + 1);
+    if (cTok !== scopeTokenCommon(sid)) return null;
+    var s = getSlice(sid), r = s ? getRegion(sid, rid) : null;
+    return s && r ? { slice: s, region: r } : null;
+  }
   function renderRegionPlay(route, story) {
-    var isGlobal = route.regionId === GLOBAL_REGION;
-    var slice = isGlobal ? null : getSlice(route.sliceId);
-    var region = isGlobal ? null : getRegion(route.sliceId, route.regionId);
-    if (!isGlobal && (!slice || !region)) {
-      return emptyWorkbench('找不到这个区域', '它可能已经被删除。事件没有丢，可以在待归属里重新安排。', '<button class="btn primary" type="button" data-action="story-play-exit">结束试玩</button>');
-    }
+    var tokens = playModeTokens(route);
+    var single = singleRegionFromTokens(tokens);
+    var isGlobalOnly = tokens.length === 1 && tokens[0] === SCOPE_GLOBAL_TOKEN;
     var occurred = occurredMap(route.occurred);
-    var draw = drawRegionEvents(story, { sliceId: route.sliceId, regionId: route.regionId, occurred: occurred, randomId: route.randomId });
+    var draw = drawRegionEvents(story, { tokens: tokens, occurred: occurred, randomId: route.randomId });
     route.randomId = draw.pickedRandom || '';
     route.__noRandom = !draw.random.length;
     var enabledPool = Object.keys(story.nodes).filter(function (id) {
       var node = story.nodes[id];
-      if (!node || node.enabled === false) return false;
-      var scope = eventScopeOf(node);
-      if (isGlobal) return scope === 'global';
-      if (scope === 'global') return true;
-      if (scope === 'slice') return node.sliceId === route.sliceId;
-      return node.sliceId === route.sliceId && node.regionId === route.regionId;
+      return node && node.enabled !== false && eventInScopeTokens(node, tokens);
     }).length;
     if (route.id) {
       var playCtx = resolveStoryScene(story, route.sceneId || route.id);
       if (!playCtx) {
-        return emptyWorkbench('这件事不存在了', '它可能刚被删除。返回区域事件列表继续试玩。', '<button class="btn primary" type="button" data-action="story-play-list">回到事件列表</button>');
+        return emptyWorkbench('这件事不存在了', '它可能刚被删除。返回试玩列表继续。', '<button class="btn primary" type="button" data-action="story-play-list">回到事件列表</button>');
       }
       var node = playCtx.eventNode;
       var playInfo = eventDisplay(node);
@@ -10441,10 +10700,11 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       var trailLen = Array.isArray(route.trail) ? route.trail.length : 0;
       var crumb;
       if (trailLen) crumb = '跳转中 → ' + eventLocationLabel(node);
-      else if (isGlobal) crumb = '全局事件池 · ' + eventLocationLabel(node);
-      else if (eventScopeOf(node) === 'slice') crumb = '区域试玩 · ' + eventLocationLabel(node);
-      else crumb = '区域试玩 · ' + sliceName(slice) + ' · ' + regionName(region) + (eventScopeOf(node) === 'global' ? ' · 全局事件' : '');
-      var badges = eventDisplayBadgesHtml(node, isGlobal);
+      else if (single && eventScopeOf(node) === 'slice') crumb = '区域试玩 · ' + eventLocationLabel(node);
+      else if (single) crumb = '区域试玩 · ' + sliceName(single.slice) + ' · ' + regionName(single.region) + (eventScopeOf(node) === 'global' ? ' · 全局事件' : '');
+      else if (isGlobalOnly) crumb = '全局事件池 · ' + eventLocationLabel(node);
+      else crumb = '试玩范围 · ' + eventLocationLabel(node);
+      var badges = eventDisplayBadgesHtml(node, isGlobalOnly);
       if (playInfo.sceneCount > 1 && posInfo) badges += '<span class="badge scenes" data-play-position>' + esc(posInfo.positionText) + '</span>';
       return eventSceneHtml(route, story, playCtx.sceneNode, {
         crumb: crumb,
@@ -10456,16 +10716,22 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         tools: playToolsHtml(route, '编辑事件')
       });
     }
-    var title = isGlobal ? '全局事件池' : regionName(region);
-    var crumb = isGlobal ? '区域试玩 · ' + GLOBAL_SCOPE_SHORT : ('区域试玩 · ' + sliceName(slice));
+    var title, crumb;
+    if (isGlobalOnly) { title = '全局事件池'; crumb = '区域试玩 · ' + GLOBAL_SCOPE_SHORT; }
+    else if (single) { title = regionName(single.region); crumb = '区域试玩 · ' + sliceName(single.slice); }
+    else { title = '试玩范围'; crumb = '试玩范围 · ' + scopeSummaryText(tokens); }
     var visible = draw.visible;
     var listHtml = visible.map(function (id) {
       var node = story.nodes[id];
       var info = eventDisplay(node);
       var mode = eventShowMode(node);
       var badges = '';
-      if (!isGlobal && eventScopeOf(node) === 'global') badges += '<span class="badge loc global">全局</span>';
-      else if (!isGlobal && eventScopeOf(node) === 'slice') badges += '<span class="badge loc common">世界通用</span>';
+      if (single) {
+        if (eventScopeOf(node) === 'global') badges += '<span class="badge loc global">全局</span>';
+        else if (eventScopeOf(node) === 'slice') badges += '<span class="badge loc common">世界通用</span>';
+      } else if (!isGlobalOnly) {
+        badges += '<span class="badge loc">' + esc(eventLocationLabel(node)) + '</span>';
+      }
       if (mode === 'random') badges += '<span class="badge mode-random">随机抽中</span>';
       else if (mode === 'condition') badges += '<span class="badge mode-cond">条件达成</span>';
       if (info.sceneCount > 1) badges += '<span class="badge scenes">' + info.sceneCount + ' 个场景</span>';
@@ -10480,17 +10746,17 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '</button>';
     }).join('');
     var empty = !visible.length ? '<div class="empty-state wb-empty"><div class="empty-title">现在没有会发生的事</div><p class="empty-text">' +
-      (enabledPool ? '可能是条件还没满足，或者随机事件还没抽到。可以点左下角「换个场合」重抽随机事件；也可以先玩玩别的事件，让前置事件发生。' : (isGlobal ? '这里还没有启用的全局事件。返回编辑新建或启用一条。' : '这个区域还没有启用的事件。返回编辑新建或启用一条；本世界通用事件和全局事件也会出现在这里。')) +
+      (enabledPool ? '可能是条件还没满足，或者随机事件还没抽到。可以点左下角「换个场合」重抽随机事件；也可以先玩玩别的事件，让前置事件发生。' : (isGlobalOnly ? '这里还没有启用的全局事件。返回编辑新建或启用一条。' : single ? '这个区域还没有启用的事件。返回编辑新建或启用一条；本世界通用事件和全局事件也会出现在这里。' : '所选范围里还没有启用的事件。返回上一步多勾几个范围，或去编辑里启用事件。')) +
       '</p></div>' : '';
     var occurredCount = Array.isArray(route.occurred) ? route.occurred.length : 0;
     var stateLine = '<p class="wb-region-state">点一件事看看；看完会回到这里。本次已经历 ' + occurredCount + ' 件事。</p>';
-    return '<div class="card story-play-scene wb-region-play" id="storyPlayScene" data-region="' + esc(isGlobal ? GLOBAL_REGION : route.regionId) + '">' +
+    return '<div class="card story-play-scene wb-region-play" id="storyPlayScene" data-region="' + esc(isGlobalOnly ? GLOBAL_REGION : single ? single.region.id : 'scope') + '" data-scope="' + esc(tokens.join('|')) + '">' +
       '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(crumb) + '</span><h2 class="wb-play-title">' + esc(title) + '</h2></div>' + playHelpButtonHtml(route) + '</div>' +
       '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('region')) + '</div>' +
       (route.missing ? '<div class="story-notice error" id="storyPlayMissing">无法跳到 <b>' + esc(route.missing) + '</b>：这个事件不存在。</div>' : '') +
       stateLine +
       '<div class="wb-play-events" id="regionPlayEvents">' + (listHtml || empty) + '</div>' +
-      playToolsHtml(route, isGlobal ? '编辑全局' : '编辑区域') +
+      playToolsHtml(route, route.mode === 'scope' ? '改范围' : isGlobalOnly ? '编辑全局' : '编辑区域') +
     '</div>';
   }
 
@@ -10511,7 +10777,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
 
   function renderStoryPlay(route) {
     var story = getStory();
-    if (route.mode === 'region') return renderRegionPlay(route, story);
+    if (route.mode === 'region' || route.mode === 'scope') return renderRegionPlay(route, story);
     var ctx = resolveStoryScene(story, route.sceneId || route.id);
     if (!ctx) {
       return emptyWorkbench('事件不存在', '事件 ' + (route.id || '未填写') + ' 可能已被删除。可以返回上一页，或去事件工作台修复跳转。', '<div class="button-row"><button class="btn primary" type="button" data-action="story-play-back">返回</button><button class="btn" type="button" data-action="story-play-exit">结束试玩</button></div>');
@@ -10535,7 +10801,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     var route = state.page;
     if (!route || route.name !== 'story-play') return;
     if (!to) {
-      if (route.mode === 'region') {
+      if (route.mode === 'region' || route.mode === 'scope') {
         route.id = '';
         route.sceneId = '';
         route.trail = [];
@@ -10567,7 +10833,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     route.missing = '';
     route.ended = false;
     route.helpOpen = false;
-    if (route.mode === 'region') markOccurred(route, targetCtx.eventId);
+    if (route.mode === 'region' || route.mode === 'scope') markOccurred(route, targetCtx.eventId);
     fillCurrentRoute();
     mainEl.scrollTop = 0;
   }
@@ -10575,7 +10841,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   function storyPlayBack() {
     var route = state.page;
     if (!route || route.name !== 'story-play') return false;
-    if (route.mode === 'region') {
+    if (route.mode === 'region' || route.mode === 'scope') {
       if (!route.id) return false;
       var backId = Array.isArray(route.trail) && route.trail.length ? route.trail.pop() : '';
       var backCtx = resolveStoryScene(getStory(), backId);
@@ -10700,7 +10966,87 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     if (action === 'region-play') {
       if (!route || route.name !== 'region') return;
       if (route.regionId !== GLOBAL_REGION && !getRegion(route.sliceId, route.regionId)) return;
-      pushPage(regionPlayRoute(route.sliceId || '', route.regionId));
+      // 先去「试玩范围」页：默认勾好这个区域 + 本世界通用 + 全局（和原区域试玩池一致），可再勾别的区域或世界。
+      var playPreset = route.regionId === GLOBAL_REGION
+        ? [SCOPE_GLOBAL_TOKEN]
+        : [scopeTokenRegion(route.sliceId, route.regionId), scopeTokenCommon(route.sliceId), SCOPE_GLOBAL_TOKEN];
+      pushPage(playScopeRoute(playPreset));
+      return;
+    }
+    if (action === 'play-scope-open') {
+      pushPage(playScopeRoute(allScopeTokens(data.slices)));
+      return;
+    }
+    if (action === 'play-scope-toggle') {
+      if (!route || route.name !== 'play-scope') return;
+      var scopeTk = dataset.token || '';
+      if (!scopeTk) return;
+      if (!Array.isArray(route.selected)) route.selected = [];
+      var scopeTi = route.selected.indexOf(scopeTk);
+      if (scopeTi >= 0) route.selected.splice(scopeTi, 1); else route.selected.push(scopeTk);
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'play-scope-slice') {
+      if (!route || route.name !== 'play-scope') return;
+      var scopeSlice = getSlice(dataset.sliceId || '');
+      if (!scopeSlice) return;
+      if (!Array.isArray(route.selected)) route.selected = [];
+      var scopeSliceToks = scopeSliceTokens(scopeSlice);
+      var scopeAllIn = scopeSliceToks.every(function (t) { return route.selected.indexOf(t) >= 0; });
+      scopeSliceToks.forEach(function (t) {
+        var six = route.selected.indexOf(t);
+        if (scopeAllIn) { if (six >= 0) route.selected.splice(six, 1); }
+        else if (six < 0) route.selected.push(t);
+      });
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'play-scope-all') {
+      if (!route || route.name !== 'play-scope') return;
+      route.selected = allScopeTokens(data.slices);
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'play-scope-clear') {
+      if (!route || route.name !== 'play-scope') return;
+      route.selected = [];
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'play-scope-start') {
+      if (!route || route.name !== 'play-scope') return;
+      var startTokens = Array.isArray(route.selected) ? route.selected.slice() : [];
+      if (!scopeEnabledCount(getStory(), startTokens)) { showToast('选中的范围里还没有已启用的事件'); return; }
+      pushPage(scopePlayRoute(startTokens));
+      return;
+    }
+    if (action === 'trash-open') { pushPage(trashRoute()); return; }
+    if (action === 'trash-restore') { restoreTrashEvent(dataset.id || ''); return; }
+    if (action === 'trash-clear-start') {
+      if (!route || route.name !== 'trash') return;
+      route.confirmClearTrash = true;
+      fillCurrentRoute();
+      var trashCancelBtn = document.querySelector('[data-action="trash-clear-cancel"]');
+      if (trashCancelBtn) ticketFocus(trashCancelBtn);
+      return;
+    }
+    if (action === 'trash-clear-cancel') {
+      if (!route || route.name !== 'trash') return;
+      route.confirmClearTrash = false;
+      fillCurrentRoute();
+      var trashStartBtn = document.querySelector('[data-action="trash-clear-start"]');
+      if (trashStartBtn) ticketFocus(trashStartBtn);
+      return;
+    }
+    if (action === 'trash-clear-confirm') {
+      if (!route || route.name !== 'trash' || !route.confirmClearTrash) return;
+      route.confirmClearTrash = false;
+      data.trash = [];
+      saveNow();
+      renderHome();
+      fillCurrentRoute();
+      showToast('垃圾桶已清空');
       return;
     }
 
@@ -10723,25 +11069,17 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       pushPage(storyEditorRoute(id, true));
       return;
     }
-    if (action === 'story-pin' || action === 'story-fav') {
+    if (action === 'story-fav') return; // 「收藏」已从票券托盘下线：旧入口若还在也不处理，存档里的 favorite 字段原样保留
+    if (action === 'story-pin') {
       var markNode = getStoryNode(dataset.id);
       if (!markNode) return;
       var markTitle = eventDisplay(markNode).title;
-      if (action === 'story-pin') {
-        var pinOn = markNode.pinned !== true;
-        if (pinOn) markNode.pinned = true; else delete markNode.pinned;
-        if (state.page) state.page.confirmDeleteEventId = '';
-        saveNow();
-        fillCurrentRoute();
-        showToast(pinOn ? '已置顶「' + markTitle + '」，移到最上面' : '已取消置顶「' + markTitle + '」');
-      } else {
-        var favOn = markNode.favorite !== true;
-        if (favOn) markNode.favorite = true; else delete markNode.favorite;
-        if (state.page) state.page.confirmDeleteEventId = '';
-        saveNow();
-        fillCurrentRoute();
-        showToast(favOn ? '已收藏「' + markTitle + '」，盖了一颗星' : '已取消收藏「' + markTitle + '」');
-      }
+      var pinOn = markNode.pinned !== true;
+      if (pinOn) markNode.pinned = true; else delete markNode.pinned;
+      if (state.page) state.page.confirmDeleteEventId = '';
+      saveNow();
+      fillCurrentRoute();
+      showToast(pinOn ? '已置顶「' + markTitle + '」，移到最上面' : '已取消置顶「' + markTitle + '」');
       return;
     }
     if (action === 'story-edit') {
@@ -11047,48 +11385,24 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         confirmTicketTear(tearS);
         return;
       }
-      delete story.nodes[dataset.id];
-      if (story.start === dataset.id) story.start = Object.keys(story.nodes)[0] || '';
+      moveEventToTrash(dataset.id);
       route.confirmDeleteEventId = '';
       saveNow();
       renderHome();
-      showToast('事件已删除；指向它的旧跳转会显示断链');
       fillCurrentRoute();
+      showToast('已丢进垃圾桶');
       return;
     }
     if (action === 'story-list-delete-undo') {
-      if (!route || !route.torn) return;
-      var tornEntry = route.torn[dataset.id];
-      if (!tornEntry) return;
-      var undoStory = getStory();
-      if (!undoStory.nodes[tornEntry.id]) {
-        var undoKeys = Object.keys(undoStory.nodes);
-        var rebuilt = {};
-        var insertAt = Math.max(0, Math.min(undoKeys.length, typeof tornEntry.nodeIndex === 'number' ? tornEntry.nodeIndex : undoKeys.length));
-        var inserted = false;
-        undoKeys.forEach(function (k, i) {
-          if (!inserted && i === insertAt) { rebuilt[tornEntry.id] = cloneStoryValue(tornEntry.node, 0); inserted = true; }
-          rebuilt[k] = undoStory.nodes[k];
-        });
-        if (!inserted) rebuilt[tornEntry.id] = cloneStoryValue(tornEntry.node, 0);
-        undoStory.nodes = rebuilt;
-        if (tornEntry.wasStart) undoStory.start = tornEntry.id;
-      }
-      delete route.torn[tornEntry.id];
-      if (!Object.keys(route.torn).length) delete route.torn;
-      saveNow();
-      renderHome();
-      fillCurrentRoute();
-      showToast('已放回「' + eventDisplay(tornEntry.node).title + '」');
+      restoreTrashEvent(dataset.id);
       return;
     }
     if (action === 'story-delete-node-confirm') {
       var deletingId = route.id;
-      delete story.nodes[deletingId];
-      if (story.start === deletingId) story.start = Object.keys(story.nodes)[0] || '';
+      moveEventToTrash(deletingId);
       saveNow();
       renderHome();
-      showToast('事件已删除，指向它的入口会显示断链');
+      showToast('已丢进垃圾桶，指向它的入口会显示断链');
       if (state.stack.length > 1) goBack();
       else openPage(studioRoute());
       return;
@@ -11123,7 +11437,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       return;
     }
     if (action === 'story-play-pick') {
-      if (!route || route.name !== 'story-play' || route.mode !== 'region' || route.id) return;
+      if (!route || route.name !== 'story-play' || (route.mode !== 'region' && route.mode !== 'scope') || route.id) return;
       if (!getStoryNode(dataset.id)) return;
       route.trail = [];
       route.id = dataset.id;
@@ -11139,8 +11453,8 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     if (action === 'story-play-go') { storyPlayGo(dataset.to || ''); return; }
     if (action === 'story-play-back') { goBack(); return; }
     if (action === 'story-play-redraw') {
-      if (!route || route.name !== 'story-play' || route.mode !== 'region' || route.id) return;
-      var redraw = drawRegionEvents(story, { sliceId: route.sliceId, regionId: route.regionId, occurred: occurredMap(route.occurred), randomId: '' });
+      if (!route || route.name !== 'story-play' || (route.mode !== 'region' && route.mode !== 'scope') || route.id) return;
+      var redraw = drawRegionEvents(story, { tokens: playModeTokens(route), occurred: occurredMap(route.occurred), randomId: '' });
       route.randomId = redraw.pickedRandom || '';
       route.missing = '';
       route.helpOpen = false;
@@ -11150,7 +11464,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       return;
     }
     if (action === 'story-play-list') {
-      if (!route || route.name !== 'story-play' || route.mode !== 'region') return;
+      if (!route || route.name !== 'story-play' || (route.mode !== 'region' && route.mode !== 'scope')) return;
       route.id = '';
       route.sceneId = '';
       route.trail = [];
@@ -11163,7 +11477,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     }
     if (action === 'story-play-restart') {
       if (!route || route.name !== 'story-play') return;
-      if (route.mode === 'region') {
+      if (route.mode === 'region' || route.mode === 'scope') {
         route.id = '';
         route.sceneId = '';
         route.trail = [];
@@ -11171,7 +11485,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
         route.missing = '';
         route.ended = false;
         route.helpOpen = false;
-        var fresh = drawRegionEvents(story, { sliceId: route.sliceId, regionId: route.regionId, occurred: {}, randomId: '' });
+        var fresh = drawRegionEvents(story, { tokens: playModeTokens(route), occurred: {}, randomId: '' });
         route.randomId = fresh.pickedRandom || '';
       } else {
         route.id = route.originId || route.id;
@@ -11196,6 +11510,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
     }
     if (action === 'story-play-edit') {
       if (!route || route.name !== 'story-play') return;
+      if (route.mode === 'scope' && !route.id) { goBack(); return; }
       if (route.mode === 'region' && !route.id) {
         if (route.regionId === GLOBAL_REGION) pushPage(regionRoute(null, GLOBAL_REGION));
         else pushPage(regionEditRoute(route.sliceId, route.regionId));
@@ -11311,10 +11626,10 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
       '</div>' + confirm +
       '<div class="card settings-card settings-card-clear">' +
         '<h2 class="card-title settings-danger-title">清空数据</h2>' +
-        '<p>只清空当前设备上的 Eden 写作数据，不会删除网页本身，也不会影响已经导出的 JSON 文件。</p>' +
+        '<p>不影响已经导出的 JSON 文件。</p>' +
         '<div class="settings-danger-row"><button class="btn danger settings-danger-btn" type="button" data-action="clear-data-start"' + (clearConfirm ? ' hidden' : '') + '>清空本机数据</button><span class="settings-danger-note">只清本机，会再次确认</span></div>' +
       '</div>' +
-      '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>单文件离线运行；界面统一为《苔纸手帖》主题：暖纸底、宋体标题、手刻线性图标，正文与输入区使用系统清晰字体，没有多套皮肤可选。<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>' +
+      '<div class="about-line">Eden 写作工作台 · 网页版 ' + APP_VERSION + '（世界工作台版）<br>写作功能离线可用；联网问 AI 用 DeepSeek 官方接口，Key 由你在设置里自己填、只存这台设备，不进备份和网页源码。</div>' +
     '</div>';
   }
 
@@ -11565,7 +11880,7 @@ html[data-eden-view="clay"] .clay-slice-page .wb-entry.clay-room { padding: 10px
   }
 
   function handleAction(action, el) {
-    if (/^(story|studio|world|slice|region|global|orphan)-/.test(action)) {
+    if (/^(story|studio|world|slice|region|global|orphan|trash|play-scope)-/.test(action)) {
       handleStoryAction(action, el);
       return;
     }
