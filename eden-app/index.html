@@ -4863,6 +4863,12 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-group { margin-bottom: 8px;
 html[data-eden-view="clay"] .ed-use-section .ed-use-to { width: 100%; min-height: 40px; font-size: 13px; }
 html[data-eden-view="clay"] .ed-use-section .ed-rule-del { min-height: 38px; }
 html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { min-height: 36px; }
+
+/* ===== 试玩状态面板：物品「使用」（0.20.2 第二批 B2） ===== */
+html[data-eden-view="clay"] .play-state-item { display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: 4px; max-width: 100%; min-width: 0; }
+html[data-eden-view="clay"] .play-state-item .play-state-chip { min-width: 0; }
+html[data-eden-view="clay"] .play-state-use { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 38px; padding: 6px 12px; border: 1px solid #9c4526; border-radius: 999px; background: #b4532f; color: #fff9f2; font-family: var(--font-text); font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal; overflow-wrap: anywhere; cursor: pointer; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border-color: #85371a; }
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
 </head>
@@ -5455,7 +5461,7 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.20.1';
+  var APP_VERSION = '0.20.2';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -9741,7 +9747,7 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     var issues = storyIssues(story, data.items, data.slices);
     var issueByNode = {};
     issues.forEach(function (issue) {
-      if (!issue.nodeId) return;
+      if (!issue.nodeId || issue.soft) return; // 软提醒（如只在物品资料）只进编辑页问题面板，不算事件卡待检查
       (issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || []).push(issue);
     });
     var enabledCount = ids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
@@ -9815,7 +9821,7 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     var issues = storyIssues(story, data.items, data.slices);
     var issueByNode = {};
     issues.forEach(function (issue) {
-      if (!issue.nodeId) return;
+      if (!issue.nodeId || issue.soft) return; // 软提醒只进编辑页问题面板，不算事件卡待检查
       (issueByNode[issue.nodeId] = issueByNode[issue.nodeId] || []).push(issue);
     });
     var ids;
@@ -9863,36 +9869,47 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
       var name = item && (item.name || item.title);
       if (typeof name === 'string' && name.trim()) writingNames[name.trim()] = true;
     });
-    function add(nodeId, code, level, message, field, sceneId) {
-      issues.push({ nodeId: nodeId, code: code, level: level, message: message, field: field || '', sceneId: sceneId || '' });
+    function add(nodeId, code, level, message, field, sceneId, soft) {
+      var issue = { nodeId: nodeId, code: code, level: level, message: message, field: field || '', sceneId: sceneId || '' };
+      if (soft) issue.soft = true;
+      issues.push(issue);
     }
-    function checkItemRef(nodeId, name, path, sceneId, field) {
+    // path 现在带「哪个场景 · 哪条选项/继续门槛/每次进入」的人话来源；where 为非空时放句首。
+    function checkItemRef(nodeId, name, path, sceneId, field, where) {
       var hasStoryItem = Object.prototype.hasOwnProperty.call(storyItems, name);
-      if (hasStoryItem || writingNames[name.trim()]) return;
-      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。', field || '', sceneId);
+      var wherePrefix = where ? String(where).replace(/\s*·\s*$/, '') + ' · ' : '';
+      if (hasStoryItem) return;
+      if (writingNames[name.trim()]) {
+        // 0.20.2 第二批 B2：只在写作「物品」资料、不在正式剧情物品表的提醒是软提醒（soft），
+        // 只在编辑页问题面板显示，不算进事件卡「待检查」角标/筛选，不弹窗、不拦发布、不改数据。
+        add(nodeId, 'item-writing-only', 'warning', wherePrefix + path + ' 提到的物品「' + name + '」只出现在写作台的「物品」资料里，正式剧情物品表里没有；正式游戏可能不认这个名字。', field || '', sceneId, true);
+        return;
+      }
+      add(nodeId, 'item-missing', 'warning', wherePrefix + path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。', field || '', sceneId);
     }
-    function checkRequire(nodeId, value, label, sceneId, issueField) {
+    function checkRequire(nodeId, value, label, sceneId, issueField, where) {
       if (value === undefined) return;
       issueField = issueField || '';
+      var wherePrefix = where ? String(where).replace(/\s*·\s*$/, '') + ' · ' : '';
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        add(nodeId, 'require-shape', 'error', label + ' 必须是物品条件对象。', issueField, sceneId);
+        add(nodeId, 'require-shape', 'error', wherePrefix + label + ' 必须是物品条件对象。', issueField, sceneId);
         return;
       }
       ['allItems', 'anyItems', 'noneItems'].forEach(function (groupKey) {
         var names = value[groupKey];
         if (names === undefined) return;
         if (!Array.isArray(names)) {
-          add(nodeId, 'require-shape', 'error', label + '.' + groupKey + ' 必须是物品名称数组。', issueField, sceneId);
+          add(nodeId, 'require-shape', 'error', wherePrefix + label + '.' + groupKey + ' 必须是物品名称数组。', issueField, sceneId);
           return;
         }
         names.forEach(function (name, index) {
           var path = label + '.' + groupKey + '[' + index + ']';
-          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', path + ' 必须是物品名称文字。', issueField, sceneId);
-          else checkItemRef(nodeId, name, path, sceneId, issueField);
+          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', wherePrefix + path + ' 必须是物品名称文字。', issueField, sceneId);
+          else checkItemRef(nodeId, name, path, sceneId, issueField, where);
         });
       });
-      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', label + '.hide 必须是 true 或 false。', issueField, sceneId);
-      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', label + '.lockedText 必须是文字。', issueField, sceneId);
+      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', wherePrefix + label + '.hide 必须是 true 或 false。', issueField, sceneId);
+      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', wherePrefix + label + '.lockedText 必须是文字。', issueField, sceneId);
     }
     function checkAdvancedTarget(nodeId, target, path, sceneId) {
       if (target === undefined || target === null || target === '') return;
@@ -9945,12 +9962,13 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
       eventSceneList(node, id).forEach(function (scene) {
         var sn = scene.node;
         var where = scene.main ? '' : scene.label + ' · ';
+        var sceneWhere = scene.label + ' · ';
         var sid = scene.id;
         var choices = Array.isArray(sn.choices) ? sn.choices : [];
         if (typeof sn.next === 'string' && sn.next && !resolveStoryScene(story, sn.next)) {
           add(id, 'next-missing', 'error', where + '“继续”指向的 ' + sn.next + ' 不存在。', 'next', sid);
         }
-        checkRequire(id, sn.nextRequire, '继续门槛（nextRequire）', sid, 'scene:nextRequire');
+        checkRequire(id, sn.nextRequire, '继续门槛（nextRequire）', sid, 'scene:nextRequire', sceneWhere);
         if (sn.flags !== undefined) {
           if (!sn.flags || typeof sn.flags !== 'object' || Array.isArray(sn.flags)) {
             add(id, 'flags-shape', 'error', where + 'flags 必须是“旗标名 → 值”的对象。', 'scene:rules', sid);
@@ -9979,19 +9997,19 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
                 needGroup.forEach(function (needTerm) {
                   if (warnedFlags[needTerm.name]) return;
                   warnedFlags[needTerm.name] = true;
-                  if (!flagWriters[needTerm.name]) add(id, 'flag-never-set', 'warning', where + label + ' 用到了旗标「' + needTerm.name + '」，但没找到哪里会记下这个旗标。请确认是否有场景效果会记下它；没有的话，这个条件可能永远一样。', 'choice:' + index + ':rules', sid);
+                  if (!flagWriters[needTerm.name]) add(id, 'flag-never-set', 'warning', sceneWhere + label + ' 用到了旗标「' + needTerm.name + '」，但没找到哪里会记下这个旗标。请确认是否有场景效果会记下它；没有的话，这个条件可能永远一样。', 'choice:' + index + ':rules', sid);
                 });
               });
             }
           }
           if (choice.dt !== undefined && (typeof choice.dt !== 'number' || !Number.isFinite(choice.dt))) add(id, 'dt-type', 'error', where + label + ' 的 dt 必须是有限天数数字。', '', sid);
-          checkRequire(id, choice.require, 'choices[' + index + '].require', sid, 'choice:' + index + ':rules');
+          checkRequire(id, choice.require, '选项 ' + (index + 1) + ' 的出现条件（choices[' + index + '].require）', sid, 'choice:' + index + ':rules', sceneWhere);
         });
         if (sn.gain !== undefined) {
           if (!Array.isArray(sn.gain)) add(id, 'gain-shape', 'error', where + 'gain 必须是获得物品名称数组。', '', sid);
           else sn.gain.forEach(function (name, index) {
             if (typeof name !== 'string') add(id, 'gain-item-type', 'error', where + 'gain[' + index + '] 必须是物品名称文字。', '', sid);
-            else checkItemRef(id, name, 'gain[' + index + ']', sid);
+            else checkItemRef(id, name, '每次进入的获得物品（gain[' + index + ']）', sid, '', sceneWhere);
           });
         }
         if (sn.focus !== undefined) {
@@ -11237,7 +11255,9 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     var scenes = eventSceneList(node, route.id);
     var choices = Array.isArray(activeNode.choices) ? activeNode.choices : [];
     var allNodeIssues = storyIssues(story, data.items, data.slices).filter(function (issue) { return issue.nodeId === route.id; });
-    var activeIssues = allNodeIssues.filter(function (issue) { return !issue.sceneId || issue.sceneId === active.sceneId; });
+    // 软提醒（item-writing-only）只在下方问题面板里列一条；不标红字段、不算场景标签角标，也不进事件卡「待检查」。
+    var blockingNodeIssues = allNodeIssues.filter(function (issue) { return !issue.soft; });
+    var activeIssues = blockingNodeIssues.filter(function (issue) { return !issue.sceneId || issue.sceneId === active.sceneId; });
     var issueKeys = {};
     activeIssues.forEach(function (issue) {
       if (!issue.field) return;
@@ -11323,7 +11343,7 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     }).join('');
 
     var sceneTabs = scenes.map(function (scene) {
-      var count = allNodeIssues.filter(function (issue) { return issue.sceneId === scene.id; }).length;
+      var count = blockingNodeIssues.filter(function (issue) { return issue.sceneId === scene.id; }).length;
       var selected = scene.id === active.sceneId;
       return '<button class="ed-scene-tab' + (selected ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (selected ? 'true' : 'false') + '" data-action="story-scene-select" data-scene-id="' + esc(scene.id) + '"><span class="ed-scene-tab-label">' + esc(scene.label) + '</span>' +
         (count ? '<span class="ed-tab-count">' + count + '</span>' : '') + '</button>';
@@ -11785,6 +11805,7 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     if (change.kind === 'flag') return change.value === 1 ? '记下「' + change.flag + '」' : change.value === 0 ? '清掉「' + change.flag + '」' : '把「' + change.flag + '」设为「' + ruleValueText(change.value) + '」';
     if (change.kind === 'manual-item') return change.on ? '手动：持有「' + change.label + '」' : '手动：放下「' + change.label + '」';
     if (change.kind === 'manual-flag') return change.value === 'set' ? '手动：记下「' + change.flag + '」' : '手动：清掉「' + change.flag + '」';
+    if (change.kind === 'use-item') return '使用「' + change.label + '」' + (change.consume ? '（用掉）' : '') + ' → 「' + (change.target || change.to || '') + '」';
     return change.text || '';
   }
   // 状态面板只列本次试玩相关的物品/旗标：当前事件的规则里引用到的 + 现在已持有/已记下的。
@@ -11806,17 +11827,37 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     });
     return { items: items, flags: flags };
   }
+  // 试玩「使用」只认结构/类型都合法的正式 use：对象、to 指向存在的顶层事件、text 是可选文字、consume 是可选布尔。
+  // 返回 null 表示这件物品没有可模拟的使用动作（坏 use 不出按钮，原数据、校验提示都还在）。
+  function storyPlayUseInfo(story, name) {
+    if (!story || !isPlainObj(story.items) || !Object.prototype.hasOwnProperty.call(story.items, name)) return null;
+    var item = story.items[name];
+    if (!isPlainObj(item) || !isPlainObj(item.use)) return null;
+    var use = item.use;
+    if (typeof use.to !== 'string' || !use.to || !isPlainObj(story.nodes) || !Object.prototype.hasOwnProperty.call(story.nodes, use.to) || !isPlainObj(story.nodes[use.to])) return null;
+    if (use.text !== undefined && typeof use.text !== 'string') return null;
+    if (use.consume !== undefined && typeof use.consume !== 'boolean') return null;
+    var label = typeof use.text === 'string' && use.text.trim() ? use.text.trim().slice(0, USE_TEXT_MAX) : '使用';
+    return { use: use, to: use.to, label: label, consume: use.consume === true, targetEvent: story.nodes[use.to] };
+  }
   function playStatePanelHtml(route, ctx) {
     var play = ensurePlayState(route);
-    var rel = playRelevantNames(getStory(), ctx);
+    var story = getStory();
+    var rel = playRelevantNames(story, ctx);
     var owned = ruleCleanNames(play.items);
     var itemNames = rel.items.slice();
     owned.forEach(function (n) { if (itemNames.indexOf(n) < 0) itemNames.push(n); });
     var flagNames = rel.flags.slice();
     Object.keys(play.flags).forEach(function (k) { if (flagNames.indexOf(k) < 0) flagNames.push(k); });
+    var hasPlayableUse = false;
+    itemNames.forEach(function (name) { if (storyPlayUseInfo(story, name)) hasPlayableUse = true; });
     var itemHtml = itemNames.length ? itemNames.map(function (name) {
       var on = owned.indexOf(name) >= 0;
-      return '<button class="play-state-chip' + (on ? ' is-on' : '') + '" type="button" data-action="story-play-state-item" data-name="' + esc(name) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + esc(name) + '</span><small>' + (on ? '已持有' : '未持有') + '</small></button>';
+      var chip = '<button class="play-state-chip' + (on ? ' is-on' : '') + '" type="button" data-action="story-play-state-item" data-name="' + esc(name) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + esc(name) + '</span><small>' + (on ? '已持有' : '未持有') + '</small></button>';
+      var useInfo = on ? storyPlayUseInfo(story, name) : null;
+      if (!useInfo) return chip;
+      return '<span class="play-state-item" data-play-use-item="' + esc(name) + '">' + chip +
+        '<button class="play-state-use" type="button" data-action="story-play-use-item" data-name="' + esc(name) + '" aria-label="使用「' + esc(name) + '」：' + esc(useInfo.label) + (useInfo.consume ? '（用后消耗）' : '') + '">' + esc(useInfo.label) + '</button></span>';
     }).join('') : '<p class="play-state-empty">这件事的规则里还没用到物品；用选项或进入效果拿到后会列在这里。</p>';
     var flagHtml = flagNames.length ? flagNames.map(function (name) {
       var value = play.flags[name];
@@ -11831,7 +11872,8 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
       '<div class="play-state-days"><span class="play-state-label">天数（仅演示，起点 ' + PLAY_DAYS_START + '）</span><b data-play-days>' + esc(String(play.days)) + '</b></div>' +
       '<p class="ed-rule-help">仅演示：从这里起算，不等于正式游戏的开局天数；只会被选项的天数变化影响。</p>' +
       (recent ? '<div class="play-state-changes-wrap"><span class="play-state-label">本次变化记录（新的在上）</span><ul class="play-state-changes" data-play-changes>' + recent + '</ul>' + (changes.length > 12 ? '<p class="ed-rule-help">还有 ' + (changes.length - 12) + ' 条更早的记录没列出来。</p>' : '') + '</div>' : '<p class="play-state-empty" data-play-changes>还没有变化记录。</p>') +
-      '<div class="play-state-group"><span class="play-state-label">物品 <small>点一下切换持有</small></span><div class="play-state-chips">' + itemHtml + '</div></div>' +
+      '<div class="play-state-group"><span class="play-state-label">物品 <small>点一下切换持有</small></span><div class="play-state-chips">' + itemHtml + '</div>' +
+        (hasPlayableUse ? '<p class="ed-rule-help">持有带使用按钮的物品时，点它按正式口径先消耗（如果要消耗）再跳转，不查选项条件、不过继续门槛；可用「上一场景/返回上一步」撤回。</p>' : '') + '</div>' +
       '<div class="play-state-group"><span class="play-state-label">旗标 <small>点一下切换记下 / 没记下</small></span><div class="play-state-chips">' + flagHtml + '</div></div>' +
     '</div>';
   }
@@ -13213,6 +13255,39 @@ html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { m
     if (action === 'story-play-go') {
       var goChoiceIndex = dataset.choiceIndex === undefined || dataset.choiceIndex === '' ? null : Number(dataset.choiceIndex);
       storyPlayGo(dataset.to || '', goChoiceIndex);
+      return;
+    }
+    if (action === 'story-play-use-item') {
+      if (!route || route.name !== 'story-play') return;
+      var useName = String(dataset.name === undefined ? '' : dataset.name).trim();
+      if (!useName || !route.id) return;
+      var usePlay = ensurePlayState(route);
+      if (ruleCleanNames(usePlay.items).indexOf(useName) < 0) return;
+      var useInfo = storyPlayUseInfo(story, useName);
+      if (!useInfo) return;
+      var useCurCtx = resolveStoryScene(story, route.sceneId || route.id);
+      var useTarget = resolveStoryScene(story, useInfo.to);
+      if (!useCurCtx || !useTarget || useTarget.eventId !== useInfo.to) return;
+      var useTargetTitle = storyNodeTitle(story.nodes[useTarget.eventId]);
+      // 先压完整快照（物品还没被消耗），「上一场景/返回上一步」才能把用掉的东西退回来。
+      playPushBack(route);
+      if (!Array.isArray(route.trail)) route.trail = [];
+      route.trail.push(route.sceneId || route.id);
+      if (useInfo.consume) {
+        usePlay.items = usePlay.items.filter(function (n) { return !(typeof n === 'string' && n.trim() === useName); });
+      }
+      usePlay.changes.push({ kind: 'use-item', label: useName, consume: useInfo.consume, target: useTargetTitle, to: useInfo.to });
+      // 正式运行时 go(use.to, null)：不查选项条件、不过 nextRequire，直接到目标节点（顶层事件的开头场景）。
+      // 写作台和普通跳转一样进入目标场景、执行进入效果（gain/flags）；池子里试玩也记成发生过。
+      route.id = useTarget.eventId;
+      route.sceneId = useTarget.sceneId;
+      route.missing = '';
+      route.ended = false;
+      route.helpOpen = false;
+      if (route.mode === 'region' || route.mode === 'scope') markOccurred(route, useTarget.eventId);
+      playEnterScene(route, useTarget);
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
       return;
     }
     if (action === 'story-play-state-toggle') {
