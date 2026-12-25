@@ -4733,6 +4733,118 @@ html[data-eden-view="clay"] .ed-form .ed-pick-current-actions .btn.ed-pick-newsc
 html[data-eden-view="clay"] .ed-form .ed-pick-current-actions .btn.ed-pick-newscene:hover { color: #7d361f; background: #f4e2d5; border-color: #e7c7b3; }
 html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm { margin: 0 0 8px; padding: 10px 11px; }
 html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; color: #8f3724; }
+
+/* ===== 小规则条（0.19.0）：选项条件/效果、场景进入效果、试玩状态 ===== */
+html[data-eden-view="clay"] .ed-form .ed-rule-strip { margin: 8px 0 2px; border: 1px solid #e7d8c6; border-radius: 11px; background: #fbf6ee; overflow: hidden; }
+html[data-eden-view="clay"] .ed-form .ed-rule-scene-strip { margin: 10px 0 2px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-strip.has-error { border-color: #d9a08c; }
+html[data-eden-view="clay"] .ed-form .ed-rule-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 38px; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; background: transparent; color: #6b4a34; font-family: var(--font-text); font-size: 12px; line-height: 1.5; text-align: left; box-shadow: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .ed-form .ed-rule-summary:hover { background: #f6ecdf; }
+html[data-eden-view="clay"] .ed-form .ed-rule-summary[aria-expanded="true"] { background: #f4e8d8; color: #5a3a24; }
+html[data-eden-view="clay"] .ed-form .ed-rule-summary-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chevron { flex: none; font-size: 11px; color: #9a7b62; transition: transform .16s ease; }
+html[data-eden-view="clay"] .ed-form .ed-rule-summary[aria-expanded="true"] .ed-rule-chevron { transform: rotate(180deg); }
+html[data-eden-view="clay"] .ed-form .ed-rule-body { padding: 4px 10px 12px; border-top: 1px dashed #e4d2bd; background: #fdf9f3; }
+html[data-eden-view="clay"] .ed-form .ed-rule-sec-title { margin: 10px 0 4px; font-family: var(--clay-serif); font-size: 14px; font-weight: 600; color: #2b241f; }
+html[data-eden-view="clay"] .ed-form .ed-rule-section + .ed-rule-section { margin-top: 10px; padding-top: 4px; border-top: 1px dashed #eadbc9; }
+html[data-eden-view="clay"] .ed-form .ed-rule-help { margin: 4px 0 6px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.6; color: #7c6f63; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-form .ed-rule-group { margin: 6px 0 10px; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-group-title { margin: 6px 0 4px; font-family: var(--font-text); font-size: 12px; font-weight: 600; color: #5c4634; }
+html[data-eden-view="clay"] .ed-form .ed-rule-subgroup { margin: 6px 0 8px; padding: 7px 8px; border: 1px solid #ecdfce; border-radius: 9px; background: #fcf8f1; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-sublabel { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 500; color: #7c6f63; }
+html[data-eden-view="clay"] .ed-form .ed-rule-body .btn.small { min-height: 36px; padding: 7px 11px; font-size: 12px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; max-width: 100%; min-height: 38px; padding: 1px 2px 1px 10px; border: 1px solid #dcc8b1; border-radius: 999px; background: #fffdf9; color: #2b241f; font-family: var(--font-text); font-size: 12.5px; line-height: 1.35; box-sizing: border-box; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chip.is-legacy { padding-right: 10px; border-style: dashed; background: #f6f1e8; color: #6f6355; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chip.is-confirming { padding: 4px 6px; border-radius: 10px; border-color: #d9a08c; background: #fdf3ee; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chip-name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chip-tag { flex: none; font-size: 10px; color: #8a7a68; white-space: nowrap; }
+html[data-eden-view="clay"] .ed-form .ed-rule-chip-x { flex: none; min-width: 36px; min-height: 36px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #8c3f24; font-family: var(--font-text); font-size: 16px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .ed-form .ed-rule-empty { font-size: 11.5px; color: #8a7a68; line-height: 1.5; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-form .ed-rule-add { margin: 6px 0 2px; border-radius: 999px; color: #8c3f24; background: #f7ede2; border: 1px solid #e6d2bd; box-shadow: none; }
+html[data-eden-view="clay"] .ed-form .ed-rule-add:hover { background: #f4e2d5; }
+html[data-eden-view="clay"] .ed-form .ed-rule-del { flex: none; min-width: 44px; min-height: 36px; margin: 0; padding: 4px 8px; border: 1px solid #e2c9bb; border-radius: 9px; background: #fcf6f1; color: #8f3724; font-family: var(--font-text); font-size: 12px; line-height: 1.3; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .ed-form .ed-rule-del:hover { background: #f8ebe2; }
+html[data-eden-view="clay"] .ed-form .ed-rule-inline-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%; font-family: var(--font-text); font-size: 12px; line-height: 1.45; color: #8f3724; }
+html[data-eden-view="clay"] .ed-form .ed-rule-inline-confirm > span:first-child { overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-form .ed-rule-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 0; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-groupbox { margin: 6px 0; padding: 6px 8px; border: 1px solid #ecdfce; border-radius: 9px; background: #fcf8f1; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-groupbox.is-empty { border-style: dashed; background: #faf4ea; }
+html[data-eden-view="clay"] .ed-form .ed-rule-groupbox-title { font-size: 11px; color: #8a7a68; line-height: 1.4; margin-bottom: 2px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-flag-toggle { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; flex: 1 1 auto; min-width: 0; min-height: 38px; margin: 0; padding: 5px 9px; border: 1px solid #dcc8b1; border-radius: 9px; background: #fffdf9; color: #2b241f; text-align: left; font-family: var(--font-text); font-size: 12.5px; line-height: 1.4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .ed-form .ed-rule-flag-toggle.is-neg { border-color: #e3c2ae; background: #fdf4ec; }
+html[data-eden-view="clay"] .ed-form .ed-rule-flag-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; word-break: break-word; }
+html[data-eden-view="clay"] .ed-form .ed-rule-flag-state { flex: none; padding: 1px 7px; border-radius: 999px; background: #efe4d4; color: #6a4a33; font-size: 11px; white-space: nowrap; }
+html[data-eden-view="clay"] .ed-form .ed-rule-flag-toggle.is-neg .ed-rule-flag-state { background: #f7e2d7; color: #8a3d25; }
+html[data-eden-view="clay"] .ed-form .ed-rule-addflag { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #eadbc9; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-addflag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-addflag-row .input { flex: 1 1 150px; min-width: 0; min-height: 38px; font-size: 13px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-known { margin-top: 7px; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-known-list { display: flex; flex-wrap: wrap; gap: 5px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-known-btn { max-width: 100%; min-height: 36px; padding: 5px 10px; border-radius: 999px; font-size: 12px; text-align: left; white-space: normal; overflow-wrap: anywhere; color: #5c4634; background: #fbf5ec; border: 1px solid #e2d0ba; box-shadow: none; }
+html[data-eden-view="clay"] .ed-form .ed-rule-error { margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: #fdf0e9; color: #8f3724; font-family: var(--font-text); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-form .ed-rule-legacy { margin: 5px 0; padding: 7px 8px; border: 1px dashed #d9c5ad; border-radius: 9px; background: #f8f2e8; }
+html[data-eden-view="clay"] .ed-form .ed-rule-legacy-label { font-size: 11px; color: #8a7a68; margin-bottom: 3px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-legacy-code { display: block; margin: 0 0 4px; padding: 5px 7px; border-radius: 6px; background: #fffdf8; color: #3f3329; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; user-select: text; }
+html[data-eden-view="clay"] .ed-form .ed-rule-legacy-inline { display: inline-block; max-width: 100%; padding: 5px 8px; border: 1px dashed #d9c5ad; border-radius: 8px; background: #f8f2e8; color: #5c4634; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-form .ed-rule-confirm { margin: 6px 0; padding: 8px 9px; border: 1px solid #ecc9b9; border-radius: 9px; background: #fdf3ee; }
+html[data-eden-view="clay"] .ed-form .ed-rule-confirm p { margin: 0 0 6px; font-family: var(--font-text); font-size: 12px; line-height: 1.55; color: #8f3724; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-form .ed-rule-confirm-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-rewrite { margin-top: 4px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-choice-row { margin: 6px 0; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+html[data-eden-view="clay"] .ed-form .ed-rule-seg-btn { min-height: 36px; padding: 6px 10px; border: 1px solid #dcc8b1; border-radius: 9px; background: #fffdf9; color: #6b5643; font-family: var(--font-text); font-size: 12px; line-height: 1.35; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .ed-form .ed-rule-seg-btn.is-on { border-color: #b4532f; background: #f8e7db; color: #7a3a22; font-weight: 600; }
+html[data-eden-view="clay"] .ed-form .ed-rule-field { display: block; margin: 6px 0 2px; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-field .input { min-height: 38px; font-size: 13px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-dt-row { align-items: flex-end; gap: 6px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-dt { flex: 1 1 130px; min-width: 0; margin: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-picker { margin: 6px 0 2px; padding: 8px; border: 1px solid #e2d0ba; border-radius: 10px; background: #fffdf9; min-width: 0; }
+html[data-eden-view="clay"] .ed-form .ed-rule-pick-search { width: 100%; min-height: 38px; margin-bottom: 6px; font-size: 13px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-cands { display: flex; flex-wrap: wrap; gap: 5px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-cand { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; max-width: 100%; min-height: 38px; padding: 5px 9px; border: 1px solid #dcc8b1; border-radius: 9px; background: #fbf6ee; color: #2b241f; font-family: var(--font-text); font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .ed-form .ed-rule-cand.is-on { border-color: #c99a7e; background: #f6e7da; color: #7a3a22; }
+html[data-eden-view="clay"] .ed-form .ed-rule-cand-name { min-width: 0; overflow-wrap: anywhere; word-break: break-word; font-weight: 500; }
+html[data-eden-view="clay"] .ed-form .ed-rule-cand small { font-size: 10px; color: #8a7a68; }
+html[data-eden-view="clay"] .ed-form .ed-rule-cand-mark { font-size: 11px; color: #8c3f24; }
+html[data-eden-view="clay"] .ed-form .ed-rule-picker-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+html[data-eden-view="clay"] .ed-form .ed-rule-picker-foot .ed-rule-help { flex: 1 1 140px; margin: 0; }
+
+/* 试玩：锁住的选项、「继续」提示与临时状态面板 */
+html[data-eden-view="clay"] .story-play-head-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+html[data-eden-view="clay"] .play-state-btn { min-height: 36px; padding: 6px 11px; border-radius: 999px; font-family: var(--font-text); font-size: 12px; font-weight: 600; color: #6b4a34; background: #fbf5ec; border: 1px solid #e2d0ba; box-shadow: none; white-space: nowrap; }
+html[data-eden-view="clay"] .play-state-btn[aria-expanded="true"] { color: #fff9f2; background: #b4532f; border-color: #b4532f; }
+html[data-eden-view="clay"] .play-state-panel { margin-top: 10px; padding: 10px 12px 12px; background: #fdf9f3; border: 1px solid #e6d5c2; border-radius: 12px; color: #2b241f; }
+html[data-eden-view="clay"] .play-state-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+html[data-eden-view="clay"] .play-state-head b { font-family: var(--clay-serif); font-size: 15px; font-weight: 600; color: #2b241f; }
+html[data-eden-view="clay"] .play-state-head span { font-size: 11px; color: #8a7a68; line-height: 1.5; }
+html[data-eden-view="clay"] .play-state-days { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 9px; background: #f7ede2; border: 1px solid #ecd9c6; }
+html[data-eden-view="clay"] .play-state-days .play-state-label { margin: 0; }
+html[data-eden-view="clay"] .play-state-days b { font-family: var(--clay-serif); font-size: 20px; font-weight: 600; color: #8c3f24; white-space: nowrap; }
+html[data-eden-view="clay"] .play-state-panel .ed-rule-help { margin: 4px 0 8px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; color: #7c6f63; }
+html[data-eden-view="clay"] .play-state-label { display: block; margin-bottom: 4px; font-family: var(--font-text); font-size: 11.5px; font-weight: 600; color: #6b5643; }
+html[data-eden-view="clay"] .play-state-label small { margin-left: 4px; font-weight: 400; color: #8a7a68; }
+html[data-eden-view="clay"] .play-state-changes-wrap, html[data-eden-view="clay"] .play-state-group { margin-top: 8px; }
+html[data-eden-view="clay"] .play-state-changes { margin: 0; padding: 0 0 0 16px; font-family: var(--font-text); font-size: 12px; line-height: 1.6; color: #4f4237; }
+html[data-eden-view="clay"] .play-state-changes li { margin: 0 0 2px; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .play-state-empty { margin: 4px 0; font-family: var(--font-text); font-size: 12px; line-height: 1.55; color: #8a7a68; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .play-state-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+html[data-eden-view="clay"] .play-state-chip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; max-width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid #dcc8b1; border-radius: 999px; background: #fffdf9; color: #2b241f; font-family: var(--font-text); font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-eden-view="clay"] .play-state-chip small { flex: none; font-size: 10.5px; color: #8a7a68; }
+html[data-eden-view="clay"] .play-state-chip.is-on { border-color: #c99a7e; background: #f8e7db; color: #7a3a22; }
+html[data-eden-view="clay"] .play-state-chip.is-on small { color: #8c4a2f; }
+html[data-eden-view="clay"] .play-state-chip span { min-width: 0; overflow-wrap: anywhere; word-break: break-word; font-weight: 500; }
+html[data-eden-view="clay"] .story-play-scene .story-play-choice.is-locked,
+html[data-eden-view="clay"] .story-play-scene .story-play-choice.is-locked:disabled { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; color: #7d7268; background: #f3ede4; border-color: #d9cdbf; box-shadow: none; cursor: not-allowed; opacity: 1; }
+html[data-eden-view="clay"] .story-play-scene .story-play-choice.is-locked::before { background: #b3a696; opacity: .7; }
+html[data-eden-view="clay"] .story-play-scene .story-play-choice.is-locked::after { border-color: #b9ab9b; }
+html[data-eden-view="clay"] .story-play-scene .story-play-choice .choice-lock-reason { flex: 0 1 auto; max-width: 60%; font-family: var(--font-text); font-size: 11.5px; line-height: 1.45; color: #8a5a45; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; padding: 11px 12px; border: 1px dashed #d9c5ad; border-radius: 12px; background: #faf5ec; color: #7c6f63; font-family: var(--font-text); font-size: 12.5px; line-height: 1.6; text-align: center; }
+@media (max-width: 350px) {
+  html[data-eden-view="clay"] .ed-form .ed-rule-subgroup { padding: 6px; }
+  html[data-eden-view="clay"] .ed-form .ed-rule-body { padding: 4px 8px 10px; }
+  html[data-eden-view="clay"] .ed-form .ed-rule-groupbox { padding: 5px 6px; }
+}
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
 </head>
@@ -5325,7 +5437,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.18.1';
+  var APP_VERSION = '0.19.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -7786,7 +7898,11 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     return { name: 'story-edit', id: id, title: isNew ? '新事件' : '编辑事件', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
   }
   function storyPlayRoute(id, originId) {
-    return { name: 'story-play', mode: 'event', id: id, sceneId: id, originId: originId || id, trail: [], missing: '', ended: false, helpOpen: false, title: '事件试玩', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
+    var route = { name: 'story-play', mode: 'event', id: id, sceneId: id, originId: originId || id, trail: [], missing: '', ended: false, helpOpen: false, statusOpen: false, play: createPlayState(), playBack: [], title: '事件试玩', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world' };
+    // 进入开头场景（场景 1）就执行一次进入效果，和正式运行时 newState/applyNode 一致。
+    var startCtx = resolveStoryScene(getStory(), id);
+    if (startCtx) playEnterScene(route, startCtx);
+    return route;
   }
   function regionPlayRoute(sliceId, regionId) {
     return scopePlayRoute(regionId === GLOBAL_REGION ? [SCOPE_GLOBAL_TOKEN] : [scopeTokenRegion(sliceId, regionId), scopeTokenCommon(sliceId), SCOPE_GLOBAL_TOKEN]);
@@ -7801,7 +7917,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
   function scopePlayRoute(tokens) {
     var route = {
       name: 'story-play', mode: 'scope', tokens: Array.prototype.slice.call(tokens || []),
-      id: '', sceneId: '', originId: '', trail: [], occurred: [], randomId: '', missing: '', ended: false, helpOpen: false,
+      id: '', sceneId: '', originId: '', trail: [], occurred: [], randomId: '', missing: '', ended: false, helpOpen: false, statusOpen: false, play: createPlayState(), playBack: [],
       title: '区域试玩', icon: 'book', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world'
     };
     var draw = drawRegionEvents(getStory(), { tokens: route.tokens, occurred: {}, randomId: '' });
@@ -9767,6 +9883,18 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
         add(nodeId, 'advanced-target-missing', 'error', path + ' 指向的 ' + target + ' 不存在；这是高级字段，可导出 JSON 修改后再导入。', '', sceneId);
       }
     }
+    // 小规则条（0.19.0）：先收集哪些旗标被任何场景写入，用来提示「条件里用了、却没处会记下」的旗标。
+    var flagWriters = {};
+    Object.keys(story.nodes).forEach(function (writerId) {
+      var writerNode = story.nodes[writerId];
+      if (!writerNode) return;
+      eventSceneList(writerNode, writerId).forEach(function (writerScene) {
+        var writerFlags = writerScene.node && writerScene.node.flags;
+        if (writerFlags && typeof writerFlags === 'object' && !Array.isArray(writerFlags)) {
+          Object.keys(writerFlags).forEach(function (k) { flagWriters[k] = true; });
+        }
+      });
+    });
     Object.keys(story.nodes).forEach(function (id) {
       var node = story.nodes[id];
       if (!node) return;
@@ -9804,6 +9932,17 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
           add(id, 'next-missing', 'error', where + '“继续”指向的 ' + sn.next + ' 不存在。', 'next', sid);
         }
         checkRequire(id, sn.nextRequire, 'nextRequire', sid);
+        if (sn.flags !== undefined) {
+          if (!sn.flags || typeof sn.flags !== 'object' || Array.isArray(sn.flags)) {
+            add(id, 'flags-shape', 'error', where + 'flags 必须是“旗标名 → 值”的对象。', 'scene:rules', sid);
+          } else {
+            Object.keys(sn.flags).forEach(function (flagKey) {
+              if (!flagKey || RULE_FLAG_BAD_RE.test(flagKey)) {
+                add(id, 'flag-key', 'error', where + (flagKey ? '旗标名「' + flagKey + '」' : '有一个空名字的旗标') + '含有旗标条件里用不了的字符（空格或 & | = !）；这个旧旗标会原样保留，但没法写进旗标条件。', 'scene:rules', sid);
+              }
+            });
+          }
+        }
         choices.forEach(function (choice, index) {
           var label = '选项 ' + (index + 1);
           if (choice.to && !resolveStoryScene(story, choice.to)) add(id, 'choice-to-missing', 'error', where + '选项 ' + (index + 1) + ' 指向的 ' + choice.to + ' 不存在。', 'choice:' + index + ':to', sid);
@@ -9811,6 +9950,21 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
             add(id, 'choice-text-empty', 'error', where + '选项 ' + (index + 1) + ' 的按钮文字是空的；正式游戏里可能会显示空白按钮。', 'choice:' + index + ':t', sid);
           }
           if (choice.need !== undefined && typeof choice.need !== 'string') add(id, 'need-type', 'error', where + label + ' 的 need 必须是旗标条件文字；它不是物品条件。', '', sid);
+          else if (typeof choice.need === 'string' && choice.need !== '') {
+            var parsedNeed = parseNeedGroups(choice.need);
+            if (parsedNeed.mode === 'legacy') {
+              add(id, 'need-legacy', 'warning', where + label + ' 的旗标条件「' + choice.need + '」是旧写法或看不懂的条件，已原文只读保留；要用规则条编辑，需要在编辑页明确确认重写。', 'choice:' + index + ':rules', sid);
+            } else if (parsedNeed.mode === 'groups') {
+              var warnedFlags = {};
+              parsedNeed.groups.forEach(function (needGroup) {
+                needGroup.forEach(function (needTerm) {
+                  if (warnedFlags[needTerm.name]) return;
+                  warnedFlags[needTerm.name] = true;
+                  if (!flagWriters[needTerm.name]) add(id, 'flag-never-set', 'warning', where + label + ' 用到了旗标「' + needTerm.name + '」，但没找到哪里会记下这个旗标。请确认是否有场景效果会记下它；没有的话，这个条件可能永远一样。', 'choice:' + index + ':rules', sid);
+                });
+              });
+            }
+          }
           if (choice.dt !== undefined && (typeof choice.dt !== 'number' || !Number.isFinite(choice.dt))) add(id, 'dt-type', 'error', where + label + ' 的 dt 必须是有限天数数字。', '', sid);
           checkRequire(id, choice.require, 'choices[' + index + '].require', sid);
         });
@@ -10157,8 +10311,21 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
   }
   function rerenderStoryEditorKeepScroll() {
     var top = mainEl.scrollTop;
+    var focusSel = state.page && state.page.name === 'story-edit' ? state.page.ruleFocus : '';
+    if (focusSel) state.page.ruleFocus = '';
     fillCurrentRoute();
     mainEl.scrollTop = top;
+    if (focusSel) setTimeout(function () {
+      var target = document.querySelector(focusSel);
+      if (!target) return;
+      try {
+        target.focus({ preventScroll: true });
+        if (typeof target.setSelectionRange === 'function' && target.type !== 'number') {
+          var len = String(target.value === undefined ? '' : target.value).length;
+          target.setSelectionRange(len, len);
+        }
+      } catch (e) { }
+    }, 30);
   }
   function targetPickerHtml(kind, index, selected, story, eventId, emptyLabel) {
     var isNext = kind === 'next';
@@ -10258,6 +10425,517 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     return ctx;
   }
 
+  /* ---------- 小规则条（0.19.0）：选项条件/效果、场景进入效果 ----------
+   * 只把正式运行时已有的字段做成可视化编辑：choice.require / choice.need / choice.dt /
+   * scene.gain / scene.flags。不新增存档字段；只改本次 UI 管理的键，不重建对象，
+   * 旧数据里看不懂的部分只读保留。判定与结算口径照 eden/app.js + eden/conditions.js。
+   */
+  var RULE_FLAG_BAD_RE = /[\s&|=!]/;
+  var RULE_FLAG_MAX = 40;
+  var RULE_LOCKED_TEXT_MAX = 80;
+  var RULE_REQUIRE_GROUPS = [
+    { key: 'allItems', label: '必须拥有', empty: '还没有必须拥有的物品' },
+    { key: 'anyItems', label: '至少拥有其中一个', empty: '空着表示不要求' },
+    { key: 'noneItems', label: '不能拥有', empty: '还没有不能带的物品' }
+  ];
+  var PLAY_DAYS_START = 30;
+
+  function isPlainObj(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+  }
+  function ruleValueText(value) {
+    if (typeof value === 'string') return value;
+    if (value === undefined) return '';
+    try { var s = JSON.stringify(value); return s === undefined ? String(value) : s; } catch (e) { return String(value); }
+  }
+  function ruleCleanNames(value) {
+    var names = [], seen = {};
+    if (!Array.isArray(value)) return names;
+    for (var i = 0; i < value.length; i++) {
+      var name = value[i];
+      if (typeof name !== 'string') continue;
+      name = name.trim();
+      if (!name || seen[name]) continue;
+      seen[name] = true;
+      names.push(name);
+    }
+    return names;
+  }
+  // 新旗标名不能带空格或条件语法字符；返回空串表示合法，否则是给作者看的原因。
+  function ruleFlagNameError(raw) {
+    var name = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!name) return '先写一个旗标名。';
+    if (name.length > RULE_FLAG_MAX) return '旗标名最多 ' + RULE_FLAG_MAX + ' 个字。';
+    if (RULE_FLAG_BAD_RE.test(name)) return '旗标名不能包含空格、&、|、=、! 这些符号。';
+    return '';
+  }
+  // 旧 need 解析：只有整段都是纯布尔写法（旗标名、可选 !、& 且、| 或）才进分组界面；
+  // 含「旗标=值」、括号、空项或看不懂的内容整段只读，避免改写时把旧条件冲掉。
+  function parseNeedGroups(raw) {
+    if (raw === undefined || raw === null || raw === '') return { mode: 'empty', groups: [], raw: raw === undefined || raw === null ? '' : raw };
+    if (typeof raw !== 'string') return { mode: 'legacy', groups: [], raw: raw };
+    if (!raw.trim()) return { mode: 'legacy', groups: [], raw: raw };
+    var rawGroups = raw.split('|'), groups = [];
+    for (var gi = 0; gi < rawGroups.length; gi++) {
+      var rawTerms = rawGroups[gi].split('&'), terms = [];
+      for (var ti = 0; ti < rawTerms.length; ti++) {
+        var term = rawTerms[ti].trim();
+        if (!term) return { mode: 'legacy', groups: [], raw: raw };
+        var neg = term.charAt(0) === '!';
+        var name = neg ? term.slice(1) : term;
+        if (!name || RULE_FLAG_BAD_RE.test(name)) return { mode: 'legacy', groups: [], raw: raw };
+        terms.push({ name: name, neg: neg });
+      }
+      groups.push(terms);
+    }
+    return { mode: 'groups', groups: groups, raw: raw };
+  }
+  function serializeNeedGroups(groups) {
+    return (groups || []).map(function (grp) {
+      return (grp || []).map(function (t) { return (t.neg ? '!' : '') + t.name; }).join(' & ');
+    }).filter(function (x) { return !!x; }).join(' | ');
+  }
+  function summarizeNeedGroups(groups) {
+    return (groups || []).map(function (grp) {
+      return (grp || []).map(function (t) { return (t.neg ? '没记下「' : '记下「') + t.name + '」'; }).join(' 且 ');
+    }).join(' 或 ');
+  }
+  // 从一个选项中「引用了哪些旗标名」：纯布尔式直接用分组；旧写法（旗标=值 等）做保守的只读提取，只供候选列表用。
+  function ruleNeedFlagNames(need) {
+    var out = [];
+    if (typeof need !== 'string' || !need) return out;
+    function add(n) { if (typeof n === 'string' && n && out.indexOf(n) < 0) out.push(n); }
+    var parsed = parseNeedGroups(need);
+    if (parsed.mode === 'groups') {
+      parsed.groups.forEach(function (grp) { grp.forEach(function (t) { add(t.name); }); });
+      return out;
+    }
+    if (parsed.mode === 'legacy') {
+      need.split(/[|&]/).forEach(function (part) {
+        var t = String(part).trim();
+        while (t.charAt(0) === '!') t = t.slice(1).trim();
+        var name = t.split('=')[0].trim();
+        if (name && !/\s/.test(name)) add(name);
+      });
+    }
+    return out;
+  }
+  function ruleSummaryNeed(raw) {
+    var parsed = parseNeedGroups(raw);
+    if (parsed.mode === 'empty') return '';
+    if (parsed.mode === 'legacy') return '旧旗标条件';
+    return summarizeNeedGroups(parsed.groups);
+  }
+  function ruleRequireEval(require, ownedRaw) {
+    var owned = ruleCleanNames(ownedRaw);
+    var all = [], any = [], none = [];
+    if (isPlainObj(require)) {
+      all = ruleCleanNames(require.allItems);
+      any = ruleCleanNames(require.anyItems);
+      none = ruleCleanNames(require.noneItems);
+    }
+    var missingAll = all.filter(function (n) { return owned.indexOf(n) < 0; });
+    var missingAny = any.length && !any.some(function (n) { return owned.indexOf(n) >= 0; }) ? any.slice() : [];
+    var forbidden = none.filter(function (n) { return owned.indexOf(n) >= 0; });
+    var reasons = [];
+    if (missingAll.length) reasons.push('还缺：' + missingAll.join('、'));
+    if (missingAny.length) reasons.push('至少要有一件：' + missingAny.join(' 或 '));
+    if (forbidden.length) reasons.push('不能带着：' + forbidden.join('、'));
+    return { ok: !missingAll.length && !missingAny.length && !forbidden.length, missingAll: missingAll, missingAny: missingAny, forbidden: forbidden, reasons: reasons };
+  }
+  // 与 eden/conditions.js + app.js itemGate 同口径：只查持有、不消耗、不扣数量；hide 只在失败且 require.hide===true 时生效。
+  function ruleItemGate(require, ownedRaw) {
+    if (!require) return { ok: true, reason: '', hide: false };
+    var result = ruleRequireEval(require, ownedRaw);
+    var reason = '';
+    if (!result.ok) {
+      if (isPlainObj(require) && typeof require.lockedText === 'string' && require.lockedText.trim()) reason = require.lockedText;
+      else reason = result.reasons.join('；');
+    }
+    return { ok: result.ok, reason: reason, hide: !result.ok && isPlainObj(require) && require.hide === true };
+  }
+  function ruleSummaryRequire(req) {
+    if (req === undefined) return '';
+    if (!isPlainObj(req)) return '旧物品条件';
+    var parts = [];
+    var all = ruleCleanNames(req.allItems), any = ruleCleanNames(req.anyItems), none = ruleCleanNames(req.noneItems);
+    if (all.length) parts.push('有' + all.join('、'));
+    if (any.length) parts.push('至少有' + any.join('或') + '之一');
+    if (none.length) parts.push('没有' + none.join('、'));
+    if (!parts.length) return Object.keys(req).length ? '物品条件' : '';
+    var text = parts.join('；');
+    if (req.hide === true) text += '（不满足就隐藏）';
+    return text;
+  }
+  function ruleSummaryChoice(choice) {
+    choice = choice && typeof choice === 'object' ? choice : {};
+    var parts = [], cond = [];
+    var needText = ruleSummaryNeed(choice.need);
+    if (needText) cond.push(needText);
+    var reqText = ruleSummaryRequire(choice.require);
+    if (reqText) cond.push(reqText);
+    if (cond.length) parts.push('出现：' + cond.join('；'));
+    if (choice.dt !== undefined) {
+      parts.push('效果：' + (typeof choice.dt === 'number' && isFinite(choice.dt) && choice.dt !== 0 ? '天数 ' + (choice.dt > 0 ? '+' : '') + choice.dt : '天数变化'));
+    }
+    return parts.join(' · ');
+  }
+  function ruleSummaryScene(scene) {
+    scene = scene && typeof scene === 'object' ? scene : {};
+    var parts = [];
+    if (scene.gain !== undefined) {
+      if (Array.isArray(scene.gain)) {
+        var names = ruleCleanNames(scene.gain);
+        if (names.length) parts.push('获得' + names.join('、'));
+      } else parts.push('获得物品');
+    }
+    if (scene.flags !== undefined) {
+      if (isPlainObj(scene.flags)) {
+        Object.keys(scene.flags).forEach(function (key) {
+          var value = scene.flags[key];
+          if (value === 1) parts.push('记下「' + key + '」');
+          else if (value === 0) parts.push('清掉「' + key + '」');
+          else parts.push('把「' + key + '」设为「' + ruleValueText(value) + '」');
+        });
+      } else parts.push('旗标效果');
+    }
+    return parts.length ? '每次进入：' + parts.join(' · ') : '';
+  }
+  function knownStoryItemNames(story) {
+    var out = [], seen = {};
+    function add(raw, source) {
+      var name = typeof raw === 'string' ? raw.trim() : '';
+      if (!name) return;
+      if (!seen[name]) { seen[name] = { name: name, writing: false, story: false }; out.push(seen[name]); }
+      seen[name][source] = true;
+    }
+    (Array.isArray(data.items) ? data.items : []).forEach(function (rec) {
+      if (!rec || typeof rec !== 'object') return;
+      var n = String(rec.name || rec.title || '').trim();
+      if (n) add(n, 'writing');
+    });
+    if (story && isPlainObj(story.items)) Object.keys(story.items).forEach(function (k) { add(k, 'story'); });
+    return out.map(function (x) {
+      return { name: x.name, source: x.writing && x.story ? 'both' : x.writing ? 'writing' : 'story' };
+    });
+  }
+  function knownStoryFlagNames(story) {
+    var out = [], seen = {};
+    function add(k) { if (typeof k !== 'string' || !k || seen[k]) return; seen[k] = true; out.push(k); }
+    var nodes = story && isPlainObj(story.nodes) ? story.nodes : {};
+    Object.keys(nodes).forEach(function (id) {
+      var node = nodes[id];
+      if (!node) return;
+      eventSceneList(node, id).forEach(function (sc) {
+        var sn = sc.node || {};
+        if (isPlainObj(sn.flags)) Object.keys(sn.flags).forEach(add);
+        var chs = Array.isArray(sn.choices) ? sn.choices : [];
+        chs.forEach(function (c) {
+          if (!c || typeof c.need !== 'string') return;
+          ruleNeedFlagNames(c.need).forEach(add);
+        });
+      });
+    });
+    return out;
+  }
+  // 清理 require：三组为空、无锁定文字时，若开着「直接隐藏」（hide===true）就保留这个偏好
+  // （require 可以只剩 {hide:true}，不顺手删 hide）；没有这个偏好才删空管理键，没有其它键时删整个字段。
+  function cleanupChoiceRequire(choice) {
+    var req = choice && choice.require;
+    if (!isPlainObj(req)) return;
+    var hasGroup = RULE_REQUIRE_GROUPS.some(function (g) {
+      var v = req[g.key];
+      return v !== undefined && (!Array.isArray(v) || v.length > 0);
+    });
+    var lockedRaw = req.lockedText;
+    var hasLocked = lockedRaw !== undefined && (typeof lockedRaw !== 'string' || lockedRaw.trim() !== '');
+    RULE_REQUIRE_GROUPS.forEach(function (g) { if (Array.isArray(req[g.key]) && !req[g.key].length) delete req[g.key]; });
+    if (hasGroup || hasLocked) return;
+    if (req.lockedText === '') delete req.lockedText;
+    if (req.hide !== true) delete req.hide;
+    if (!Object.keys(req).length) delete choice.require;
+  }
+
+  function ruleChoicePanelKey(active, index) { return 'choice:' + active.sceneId + ':' + Number(index); }
+  function ruleConfirmMatches(route, desc) {
+    var c = route && route.ruleConfirm;
+    if (!c || !desc) return false;
+    for (var k in desc) {
+      if (!Object.prototype.hasOwnProperty.call(desc, k)) continue;
+      if (c[k] !== desc[k]) return false;
+    }
+    return true;
+  }
+  function ruleInlineConfirmHtml(route, desc, label, confirmText) {
+    if (!ruleConfirmMatches(route, desc)) return '';
+    return '<span class="ed-rule-inline-confirm"><span>' + esc(label) + '</span><button class="btn small" type="button" data-action="story-rule-cancel">取消</button><button class="btn danger small" type="button" data-action="story-rule-confirm">' + esc(confirmText || '删除') + '</button></span>';
+  }
+  function ruleItemPickerKey(scope, index, group) {
+    return scope === 'scene' ? ('scene:' + group) : ('choice:' + Number(index) + ':' + group);
+  }
+  function rulePickerMatches(route, active, scope, index, group) {
+    var p = route && route.itemPick;
+    if (!p || p.sceneId !== active.sceneId) return false;
+    if (p.scope !== scope || p.group !== group) return false;
+    if (scope === 'choice' && Number(p.index) !== Number(index)) return false;
+    return true;
+  }
+  function ruleItemCandsHtml(route, added) {
+    var pick = route.itemPick;
+    if (!pick) return '';
+    var q = String(route.itemQuery || '').trim().toLocaleLowerCase();
+    var items = knownStoryItemNames(getStory()).filter(function (it) { return !q || it.name.toLocaleLowerCase().indexOf(q) >= 0; });
+    if (!items.length) return '<p class="ed-rule-empty">没有匹配的物品。物品要从「物品」资料或导入的正式剧情物品表里来，不能手写新名字。</p>';
+    return items.map(function (it) {
+      var on = !!added[it.name];
+      return '<button class="ed-rule-cand' + (on ? ' is-on' : '') + '" type="button" data-action="story-rule-item-add" data-scope="' + esc(pick.scope) + '" data-index="' + Number(pick.index || 0) + '" data-group="' + esc(pick.group) + '" data-name="' + esc(it.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="ed-rule-cand-name">' + esc(it.name) + '</span><small>' + (it.source === 'story' ? '剧情物品表' : it.source === 'both' ? '物品资料 · 剧情物品表' : '物品资料') + '</small><span class="ed-rule-cand-mark">' + (on ? '已添加' : '＋') + '</span></button>';
+    }).join('');
+  }
+  function rulePickerAdded(route) {
+    var pick = route.itemPick, active = activeEditorScene(route);
+    if (!pick || !active) return {};
+    var list = [];
+    if (pick.scope === 'scene') list = Array.isArray(active.sceneNode.gain) ? active.sceneNode.gain : [];
+    else {
+      var ch = Array.isArray(active.sceneNode.choices) ? active.sceneNode.choices[Number(pick.index)] : null;
+      var req = ch && isPlainObj(ch.require) ? ch.require : null;
+      list = req && Array.isArray(req[pick.group]) ? req[pick.group] : [];
+    }
+    var added = {};
+    list.forEach(function (n) { if (typeof n === 'string' && n.trim()) added[n.trim()] = true; });
+    return added;
+  }
+  function ruleItemPickerHtml(route, active, scope, index, group, list) {
+    if (!rulePickerMatches(route, active, scope, index, group)) return '';
+    var added = {};
+    (Array.isArray(list) ? list : []).forEach(function (n) { if (typeof n === 'string' && n.trim()) added[n.trim()] = true; });
+    return '<div class="ed-rule-picker" data-rule-picker="' + esc(ruleItemPickerKey(scope, index, group)) + '">' +
+      '<input class="input ed-rule-pick-search" type="text" data-rule-item-search placeholder="搜索物品名" value="' + esc(route.itemQuery || '') + '" aria-label="搜索物品" autocomplete="off">' +
+      '<div class="ed-rule-cands" data-rule-item-results>' + ruleItemCandsHtml(route, added) + '</div>' +
+      '<div class="ed-rule-picker-foot"><span class="ed-rule-help">只能从已有物品里点选；已添加的会标出来。</span><button class="btn small" type="button" data-action="story-rule-item-pick-close">收起</button></div>' +
+    '</div>';
+  }
+  function ruleItemChipsHtml(route, ctx) {
+    var list = Array.isArray(ctx.list) ? ctx.list : [];
+    var known = ctx.known || {};
+    return list.map(function (raw, at) {
+      if (typeof raw !== 'string') return '<span class="ed-rule-chip is-legacy" data-rule-chip="' + esc(ctx.kind + ':' + at) + '" title="旧数据里的异常条目，只读保留"><span class="ed-rule-chip-name">旧值：' + esc(ruleValueText(raw)) + '</span><span class="ed-rule-chip-tag">只读</span></span>';
+      var trimmed = raw.trim();
+      if (!trimmed || !known[trimmed]) return '<span class="ed-rule-chip is-legacy" data-rule-chip="' + esc(ctx.kind + ':' + at) + '" title="不在物品表里的旧物品名：只读保留，正式导出前需补齐物品说明"><span class="ed-rule-chip-name">' + esc(raw) + '</span><span class="ed-rule-chip-tag">旧名只读</span></span>';
+      var desc = ctx.kind === 'require'
+        ? { kind: 'require-item', scope: 'choice', index: Number(ctx.index), group: ctx.group, at: at }
+        : { kind: 'gain-item', scope: 'scene', at: at };
+      if (ruleConfirmMatches(route, desc)) return '<span class="ed-rule-chip is-confirming" data-rule-chip="' + esc(ctx.kind + ':' + at) + '">' + ruleInlineConfirmHtml(route, desc, '删除「' + raw + '」？') + '</span>';
+      return '<span class="ed-rule-chip" data-rule-chip="' + esc(ctx.kind + ':' + at) + '"><span class="ed-rule-chip-name">' + esc(raw) + '</span><button class="ed-rule-chip-x" type="button" data-action="story-rule-remove-start" data-kind="' + desc.kind + '"' + (ctx.kind === 'require' ? ' data-index="' + Number(ctx.index) + '" data-group="' + esc(ctx.group) + '"' : '') + ' data-at="' + at + '" aria-label="删除物品 ' + esc(raw) + '">×</button></span>';
+    }).join('');
+  }
+  function renderChoiceRuleStrip(route, active, choice, index, issueLevel) {
+    var story = getStory();
+    var key = ruleChoicePanelKey(active, index);
+    var open = !!(route.ruleOpen && route.ruleOpen[key]);
+    var summary = ruleSummaryChoice(choice || {});
+    var html = '<div class="ed-rule-strip' + (issueLevel ? ' has-' + esc(issueLevel) : '') + '" data-choice-rule="' + index + '" data-issue-key="choice:' + index + ':rules">' +
+      '<button class="ed-rule-summary" type="button" data-action="story-rule-toggle" data-scope="choice" data-index="' + index + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="choiceRuleBody-' + index + '"><span class="ed-rule-summary-text">' + esc(summary || '＋ 规则') + '</span><span class="ed-rule-chevron" aria-hidden="true">▾</span></button>';
+    if (!open) return html + '</div>';
+    var itemSet = {};
+    knownStoryItemNames(story).forEach(function (it) { itemSet[it.name] = true; });
+    var body = '<div class="ed-rule-body" id="choiceRuleBody-' + index + '" data-rule-body="choice:' + index + '">' +
+      '<div class="ed-rule-section" data-rule-section="conditions"><div class="ed-rule-sec-title">出现条件</div>' +
+      '<p class="ed-rule-help">先看旗标条件：不满足就直接隐藏。再看物品条件：只检查有没有，不消耗。</p>' +
+      '<div class="ed-rule-group" data-rule-group="require"><div class="ed-rule-group-title">物品条件</div>';
+    if (choice.require !== undefined && !isPlainObj(choice.require)) {
+      body += '<div class="ed-rule-legacy" data-require-legacy><div class="ed-rule-legacy-label">旧物品条件（只读保留）</div><code class="ed-rule-legacy-code">' + esc(ruleValueText(choice.require)) + '</code><p class="ed-rule-help">这不是规则条能改的形状；不碰它，原文原样保留。</p></div>';
+    } else {
+      var req = isPlainObj(choice.require) ? choice.require : null;
+      RULE_REQUIRE_GROUPS.forEach(function (grp) {
+        var rawList = req ? req[grp.key] : undefined;
+        body += '<div class="ed-rule-subgroup" data-require-group="' + grp.key + '"><div class="ed-rule-sublabel">' + esc(grp.label) + '</div>';
+        if (rawList !== undefined && !Array.isArray(rawList)) {
+          body += '<div class="ed-rule-legacy" data-require-legacy="' + grp.key + '"><code class="ed-rule-legacy-code">' + esc(ruleValueText(rawList)) + '</code><span class="ed-rule-chip-tag">旧值只读</span></div>';
+        } else {
+          var chips = ruleItemChipsHtml(route, { kind: 'require', index: index, group: grp.key, list: rawList || [], known: itemSet });
+          body += '<div class="ed-rule-chips">' + (chips || '<span class="ed-rule-empty">' + esc(grp.empty) + '</span>') + '</div>' +
+            '<button class="btn small ed-rule-add" type="button" data-action="story-rule-item-pick-open" data-scope="choice" data-index="' + index + '" data-group="' + grp.key + '">＋ 选物品</button>' +
+            ruleItemPickerHtml(route, active, 'choice', index, grp.key, rawList || []);
+        }
+        body += '</div>';
+      });
+      var hideOn = !!(req && req.hide === true);
+      body += '<div class="ed-rule-choice-row"><span class="ed-rule-sublabel">不满足物品条件时</span><div class="ed-rule-seg" role="group" aria-label="不满足物品条件时">' +
+        '<button class="ed-rule-seg-btn' + (!hideOn ? ' is-on' : '') + '" type="button" data-action="story-rule-hide-set" data-index="' + index + '" data-hide="0" aria-pressed="' + (!hideOn ? 'true' : 'false') + '">还能看见，但不能点</button>' +
+        '<button class="ed-rule-seg-btn' + (hideOn ? ' is-on' : '') + '" type="button" data-action="story-rule-hide-set" data-index="' + index + '" data-hide="1" aria-pressed="' + (hideOn ? 'true' : 'false') + '">直接隐藏</button></div></div>';
+      var lockedRaw = req ? req.lockedText : undefined;
+      body += '<label class="ed-rule-field"><span class="ed-rule-sublabel">锁定时的提示文字（选填）</span>';
+      if (lockedRaw !== undefined && typeof lockedRaw !== 'string') {
+        body += '<span class="ed-rule-legacy-inline">旧值只读：' + esc(ruleValueText(lockedRaw)) + '</span>';
+      } else {
+        body += '<input class="input ed-rule-input" type="text" data-rule-input="lockedText" data-index="' + index + '" data-orig="' + esc(lockedRaw || '') + '" value="' + esc(lockedRaw || '') + '" maxlength="' + RULE_LOCKED_TEXT_MAX + '" placeholder="留空就自动写缺少了什么" autocomplete="off">';
+      }
+      body += '</label><p class="ed-rule-help">锁定文字只在「还能看见，但不能点」时显示；「直接隐藏」时用不到。</p>';
+      if (req && req.hide !== undefined && typeof req.hide !== 'boolean') body += '<p class="ed-rule-help">旧数据里的「不满足时」设置不是 true/false，已原样保留；点上面任一按钮才会改写。</p>';
+    }
+    body += '</div>';
+    body += '<div class="ed-rule-group" data-rule-group="need"><div class="ed-rule-group-title">旗标条件</div>';
+    var parsed = parseNeedGroups(choice.need);
+    if (parsed.mode === 'legacy') {
+      body += '<div class="ed-rule-legacy" data-need-legacy><div class="ed-rule-legacy-label">旧旗标条件（只读保留）</div><code class="ed-rule-legacy-code">' + esc(String(parsed.raw)) + '</code><p class="ed-rule-help">这段写法（比如「旗标=值」）不在规则条里展开；不改它就逐字保留。想改用规则条，需要你确认重写。</p>';
+      var rwDesc = { kind: 'rewrite-need', index: index };
+      if (ruleConfirmMatches(route, rwDesc)) {
+        body += '<div class="ed-rule-confirm" data-rule-rewrite-confirm><p>确认后会清掉旧条件「' + esc(String(parsed.raw)) + '」，改用规则条重新添加。确认前不改数据。</p><div class="ed-rule-confirm-btns"><button class="btn small" type="button" data-action="story-rule-cancel">取消</button><button class="btn danger small" type="button" data-action="story-rule-confirm">确认改写</button></div></div>';
+      } else {
+        body += '<button class="btn small ed-rule-rewrite" type="button" data-action="story-rule-rewrite-start" data-index="' + index + '">改用规则条重写</button>';
+      }
+      body += '</div>';
+    } else {
+      var groups = parsed.mode === 'groups' ? parsed.groups : [];
+      var emptyCount = Number((route.ruleEmptyGroups && route.ruleEmptyGroups[key]) || 0);
+      if (!groups.length && !emptyCount) body += '<p class="ed-rule-help" data-need-empty>还没有旗标条件。在下面添加一个旗标就行；不加就不限制。</p>';
+      groups.forEach(function (grp, gi) {
+        body += '<div class="ed-rule-groupbox" data-need-group="' + gi + '"><div class="ed-rule-groupbox-title">第 ' + (gi + 1) + ' 组 · 组内都要满足</div>';
+        grp.forEach(function (term, ti) {
+          var td = { kind: 'need-term', index: index, gi: gi, ti: ti };
+          body += '<div class="ed-rule-row ed-rule-need-row" data-need-term="' + gi + ':' + ti + '">';
+          if (ruleConfirmMatches(route, td)) {
+            body += ruleInlineConfirmHtml(route, td, '删除「' + (term.neg ? '没记下 ' : '') + term.name + '」？');
+          } else {
+            body += '<button class="ed-rule-flag-toggle' + (term.neg ? ' is-neg' : '') + '" type="button" data-action="story-rule-need-toggle" data-index="' + index + '" data-gi="' + gi + '" data-ti="' + ti + '" aria-pressed="' + (term.neg ? 'true' : 'false') + '" title="点一下在「已记下」和「没记下」之间切换"><span class="ed-rule-flag-name">' + esc(term.name) + '</span><span class="ed-rule-flag-state">' + (term.neg ? '没记下' : '已记下') + '</span></button>' +
+              '<button class="ed-rule-del" type="button" data-action="story-rule-remove-start" data-kind="need-term" data-index="' + index + '" data-gi="' + gi + '" data-ti="' + ti + '" aria-label="删除旗标条件 ' + esc(term.name) + '">删除</button>';
+          }
+          body += '</div>';
+        });
+        body += '</div>';
+      });
+      for (var ei = 0; ei < emptyCount; ei++) {
+        var egi = groups.length + ei;
+        body += '<div class="ed-rule-groupbox is-empty" data-need-empty-group="' + egi + '"><div class="ed-rule-groupbox-title">第 ' + (egi + 1) + ' 组 · 还是空的</div><div class="ed-rule-row"><span class="ed-rule-empty">这一组还没选旗标。</span><button class="ed-rule-del" type="button" data-action="story-rule-empty-group-remove" data-index="' + index + '" aria-label="移除这个空组">移除这组</button></div></div>';
+      }
+      if (groups.length) body += '<button class="btn small ed-rule-add" type="button" data-action="story-rule-add-group" data-index="' + index + '">＋ 或的一组</button>';
+      body += '<div class="ed-rule-addflag"><div class="ed-rule-addflag-row"><input class="input ed-rule-input" type="text" data-rule-new-flag="choice" data-index="' + index + '" maxlength="' + RULE_FLAG_MAX + '" placeholder="新旗标名（不能有空格和 & | = !）" aria-label="新旗标名" autocomplete="off" value=""><button class="btn small" type="button" data-action="story-rule-need-add-new" data-index="' + index + '">添加新旗标</button></div>';
+      var usedFlags = {};
+      groups.forEach(function (grp) { grp.forEach(function (t) { usedFlags[t.name] = true; }); });
+      var knownFlags = knownStoryFlagNames(story).filter(function (n) { return !usedFlags[n] && !ruleFlagNameError(n); });
+      if (knownFlags.length) {
+        body += '<div class="ed-rule-known"><span class="ed-rule-sublabel">已有旗标</span><div class="ed-rule-known-list">' + knownFlags.map(function (n) {
+          return '<button class="btn small ed-rule-known-btn" type="button" data-action="story-rule-need-add" data-index="' + index + '" data-name="' + esc(n) + '">＋ ' + esc(n) + '</button>';
+        }).join('') + '</div></div>';
+      } else {
+        body += '<p class="ed-rule-help">还没有别处记下过的旗标，可以在上面新建一个名字。</p>';
+      }
+      if (route.ruleError && route.ruleError.key === key) body += '<p class="ed-rule-error" role="alert">' + esc(route.ruleError.message) + '</p>';
+      body += '</div>';
+    }
+    body += '</div></div>';
+    body += '<div class="ed-rule-section" data-rule-section="effects"><div class="ed-rule-sec-title">每次选了这个选项</div>';
+    var dtRaw = choice.dt;
+    body += '<div class="ed-rule-row ed-rule-dt-row">';
+    if (dtRaw === undefined || (typeof dtRaw === 'number' && isFinite(dtRaw) && dtRaw !== 0)) {
+      body += '<label class="ed-rule-field ed-rule-dt"><span class="ed-rule-sublabel">天数变化</span><input class="input ed-rule-input" type="number" inputmode="decimal" step="any" data-rule-input="dt" data-index="' + index + '" data-orig="' + (dtRaw === undefined ? '' : esc(String(dtRaw))) + '" value="' + (dtRaw === undefined ? '' : esc(String(dtRaw))) + '" placeholder="如 2 或 -1；留空或 0 不生效"></label>';
+    } else {
+      body += '<label class="ed-rule-field ed-rule-dt"><span class="ed-rule-sublabel">天数变化（旧值只读）</span><span class="ed-rule-legacy-inline">' + esc(ruleValueText(dtRaw)) + (dtRaw === 0 ? '（0 不生效）' : '（不是有限数字，运行时不会生效）') + '</span></label>';
+    }
+    var dtDesc = { kind: 'dt', index: index };
+    if (ruleConfirmMatches(route, dtDesc)) body += ruleInlineConfirmHtml(route, dtDesc, '删除这条天数变化？');
+    else body += '<button class="ed-rule-del" type="button" data-action="story-rule-remove-start" data-kind="dt" data-index="' + index + '" aria-label="删除天数变化">删除</button>';
+    body += '</div><p class="ed-rule-help">正数加天数，负数减天数。选完先进入目标场景，再结算这里的天数。</p></div></div>';
+    return html + body + '</div>';
+  }
+  function renderSceneRuleStrip(route, active, scene, issueLevel) {
+    var story = getStory();
+    var key = 'scene:' + active.sceneId;
+    var open = !!(route.ruleOpen && route.ruleOpen[key]);
+    var summary = ruleSummaryScene(scene || {});
+    var html = '<div class="ed-rule-strip ed-rule-scene-strip' + (issueLevel ? ' has-' + esc(issueLevel) : '') + '" data-scene-rule data-issue-key="scene:rules">' +
+      '<button class="ed-rule-summary" type="button" data-action="story-rule-toggle" data-scope="scene" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="sceneRuleBody"><span class="ed-rule-summary-text">' + esc(summary || '＋ 进入效果') + '</span><span class="ed-rule-chevron" aria-hidden="true">▾</span></button>';
+    if (!open) return html + '</div>';
+    var itemSet = {};
+    knownStoryItemNames(story).forEach(function (it) { itemSet[it.name] = true; });
+    var body = '<div class="ed-rule-body" id="sceneRuleBody" data-rule-body="scene">' +
+      '<div class="ed-rule-sec-title">每次进入这个场景</div>' +
+      '<p class="ed-rule-help">每次进入都会执行，开头场景也一样；循环回来会再次执行。</p>';
+    body += '<div class="ed-rule-group" data-rule-group="gain"><div class="ed-rule-group-title">获得物品</div>';
+    if (scene.gain !== undefined && !Array.isArray(scene.gain)) {
+      body += '<div class="ed-rule-legacy" data-gain-legacy><code class="ed-rule-legacy-code">' + esc(ruleValueText(scene.gain)) + '</code><span class="ed-rule-chip-tag">旧值只读</span><p class="ed-rule-help">不是列表形状的旧数据不改动，原文保留。</p></div>';
+    } else {
+      var gainList = Array.isArray(scene.gain) ? scene.gain : [];
+      body += '<div class="ed-rule-chips">' + (ruleItemChipsHtml(route, { kind: 'gain', list: gainList, known: itemSet }) || '<span class="ed-rule-empty">还没有要获得的物品</span>') + '</div>' +
+        '<button class="btn small ed-rule-add" type="button" data-action="story-rule-item-pick-open" data-scope="scene" data-group="gain">＋ 选物品</button>' +
+        ruleItemPickerHtml(route, active, 'scene', -1, 'gain', gainList) +
+        '<p class="ed-rule-help">已经有的物品不会重复获得。</p>';
+    }
+    body += '</div>';
+    body += '<div class="ed-rule-group" data-rule-group="flags"><div class="ed-rule-group-title">记下或清掉旗标</div>';
+    if (scene.flags !== undefined && !isPlainObj(scene.flags)) {
+      body += '<div class="ed-rule-legacy" data-flags-legacy><code class="ed-rule-legacy-code">' + esc(ruleValueText(scene.flags)) + '</code><span class="ed-rule-chip-tag">旧值只读</span><p class="ed-rule-help">不是“旗标名 → 值”对象的旧数据不改动，原文保留。</p></div>';
+    } else {
+      var flags = isPlainObj(scene.flags) ? scene.flags : {};
+      var flagKeys = Object.keys(flags);
+      if (!flagKeys.length) body += '<p class="ed-rule-help" data-flags-empty>还没有进入效果要记的旗标。</p>';
+      flagKeys.forEach(function (name) {
+        var value = flags[name];
+        var fd = { kind: 'flag-action', scope: 'scene', name: name };
+        body += '<div class="ed-rule-row ed-rule-flag-row" data-flag-row="' + esc(name) + '">';
+        if (ruleConfirmMatches(route, fd)) {
+          body += ruleInlineConfirmHtml(route, fd, '删除「' + (name || '（空名）') + '」这条旗标效果？');
+        } else {
+          body += '<span class="ed-rule-flag-name">' + esc(name || '（空名）') + '</span>';
+          if (value === 1 || value === 0) {
+            body += '<span class="ed-rule-seg" role="group" aria-label="旗标 ' + esc(name) + ' 的动作">' +
+              '<button class="ed-rule-seg-btn' + (value === 1 ? ' is-on' : '') + '" type="button" data-action="story-rule-flag-set" data-name="' + esc(name) + '" data-value="1" aria-pressed="' + (value === 1 ? 'true' : 'false') + '">记下</button>' +
+              '<button class="ed-rule-seg-btn' + (value === 0 ? ' is-on' : '') + '" type="button" data-action="story-rule-flag-set" data-name="' + esc(name) + '" data-value="0" aria-pressed="' + (value === 0 ? 'true' : 'false') + '">清掉</button></span>';
+          } else {
+            body += '<span class="ed-rule-legacy-inline" title="旧数据里的非 0/1 值只读保留，不会自动转换">旧值只读：' + esc(ruleValueText(value)) + '</span>';
+          }
+          body += '<button class="ed-rule-del" type="button" data-action="story-rule-remove-start" data-kind="flag-action" data-name="' + esc(name) + '" aria-label="删除旗标效果 ' + esc(name) + '">删除</button>';
+        }
+        body += '</div>';
+      });
+      body += '<div class="ed-rule-addflag"><div class="ed-rule-addflag-row"><input class="input ed-rule-input" type="text" data-rule-new-flag="scene" maxlength="' + RULE_FLAG_MAX + '" placeholder="新旗标名（不能有空格和 & | = !）" aria-label="新旗标名" autocomplete="off" value=""><button class="btn small" type="button" data-action="story-rule-flag-add-new">添加新旗标</button></div>';
+      var knownFlags2 = knownStoryFlagNames(story).filter(function (n) { return !Object.prototype.hasOwnProperty.call(flags, n) && !ruleFlagNameError(n); });
+      if (knownFlags2.length) {
+        body += '<div class="ed-rule-known"><span class="ed-rule-sublabel">已有旗标</span><div class="ed-rule-known-list">' + knownFlags2.map(function (n) {
+          return '<button class="btn small ed-rule-known-btn" type="button" data-action="story-rule-flag-add" data-name="' + esc(n) + '">＋ ' + esc(n) + '</button>';
+        }).join('') + '</div></div>';
+      } else {
+        body += '<p class="ed-rule-help">还没有别处记下过的旗标，可以在上面新建一个名字。</p>';
+      }
+      if (route.ruleError && route.ruleError.key === key) body += '<p class="ed-rule-error" role="alert">' + esc(route.ruleError.message) + '</p>';
+      body += '</div>';
+    }
+    body += '</div></div>';
+    return html + body + '</div>';
+  }
+  function resetRuleTransient(route) {
+    if (!route) return;
+    route.itemPick = null;
+    route.itemQuery = '';
+    route.ruleConfirm = null;
+    route.ruleError = null;
+    route.ruleFocus = '';
+  }
+  function addNeedTermToChoice(route, active, choice, index, name) {
+    if (!choice || ruleFlagNameError(name)) return false;
+    var parsed = parseNeedGroups(choice.need);
+    if (parsed.mode === 'legacy') return false;
+    var groups = parsed.mode === 'groups' ? parsed.groups : [];
+    var used = false;
+    groups.forEach(function (g) { g.forEach(function (t) { if (t.name === name) used = true; }); });
+    if (used) return false;
+    var key = ruleChoicePanelKey(active, index);
+    var empties = Number((route.ruleEmptyGroups && route.ruleEmptyGroups[key]) || 0);
+    var term = { name: name, neg: false };
+    if (empties > 0) {
+      route.ruleEmptyGroups[key] = empties - 1;
+      if (!route.ruleEmptyGroups[key]) delete route.ruleEmptyGroups[key];
+      groups.push([term]);
+    } else if (groups.length) {
+      groups[groups.length - 1].push(term);
+    } else {
+      groups.push([term]);
+    }
+    choice.need = serializeNeedGroups(groups);
+    return true;
+  }
+
   function renderStoryEditor(route) {
     var story = getStory();
     var node = getStoryNode(route.id);
@@ -10354,6 +11032,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
         '<label class="' + fieldClass('choice:' + index + ':t') + '" data-issue-key="choice:' + index + ':t"><span class="field-label">按钮文字</span><input class="input" data-choice-field="t" data-index="' + index + '" maxlength="500" value="' + esc(choice.t || '') + '" placeholder="玩家点的话，比如：走近看看"></label>' +
         '<div class="' + fieldClass('choice:' + index + ':to') + '" data-issue-key="choice:' + index + ':to"><span class="field-label">选了之后去</span>' + targetPickerHtml('choice', index, choice.to || '', story, route.id, '结束事件，回到区域') + '</div>' +
         storyTargetNoteHtml(choice.to || '', story, route.id) +
+        renderChoiceRuleStrip(route, active, choice, index, issueKeys['choice:' + index + ':rules'] || '') +
         (confirming ? '<div class="story-notice error"><p>确定删除选项 ' + (index + 1) + '？</p><div class="button-row"><button class="btn danger small" type="button" data-action="story-delete-choice-confirm" data-index="' + index + '">确认删除</button><button class="btn small" type="button" data-action="story-delete-choice-cancel">取消</button></div></div>' : '') +
       '</section>';
     }).join('');
@@ -10404,6 +11083,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
           '<button class="btn small ed-add-choice" type="button" data-action="story-add-choice">＋ 添加选项</button>' +
           extraDelete +
         '</div>' +
+        renderSceneRuleStrip(route, active, activeNode, issueKeys['scene:rules'] || '') +
       '</div>' +
       '<section class="ed-more" aria-label="更多设置">' +
         '<button class="ed-more-toggle" id="storyMoreToggle" type="button" data-action="story-more-toggle" aria-expanded="' + (route.moreOpen ? 'true' : 'false') + '" aria-controls="storyMoreBody"><span>更多设置</span><span class="ed-more-summary">配图 · 出现规则 · 所属位置 · 启用/完成</span><span class="ed-more-arrow" aria-hidden="true">▾</span></button>' +
@@ -10461,6 +11141,34 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       var index = Number(input.dataset.index);
       if (!Array.isArray(scene.choices) || !scene.choices[index]) return;
       scene.choices[index][input.dataset.choiceField] = input.value;
+    });
+    // 小规则条里可手写的输入只在这里落字段：dt（天数变化）与 lockedText（锁定文字）。
+    // 用 data-orig 记住渲染时的值，只写用户真正改过的输入，避免保存别的字段时动到没碰过的规则。
+    $$('[data-rule-input]').forEach(function (input) {
+      var index = Number(input.dataset.index || 0);
+      var choice = Array.isArray(scene.choices) ? scene.choices[index] : null;
+      if (!choice || typeof choice !== 'object') return;
+      var orig = input.dataset.orig === undefined ? '' : input.dataset.orig;
+      if (input.value === orig) return;
+      var which = input.dataset.ruleInput;
+      if (which === 'dt') {
+        var raw = String(input.value === undefined || input.value === null ? '' : input.value).trim();
+        var num = raw === '' ? NaN : Number(raw);
+        if (raw !== '' && isFinite(num) && num !== 0) choice.dt = num;
+        else delete choice.dt;
+        input.dataset.orig = input.value;
+      } else if (which === 'lockedText') {
+        if (choice.require !== undefined && !isPlainObj(choice.require)) return;
+        var text = String(input.value || '').trim().slice(0, RULE_LOCKED_TEXT_MAX);
+        if (text) {
+          if (!isPlainObj(choice.require)) choice.require = {};
+          choice.require.lockedText = text;
+        } else if (isPlainObj(choice.require)) {
+          delete choice.require.lockedText;
+          cleanupChoiceRequire(choice);
+        }
+        input.dataset.orig = input.value;
+      }
     });
     scheduleSave();
     return node;
@@ -10658,11 +11366,219 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     return !!route && (route.name === 'studio' || route.name === 'story' || route.name === 'region' || route.name === 'slice');
   }
 
+  /* ---------- 试玩规则：与正式运行时同口径的判定、结算、快照与临时状态 ---------- */
+  function createPlayState() { return { days: PLAY_DAYS_START, items: [], flags: {}, changes: [] }; }
+  function clonePlayFlags(flags) {
+    var out = {};
+    if (!isPlainObj(flags)) return out;
+    Object.keys(flags).forEach(function (k) {
+      var v = flags[k];
+      if (v && typeof v === 'object') { try { out[k] = JSON.parse(JSON.stringify(v)); } catch (e) { out[k] = v; } }
+      else out[k] = v;
+    });
+    return out;
+  }
+  function clonePlayState(play) {
+    var p = isPlainObj(play) ? play : {};
+    return {
+      days: typeof p.days === 'number' && isFinite(p.days) ? p.days : PLAY_DAYS_START,
+      items: Array.isArray(p.items) ? p.items.slice() : [],
+      flags: clonePlayFlags(p.flags),
+      changes: Array.isArray(p.changes) ? p.changes.map(function (c) {
+        if (!isPlainObj(c)) return c;
+        try { return JSON.parse(JSON.stringify(c)); } catch (e) { return c; }
+      }) : []
+    };
+  }
+  function ensurePlayState(route) {
+    if (!route) return createPlayState();
+    if (!isPlainObj(route.play)) route.play = createPlayState();
+    var play = route.play;
+    if (typeof play.days !== 'number' || !isFinite(play.days)) play.days = PLAY_DAYS_START;
+    if (!Array.isArray(play.items)) play.items = [];
+    if (!isPlainObj(play.flags)) play.flags = {};
+    if (!Array.isArray(play.changes)) play.changes = [];
+    if (!Array.isArray(route.playBack)) route.playBack = [];
+    return play;
+  }
+  // 与 eden/app.js 的 needTerm / needOk 逐行同口径：
+  // 无 & 无 | 时整串是一个条件；否则按 | 分组（组间或）、组内按 &（都要满足）；空项视为通过；「名=值」比较字符串。
+  function playNeedTerm(term, flags) {
+    term = String(term).trim();
+    if (!term) return true;
+    var neg = term.charAt(0) === '!';
+    if (neg) term = term.slice(1);
+    var p = term.split('=');
+    var v = flags ? flags[p[0]] : undefined;
+    var ok = p.length > 1 ? String(v) === p[1] : !!v;
+    return neg ? !ok : ok;
+  }
+  function playNeedOk(need, flags) {
+    if (!need) return true;
+    var s = String(need);
+    if (s.indexOf('|') < 0 && s.indexOf('&') < 0) return playNeedTerm(s, flags);
+    return s.split('|').some(function (grp) { return grp.split('&').every(function (t) { return playNeedTerm(t, flags); }); });
+  }
+  function playRecord(route, change) {
+    var play = ensurePlayState(route);
+    play.changes.push(change);
+  }
+  // 进入场景（开头、跳转、池里点开、循环重入都走这里）：先 gain（已有不重复）再 flags（逐个写入）。
+  function playEnterScene(route, ctx) {
+    var play = ensurePlayState(route);
+    var sceneNode = ctx && ctx.sceneNode;
+    if (!sceneNode) return;
+    if (Array.isArray(sceneNode.gain)) {
+      sceneNode.gain.forEach(function (name) {
+        if (typeof name !== 'string' || !name) return;
+        if (play.items.indexOf(name) < 0) {
+          play.items.push(name);
+          play.changes.push({ kind: 'item', label: name });
+        }
+      });
+    }
+    if (isPlainObj(sceneNode.flags)) {
+      Object.keys(sceneNode.flags).forEach(function (key) {
+        var value = sceneNode.flags[key];
+        play.flags[key] = value;
+        play.changes.push({ kind: 'flag', flag: key, value: value });
+      });
+    }
+  }
+  // 正式运行时：proceed 里 applyNode(目标场景) 之后才结算选项 dt，且按一位小数四舍五入、不低于 0。
+  function playApplyDt(route, choice) {
+    var play = ensurePlayState(route);
+    if (!choice || typeof choice.dt !== 'number' || !isFinite(choice.dt) || choice.dt === 0) return;
+    var from = play.days;
+    var to = Math.max(0, Math.round((from + choice.dt) * 10) / 10);
+    play.days = to;
+    play.changes.push({ kind: 'dt', label: String(choice.t || ''), delta: choice.dt, from: from, to: to });
+  }
+  function playPushBack(route) {
+    var play = ensurePlayState(route);
+    route.playBack.push({
+      id: route.id || '',
+      sceneId: route.sceneId || '',
+      trail: Array.isArray(route.trail) ? route.trail.slice() : [],
+      occurred: Array.isArray(route.occurred) ? route.occurred.slice() : [],
+      randomId: route.randomId || '',
+      ended: !!route.ended,
+      missing: route.missing || '',
+      play: clonePlayState(play)
+    });
+  }
+  function playApplyBackSnapshot(route, snap) {
+    route.id = snap.id || '';
+    route.sceneId = snap.sceneId || '';
+    route.trail = Array.isArray(snap.trail) ? snap.trail.slice() : [];
+    route.occurred = Array.isArray(snap.occurred) ? snap.occurred.slice() : [];
+    route.randomId = snap.randomId || '';
+    route.ended = !!snap.ended;
+    route.missing = snap.missing || '';
+    route.helpOpen = false;
+    route.play = clonePlayState(snap.play);
+  }
+  function playChangeText(change) {
+    if (!isPlainObj(change)) return String(change);
+    if (change.kind === 'dt') return '选项「' + (change.label || '未命名选项') + '」：天数 ' + (change.delta > 0 ? '+' : '') + change.delta + '（' + change.from + ' → ' + change.to + '）';
+    if (change.kind === 'item') return '获得「' + change.label + '」';
+    if (change.kind === 'flag') return change.value === 1 ? '记下「' + change.flag + '」' : change.value === 0 ? '清掉「' + change.flag + '」' : '把「' + change.flag + '」设为「' + ruleValueText(change.value) + '」';
+    if (change.kind === 'manual-item') return change.on ? '手动：持有「' + change.label + '」' : '手动：放下「' + change.label + '」';
+    if (change.kind === 'manual-flag') return change.value === 'set' ? '手动：记下「' + change.flag + '」' : '手动：清掉「' + change.flag + '」';
+    return change.text || '';
+  }
+  // 状态面板只列本次试玩相关的物品/旗标：当前事件的规则里引用到的 + 现在已持有/已记下的。
+  function playRelevantNames(story, ctx) {
+    var items = [], flags = [];
+    function addI(n) { if (typeof n === 'string') { var t = n.trim(); if (t && items.indexOf(t) < 0) items.push(t); } }
+    function addF(n) { if (typeof n === 'string' && n && flags.indexOf(n) < 0) flags.push(n); }
+    if (!ctx || !ctx.eventNode) return { items: items, flags: flags };
+    eventSceneList(ctx.eventNode, ctx.eventId).forEach(function (sc) {
+      var sn = sc.node || {};
+      if (Array.isArray(sn.gain)) sn.gain.forEach(addI);
+      if (isPlainObj(sn.flags)) Object.keys(sn.flags).forEach(addF);
+      if (isPlainObj(sn.nextRequire)) RULE_REQUIRE_GROUPS.forEach(function (g) { if (Array.isArray(sn.nextRequire[g.key])) sn.nextRequire[g.key].forEach(addI); });
+      (Array.isArray(sn.choices) ? sn.choices : []).forEach(function (c) {
+        if (!c || typeof c !== 'object') return;
+        if (isPlainObj(c.require)) RULE_REQUIRE_GROUPS.forEach(function (g) { if (Array.isArray(c.require[g.key])) c.require[g.key].forEach(addI); });
+        if (typeof c.need === 'string') ruleNeedFlagNames(c.need).forEach(addF);
+      });
+    });
+    return { items: items, flags: flags };
+  }
+  function playStatePanelHtml(route, ctx) {
+    var play = ensurePlayState(route);
+    var rel = playRelevantNames(getStory(), ctx);
+    var owned = ruleCleanNames(play.items);
+    var itemNames = rel.items.slice();
+    owned.forEach(function (n) { if (itemNames.indexOf(n) < 0) itemNames.push(n); });
+    var flagNames = rel.flags.slice();
+    Object.keys(play.flags).forEach(function (k) { if (flagNames.indexOf(k) < 0) flagNames.push(k); });
+    var itemHtml = itemNames.length ? itemNames.map(function (name) {
+      var on = owned.indexOf(name) >= 0;
+      return '<button class="play-state-chip' + (on ? ' is-on' : '') + '" type="button" data-action="story-play-state-item" data-name="' + esc(name) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + esc(name) + '</span><small>' + (on ? '已持有' : '未持有') + '</small></button>';
+    }).join('') : '<p class="play-state-empty">这件事的规则里还没用到物品；用选项或进入效果拿到后会列在这里。</p>';
+    var flagHtml = flagNames.length ? flagNames.map(function (name) {
+      var value = play.flags[name];
+      var on = !!value;
+      var stateText = value === undefined || value === 0 ? '没记下' : value === 1 ? '已记下' : (on ? '已记下（原值 ' + ruleValueText(value) + '）' : '没记下（原值 ' + ruleValueText(value) + '）');
+      return '<button class="play-state-chip' + (on ? ' is-on' : '') + '" type="button" data-action="story-play-state-flag" data-name="' + esc(name) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + esc(name) + '</span><small>' + esc(stateText) + '</small></button>';
+    }).join('') : '<p class="play-state-empty">这件事的规则里还没用到旗标；场景效果记下后会列在这里。</p>';
+    var changes = Array.isArray(play.changes) ? play.changes : [];
+    var recent = changes.slice().reverse().slice(0, 12).map(function (c) { return '<li>' + esc(playChangeText(c)) + '</li>'; }).join('');
+    return '<div class="wb-help-panel play-state-panel" id="storyPlayState"' + (route.statusOpen ? '' : ' hidden') + '>' +
+      '<div class="play-state-head"><b>试玩临时状态</b><span>只在这次试玩里，不写入存档、备份或事件 JSON</span></div>' +
+      '<div class="play-state-days"><span class="play-state-label">天数（仅演示，起点 ' + PLAY_DAYS_START + '）</span><b data-play-days>' + esc(String(play.days)) + '</b></div>' +
+      '<p class="ed-rule-help">仅演示：从这里起算，不等于正式游戏的开局天数；只会被选项的天数变化影响。</p>' +
+      (recent ? '<div class="play-state-changes-wrap"><span class="play-state-label">本次变化记录（新的在上）</span><ul class="play-state-changes" data-play-changes>' + recent + '</ul>' + (changes.length > 12 ? '<p class="ed-rule-help">还有 ' + (changes.length - 12) + ' 条更早的记录没列出来。</p>' : '') + '</div>' : '<p class="play-state-empty" data-play-changes>还没有变化记录。</p>') +
+      '<div class="play-state-group"><span class="play-state-label">物品 <small>点一下切换持有</small></span><div class="play-state-chips">' + itemHtml + '</div></div>' +
+      '<div class="play-state-group"><span class="play-state-label">旗标 <small>点一下切换记下 / 没记下</small></span><div class="play-state-chips">' + flagHtml + '</div></div>' +
+    '</div>';
+  }
+  function playNextControlHtml(route, node, label) {
+    var gate = ruleItemGate(node && node.nextRequire, ensurePlayState(route).items);
+    if (gate.ok) return '<button class="btn primary story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(typeof node.next === 'string' ? node.next : '') + '" data-next="1"><span>' + esc(label || '继续') + '</span></button>';
+    if (!gate.hide) return '<button class="btn story-play-choice is-locked" type="button" disabled aria-disabled="true"><span>' + esc(label || '继续') + '</span><small class="choice-lock-reason">' + esc(gate.reason || '现在还过不去。') + '</small></button>';
+    return '<p class="choice-lock-note">现在还不能继续。</p>';
+  }
+  // 选项区照正式运行时 renderTail 的分支：旗标不满足先滤掉；物品不满足按 hide 隐藏或锁住；
+  // 一个能点的都没有时：有 next 就出「继续」（过 nextRequire 门槛），否则被物品藏光就提示
+  // 「暂时没有能继续的选择。」，被旗标滤光且没有 next 就出普通「继续」重新进入本场景。
+  function playSceneTailHtml(route, node) {
+    if (route.ended) return '<div class="story-play-end">这件事到此结束。<br>可以重开，或返回编辑补一个分支或下一步。</div>';
+    if (node.end) return '<div class="story-play-end">' + esc(node.endnote || '这件事到此结束。') + '<br>结尾事件不会继续普通跳转。</div>';
+    var play = ensurePlayState(route);
+    var choices = Array.isArray(node.choices) ? node.choices : [];
+    if (choices.length) {
+      var shown = [], html = '', rendered = 0, hiddenByItems = 0;
+      choices.forEach(function (c) { if (c && typeof c === 'object' && playNeedOk(c.need, play.flags)) shown.push(c); });
+      shown.forEach(function (c) {
+        var gate = ruleItemGate(c.require, play.items);
+        if (!gate.ok && gate.hide) { hiddenByItems++; return; }
+        var ci = choices.indexOf(c);
+        rendered++;
+        if (!gate.ok) {
+          html += '<button class="btn story-play-choice is-locked" type="button" disabled aria-disabled="true" data-choice-index="' + ci + '"><span>' + esc(typeof c.t === 'string' ? c.t : '') + '</span><small class="choice-lock-reason">' + esc(gate.reason || '现在还选不了。') + '</small></button>';
+          return;
+        }
+        html += '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(typeof c.to === 'string' ? c.to : '') + '" data-choice-index="' + ci + '"><span>' + esc(typeof c.t === 'string' ? c.t : '') + '</span></button>';
+      });
+      if (!rendered) {
+        if (typeof node.next === 'string' && node.next) html += playNextControlHtml(route, node, '继续');
+        else if (hiddenByItems) html += '<p class="choice-lock-note">暂时没有能继续的选择。</p>';
+        else if (!shown.length) html += '<button class="btn plain story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(route.sceneId || route.id) + '" data-reenter="1"><span>继续</span></button>';
+      }
+      return html;
+    }
+    if (typeof node.next === 'string' && node.next) return playNextControlHtml(route, node, '继续');
+    return '<p class="hint">这件事没有下一步。可以重开，或返回编辑补一个分支或下一步。</p>';
+  }
+
   function playHelpText(mode) {
     if (mode !== 'event') {
-      return '这是基础试玩。试玩范围里会列出此刻可能出现的事件：勾选的区域事件、世界通用事件和全局事件一起参与。总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入范围或点「换个场合」时，在整个可用池里按权重抽 1 个。事件看完回到这里继续。试玩只显示正文、分支和跳转，不结算正式游戏的天数、物品、旗标数值，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
+      return '这是基础试玩。试玩范围里会列出此刻可能出现的事件：勾选的区域事件、世界通用事件和全局事件一起参与。总是出现的都会列出；条件出现的按「本次试玩已经历过的事件」判断；随机出现的每次进入范围或点「换个场合」时，在整个可用池里按权重抽 1 个。事件看完回到这里继续。试玩会按规则判断选项的出现条件，按正式运行时的顺序结算场景进入效果与选项天数变化；天数只作演示，不模拟正式游戏的完整天数，也不模拟问答、收音机、专注或互动结算等特殊玩法。';
     }
-    return '这是基础试玩：只显示这条事件的正文、分支和跳转，不结算正式游戏的天数、物品或选项效果，也不模拟问答、收音机、专注或互动结算等特殊玩法。带这些高级字段的事件只展示普通文本。';
+    return '这是基础试玩：会按规则判断选项的旗标条件与物品条件（不满足时隐藏或锁住），并按正式运行时的顺序结算——先进入目标场景执行「获得物品 / 记下或清掉旗标」，再结算选项的天数变化；选项没有目标时视为结束，天数变化也会先结算。天数只作演示，从仅演示的起点算起，不模拟正式游戏的完整天数，也不模拟问答、收音机、专注或互动结算等特殊玩法。右上角「状态」可以查看当前天数、物品、旗标和变化记录，也能临时改动物品与旗标来验证前置条件；这些改动只在这次试玩里。';
   }
 
   function playToolsHtml(route, editLabel) {
@@ -10694,14 +11610,13 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     var readCoverSrc = options.eventNode ? imageDataUrlOf(options.eventNode) : '';
     var cover = readCoverSrc ? '<span class="cover cover-banner cover-event cover-has-image"><img src="' + esc(readCoverSrc) + '" alt="事件配图" draggable="false"></span>' : '';
     return '<div class="card story-play-scene" id="storyPlayScene" data-id="' + esc(route.id) + '" data-scene="' + esc(route.sceneId || route.id) + '">' +
-      '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(options.crumb || '') + '</span><h2 class="wb-play-title">' + esc(options.title || '事件') + '</h2>' + (badges ? '<div class="wb-badges">' + badges + '</div>' : '') + '</div>' + playHelpButtonHtml(route) + '</div>' +
+      '<div class="story-play-head"><div class="wb-play-headtext"><span class="wb-play-crumb">' + esc(options.crumb || '') + '</span><h2 class="wb-play-title">' + esc(options.title || '事件') + '</h2>' + (badges ? '<div class="wb-badges">' + badges + '</div>' : '') + '</div><div class="story-play-head-actions"><button class="btn small play-state-btn" type="button" data-action="story-play-state-toggle" aria-expanded="' + (route.statusOpen ? 'true' : 'false') + '" aria-controls="storyPlayState">状态</button>' + playHelpButtonHtml(route) + '</div></div>' +
       cover +
       '<div class="wb-help-panel" id="storyPlayHelp"' + (route.helpOpen ? '' : ' hidden') + '>' + esc(playHelpText('event')) + '</div>' +
+      playStatePanelHtml(route, { eventNode: options.eventNode, eventId: options.eventId }) +
       special + missing + fromSource + speaker +
       '<div class="story-play-text">' + (paragraphs.length ? paragraphs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') : '<p class="is-empty">（这件事还没有正文）</p>') + '</div>' +
-      '<div class="story-play-choices">' + (route.ended ? '<div class="story-play-end">这件事到此结束。<br>可以重开，或返回编辑补一个分支或下一步。</div>' : node.end ? '<div class="story-play-end">' + esc(node.endnote || '这件事到此结束。') + '<br>结尾事件不会继续普通跳转。</div>' : Array.isArray(node.choices) && node.choices.length ? node.choices.map(function (choice, index) {
-        return '<button class="btn story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(choice && choice.to || '') + '"><span>' + esc(choice && choice.t || ('选项 ' + (index + 1))) + '</span></button>';
-      }).join('') : typeof node.next === 'string' && node.next ? '<button class="btn primary story-play-choice" type="button" data-action="story-play-go" data-to="' + esc(node.next) + '"><span>继续</span></button>' : '<p class="hint">这件事没有下一步。可以重开，或返回编辑补一个分支或下一步。</p>') + '</div>' +
+      '<div class="story-play-choices">' + playSceneTailHtml(route, node) + '</div>' +
       options.tools +
     '</div>';
   }
@@ -10843,14 +11758,39 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     });
   }
 
-  function storyPlayGo(to) {
+  // 选项按钮 / 继续按钮走这里。顺序照正式运行时 go → proceed：
+  // 先解析并校验（目标不存在→只报缺失；物品门槛→旧条件门槛），再进入目标场景（gain 去重、flags 写入），
+  // 最后才结算选项 dt。选项 to 为空：写作台把它当「结束这件事」，按「选了之后立即发生」的口径先结算 dt 再结束
+  //（正式运行时对空目标直接报“剧情节点不存在”，没有现成行为，这里是写作台自己定的口径，测试已覆盖）。
+  function storyPlayGo(to, choiceIndex) {
     var route = state.page;
     if (!route || route.name !== 'story-play') return;
-    if (!to) {
+    var story = getStory();
+    var play = ensurePlayState(route);
+    var curCtx = resolveStoryScene(story, route.sceneId || route.id);
+    var choice = null;
+    if (curCtx && choiceIndex !== null && choiceIndex !== undefined && !isNaN(choiceIndex) && Array.isArray(curCtx.sceneNode.choices)) {
+      var cand = curCtx.sceneNode.choices[Number(choiceIndex)];
+      if (cand && typeof cand === 'object') choice = cand;
+    }
+    var rawTo;
+    if (choice) rawTo = (choice.to === undefined || choice.to === null) ? '' : choice.to;
+    else rawTo = typeof to === 'string' ? to : '';
+    if (choice && rawTo !== '' && typeof rawTo !== 'string') {
+      route.missing = String(rawTo);
+      route.ended = false;
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return;
+    }
+    if (rawTo === '') {
+      playPushBack(route);
+      playApplyDt(route, choice);
       if (route.mode === 'region' || route.mode === 'scope') {
         route.id = '';
         route.sceneId = '';
         route.trail = [];
+        route.playBack = [];
         route.missing = '';
         route.ended = false;
         route.helpOpen = false;
@@ -10864,14 +11804,23 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       }
       return;
     }
-    var targetCtx = resolveStoryScene(getStory(), to);
+    var targetCtx = resolveStoryScene(story, rawTo);
     if (!targetCtx) {
-      route.missing = to;
+      route.missing = String(rawTo);
       route.ended = false;
       fillCurrentRoute();
       mainEl.scrollTop = 0;
       return;
     }
+    if (choice) {
+      var gate = ruleItemGate(choice.require, play.items);
+      if (!gate.ok) { showToast(gate.reason || '现在还不能过去。'); fillCurrentRoute(); return; }
+      if (choice.need && !playNeedOk(choice.need, play.flags)) { showToast('这个选项的旧条件还没有满足。'); fillCurrentRoute(); return; }
+    } else if (curCtx && curCtx.sceneNode.next === rawTo) {
+      var nextGate = ruleItemGate(curCtx.sceneNode.nextRequire, play.items);
+      if (!nextGate.ok) { showToast(nextGate.reason || '现在还不能过去。'); fillCurrentRoute(); return; }
+    }
+    playPushBack(route);
     if (!Array.isArray(route.trail)) route.trail = [];
     route.trail.push(route.sceneId || route.id);
     route.id = targetCtx.eventId;
@@ -10880,13 +11829,24 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     route.ended = false;
     route.helpOpen = false;
     if (route.mode === 'region' || route.mode === 'scope') markOccurred(route, targetCtx.eventId);
+    playEnterScene(route, targetCtx);
+    playApplyDt(route, choice);
     fillCurrentRoute();
     mainEl.scrollTop = 0;
   }
 
+  // 「上一场景 / 返回上一步」：优先恢复之前的完整快照（场景、历史位置、物品、旗标、天数、变化记录）；
+  // 没有快照的旧路由才退回只按路径栈恢复场景。
   function storyPlayBack() {
     var route = state.page;
     if (!route || route.name !== 'story-play') return false;
+    if (Array.isArray(route.playBack) && route.playBack.length) {
+      var snap = route.playBack.pop();
+      playApplyBackSnapshot(route, snap);
+      fillCurrentRoute();
+      mainEl.scrollTop = 0;
+      return true;
+    }
     if (route.mode === 'region' || route.mode === 'scope') {
       if (!route.id) return false;
       var backId = Array.isArray(route.trail) && route.trail.length ? route.trail.pop() : '';
@@ -10914,6 +11874,13 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
   }
 
   function exitStoryPlay() {
+    // 退出即清空临时状态（本来也只存在这个页面对象里，不写进存档/备份/事件 JSON）。
+    var leaving = state.page;
+    if (leaving && leaving.name === 'story-play') {
+      leaving.play = null;
+      leaving.playBack = [];
+      leaving.statusOpen = false;
+    }
     if (state.stack.length > 1) {
       state.stack.pop();
       showRoute(state.stack[state.stack.length - 1], 'back');
@@ -10942,6 +11909,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     route.newSceneConfirm = null;
     route.confirmChoice = null;
     route.confirmDeleteScene = null;
+    resetRuleTransient(route);
     saveNow();
     rerenderStoryEditorKeepScroll();
     var newLabel = sceneBaseLabel(newScene, node.scenes.length);
@@ -10949,10 +11917,348 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     return newId;
   }
 
+  function handleStoryRuleAction(action, el) {
+    var route = state.page;
+    if (!route || route.name !== 'story-edit') return;
+    var dataset = (el && el.dataset) || {};
+    var active = activeEditorScene(route);
+    var story = getStory();
+    if (!active) return;
+    var scene = active.sceneNode;
+    function choiceAt(index) { return Array.isArray(scene.choices) ? scene.choices[Number(index)] : null; }
+    function refresh() { rerenderStoryEditorKeepScroll(); }
+    function saveRefresh() { saveNow(); refresh(); }
+    function pickerFocus(scope, index, group) {
+      return '[data-rule-picker="' + ruleItemPickerKey(scope, index, group) + '"] [data-rule-item-search]';
+    }
+    function setError(key, message, focusSel) {
+      route.ruleError = { key: key || '', message: message };
+      if (focusSel) route.ruleFocus = focusSel;
+      refresh();
+    }
+
+    if (action === 'story-rule-toggle') {
+      var tScope = dataset.scope === 'scene' ? 'scene' : 'choice';
+      var tKey = tScope === 'scene' ? ('scene:' + active.sceneId) : ruleChoicePanelKey(active, Number(dataset.index));
+      route.ruleOpen = route.ruleOpen || {};
+      route.ruleOpen[tKey] = !route.ruleOpen[tKey];
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      route.ruleFocus = '';
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-item-pick-close') {
+      syncStoryFromForm();
+      route.itemPick = null;
+      route.itemQuery = '';
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-cancel') {
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-empty-group-remove') {
+      var egIndex = Number(dataset.index);
+      var egChoice = choiceAt(egIndex);
+      if (!egChoice) return;
+      var egParsed = parseNeedGroups(egChoice.need);
+      if (egParsed.mode !== 'groups' || !egParsed.groups.length) return;
+      var egKey = ruleChoicePanelKey(active, egIndex);
+      var egCount = Number((route.ruleEmptyGroups && route.ruleEmptyGroups[egKey]) || 0);
+      if (egCount <= 0) return;
+      if (egCount === 1) { if (route.ruleEmptyGroups) delete route.ruleEmptyGroups[egKey]; }
+      else route.ruleEmptyGroups[egKey] = egCount - 1;
+      refresh();
+      return;
+    }
+
+    // 下面这些动作会改规则数据：先把表单里已经改过的输入收进数据。
+    if (!syncStoryFromForm()) return;
+    active = activeEditorScene(route);
+    if (!active) return;
+    scene = active.sceneNode;
+
+    if (action === 'story-rule-item-pick-open') {
+      var pScope = dataset.scope === 'scene' ? 'scene' : 'choice';
+      var pGroup = pScope === 'scene' ? 'gain' : (dataset.group === 'anyItems' || dataset.group === 'noneItems' ? dataset.group : 'allItems');
+      var pIndex = pScope === 'choice' ? Number(dataset.index) : -1;
+      if (pScope === 'scene') {
+        if (scene.gain !== undefined && !Array.isArray(scene.gain)) return;
+      } else {
+        var pChoice = choiceAt(pIndex);
+        if (!pChoice) return;
+        if (pChoice.require !== undefined && !isPlainObj(pChoice.require)) return;
+        if (isPlainObj(pChoice.require) && pChoice.require[pGroup] !== undefined && !Array.isArray(pChoice.require[pGroup])) return;
+      }
+      if (rulePickerMatches(route, active, pScope, pIndex, pGroup)) {
+        route.itemPick = null;
+      } else {
+        route.itemPick = { sceneId: active.sceneId, scope: pScope, index: pIndex, group: pGroup };
+        route.itemQuery = '';
+      }
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      route.ruleFocus = '';
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-item-add') {
+      var aScope = dataset.scope === 'scene' ? 'scene' : 'choice';
+      var aName = String(dataset.name === undefined ? '' : dataset.name).trim();
+      var itemSet = {};
+      knownStoryItemNames(story).forEach(function (it) { itemSet[it.name] = true; });
+      if (!aName || !itemSet[aName]) {
+        setError('', '只能从已有物品里选，不能手写不在物品表里的名字。', route.itemPick ? pickerFocus(route.itemPick.scope, route.itemPick.index, route.itemPick.group) : '');
+        return;
+      }
+      if (aScope === 'scene') {
+        if (scene.gain === undefined) scene.gain = [];
+        if (!Array.isArray(scene.gain)) return;
+        if (scene.gain.indexOf(aName) < 0) scene.gain.push(aName);
+        route.itemPick = { sceneId: active.sceneId, scope: 'scene', index: -1, group: 'gain' };
+        route.ruleFocus = pickerFocus('scene', -1, 'gain');
+      } else {
+        var aIndex = Number(dataset.index);
+        var aGroup = dataset.group === 'anyItems' || dataset.group === 'noneItems' ? dataset.group : 'allItems';
+        var aChoice = choiceAt(aIndex);
+        if (!aChoice) return;
+        if (aChoice.require === undefined) aChoice.require = {};
+        if (!isPlainObj(aChoice.require)) return;
+        if (aChoice.require[aGroup] === undefined) aChoice.require[aGroup] = [];
+        if (!Array.isArray(aChoice.require[aGroup])) return;
+        if (aChoice.require[aGroup].indexOf(aName) < 0) aChoice.require[aGroup].push(aName);
+        route.itemPick = { sceneId: active.sceneId, scope: 'choice', index: aIndex, group: aGroup };
+        route.ruleFocus = pickerFocus('choice', aIndex, aGroup);
+      }
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-remove-start') {
+      var rKind = dataset.kind;
+      if (rKind === 'require-item') {
+        var rIndex = Number(dataset.index), rGroup = dataset.group, rAt = Number(dataset.at);
+        var rChoice = choiceAt(rIndex);
+        if (!rChoice || !isPlainObj(rChoice.require) || !Array.isArray(rChoice.require[rGroup])) return;
+        if (rAt < 0 || rAt >= rChoice.require[rGroup].length) return;
+        route.ruleConfirm = { kind: 'require-item', scope: 'choice', index: rIndex, group: rGroup, at: rAt };
+      } else if (rKind === 'gain-item') {
+        var gAt = Number(dataset.at);
+        if (!Array.isArray(scene.gain) || gAt < 0 || gAt >= scene.gain.length) return;
+        route.ruleConfirm = { kind: 'gain-item', scope: 'scene', at: gAt };
+      } else if (rKind === 'need-term') {
+        route.ruleConfirm = { kind: 'need-term', index: Number(dataset.index), gi: Number(dataset.gi), ti: Number(dataset.ti) };
+      } else if (rKind === 'dt') {
+        var dtChoice = choiceAt(Number(dataset.index));
+        if (!dtChoice) return;
+        if (dtChoice.dt === undefined || dtChoice.dt === 0) {
+          // 空着或 0 的天数行没有内容：直接移除，不弹确认
+          delete dtChoice.dt;
+          route.ruleConfirm = null;
+          saveRefresh();
+          return;
+        }
+        route.ruleConfirm = { kind: 'dt', index: Number(dataset.index) };
+      } else if (rKind === 'flag-action') {
+        var rFlag = dataset.name === undefined ? '' : String(dataset.name);
+        if (!isPlainObj(scene.flags) || !Object.prototype.hasOwnProperty.call(scene.flags, rFlag)) return;
+        route.ruleConfirm = { kind: 'flag-action', scope: 'scene', name: rFlag };
+      } else return;
+      route.ruleError = null;
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-confirm') {
+      var conf = route.ruleConfirm;
+      if (!conf) return;
+      if (conf.kind === 'require-item') {
+        var cfChoice = choiceAt(conf.index);
+        var cfReq = cfChoice && isPlainObj(cfChoice.require) ? cfChoice.require : null;
+        var cfList = cfReq && Array.isArray(cfReq[conf.group]) ? cfReq[conf.group] : null;
+        if (cfList && conf.at >= 0 && conf.at < cfList.length) {
+          cfList.splice(conf.at, 1);
+          cleanupChoiceRequire(cfChoice);
+        }
+      } else if (conf.kind === 'gain-item') {
+        if (Array.isArray(scene.gain) && conf.at >= 0 && conf.at < scene.gain.length) {
+          scene.gain.splice(conf.at, 1);
+          if (!scene.gain.length) delete scene.gain;
+        }
+      } else if (conf.kind === 'need-term') {
+        var cfNeedChoice = choiceAt(conf.index);
+        var cfNeed = cfNeedChoice ? parseNeedGroups(cfNeedChoice.need) : null;
+        if (cfNeed && cfNeed.mode === 'groups' && cfNeed.groups[conf.gi] && conf.ti >= 0 && conf.ti < cfNeed.groups[conf.gi].length) {
+          cfNeed.groups[conf.gi].splice(conf.ti, 1);
+          var cfGroups = cfNeed.groups.filter(function (g) { return g.length; });
+          if (cfGroups.length) cfNeedChoice.need = serializeNeedGroups(cfGroups);
+          else delete cfNeedChoice.need;
+        }
+      } else if (conf.kind === 'dt') {
+        var cfDtChoice = choiceAt(conf.index);
+        if (cfDtChoice) delete cfDtChoice.dt;
+      } else if (conf.kind === 'flag-action') {
+        if (isPlainObj(scene.flags) && Object.prototype.hasOwnProperty.call(scene.flags, conf.name)) {
+          delete scene.flags[conf.name];
+          if (!Object.keys(scene.flags).length) delete scene.flags;
+        }
+      } else if (conf.kind === 'rewrite-need') {
+        var cfRw = choiceAt(conf.index);
+        if (cfRw) {
+          var rwParsed = parseNeedGroups(cfRw.need);
+          if (rwParsed.mode === 'legacy') delete cfRw.need;
+        }
+        if (route.ruleEmptyGroups) delete route.ruleEmptyGroups[ruleChoicePanelKey(active, Number(conf.index))];
+      }
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-rewrite-start') {
+      var rwIndex = Number(dataset.index);
+      var rwChoice = choiceAt(rwIndex);
+      if (!rwChoice || parseNeedGroups(rwChoice.need).mode !== 'legacy') return;
+      route.ruleConfirm = { kind: 'rewrite-need', index: rwIndex };
+      route.ruleError = null;
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-need-toggle') {
+      var ntIndex = Number(dataset.index);
+      var ntChoice = choiceAt(ntIndex);
+      if (!ntChoice) return;
+      var ntParsed = parseNeedGroups(ntChoice.need);
+      if (ntParsed.mode !== 'groups') return;
+      var ntGi = Number(dataset.gi), ntTi = Number(dataset.ti);
+      if (!ntParsed.groups[ntGi] || !ntParsed.groups[ntGi][ntTi]) return;
+      ntParsed.groups[ntGi][ntTi].neg = !ntParsed.groups[ntGi][ntTi].neg;
+      ntChoice.need = serializeNeedGroups(ntParsed.groups);
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-add-group') {
+      var agIndex = Number(dataset.index);
+      var agChoice = choiceAt(agIndex);
+      if (!agChoice) return;
+      var agParsed = parseNeedGroups(agChoice.need);
+      if (agParsed.mode !== 'groups' || !agParsed.groups.length) return;
+      var agKey = ruleChoicePanelKey(active, agIndex);
+      route.ruleEmptyGroups = route.ruleEmptyGroups || {};
+      route.ruleEmptyGroups[agKey] = Number(route.ruleEmptyGroups[agKey] || 0) + 1;
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      refresh();
+      return;
+    }
+    if (action === 'story-rule-need-add') {
+      var naIndex = Number(dataset.index);
+      var naChoice = choiceAt(naIndex);
+      if (!naChoice) return;
+      var naName = String(dataset.name === undefined ? '' : dataset.name);
+      var naKey = ruleChoicePanelKey(active, naIndex);
+      var naFocus = '[data-rule-new-flag="choice"][data-index="' + naIndex + '"]';
+      if (parseNeedGroups(naChoice.need).mode === 'legacy') return;
+      if (!addNeedTermToChoice(route, active, naChoice, naIndex, naName)) {
+        setError(naKey, ruleFlagNameError(naName) || '这个旗标已经在条件里了，直接改上面那一行。', naFocus);
+        return;
+      }
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      route.ruleFocus = naFocus;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-need-add-new') {
+      var anIndex = Number(dataset.index);
+      var anChoice = choiceAt(anIndex);
+      if (!anChoice) return;
+      var anFocus = '[data-rule-new-flag="choice"][data-index="' + anIndex + '"]';
+      var anInput = document.querySelector(anFocus);
+      var anRaw = anInput ? String(anInput.value || '') : '';
+      var anKey = ruleChoicePanelKey(active, anIndex);
+      var anErr = ruleFlagNameError(anRaw);
+      if (anErr) { setError(anKey, anErr, anFocus); return; }
+      if (parseNeedGroups(anChoice.need).mode === 'legacy') return;
+      if (!addNeedTermToChoice(route, active, anChoice, anIndex, anRaw.trim())) {
+        setError(anKey, '这个旗标已经在条件里了，直接改上面那一行。', anFocus);
+        return;
+      }
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      route.ruleFocus = anFocus;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-hide-set') {
+      var hsIndex = Number(dataset.index);
+      var hsChoice = choiceAt(hsIndex);
+      if (!hsChoice) return;
+      var hsHide = dataset.hide === '1';
+      if (hsChoice.require !== undefined && !isPlainObj(hsChoice.require)) return;
+      if (hsHide) {
+        if (!isPlainObj(hsChoice.require)) hsChoice.require = {};
+        hsChoice.require.hide = true;
+      } else if (isPlainObj(hsChoice.require)) {
+        delete hsChoice.require.hide;
+        cleanupChoiceRequire(hsChoice);
+      }
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-flag-set') {
+      var fsName = dataset.name === undefined ? '' : String(dataset.name);
+      if (!isPlainObj(scene.flags) || !Object.prototype.hasOwnProperty.call(scene.flags, fsName)) return;
+      var fsValue = scene.flags[fsName];
+      if (fsValue !== 0 && fsValue !== 1) return; // 旧的非 0/1 值只读，不自动转换
+      scene.flags[fsName] = dataset.value === '0' ? 0 : 1;
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      saveRefresh();
+      return;
+    }
+    if (action === 'story-rule-flag-add' || action === 'story-rule-flag-add-new') {
+      var fKey = 'scene:' + active.sceneId;
+      var fFocus = '[data-rule-new-flag="scene"]';
+      var fRaw = '';
+      if (action === 'story-rule-flag-add') fRaw = String(dataset.name === undefined ? '' : dataset.name);
+      else {
+        var fInput = document.querySelector(fFocus);
+        fRaw = fInput ? String(fInput.value || '') : '';
+      }
+      var fErr = ruleFlagNameError(fRaw);
+      if (fErr) { setError(fKey, fErr, fFocus); return; }
+      var fName = fRaw.trim();
+      if (scene.flags !== undefined && !isPlainObj(scene.flags)) return;
+      if (!isPlainObj(scene.flags)) scene.flags = {};
+      if (Object.prototype.hasOwnProperty.call(scene.flags, fName)) {
+        setError(fKey, '这个旗标这一场已经有动作了，直接改上面那一行的「记下 / 清掉」。', fFocus);
+        return;
+      }
+      scene.flags[fName] = 1;
+      route.ruleConfirm = null;
+      route.ruleError = null;
+      route.ruleFocus = fFocus;
+      saveRefresh();
+      return;
+    }
+  }
+
   function handleStoryAction(action, el) {
     var story = getStory();
     var route = state.page;
     var dataset = (el && el.dataset) || {};
+    if (action.indexOf('story-rule-') === 0) { handleStoryRuleAction(action, el); return; }
 
     /* ---- 配图取景裁切层 ---- */
     if (action === 'story-cover-crop-cancel') { closeCoverCrop(true); return; }
@@ -11180,6 +12486,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
         route.sceneId = focusScene;
         route.confirmChoice = null;
         route.confirmDeleteScene = null;
+        resetRuleTransient(route);
         saveNow();
         fillCurrentRoute();
         setTimeout(function () { if (state.page === route) focusStoryIssue(focusKey); }, 60);
@@ -11380,6 +12687,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       route.confirmChoice = null;
       route.confirmDeleteScene = null;
       route.newSceneConfirm = null;
+      resetRuleTransient(route);
       route.editorHelpOpen = false;
       saveNow();
       fillCurrentRoute();
@@ -11395,6 +12703,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       route.confirmChoice = null;
       route.confirmDeleteScene = null;
       route.newSceneConfirm = null;
+      resetRuleTransient(route);
       saveNow();
       fillCurrentRoute();
       return;
@@ -11418,6 +12727,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       route.sceneId = route.id;
       route.confirmDeleteScene = null;
       route.confirmChoice = null;
+      resetRuleTransient(route);
       saveNow();
       fillCurrentRoute();
       return;
@@ -11546,19 +12856,58 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
     }
     if (action === 'story-play-pick') {
       if (!route || route.name !== 'story-play' || (route.mode !== 'region' && route.mode !== 'scope') || route.id) return;
-      if (!getStoryNode(dataset.id)) return;
+      var pickCtx = resolveStoryScene(story, dataset.id || '');
+      if (!pickCtx) return;
+      ensurePlayState(route);
+      playPushBack(route);
       route.trail = [];
-      route.id = dataset.id;
-      route.sceneId = dataset.id;
+      route.id = pickCtx.eventId;
+      route.sceneId = pickCtx.sceneId;
       route.missing = '';
       route.ended = false;
       route.helpOpen = false;
-      markOccurred(route, dataset.id);
+      markOccurred(route, pickCtx.eventId);
+      playEnterScene(route, pickCtx);
       fillCurrentRoute();
       mainEl.scrollTop = 0;
       return;
     }
-    if (action === 'story-play-go') { storyPlayGo(dataset.to || ''); return; }
+    if (action === 'story-play-go') {
+      var goChoiceIndex = dataset.choiceIndex === undefined || dataset.choiceIndex === '' ? null : Number(dataset.choiceIndex);
+      storyPlayGo(dataset.to || '', goChoiceIndex);
+      return;
+    }
+    if (action === 'story-play-state-toggle') {
+      if (!route || route.name !== 'story-play') return;
+      route.statusOpen = !route.statusOpen;
+      var statePanel = $('#storyPlayState');
+      var stateBtn = document.querySelector('[data-action="story-play-state-toggle"]');
+      if (statePanel) statePanel.hidden = !route.statusOpen;
+      if (stateBtn) stateBtn.setAttribute('aria-expanded', route.statusOpen ? 'true' : 'false');
+      return;
+    }
+    if (action === 'story-play-state-item') {
+      if (!route || route.name !== 'story-play') return;
+      var toggleItem = String(dataset.name === undefined ? '' : dataset.name).trim();
+      if (!toggleItem) return;
+      var playItemState = ensurePlayState(route);
+      var hadItem = ruleCleanNames(playItemState.items).indexOf(toggleItem) >= 0;
+      playItemState.items = playItemState.items.filter(function (n) { return !(typeof n === 'string' && n.trim() === toggleItem); });
+      if (!hadItem) playItemState.items.push(toggleItem);
+      playItemState.changes.push({ kind: 'manual-item', label: toggleItem, on: !hadItem });
+      fillCurrentRoute();
+      return;
+    }
+    if (action === 'story-play-state-flag') {
+      if (!route || route.name !== 'story-play') return;
+      var toggleFlag = String(dataset.name === undefined ? '' : dataset.name);
+      if (!toggleFlag) return;
+      var playFlagState = ensurePlayState(route);
+      if (playFlagState.flags[toggleFlag]) { delete playFlagState.flags[toggleFlag]; playFlagState.changes.push({ kind: 'manual-flag', flag: toggleFlag, value: 'unset' }); }
+      else { playFlagState.flags[toggleFlag] = 1; playFlagState.changes.push({ kind: 'manual-flag', flag: toggleFlag, value: 'set' }); }
+      fillCurrentRoute();
+      return;
+    }
     if (action === 'story-play-back') { goBack(); return; }
     if (action === 'story-play-redraw') {
       if (!route || route.name !== 'story-play' || (route.mode !== 'region' && route.mode !== 'scope') || route.id) return;
@@ -11576,6 +12925,7 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       route.id = '';
       route.sceneId = '';
       route.trail = [];
+      route.playBack = [];
       route.missing = '';
       route.ended = false;
       route.helpOpen = false;
@@ -11593,6 +12943,9 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
         route.missing = '';
         route.ended = false;
         route.helpOpen = false;
+        route.statusOpen = false;
+        route.play = createPlayState();
+        route.playBack = [];
         var fresh = drawRegionEvents(story, { tokens: playModeTokens(route), occurred: {}, randomId: '' });
         route.randomId = fresh.pickedRandom || '';
       } else {
@@ -11602,6 +12955,11 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
         route.missing = '';
         route.ended = false;
         route.helpOpen = false;
+        route.statusOpen = false;
+        route.play = createPlayState();
+        route.playBack = [];
+        var restartCtx = resolveStoryScene(story, route.sceneId);
+        if (restartCtx) playEnterScene(route, restartCtx);
       }
       fillCurrentRoute();
       mainEl.scrollTop = 0;
@@ -12561,6 +13919,13 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
             condResults.innerHTML = renderCondResultsHtml(getStory(), condField, target.value, conditionEvents(condNodeLive, condField), state.page.id, state.page);
           }
         }
+      } else if (target && target.matches && target.matches('[data-rule-item-search]')) {
+        if (state.page && state.page.name === 'story-edit' && state.page.itemPick) {
+          state.page.itemQuery = target.value;
+          var rulePickerBox = target.closest ? target.closest('[data-rule-picker]') : null;
+          var rulePickerResults = rulePickerBox ? rulePickerBox.querySelector('[data-rule-item-results]') : null;
+          if (rulePickerResults) rulePickerResults.innerHTML = ruleItemCandsHtml(state.page, rulePickerAdded(state.page));
+        }
       } else if (target && target.closest && (target.closest('#storyForm') || target.closest('#storyImmersion'))) {
         syncStoryFromForm();
       } else if (target && target.closest && target.closest('#noteForm')) {
@@ -12845,6 +14210,14 @@ html[data-eden-view="clay"] .ed-form .ed-new-scene-confirm p { margin: 0 0 8px; 
       clayRoomTone: clayRoomTone,
       parseSliceTags: parseSliceTags,
       sliceTagsOf: sliceTagsOf,
+      parseNeedGroups: parseNeedGroups,
+      serializeNeedGroups: serializeNeedGroups,
+      ruleCleanNames: ruleCleanNames,
+      ruleRequireEval: ruleRequireEval,
+      ruleItemGate: ruleItemGate,
+      ruleFlagNameError: ruleFlagNameError,
+      playNeedOk: playNeedOk,
+      PLAY_DAYS_START: PLAY_DAYS_START,
       AI_MODEL: AI_MODEL,
       AI_API_BASE: AI_API_BASE,
       AI_KEY_STORAGE: AI_KEY_STORAGE,
