@@ -5437,7 +5437,7 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.19.0';
+  var APP_VERSION = '0.20.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -9848,32 +9848,33 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     function add(nodeId, code, level, message, field, sceneId) {
       issues.push({ nodeId: nodeId, code: code, level: level, message: message, field: field || '', sceneId: sceneId || '' });
     }
-    function checkItemRef(nodeId, name, path, sceneId) {
+    function checkItemRef(nodeId, name, path, sceneId, field) {
       var hasStoryItem = Object.prototype.hasOwnProperty.call(storyItems, name);
       if (hasStoryItem || writingNames[name.trim()]) return;
-      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。', '', sceneId);
+      add(nodeId, 'item-missing', 'warning', path + ' 提到的物品「' + name + '」没有出现在事件物品表或写作资料里；草稿阶段仅提醒，正式导出前需补齐物品说明。', field || '', sceneId);
     }
-    function checkRequire(nodeId, value, label, sceneId) {
+    function checkRequire(nodeId, value, label, sceneId, issueField) {
       if (value === undefined) return;
+      issueField = issueField || '';
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        add(nodeId, 'require-shape', 'error', label + ' 必须是物品条件对象。', '', sceneId);
+        add(nodeId, 'require-shape', 'error', label + ' 必须是物品条件对象。', issueField, sceneId);
         return;
       }
-      ['allItems', 'anyItems', 'noneItems'].forEach(function (field) {
-        var names = value[field];
+      ['allItems', 'anyItems', 'noneItems'].forEach(function (groupKey) {
+        var names = value[groupKey];
         if (names === undefined) return;
         if (!Array.isArray(names)) {
-          add(nodeId, 'require-shape', 'error', label + '.' + field + ' 必须是物品名称数组。', '', sceneId);
+          add(nodeId, 'require-shape', 'error', label + '.' + groupKey + ' 必须是物品名称数组。', issueField, sceneId);
           return;
         }
         names.forEach(function (name, index) {
-          var path = label + '.' + field + '[' + index + ']';
-          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', path + ' 必须是物品名称文字。', '', sceneId);
-          else checkItemRef(nodeId, name, path, sceneId);
+          var path = label + '.' + groupKey + '[' + index + ']';
+          if (typeof name !== 'string') add(nodeId, 'require-item-type', 'error', path + ' 必须是物品名称文字。', issueField, sceneId);
+          else checkItemRef(nodeId, name, path, sceneId, issueField);
         });
       });
-      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', label + '.hide 必须是 true 或 false。', '', sceneId);
-      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', label + '.lockedText 必须是文字。', '', sceneId);
+      if (value.hide !== undefined && typeof value.hide !== 'boolean') add(nodeId, 'require-shape', 'error', label + '.hide 必须是 true 或 false。', issueField, sceneId);
+      if (value.lockedText !== undefined && typeof value.lockedText !== 'string') add(nodeId, 'require-shape', 'error', label + '.lockedText 必须是文字。', issueField, sceneId);
     }
     function checkAdvancedTarget(nodeId, target, path, sceneId) {
       if (target === undefined || target === null || target === '') return;
@@ -9931,7 +9932,7 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
         if (typeof sn.next === 'string' && sn.next && !resolveStoryScene(story, sn.next)) {
           add(id, 'next-missing', 'error', where + '“继续”指向的 ' + sn.next + ' 不存在。', 'next', sid);
         }
-        checkRequire(id, sn.nextRequire, 'nextRequire', sid);
+        checkRequire(id, sn.nextRequire, '继续门槛（nextRequire）', sid, 'scene:nextRequire');
         if (sn.flags !== undefined) {
           if (!sn.flags || typeof sn.flags !== 'object' || Array.isArray(sn.flags)) {
             add(id, 'flags-shape', 'error', where + 'flags 必须是“旗标名 → 值”的对象。', 'scene:rules', sid);
@@ -9966,7 +9967,7 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
             }
           }
           if (choice.dt !== undefined && (typeof choice.dt !== 'number' || !Number.isFinite(choice.dt))) add(id, 'dt-type', 'error', where + label + ' 的 dt 必须是有限天数数字。', '', sid);
-          checkRequire(id, choice.require, 'choices[' + index + '].require', sid);
+          checkRequire(id, choice.require, 'choices[' + index + '].require', sid, 'choice:' + index + ':rules');
         });
         if (sn.gain !== undefined) {
           if (!Array.isArray(sn.gain)) add(id, 'gain-shape', 'error', where + 'gain 必须是获得物品名称数组。', '', sid);
@@ -10580,6 +10581,11 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     }
     return parts.join(' · ');
   }
+  function ruleSummaryNextRequire(req) {
+    if (req === undefined) return '';
+    var inner = ruleSummaryRequire(req);
+    return inner ? '继续门槛：' + inner : '';
+  }
   function ruleSummaryScene(scene) {
     scene = scene && typeof scene === 'object' ? scene : {};
     var parts = [];
@@ -10638,10 +10644,10 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     });
     return out;
   }
-  // 清理 require：三组为空、无锁定文字时，若开着「直接隐藏」（hide===true）就保留这个偏好
-  // （require 可以只剩 {hide:true}，不顺手删 hide）；没有这个偏好才删空管理键，没有其它键时删整个字段。
-  function cleanupChoiceRequire(choice) {
-    var req = choice && choice.require;
+  // 清理物品条件（choice.require 与 scene.nextRequire 共用）：三组为空、无锁定文字时，若开着
+  // 「直接隐藏」（hide===true）就保留这个偏好（可以只剩 {hide:true}，不顺手删 hide）；没有这个偏好才删空管理键，没有其它键时删整个字段。
+  function cleanupRequireField(holder, key) {
+    var req = holder && holder[key];
     if (!isPlainObj(req)) return;
     var hasGroup = RULE_REQUIRE_GROUPS.some(function (g) {
       var v = req[g.key];
@@ -10653,8 +10659,10 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     if (hasGroup || hasLocked) return;
     if (req.lockedText === '') delete req.lockedText;
     if (req.hide !== true) delete req.hide;
-    if (!Object.keys(req).length) delete choice.require;
+    if (!Object.keys(req).length) delete holder[key];
   }
+  function cleanupChoiceRequire(choice) { cleanupRequireField(choice, 'require'); }
+  function cleanupSceneNextRequire(scene) { cleanupRequireField(scene, 'nextRequire'); }
 
   function ruleChoicePanelKey(active, index) { return 'choice:' + active.sceneId + ':' + Number(index); }
   function ruleConfirmMatches(route, desc) {
@@ -10671,7 +10679,9 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     return '<span class="ed-rule-inline-confirm"><span>' + esc(label) + '</span><button class="btn small" type="button" data-action="story-rule-cancel">取消</button><button class="btn danger small" type="button" data-action="story-rule-confirm">' + esc(confirmText || '删除') + '</button></span>';
   }
   function ruleItemPickerKey(scope, index, group) {
-    return scope === 'scene' ? ('scene:' + group) : ('choice:' + Number(index) + ':' + group);
+    if (scope === 'scene') return 'scene:' + group;
+    if (scope === 'next') return 'next:' + group;
+    return 'choice:' + Number(index) + ':' + group;
   }
   function rulePickerMatches(route, active, scope, index, group) {
     var p = route && route.itemPick;
@@ -10696,6 +10706,10 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     if (!pick || !active) return {};
     var list = [];
     if (pick.scope === 'scene') list = Array.isArray(active.sceneNode.gain) ? active.sceneNode.gain : [];
+    else if (pick.scope === 'next') {
+      var nx = isPlainObj(active.sceneNode.nextRequire) ? active.sceneNode.nextRequire : null;
+      list = nx && Array.isArray(nx[pick.group]) ? nx[pick.group] : [];
+    }
     else {
       var ch = Array.isArray(active.sceneNode.choices) ? active.sceneNode.choices[Number(pick.index)] : null;
       var req = ch && isPlainObj(ch.require) ? ch.require : null;
@@ -10724,9 +10738,16 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
       if (!trimmed || !known[trimmed]) return '<span class="ed-rule-chip is-legacy" data-rule-chip="' + esc(ctx.kind + ':' + at) + '" title="不在物品表里的旧物品名：只读保留，正式导出前需补齐物品说明"><span class="ed-rule-chip-name">' + esc(raw) + '</span><span class="ed-rule-chip-tag">旧名只读</span></span>';
       var desc = ctx.kind === 'require'
         ? { kind: 'require-item', scope: 'choice', index: Number(ctx.index), group: ctx.group, at: at }
-        : { kind: 'gain-item', scope: 'scene', at: at };
+        : ctx.kind === 'nextRequire'
+          ? { kind: 'next-require-item', scope: 'next', group: ctx.group, at: at }
+          : { kind: 'gain-item', scope: 'scene', at: at };
       if (ruleConfirmMatches(route, desc)) return '<span class="ed-rule-chip is-confirming" data-rule-chip="' + esc(ctx.kind + ':' + at) + '">' + ruleInlineConfirmHtml(route, desc, '删除「' + raw + '」？') + '</span>';
-      return '<span class="ed-rule-chip" data-rule-chip="' + esc(ctx.kind + ':' + at) + '"><span class="ed-rule-chip-name">' + esc(raw) + '</span><button class="ed-rule-chip-x" type="button" data-action="story-rule-remove-start" data-kind="' + desc.kind + '"' + (ctx.kind === 'require' ? ' data-index="' + Number(ctx.index) + '" data-group="' + esc(ctx.group) + '"' : '') + ' data-at="' + at + '" aria-label="删除物品 ' + esc(raw) + '">×</button></span>';
+      var chipAttrs = ctx.kind === 'require'
+        ? ' data-index="' + Number(ctx.index) + '" data-group="' + esc(ctx.group) + '"'
+        : ctx.kind === 'nextRequire'
+          ? ' data-scope="next" data-group="' + esc(ctx.group) + '"'
+          : '';
+      return '<span class="ed-rule-chip" data-rule-chip="' + esc(ctx.kind + ':' + at) + '"><span class="ed-rule-chip-name">' + esc(raw) + '</span><button class="ed-rule-chip-x" type="button" data-action="story-rule-remove-start" data-kind="' + desc.kind + '"' + chipAttrs + ' data-at="' + at + '" aria-label="删除物品 ' + esc(raw) + '">×</button></span>';
     }).join('');
   }
   function renderChoiceRuleStrip(route, active, choice, index, issueLevel) {
@@ -10900,6 +10921,55 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
       }
       if (route.ruleError && route.ruleError.key === key) body += '<p class="ed-rule-error" role="alert">' + esc(route.ruleError.message) + '</p>';
       body += '</div>';
+    }
+    body += '</div></div>';
+    return html + body + '</div>';
+  }
+  function renderSceneNextRequireRuleStrip(route, active, scene, issueLevel) {
+    var story = getStory();
+    var key = 'next:' + active.sceneId;
+    var open = !!(route.ruleOpen && route.ruleOpen[key]);
+    var summary = ruleSummaryNextRequire(scene.nextRequire);
+    var html = '<div class="ed-rule-strip ed-rule-scene-strip' + (issueLevel ? ' has-' + esc(issueLevel) : '') + '" data-next-rule data-issue-key="scene:nextRequire">' +
+      '<button class="ed-rule-summary" type="button" data-action="story-rule-toggle" data-scope="next" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="sceneNextRequireBody"><span class="ed-rule-summary-text">' + esc(summary || '＋ 继续门槛') + '</span><span class="ed-rule-chevron" aria-hidden="true">▾</span></button>';
+    if (!open) return html + '</div>';
+    var itemSet = {};
+    knownStoryItemNames(story).forEach(function (it) { itemSet[it.name] = true; });
+    var req = scene.nextRequire;
+    var body = '<div class="ed-rule-body" id="sceneNextRequireBody" data-rule-body="next">' +
+      '<div class="ed-rule-sec-title">没有选项继续前</div>' +
+      '<p class="ed-rule-help">只在这个场景没有可选项、点「继续」时检查；只检查有没有，不消耗。没有填「继续到」不会生效。</p>' +
+      '<div class="ed-rule-group" data-rule-group="nextRequire"><div class="ed-rule-group-title">物品条件</div>';
+    if (req !== undefined && !isPlainObj(req)) {
+      body += '<div class="ed-rule-legacy" data-require-legacy><div class="ed-rule-legacy-label">旧继续门槛（只读保留）</div><code class="ed-rule-legacy-code">' + esc(ruleValueText(req)) + '</code><p class="ed-rule-help">这不是规则条能改的形状；不碰它，原文原样保留。</p></div>';
+    } else {
+      var nx = isPlainObj(req) ? req : null;
+      RULE_REQUIRE_GROUPS.forEach(function (grp) {
+        var rawList = nx ? nx[grp.key] : undefined;
+        body += '<div class="ed-rule-subgroup" data-require-group="' + grp.key + '"><div class="ed-rule-sublabel">' + esc(grp.label) + '</div>';
+        if (rawList !== undefined && !Array.isArray(rawList)) {
+          body += '<div class="ed-rule-legacy" data-require-legacy="' + grp.key + '"><code class="ed-rule-legacy-code">' + esc(ruleValueText(rawList)) + '</code><span class="ed-rule-chip-tag">旧值只读</span></div>';
+        } else {
+          var chips = ruleItemChipsHtml(route, { kind: 'nextRequire', group: grp.key, list: rawList || [], known: itemSet });
+          body += '<div class="ed-rule-chips">' + (chips || '<span class="ed-rule-empty">' + esc(grp.empty) + '</span>') + '</div>' +
+            '<button class="btn small ed-rule-add" type="button" data-action="story-rule-item-pick-open" data-scope="next" data-group="' + grp.key + '">＋ 选物品</button>' +
+            ruleItemPickerHtml(route, active, 'next', -1, grp.key, rawList || []);
+        }
+        body += '</div>';
+      });
+      var hideOn = !!(nx && nx.hide === true);
+      body += '<div class="ed-rule-choice-row"><span class="ed-rule-sublabel">不满足物品条件时</span><div class="ed-rule-seg" role="group" aria-label="不满足物品条件时">' +
+        '<button class="ed-rule-seg-btn' + (!hideOn ? ' is-on' : '') + '" type="button" data-action="story-rule-hide-set" data-scope="next" data-hide="0" aria-pressed="' + (!hideOn ? 'true' : 'false') + '">还能看见，但不能点</button>' +
+        '<button class="ed-rule-seg-btn' + (hideOn ? ' is-on' : '') + '" type="button" data-action="story-rule-hide-set" data-scope="next" data-hide="1" aria-pressed="' + (hideOn ? 'true' : 'false') + '">直接隐藏</button></div></div>';
+      var lockedRaw = nx ? nx.lockedText : undefined;
+      body += '<label class="ed-rule-field"><span class="ed-rule-sublabel">锁定时的提示文字（选填）</span>';
+      if (lockedRaw !== undefined && typeof lockedRaw !== 'string') {
+        body += '<span class="ed-rule-legacy-inline">旧值只读：' + esc(ruleValueText(lockedRaw)) + '</span>';
+      } else {
+        body += '<input class="input ed-rule-input" type="text" data-rule-input="lockedText" data-scope="next" data-orig="' + esc(lockedRaw || '') + '" value="' + esc(lockedRaw || '') + '" maxlength="' + RULE_LOCKED_TEXT_MAX + '" placeholder="留空就自动写缺少了什么" autocomplete="off">';
+      }
+      body += '</label><p class="ed-rule-help">锁定文字只在「还能看见，但不能点」时显示；「直接隐藏」时用不到。</p>';
+      if (nx && nx.hide !== undefined && typeof nx.hide !== 'boolean') body += '<p class="ed-rule-help">旧数据里的「不满足时」设置不是 true/false，已原样保留；点上面任一按钮才会改写。</p>';
     }
     body += '</div></div>';
     return html + body + '</div>';
@@ -11083,7 +11153,8 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
           '<button class="btn small ed-add-choice" type="button" data-action="story-add-choice">＋ 添加选项</button>' +
           extraDelete +
         '</div>' +
-        renderSceneRuleStrip(route, active, activeNode, issueKeys['scene:rules'] || '') +
+          renderSceneRuleStrip(route, active, activeNode, issueKeys['scene:rules'] || '') +
+          renderSceneNextRequireRuleStrip(route, active, activeNode, issueKeys['scene:nextRequire'] || '') +
       '</div>' +
       '<section class="ed-more" aria-label="更多设置">' +
         '<button class="ed-more-toggle" id="storyMoreToggle" type="button" data-action="story-more-toggle" aria-expanded="' + (route.moreOpen ? 'true' : 'false') + '" aria-controls="storyMoreBody"><span>更多设置</span><span class="ed-more-summary">配图 · 出现规则 · 所属位置 · 启用/完成</span><span class="ed-more-arrow" aria-hidden="true">▾</span></button>' +
@@ -11145,12 +11216,26 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     // 小规则条里可手写的输入只在这里落字段：dt（天数变化）与 lockedText（锁定文字）。
     // 用 data-orig 记住渲染时的值，只写用户真正改过的输入，避免保存别的字段时动到没碰过的规则。
     $$('[data-rule-input]').forEach(function (input) {
-      var index = Number(input.dataset.index || 0);
-      var choice = Array.isArray(scene.choices) ? scene.choices[index] : null;
-      if (!choice || typeof choice !== 'object') return;
       var orig = input.dataset.orig === undefined ? '' : input.dataset.orig;
       if (input.value === orig) return;
       var which = input.dataset.ruleInput;
+      if (input.dataset.scope === 'next') {
+        if (which !== 'lockedText') return;
+        if (scene.nextRequire !== undefined && !isPlainObj(scene.nextRequire)) return;
+        var nText = String(input.value || '').trim().slice(0, RULE_LOCKED_TEXT_MAX);
+        if (nText) {
+          if (!isPlainObj(scene.nextRequire)) scene.nextRequire = {};
+          scene.nextRequire.lockedText = nText;
+        } else if (isPlainObj(scene.nextRequire)) {
+          delete scene.nextRequire.lockedText;
+          cleanupSceneNextRequire(scene);
+        }
+        input.dataset.orig = input.value;
+        return;
+      }
+      var index = Number(input.dataset.index || 0);
+      var choice = Array.isArray(scene.choices) ? scene.choices[index] : null;
+      if (!choice || typeof choice !== 'object') return;
       if (which === 'dt') {
         var raw = String(input.value === undefined || input.value === null ? '' : input.value).trim();
         var num = raw === '' ? NaN : Number(raw);
@@ -11938,8 +12023,8 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     }
 
     if (action === 'story-rule-toggle') {
-      var tScope = dataset.scope === 'scene' ? 'scene' : 'choice';
-      var tKey = tScope === 'scene' ? ('scene:' + active.sceneId) : ruleChoicePanelKey(active, Number(dataset.index));
+      var tScope = dataset.scope === 'scene' ? 'scene' : dataset.scope === 'next' ? 'next' : 'choice';
+      var tKey = tScope === 'scene' ? ('scene:' + active.sceneId) : tScope === 'next' ? ('next:' + active.sceneId) : ruleChoicePanelKey(active, Number(dataset.index));
       route.ruleOpen = route.ruleOpen || {};
       route.ruleOpen[tKey] = !route.ruleOpen[tKey];
       route.ruleConfirm = null;
@@ -11985,11 +12070,14 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     scene = active.sceneNode;
 
     if (action === 'story-rule-item-pick-open') {
-      var pScope = dataset.scope === 'scene' ? 'scene' : 'choice';
+      var pScope = dataset.scope === 'scene' ? 'scene' : dataset.scope === 'next' ? 'next' : 'choice';
       var pGroup = pScope === 'scene' ? 'gain' : (dataset.group === 'anyItems' || dataset.group === 'noneItems' ? dataset.group : 'allItems');
       var pIndex = pScope === 'choice' ? Number(dataset.index) : -1;
       if (pScope === 'scene') {
         if (scene.gain !== undefined && !Array.isArray(scene.gain)) return;
+      } else if (pScope === 'next') {
+        if (scene.nextRequire !== undefined && !isPlainObj(scene.nextRequire)) return;
+        if (isPlainObj(scene.nextRequire) && scene.nextRequire[pGroup] !== undefined && !Array.isArray(scene.nextRequire[pGroup])) return;
       } else {
         var pChoice = choiceAt(pIndex);
         if (!pChoice) return;
@@ -12009,7 +12097,7 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
       return;
     }
     if (action === 'story-rule-item-add') {
-      var aScope = dataset.scope === 'scene' ? 'scene' : 'choice';
+      var aScope = dataset.scope === 'scene' ? 'scene' : dataset.scope === 'next' ? 'next' : 'choice';
       var aName = String(dataset.name === undefined ? '' : dataset.name).trim();
       var itemSet = {};
       knownStoryItemNames(story).forEach(function (it) { itemSet[it.name] = true; });
@@ -12023,6 +12111,15 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
         if (scene.gain.indexOf(aName) < 0) scene.gain.push(aName);
         route.itemPick = { sceneId: active.sceneId, scope: 'scene', index: -1, group: 'gain' };
         route.ruleFocus = pickerFocus('scene', -1, 'gain');
+      } else if (aScope === 'next') {
+        var nxGroup = dataset.group === 'anyItems' || dataset.group === 'noneItems' ? dataset.group : 'allItems';
+        if (scene.nextRequire === undefined) scene.nextRequire = {};
+        if (!isPlainObj(scene.nextRequire)) return;
+        if (scene.nextRequire[nxGroup] === undefined) scene.nextRequire[nxGroup] = [];
+        if (!Array.isArray(scene.nextRequire[nxGroup])) return;
+        if (scene.nextRequire[nxGroup].indexOf(aName) < 0) scene.nextRequire[nxGroup].push(aName);
+        route.itemPick = { sceneId: active.sceneId, scope: 'next', index: -1, group: nxGroup };
+        route.ruleFocus = pickerFocus('next', -1, nxGroup);
       } else {
         var aIndex = Number(dataset.index);
         var aGroup = dataset.group === 'anyItems' || dataset.group === 'noneItems' ? dataset.group : 'allItems';
@@ -12043,7 +12140,12 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     }
     if (action === 'story-rule-remove-start') {
       var rKind = dataset.kind;
-      if (rKind === 'require-item') {
+      if (rKind === 'next-require-item') {
+        var nrGroup = dataset.group, nrAt = Number(dataset.at);
+        if (!isPlainObj(scene.nextRequire) || !Array.isArray(scene.nextRequire[nrGroup])) return;
+        if (nrAt < 0 || nrAt >= scene.nextRequire[nrGroup].length) return;
+        route.ruleConfirm = { kind: 'next-require-item', scope: 'next', group: nrGroup, at: nrAt };
+      } else if (rKind === 'require-item') {
         var rIndex = Number(dataset.index), rGroup = dataset.group, rAt = Number(dataset.at);
         var rChoice = choiceAt(rIndex);
         if (!rChoice || !isPlainObj(rChoice.require) || !Array.isArray(rChoice.require[rGroup])) return;
@@ -12078,7 +12180,14 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     if (action === 'story-rule-confirm') {
       var conf = route.ruleConfirm;
       if (!conf) return;
-      if (conf.kind === 'require-item') {
+      if (conf.kind === 'next-require-item') {
+        var nxcReq = isPlainObj(scene.nextRequire) ? scene.nextRequire : null;
+        var nxcList = nxcReq && Array.isArray(nxcReq[conf.group]) ? nxcReq[conf.group] : null;
+        if (nxcList && conf.at >= 0 && conf.at < nxcList.length) {
+          nxcList.splice(conf.at, 1);
+          cleanupSceneNextRequire(scene);
+        }
+      } else if (conf.kind === 'require-item') {
         var cfChoice = choiceAt(conf.index);
         var cfReq = cfChoice && isPlainObj(cfChoice.require) ? cfChoice.require : null;
         var cfList = cfReq && Array.isArray(cfReq[conf.group]) ? cfReq[conf.group] : null;
@@ -12199,10 +12308,24 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
       return;
     }
     if (action === 'story-rule-hide-set') {
+      var hsHide = dataset.hide === '1';
+      if (dataset.scope === 'next') {
+        if (scene.nextRequire !== undefined && !isPlainObj(scene.nextRequire)) return;
+        if (hsHide) {
+          if (!isPlainObj(scene.nextRequire)) scene.nextRequire = {};
+          scene.nextRequire.hide = true;
+        } else if (isPlainObj(scene.nextRequire)) {
+          delete scene.nextRequire.hide;
+          cleanupSceneNextRequire(scene);
+        }
+        route.ruleConfirm = null;
+        route.ruleError = null;
+        saveRefresh();
+        return;
+      }
       var hsIndex = Number(dataset.index);
       var hsChoice = choiceAt(hsIndex);
       if (!hsChoice) return;
-      var hsHide = dataset.hide === '1';
       if (hsChoice.require !== undefined && !isPlainObj(hsChoice.require)) return;
       if (hsHide) {
         if (!isPlainObj(hsChoice.require)) hsChoice.require = {};
