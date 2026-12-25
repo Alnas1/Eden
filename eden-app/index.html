@@ -4845,6 +4845,24 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
   html[data-eden-view="clay"] .ed-form .ed-rule-body { padding: 4px 8px 10px; }
   html[data-eden-view="clay"] .ed-form .ed-rule-groupbox { padding: 5px 6px; }
 }
+/* ===== 正式剧情物品表：使用设置（0.20.1 第二批 B1） ===== */
+html[data-eden-view="clay"] .ed-use-section { margin-bottom: 12px; padding: 12px 12px 10px; }
+html[data-eden-view="clay"] .ed-use-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+html[data-eden-view="clay"] .ed-use-head .card-title { margin: 0; font-family: var(--clay-serif); font-size: 16px; font-weight: 600; color: #2b241f; }
+html[data-eden-view="clay"] .ed-use-count { font-family: var(--font-text); font-size: 11.5px; color: #8a7a68; white-space: nowrap; }
+html[data-eden-view="clay"] .ed-use-lead { margin: 5px 0 8px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.6; color: #7c6f63; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-use-issues { margin: 6px 0 8px; }
+html[data-eden-view="clay"] .ed-use-item { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #eadbc9; min-width: 0; }
+html[data-eden-view="clay"] .ed-use-item:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+html[data-eden-view="clay"] .ed-use-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+html[data-eden-view="clay"] .ed-use-item-name { font-family: var(--font-text); font-size: 13px; font-weight: 600; color: #2b241f; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-use-item-key { font-family: var(--font-text); font-size: 10.5px; color: #8a7a68; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-use-item-desc { font-family: var(--font-text); font-size: 11.5px; line-height: 1.5; color: #8a7a68; overflow-wrap: anywhere; }
+html[data-eden-view="clay"] .ed-use-section .ed-rule-summary { min-height: 40px; }
+html[data-eden-view="clay"] .ed-use-section .ed-rule-group { margin-bottom: 8px; }
+html[data-eden-view="clay"] .ed-use-section .ed-use-to { width: 100%; min-height: 40px; font-size: 13px; }
+html[data-eden-view="clay"] .ed-use-section .ed-rule-del { min-height: 38px; }
+html[data-eden-view="clay"] .ed-use-section .ed-rule-confirm-btns .btn.small { min-height: 36px; }
 /* ===== EDEN ticket skin v5 end ===== */
 </style>
 </head>
@@ -5437,7 +5455,7 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.20.0';
+  var APP_VERSION = '0.20.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -6999,7 +7017,7 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
         '</article>';
       }).join('');
     }
-    return toolbar + body;
+    return (kind === 'items' ? renderStoryUseSection() : '') + toolbar + body;
   }
 
   function renderRecordEditor(route) {
@@ -9998,6 +10016,31 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
         }
       });
     });
+    // 小规则条（0.20.1 第二批 B1）：正式剧情物品表 story.items[name].use 的只读检查。
+    // 只报提示，不修改任何数据；旧坏形状原样保留。nodeId 为空，items 页的「正式剧情物品表」区负责展示与定位。
+    Object.keys(storyItems).forEach(function (name) {
+      var useItem = storyItems[name];
+      if (!isPlainObj(useItem) || !Object.prototype.hasOwnProperty.call(useItem, 'use')) return;
+      var useValue = useItem.use;
+      var usePrefix = '正式物品「' + name + '」';
+      var useField = 'use:' + name;
+      if (!isPlainObj(useValue)) {
+        issues.push({ nodeId: '', itemName: name, code: 'use-shape', level: 'error', message: usePrefix + '的 use 必须是使用设置对象；旧值原样保留，没有自动修改。', field: useField, sceneId: '' });
+        return;
+      }
+      if (typeof useValue.to !== 'string' || !useValue.to || !Object.prototype.hasOwnProperty.call(story.nodes, useValue.to)) {
+        var toDetail = typeof useValue.to === 'string' && useValue.to
+          ? '指向的「' + useValue.to + '」不是正式剧情里的顶层事件节点'
+          : '还没选要跳到哪个事件';
+        issues.push({ nodeId: '', itemName: name, code: 'use-to-missing', level: 'error', message: usePrefix + '的使用设置' + toDetail + '；到「物品」页的正式剧情物品表里补上顶层事件，正式游戏才会出现使用按钮。', field: useField, sceneId: '' });
+      }
+      if (useValue.text !== undefined && typeof useValue.text !== 'string') {
+        issues.push({ nodeId: '', itemName: name, code: 'use-text-shape', level: 'error', message: usePrefix + '的按钮文字（use.text）必须是文字；旧值原样保留，没有自动修改。', field: useField, sceneId: '' });
+      }
+      if (useValue.consume !== undefined && typeof useValue.consume !== 'boolean') {
+        issues.push({ nodeId: '', itemName: name, code: 'use-consume-shape', level: 'error', message: usePrefix + '的用后消耗（use.consume）必须是 true 或 false；旧值原样保留，没有自动修改。', field: useField, sceneId: '' });
+      }
+    });
     return issues;
   }
 
@@ -10663,6 +10706,178 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
   }
   function cleanupChoiceRequire(choice) { cleanupRequireField(choice, 'require'); }
   function cleanupSceneNextRequire(scene) { cleanupRequireField(scene, 'nextRequire'); }
+
+  /* ---------- 正式剧情物品表的使用设置（0.20.1 第二批 B1） ----------
+   * 只编辑导入的正式剧情物品 story.items[name].use（正式运行时 items[name].use = {text,to,consume}）。
+   * 不碰写作台自建「物品资料」data.items，不新建正式物品；旧坏形状只读保留；只删能管理的键。 */
+  var USE_TEXT_MAX = 40;
+  function storyUseItemLabel(item, key) {
+    var label = item && typeof item.name === 'string' ? item.name.trim() : '';
+    return label || key;
+  }
+  function storyUseSummary(use, story) {
+    if (use === undefined) return '';
+    if (!isPlainObj(use)) return '使用设置（旧数据只读）';
+    var label = typeof use.text === 'string' && use.text.trim() ? use.text.trim().slice(0, USE_TEXT_MAX) : '使用';
+    var target = null;
+    if (typeof use.to === 'string' && use.to && story && isPlainObj(story.nodes) && Object.prototype.hasOwnProperty.call(story.nodes, use.to)) target = story.nodes[use.to];
+    var out;
+    if (target) out = '使用：按「' + label + '」跳到「' + storyNodeTitle(target) + '」';
+    else if (typeof use.to === 'string' && use.to) out = '使用：跳到哪里（找不到目标）';
+    else out = '使用：还没选跳到哪';
+    if (use.consume === true) out += '· 用后消耗';
+    return out;
+  }
+  function storyUseHasUnknown(use) {
+    return isPlainObj(use) && Object.keys(use).some(function (k) { return ['to', 'text', 'consume'].indexOf(k) < 0; });
+  }
+  // 只删使用设置里能管理的字段（to / text / consume）；对象空了才删整个 use，未知键永远保留。
+  function cleanupStoryUseItem(item) {
+    if (!isPlainObj(item) || !isPlainObj(item.use)) return;
+    ['to', 'text', 'consume'].forEach(function (k) {
+      if (Object.prototype.hasOwnProperty.call(item.use, k)) delete item.use[k];
+    });
+    storyUsePruneEmpty(item);
+  }
+  function storyUsePruneEmpty(item) {
+    if (isPlainObj(item) && isPlainObj(item.use) && !Object.keys(item.use).length) delete item.use;
+  }
+  function storyUseItemByKey(name) {
+    var story = getStory();
+    if (!name || !isPlainObj(story.items) || !Object.prototype.hasOwnProperty.call(story.items, name)) return null;
+    var item = story.items[name];
+    return isPlainObj(item) ? item : null;
+  }
+  function storyUseStripEl(name) {
+    var list = document.querySelectorAll('.ed-use-strip');
+    for (var i = 0; i < list.length; i++) if (list[i].dataset.useStrip === name) return list[i];
+    return null;
+  }
+  function renderStoryUseBody(story, route, key, label, item, bodyId) {
+    var use = item.use;
+    var html = '';
+    if (use !== undefined && !isPlainObj(use)) {
+      return '<div class="ed-rule-body" id="' + esc(bodyId) + '" data-rule-body="use">' +
+        '<div class="ed-rule-sec-title">用「' + esc(label) + '」时</div>' +
+        '<div class="ed-rule-legacy" data-use-legacy-shape><div class="ed-rule-legacy-label">旧使用设置（只读保留）</div><code class="ed-rule-legacy-code">' + esc(ruleValueText(use)) + '</code><span class="ed-rule-chip-tag">旧值只读</span><p class="ed-rule-help">这不是使用设置该有的对象形状；不碰它，原文原样保留，也不会让它出现在试玩的使用按钮里。</p></div>' +
+      '</div>';
+    }
+    var u = isPlainObj(use) ? use : null;
+    html += '<div class="ed-rule-body" id="' + esc(bodyId) + '" data-rule-body="use">' +
+      '<div class="ed-rule-sec-title">用「' + esc(label) + '」时</div>' +
+      '<p class="ed-rule-help">正式游戏里，背包持有这件物品时出现按钮；点了先按这里的设置消耗（如果要消耗），再跳到目标。不检查选项条件，也不经过继续门槛。</p>';
+
+    // 跳到哪里：只列正式剧情里的顶层事件节点（story.nodes），不能指向事件里的额外场景。
+    html += '<div class="ed-rule-group" data-use-group="to"><div class="ed-rule-group-title">跳到哪里</div>';
+    if (u && u.to !== undefined && typeof u.to !== 'string') {
+      html += '<span class="ed-rule-legacy-inline" data-use-legacy="to">旧值只读：' + esc(ruleValueText(u.to)) + '</span>' +
+        '<p class="ed-rule-help">旧数据里的跳转目标不是文字，原样保留，不会改写。</p>';
+    } else {
+      var curTo = u && typeof u.to === 'string' ? u.to : '';
+      var toIds = Object.keys(story.nodes || {});
+      html += '<label class="ed-rule-field"><select class="input ed-use-to" data-use-field="to" data-name="' + esc(key) + '" aria-label="使用后跳到哪里">' +
+        '<option value="">（还没选）</option>';
+      if (curTo && !Object.prototype.hasOwnProperty.call(story.nodes, curTo)) {
+        html += '<option value="' + esc(curTo) + '" selected>旧值：' + esc(curTo) + '（找不到这个事件）</option>';
+      }
+      toIds.forEach(function (toId) {
+        html += '<option value="' + esc(toId) + '"' + (curTo === toId ? ' selected' : '') + '>' + esc(storyNodeTitle(story.nodes[toId])) + '</option>';
+      });
+      html += '</select></label>' +
+        '<p class="ed-rule-help">只列正式剧情里的顶层事件，不能指向事件里的额外场景；留空（还没选）时这一项不算配好，正式游戏不会出现使用按钮。</p>';
+    }
+    html += '</div>';
+
+    // 按钮文字
+    html += '<div class="ed-rule-group" data-use-group="text"><div class="ed-rule-group-title">按钮文字（选填）</div>';
+    if (u && u.text !== undefined && typeof u.text !== 'string') {
+      html += '<span class="ed-rule-legacy-inline" data-use-legacy="text">旧值只读：' + esc(ruleValueText(u.text)) + '</span>' +
+        '<p class="ed-rule-help">旧数据里的按钮文字不是文字，原样保留，不会改写。</p>';
+    } else {
+      var curText = u && typeof u.text === 'string' ? u.text : '';
+      html += '<label class="ed-rule-field"><input class="input ed-rule-input ed-use-input" type="text" data-use-field="text" data-name="' + esc(key) + '" value="' + esc(curText) + '" maxlength="' + USE_TEXT_MAX + '" placeholder="留空显示「使用」" autocomplete="off" aria-label="使用按钮文字"></label>' +
+        '<p class="ed-rule-help">最长 ' + USE_TEXT_MAX + ' 字；留空时正式游戏显示「使用」。</p>';
+    }
+    html += '</div>';
+
+    // 用后消耗
+    html += '<div class="ed-rule-choice-row" data-use-group="consume"><span class="ed-rule-group-title">用后消耗</span>';
+    if (u && u.consume !== undefined && typeof u.consume !== 'boolean') {
+      html += '<span class="ed-rule-legacy-inline" data-use-legacy="consume">旧值只读：' + esc(ruleValueText(u.consume)) + '</span>' +
+        '<p class="ed-rule-help">旧数据里的「用后消耗」不是 true/false，原样保留，不会改写。</p>';
+    } else {
+      var consumeOn = !!(u && u.consume === true);
+      html += '<div class="ed-rule-seg" role="group" aria-label="用后消耗">' +
+        '<button class="ed-rule-seg-btn' + (!consumeOn ? ' is-on' : '') + '" type="button" data-action="story-use-consume" data-name="' + esc(key) + '" data-consume="0" aria-pressed="' + (!consumeOn ? 'true' : 'false') + '">用后不消耗</button>' +
+        '<button class="ed-rule-seg-btn' + (consumeOn ? ' is-on' : '') + '" type="button" data-action="story-use-consume" data-name="' + esc(key) + '" data-consume="1" aria-pressed="' + (consumeOn ? 'true' : 'false') + '">用后消耗</button></div>' +
+        '<p class="ed-rule-help">选「用后消耗」时，点使用的瞬间先从背包把它拿掉，再跳转。</p>';
+    }
+    html += '</div>';
+
+    // 删除整段使用设置（就地确认）
+    var hasKnown = !!u && ['to', 'text', 'consume'].some(function (k) { return Object.prototype.hasOwnProperty.call(u, k); });
+    if (hasKnown) {
+      html += '<div class="ed-rule-row ed-use-danger" data-use-delete>';
+      if (route && route.useConfirm === key) {
+        var keepUnknown = storyUseHasUnknown(u);
+        html += '<div class="ed-rule-confirm" data-use-delete-confirm><p>确定删除「' + esc(label) + '」的使用设置？' + (keepUnknown ? '只删掉这里能编辑的跳转、文字和消耗，其它未识别的字段原样保留。' : '删掉后，正式游戏里就不会再出现这件物品的使用按钮。') + '</p>' +
+          '<div class="ed-rule-confirm-btns"><button class="btn small danger" type="button" data-action="story-use-delete-confirm" data-name="' + esc(key) + '">删除</button><button class="btn small" type="button" data-action="story-use-delete-cancel" data-name="' + esc(key) + '">取消</button></div></div>';
+      } else {
+        html += '<button class="ed-rule-del" type="button" data-action="story-use-delete-start" data-name="' + esc(key) + '">删除使用设置</button>';
+      }
+      html += '</div>';
+    }
+    if (storyUseHasUnknown(u)) html += '<p class="ed-rule-help">这个 use 里还有未识别的旧字段，会原样保留；这里只管理 to、text、consume。</p>';
+    html += '<p class="ed-rule-help">写作台试玩里，持有这件物品后可以在试玩页右上角「状态」面板点使用按钮模拟。</p>';
+    return html + '</div>';
+  }
+  function renderStoryUseSection() {
+    var story = getStory();
+    var route = state.page || {};
+    var items = isPlainObj(story.items) ? story.items : {};
+    var keys = Object.keys(items);
+    var issues = storyIssues(story, data.items, data.slices).filter(function (it) { return !!(it && it.itemName); });
+    var issueByItem = {};
+    issues.forEach(function (it) { (issueByItem[it.itemName] = issueByItem[it.itemName] || []).push(it); });
+    var issuePanel = '';
+    if (issues.length) {
+      issuePanel = '<div class="story-notice story-issue-panel ed-use-issues" id="storyUseIssues" data-use-issues>' + issues.map(function (it) {
+        return '<div class="story-issue-line is-' + esc(it.level) + '" data-use-issue="' + esc(it.code) + '"><span>' + esc(it.message) + '</span><button class="btn small" type="button" data-action="story-use-locate" data-name="' + esc(it.itemName) + '" data-issue-key="' + esc('use:' + it.itemName) + '">定位</button></div>';
+      }).join('') + '</div>';
+    }
+    var listHtml = '';
+    if (!keys.length) {
+      listHtml = '<p class="ed-rule-empty" data-use-empty>还没有导入正式剧情物品表。导入正式剧情文件（data.js / JSON）后，里面的物品会出现在这里，可以给它们设置使用设置。</p>';
+    } else {
+      listHtml = keys.map(function (key, index) {
+        var item = items[key];
+        if (!isPlainObj(item)) {
+          return '<div class="ed-use-item" data-use-item="' + esc(key) + '"><div class="ed-use-item-head"><b class="ed-use-item-name">' + esc(key) + '</b></div><p class="ed-rule-empty">这件正式物品的数据不是对象，使用设置只读保留，无法在这里编辑。</p></div>';
+        }
+        var label = storyUseItemLabel(item, key);
+        var desc = typeof item.desc === 'string' ? item.desc.trim() : (typeof item.summary === 'string' ? item.summary.trim() : '');
+        var open = !!(route.useOpen && route.useOpen[key]);
+        var summary = storyUseSummary(item.use, story);
+        var itemIssues = issueByItem[key] || [];
+        var level = itemIssues.some(function (it) { return it.level === 'error'; }) ? 'error' : (itemIssues.length ? 'warning' : '');
+        var bodyId = 'storyUseBody-' + index;
+        var strip = '<div class="ed-rule-strip ed-use-strip' + (level ? ' has-' + level : '') + '" data-use-strip="' + esc(key) + '" data-issue-key="' + esc('use:' + key) + '">' +
+          '<button class="ed-rule-summary" type="button" data-action="story-use-toggle" data-name="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + esc(bodyId) + '"><span class="ed-rule-summary-text">' + esc(summary || '＋ 使用设置') + '</span><span class="ed-rule-chevron" aria-hidden="true">▾</span></button>' +
+          (open ? renderStoryUseBody(story, route, key, label, item, bodyId) : '') +
+        '</div>';
+        return '<div class="ed-use-item" data-use-item="' + esc(key) + '">' +
+          '<div class="ed-use-item-head"><b class="ed-use-item-name">' + esc(label) + '</b>' + (label !== key ? '<small class="ed-use-item-key">内部名：' + esc(key) + '</small>' : '') +
+          (desc ? '<span class="ed-use-item-desc">' + esc(desc.length > 60 ? desc.slice(0, 60) + '…' : desc) + '</span>' : '') + '</div>' +
+          strip +
+        '</div>';
+      }).join('');
+    }
+    return '<section class="card ed-use-section ed-form" id="storyUseSection" data-use-section aria-label="正式剧情物品表">' +
+      '<div class="ed-use-head"><h2 class="card-title">正式剧情物品表（导入）</h2><span class="ed-use-count">' + keys.length + ' 件正式物品</span></div>' +
+      '<p class="ed-use-lead">这里只列导入过的正式剧情物品；「物品」资料里的自建条目不算正式物品。使用设置写回正式剧情里的对应物品，不会新建物品。</p>' +
+      issuePanel + listHtml +
+    '</section>';
+  }
 
   function ruleChoicePanelKey(active, index) { return 'choice:' + active.sceneId + ':' + Number(index); }
   function ruleConfirmMatches(route, desc) {
@@ -13468,7 +13683,81 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     }
   }
 
+  function rerenderItemsRouteKeepScroll() {
+    var top = mainEl.scrollTop;
+    fillCurrentRoute();
+    mainEl.scrollTop = top;
+  }
+  function handleStoryUseAction(action, el) {
+    var route = state.page;
+    if (!route || route.name !== 'items') return;
+    var dataset = (el && el.dataset) || {};
+    var name = dataset.name === undefined ? '' : String(dataset.name);
+    var item = storyUseItemByKey(name);
+    if (!item) return;
+    if (!isPlainObj(route.useOpen)) route.useOpen = {};
+    if (action === 'story-use-toggle') {
+      route.useOpen[name] = !route.useOpen[name];
+      route.useConfirm = '';
+      rerenderItemsRouteKeepScroll();
+      return;
+    }
+    if (action === 'story-use-locate') {
+      route.useOpen[name] = true;
+      route.useConfirm = '';
+      fillCurrentRoute();
+      setTimeout(function () {
+        var strip = storyUseStripEl(name);
+        if (!strip) return;
+        try { if (strip.scrollIntoView) strip.scrollIntoView({ block: 'center' }); } catch (e) { }
+        var btn = strip.querySelector('.ed-rule-summary');
+        if (btn) { try { btn.focus({ preventScroll: true }); } catch (e2) { btn.focus(); } }
+      }, 30);
+      return;
+    }
+    if (action === 'story-use-delete-cancel') {
+      route.useConfirm = '';
+      rerenderItemsRouteKeepScroll();
+      return;
+    }
+    if (action === 'story-use-delete-start') {
+      if (!isPlainObj(item.use)) return;
+      route.useConfirm = name;
+      rerenderItemsRouteKeepScroll();
+      return;
+    }
+    if (action === 'story-use-delete-confirm') {
+      if (route.useConfirm !== name || !isPlainObj(item.use)) return;
+      var hadUnknown = storyUseHasUnknown(item.use);
+      cleanupStoryUseItem(item);
+      route.useConfirm = '';
+      saveNow();
+      rerenderItemsRouteKeepScroll();
+      showToast(hadUnknown ? '已删除使用设置里能编辑的字段；未识别的旧字段原样保留' : '已删除使用设置');
+      return;
+    }
+    if (action === 'story-use-consume') {
+      if (item.use !== undefined && !isPlainObj(item.use)) return;
+      var on = dataset.consume === '1';
+      if (on) {
+        if (!isPlainObj(item.use)) item.use = {};
+        item.use.consume = true;
+      } else if (isPlainObj(item.use) && item.use.consume === true) {
+        delete item.use.consume;
+        storyUsePruneEmpty(item);
+      }
+      route.useConfirm = '';
+      saveNow();
+      rerenderItemsRouteKeepScroll();
+      return;
+    }
+  }
+
   function handleAction(action, el) {
+    if (action.indexOf('story-use-') === 0) {
+      handleStoryUseAction(action, el);
+      return;
+    }
     if (/^(story|studio|world|slice|region|global|orphan|trash|play-scope)-/.test(action)) {
       handleStoryAction(action, el);
       return;
@@ -14049,6 +14338,26 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
           var rulePickerResults = rulePickerBox ? rulePickerBox.querySelector('[data-rule-item-results]') : null;
           if (rulePickerResults) rulePickerResults.innerHTML = ruleItemCandsHtml(state.page, rulePickerAdded(state.page));
         }
+      } else if (target && target.matches && target.matches('[data-use-field="text"]')) {
+        if (state.page && state.page.name === 'items') {
+          var useTextKey = String(target.dataset.name || '');
+          var useTextItem = storyUseItemByKey(useTextKey);
+          var useTextBlocked = !useTextItem || (useTextItem.use !== undefined && !isPlainObj(useTextItem.use)) || (isPlainObj(useTextItem.use) && useTextItem.use.text !== undefined && typeof useTextItem.use.text !== 'string');
+          if (!useTextBlocked) {
+            var useTextValue = String(target.value || '').trim().slice(0, USE_TEXT_MAX);
+            if (useTextValue) {
+              if (!isPlainObj(useTextItem.use)) useTextItem.use = {};
+              useTextItem.use.text = useTextValue;
+            } else if (isPlainObj(useTextItem.use)) {
+              delete useTextItem.use.text;
+              storyUsePruneEmpty(useTextItem);
+            }
+            scheduleSave();
+            var useStrip = storyUseStripEl(useTextKey);
+            var useSummaryEl = useStrip ? useStrip.querySelector('.ed-rule-summary-text') : null;
+            if (useSummaryEl) useSummaryEl.textContent = storyUseSummary(useTextItem.use, getStory()) || '＋ 使用设置';
+          }
+        }
       } else if (target && target.closest && (target.closest('#storyForm') || target.closest('#storyImmersion'))) {
         syncStoryFromForm();
       } else if (target && target.closest && target.closest('#noteForm')) {
@@ -14079,6 +14388,31 @@ html[data-eden-view="clay"] .story-play-scene .choice-lock-note { margin: 0; pad
     document.addEventListener('change', function (e) {
       var target = e.target;
       if (!target) return;
+      if (target.matches && target.matches('[data-use-field="to"]')) {
+        if (state.page && state.page.name === 'items') {
+          var useToKey = String(target.dataset.name || '');
+          var useToItem = storyUseItemByKey(useToKey);
+          var useToBlocked = !useToItem || (useToItem.use !== undefined && !isPlainObj(useToItem.use)) || (isPlainObj(useToItem.use) && useToItem.use.to !== undefined && typeof useToItem.use.to !== 'string');
+          if (!useToBlocked) {
+            var useToVal = String(target.value || '');
+            if (useToVal && !Object.prototype.hasOwnProperty.call(getStory().nodes, useToVal)) {
+              rerenderItemsRouteKeepScroll();
+              return;
+            }
+            if (useToVal) {
+              if (!isPlainObj(useToItem.use)) useToItem.use = {};
+              useToItem.use.to = useToVal;
+            } else if (isPlainObj(useToItem.use)) {
+              delete useToItem.use.to;
+              storyUsePruneEmpty(useToItem);
+            }
+            state.page.useConfirm = '';
+            saveNow();
+            rerenderItemsRouteKeepScroll();
+          }
+        }
+        return;
+      }
       if (target.id === 'aiAttachEvent') {
         if (state.page && state.page.name === 'ai-chat') state.page.attachEvent = target.checked;
         return;
