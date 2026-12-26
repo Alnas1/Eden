@@ -4870,6 +4870,82 @@ html[data-eden-view="clay"] .play-state-item .play-state-chip { min-width: 0; }
 html[data-eden-view="clay"] .play-state-use { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 38px; padding: 6px 12px; border: 1px solid #9c4526; border-radius: 999px; background: #b4532f; color: #fff9f2; font-family: var(--font-text); font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal; overflow-wrap: anywhere; cursor: pointer; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border-color: #85371a; }
 /* ===== EDEN ticket skin v5 end ===== */
+  /* ============================================================
+   * 0.21.0 当前事件分支树（只读视图，Batch 1）
+   * ============================================================ */
+  #btSheet[hidden] { display: none !important; }
+  #btSheet {
+    position: fixed; left: 0; right: 0; bottom: 0; top: var(--bt-top, 56px);
+    z-index: 70; display: flex; flex-direction: column; min-height: 0;
+    color: var(--clay-text, #3a322a);
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.62), rgba(255,255,255,0) 60%),
+      repeating-linear-gradient(0deg, rgba(120,95,60,.022) 0 1px, transparent 1px 4px),
+      var(--clay-bg, #f3eee5);
+    animation: bt-sheet-in .22s cubic-bezier(.2,.8,.25,1);
+  }
+  @keyframes bt-sheet-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  #btSheet .bt-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 16px 10px; border-bottom: 1px solid var(--clay-line, #e2d8c9); background: rgba(252,249,244,.86); }
+  #btSheet .bt-head-main { flex: 1; min-width: 0; }
+  #btSheet .bt-kicker { margin-bottom: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; color: var(--clay-accent-ink, #8c3f24); }
+  #btSheet .bt-title { margin: 0; font-family: var(--clay-serif, Georgia, serif); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: .01em; color: var(--clay-ink, #2c2620); overflow-wrap: anywhere; }
+  #btSheet .bt-sub { margin: 4px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--clay-muted, #7a6e60); }
+  #btSheet .bt-head-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+  #btSheet .bt-count { padding: 4px 8px; font-size: 11px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: var(--clay-surface-2, #f3ede2); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 999px; white-space: nowrap; }
+  #btSheet .bt-close { min-width: 56px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 12.5px; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; cursor: pointer; }
+  #btSheet .bt-close:hover { background: var(--clay-surface-2, #f3ede2); }
+  #btSheet .bt-close:active { background: var(--clay-surface-3, #ebe3d5); }
+  #btSheet .bt-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: radial-gradient(circle at 1px 1px, rgba(120,95,60,.13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+  #btSheet .bt-viewport.is-dragging { cursor: grabbing; }
+  #btSheet .bt-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #btSheet .bt-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #btSheet .bt-wire { fill: none; stroke: rgba(122,110,96,.55); stroke-width: 2; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+  #btSheet .bt-wire.is-next { stroke-dasharray: 5 6; stroke: rgba(111,138,106,.8); }
+  #btSheet .bt-wire.is-selected { stroke: var(--clay-accent, #c15f3c); stroke-width: 3.2; }
+  #btSheet .bt-edge-labels, #btSheet .bt-nodes { position: absolute; inset: 0; }
+  #btSheet .bt-edge-label { position: absolute; transform: translate(-50%, -50%); max-width: 150px; min-height: 30px; padding: 4px 9px; font: inherit; font-size: 10.5px; line-height: 1.35; color: var(--clay-text, #3a322a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(252,249,244,.96); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 999px; box-shadow: 0 1px 2px rgba(68,48,30,.06); cursor: pointer; }
+  #btSheet .bt-edge-label:hover { border-color: var(--clay-accent-line, #e7c7b3); color: var(--clay-ink, #2c2620); }
+  #btSheet .bt-edge-label.is-selected { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-accent-soft, #f4e2d5); border-color: var(--clay-accent-line, #e7c7b3); font-weight: 600; }
+  #btSheet .bt-node { position: absolute; width: 156px; height: 94px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 11px 11px 8px; text-align: left; font: inherit; color: var(--clay-text, #3a322a); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; box-shadow: 0 1px 0 rgba(80,55,30,.06), 0 10px 18px -14px rgba(68,48,30,.42); cursor: pointer; overflow: hidden; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease; }
+  #btSheet .bt-node::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #6f8a6a; }
+  #btSheet .bt-node.is-root::before { background: var(--clay-accent, #c15f3c); }
+  #btSheet .bt-node.is-orphan { background: var(--clay-surface-2, #f3ede2); border-style: dashed; }
+  #btSheet .bt-node.is-orphan::before { background: #b3a48f; }
+  #btSheet .bt-node:hover { transform: translateY(-2px); border-color: var(--clay-accent-line, #e7c7b3); box-shadow: 0 1px 0 rgba(80,55,30,.06), 0 14px 22px -14px rgba(68,48,30,.42); }
+  #btSheet .bt-node:active { transform: translateY(0) scale(.985); }
+  #btSheet .bt-node.is-selected { border-color: var(--clay-accent, #c15f3c); box-shadow: 0 0 0 2px rgba(193,95,60,.14), 0 10px 18px -14px rgba(68,48,30,.42); }
+  #btSheet .bt-node-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  #btSheet .bt-node-no { flex: none; font-size: 10px; font-weight: 600; letter-spacing: .05em; color: var(--clay-faint, #9b8e7d); }
+  #btSheet .bt-node-tags { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
+  #btSheet .bt-tag { padding: 1px 5px; font-size: 9.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: var(--clay-surface-2, #f3ede2); border-radius: 4px; white-space: nowrap; }
+  #btSheet .bt-tag.is-start { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-accent-soft, #f4e2d5); }
+  #btSheet .bt-tag.is-broken { color: var(--clay-danger, #a84a32); background: var(--clay-danger-soft, #f5e1d8); }
+  #btSheet .bt-node-name { flex: none; font-family: var(--clay-serif, Georgia, serif); font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--clay-ink, #2c2620); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #btSheet .bt-node-snippet { flex: 1; min-height: 0; font-size: 10.5px; line-height: 1.5; color: var(--clay-muted, #7a6e60); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  #btSheet .bt-tools { position: absolute; right: 10px; bottom: calc(46px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+  #btSheet .bt-tools button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; font: inherit; font-size: 19px; line-height: 1; color: var(--clay-ink, #2c2620); background: rgba(252,249,244,.96); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; box-shadow: 0 4px 10px -6px rgba(68,48,30,.28); cursor: pointer; }
+  #btSheet .bt-tools button:hover { background: var(--clay-surface-2, #f3ede2); }
+  #btSheet .bt-tools button:active { background: var(--clay-surface-3, #ebe3d5); }
+  #btSheet .bt-tools button svg { width: 17px; height: 17px; display: block; }
+  #btSheet .bt-legend { position: absolute; left: 12px; top: 10px; display: flex; align-items: center; gap: 10px; padding: 5px 9px; font-size: 10px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: rgba(252,249,244,.88); border: 1px solid var(--clay-line-soft, #ece3d6); border-radius: 999px; pointer-events: none; z-index: 2; }
+  #btSheet .bt-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  #btSheet .bt-legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid #6f8a6a; }
+  #btSheet .bt-legend i.is-rootline { border-top-color: var(--clay-accent, #c15f3c); }
+  #btSheet .bt-legend i.is-nextline { border-top: 2px dashed #6f8a6a; }
+  #btSheet .bt-hint { position: absolute; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 130px); padding: 4px 10px; font-size: 10px; line-height: 1.5; text-align: center; color: var(--clay-muted, #7a6e60); background: rgba(252,249,244,.86); border-radius: 999px; pointer-events: none; z-index: 2; }
+  #btSheet .bt-detail { flex: none; min-height: 42px; display: flex; align-items: center; padding: 9px 16px calc(9px + env(safe-area-inset-bottom)); font-size: 11.5px; line-height: 1.55; color: var(--clay-muted, #7a6e60); background: var(--clay-surface, #fcf9f4); border-top: 1px solid var(--clay-line, #e2d8c9); overflow-wrap: anywhere; }
+  #btSheet .bt-detail b { color: var(--clay-ink, #2c2620); font-weight: 600; }
+  .logo.is-branch-ready { cursor: pointer; }
+  .logo.is-branch-ready:active { opacity: .72; }
+  body.bt-open { overflow: hidden; }
+  @media (max-width: 520px) {
+    #btSheet .bt-head { padding: 10px 12px 8px; }
+    #btSheet .bt-title { font-size: 19px; }
+    #btSheet .bt-count { display: none; }
+    #btSheet .bt-detail { padding-left: 12px; padding-right: 12px; font-size: 11px; }
+    #btSheet .bt-legend { left: 8px; top: 8px; gap: 7px; padding: 4px 8px; }
+    #btSheet .bt-hint { max-width: calc(100% - 104px); font-size: 9.5px; }
+  }
 </style>
 </head>
 <body>
@@ -5154,6 +5230,35 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div id="storyImmersion" class="ed-immersion" role="dialog" aria-modal="true" aria-label="沉浸写正文" hidden></div>
   <div id="coverCropLayer" class="cover-crop" role="dialog" aria-modal="true" aria-labelledby="coverCropTitle" hidden></div>
+
+  <section class="bt-sheet" id="btSheet" role="dialog" aria-modal="true" aria-label="当前事件分支树" hidden>
+    <div class="bt-head">
+      <div class="bt-head-main">
+        <div class="bt-kicker">分支树 · 当前事件</div>
+        <h2 class="bt-title" id="btTitle">分支树</h2>
+        <p class="bt-sub" id="btSub"></p>
+      </div>
+      <div class="bt-head-actions">
+        <span class="bt-count" id="btCount"></span>
+        <button class="bt-close" id="btClose" type="button" aria-label="收起分支树">收起</button>
+      </div>
+    </div>
+    <div class="bt-viewport" id="btViewport" aria-label="场景与选项连线图">
+      <div class="bt-stage" id="btStage">
+        <svg class="bt-wires" id="btWires" aria-hidden="true" focusable="false"></svg>
+        <div class="bt-edge-labels" id="btEdgeLabels"></div>
+        <div class="bt-nodes" id="btNodes"></div>
+      </div>
+      <div class="bt-legend" aria-hidden="true"><span><i class="is-rootline"></i>开头</span><span><i></i>选项</span><span><i class="is-nextline"></i>继续</span></div>
+      <div class="bt-tools" role="group" aria-label="分支树缩放">
+        <button type="button" id="btZoomIn" aria-label="放大" title="放大">＋</button>
+        <button type="button" id="btZoomOut" aria-label="缩小" title="缩小">－</button>
+        <button type="button" id="btZoomFit" aria-label="适应窗口" title="适应窗口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+      </div>
+      <div class="bt-hint">双指缩放 · 拖动平移 · 点纸签进场景编辑器</div>
+    </div>
+    <div class="bt-detail" id="btDetail" aria-live="polite">点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。</div>
+  </section>
 
 </div>
 
@@ -5461,7 +5566,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.20.2';
+  var APP_VERSION = '0.21.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -6457,6 +6562,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
     hydrateTicketSlots(content);
+    btSyncLogo();
   }
 
   function renderSoon(route) {
@@ -13525,12 +13631,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
 
   function showHome() {
+    btClose();
     settingsNotice = null;
     storyNotice = null;
     clearConfirm = false;
     state.page = null;
     state.stack.length = 0;
     renderHome();
+    btSyncLogo();
     clearPageTimer();
     setTab('home');
     var fromSub = !subpageEl.hidden;
@@ -13559,6 +13667,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
 
   function showRoute(route, direction) {
+    btClose();
     state.page = route;
     if (route.tab) setTab(route.tab);
     else if (!homeEl.hidden) setTab('home');
@@ -14634,6 +14743,364 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
 
   /* ============================================================
+   * 7.5 当前事件分支树（0.21.0 Batch 1：只读视图）
+   * 只读当前事件：真正的正文与选项编辑仍走原有场景编辑器。
+   * ============================================================ */
+  var BT_NODE_W = 156, BT_NODE_H = 94, BT_GAP_X = 34, BT_GAP_Y = 78, BT_PAD = 30;
+  var btState = { open: false, eventId: '', selectedEdge: '', scale: 1, tx: 0, ty: 0, layout: null, model: null, drag: null, pinch: null, pointers: {}, suppressClickUntil: 0 };
+
+  function btSheetEl() { return document.getElementById('btSheet'); }
+  function btSnippet(sceneNode) {
+    var lines = sceneNode && Array.isArray(sceneNode.text) ? sceneNode.text : (sceneNode && typeof sceneNode.text === 'string' ? sceneNode.text.split(/\r?\n/) : []);
+    for (var i = 0; i < lines.length; i++) {
+      var s = String(lines[i] || '').trim();
+      if (s) return s.length > 46 ? s.slice(0, 46) + '…' : s;
+    }
+    return '还没写正文';
+  }
+  function btIsAvailable() {
+    return !!(state.page && state.page.name === 'story-edit' && state.page.id && getStoryNode(state.page.id));
+  }
+  function btSyncLogo() {
+    var logo = document.querySelector('.topbar .logo');
+    if (!logo) return;
+    var ready = btIsAvailable();
+    logo.classList.toggle('is-branch-ready', ready);
+    if (ready) {
+      logo.setAttribute('title', btState.open ? '点此收起分支树' : '点此展开当前事件的分支树');
+      logo.setAttribute('aria-expanded', btState.open ? 'true' : 'false');
+    } else {
+      logo.removeAttribute('title');
+      logo.removeAttribute('aria-expanded');
+    }
+  }
+  function btBuildModel() {
+    var node = getStoryNode(btState.eventId);
+    if (!node) return null;
+    var scenes = eventSceneList(node, btState.eventId);
+    var byId = {};
+    scenes.forEach(function (s) { byId[s.id] = s; });
+    var edges = [], broken = {};
+    scenes.forEach(function (s) {
+      var choices = Array.isArray(s.node.choices) ? s.node.choices : [];
+      choices.forEach(function (choice, ci) {
+        if (!choice || typeof choice !== 'object') return;
+        var to = typeof choice.to === 'string' ? choice.to : '';
+        if (!to) return;
+        var label = String(choice.t || '').trim() || '（未写选项）';
+        if (byId[to]) edges.push({ id: 'c:' + s.id + ':' + ci, from: s.id, to: to, kind: 'choice', label: label });
+        else broken[s.id] = (broken[s.id] || 0) + 1;
+      });
+      if (!choices.length && typeof s.node.next === 'string' && s.node.next) {
+        if (byId[s.node.next]) edges.push({ id: 'n:' + s.id, from: s.id, to: s.node.next, kind: 'next', label: '继续' });
+        else broken[s.id] = (broken[s.id] || 0) + 1;
+      }
+    });
+    return { eventId: btState.eventId, node: node, scenes: scenes, byId: byId, edges: edges, broken: broken };
+  }
+  function btComputeLayout(model) {
+    var W = BT_NODE_W, H = BT_NODE_H, gx = BT_GAP_X, gy = BT_GAP_Y, pad = BT_PAD;
+    var adj = {}, depth = {}, q = [];
+    model.scenes.forEach(function (s) { adj[s.id] = []; });
+    model.edges.forEach(function (e) { if (adj[e.from] && model.byId[e.to]) adj[e.from].push(e.to); });
+    depth[model.eventId] = 0;
+    q.push(model.eventId);
+    for (var qi = 0; qi < q.length; qi++) {
+      var cur = q[qi];
+      (adj[cur] || []).forEach(function (next) {
+        if (depth[next] === undefined) { depth[next] = depth[cur] + 1; q.push(next); }
+      });
+    }
+    var maxDepth = 0;
+    model.scenes.forEach(function (s) { if (depth[s.id] !== undefined && depth[s.id] > maxDepth) maxDepth = depth[s.id]; });
+    var orphan = {};
+    model.scenes.forEach(function (s) { if (depth[s.id] === undefined) { depth[s.id] = maxDepth + 1; orphan[s.id] = true; } });
+    model.scenes.forEach(function (s) { if (depth[s.id] > maxDepth) maxDepth = depth[s.id]; });
+    var layers = {};
+    model.scenes.forEach(function (s) { var d = depth[s.id]; (layers[d] = layers[d] || []).push(s); });
+    var maxRow = 0;
+    Object.keys(layers).forEach(function (d) { maxRow = Math.max(maxRow, layers[d].length); });
+    var contentW = maxRow * W + Math.max(0, maxRow - 1) * gx;
+    var stageW = contentW + pad * 2;
+    var stageH = (maxDepth + 1) * H + maxDepth * gy + pad * 2;
+    var pos = {};
+    Object.keys(layers).forEach(function (dkey) {
+      var d = Number(dkey), list = layers[dkey];
+      var rowW = list.length * W + Math.max(0, list.length - 1) * gx;
+      var startX = pad + (contentW - rowW) / 2;
+      list.forEach(function (s, i) {
+        pos[s.id] = { x: startX + i * (W + gx), y: pad + d * (H + gy), depth: d };
+      });
+    });
+    return { width: stageW, height: stageH, pos: pos, depth: depth, maxDepth: maxDepth, orphan: orphan };
+  }
+  function btEdgeGeometry(e, layout) {
+    var p1 = layout.pos[e.from], p2 = layout.pos[e.to];
+    if (!p1 || !p2) return null;
+    var W = BT_NODE_W, H = BT_NODE_H;
+    var x1 = p1.x + W / 2, y1 = p1.y + H, x2 = p2.x + W / 2, y2 = p2.y;
+    var d;
+    if (e.from === e.to) {
+      d = 'M ' + (p1.x + W) + ' ' + (p1.y + H * .35) + ' C ' + (p1.x + W + 64) + ' ' + (p1.y + H * .25) + ', ' + (p1.x + W + 64) + ' ' + (p1.y + H * .85) + ', ' + (p1.x + W) + ' ' + (p1.y + H * .72);
+    } else if (y2 > y1 + 4) {
+      var cy1 = y1 + Math.max(22, (y2 - y1) * .42), cy2 = y2 - Math.max(22, (y2 - y1) * .42);
+      d = 'M ' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + cy1 + ', ' + x2 + ' ' + cy2 + ', ' + x2 + ' ' + y2;
+    } else {
+      var side = x2 >= x1 ? 58 : -58;
+      d = 'M ' + x1 + ' ' + (p1.y + H * .35) + ' C ' + (x1 + side) + ' ' + (p1.y - 46) + ', ' + (x2 + side) + ' ' + (p2.y + H + 40) + ', ' + x2 + ' ' + (p2.y + H * .55);
+    }
+    var lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+    if (y2 <= y1 + 4) {
+      ly = Math.min(p1.y, p2.y) - 16;
+      lx = e.from === e.to ? p1.x + W + 70 : (x1 + x2) / 2 + (x2 >= x1 ? 22 : -22);
+    }
+    return { d: d, lx: lx, ly: ly };
+  }
+  function btRender() {
+    var model = btBuildModel();
+    btState.model = model;
+    var stage = document.getElementById('btStage'), nodesEl = document.getElementById('btNodes'), wiresEl = document.getElementById('btWires'), labelsEl = document.getElementById('btEdgeLabels');
+    var titleEl = document.getElementById('btTitle'), subEl = document.getElementById('btSub'), countEl = document.getElementById('btCount'), detailEl = document.getElementById('btDetail');
+    if (!stage || !nodesEl || !wiresEl || !labelsEl || !titleEl || !subEl || !countEl || !detailEl) return;
+    if (!model) { btState.layout = null; nodesEl.innerHTML = ''; wiresEl.innerHTML = ''; labelsEl.innerHTML = ''; titleEl.textContent = '分支树'; subEl.textContent = ''; detailEl.textContent = ''; return; }
+    var layout = btComputeLayout(model);
+    btState.layout = layout;
+    stage.style.width = layout.width + 'px';
+    stage.style.height = layout.height + 'px';
+    var brokenTotal = 0;
+    Object.keys(model.broken).forEach(function (id) { brokenTotal += model.broken[id]; });
+    titleEl.textContent = '分支树 · ' + storyNodeTitle(model.node);
+    subEl.textContent = model.scenes.length + ' 个场景 · ' + model.edges.length + ' 条连线' + (brokenTotal ? ' · ' + brokenTotal + ' 条断链' : '');
+    countEl.textContent = model.scenes.length + ' 个场景';
+    nodesEl.innerHTML = model.scenes.map(function (s) {
+      var p = layout.pos[s.id], isOrphan = !!layout.orphan[s.id], brk = model.broken[s.id] || 0;
+      var no = (s.index < 9 ? '0' : '') + (s.index + 1);
+      return '<button type="button" class="bt-node' + (s.main ? ' is-root' : '') + (isOrphan ? ' is-orphan' : '') + '" data-bt-scene="' + esc(s.id) + '" style="left:' + p.x + 'px;top:' + p.y + 'px" aria-label="' + esc(s.label) + (s.main ? '（开头）' : '') + (isOrphan ? '，未接上' : '') + '，点按进入这个场景的编辑器">' +
+        '<span class="bt-node-top"><span class="bt-node-no">' + no + '</span><span class="bt-node-tags">' + (s.main ? '<span class="bt-tag is-start">开头</span>' : '') + (isOrphan ? '<span class="bt-tag">未接上</span>' : '') + (brk ? '<span class="bt-tag is-broken">断链 ' + brk + '</span>' : '') + '</span></span>' +
+        '<span class="bt-node-name">' + esc(s.label) + '</span><span class="bt-node-snippet">' + esc(btSnippet(s.node)) + '</span></button>';
+    }).join('');
+    var wiresHtml = '';
+    model.edges.forEach(function (e) {
+      var g = btEdgeGeometry(e, layout);
+      if (!g) return;
+      e._geo = g;
+      wiresHtml += '<path class="bt-wire' + (e.kind === 'next' ? ' is-next' : '') + '" data-bt-edge="' + esc(e.id) + '" d="' + g.d + '"></path>';
+    });
+    wiresEl.innerHTML = wiresHtml;
+    var labelsHtml = '';
+    model.edges.forEach(function (e) {
+      if (!e._geo) return;
+      var same = model.edges.filter(function (o) { return o.from === e.from && o.to === e.to; });
+      var x = e._geo.lx, y = e._geo.ly;
+      if (same.length > 1) y += (same.indexOf(e) - (same.length - 1) / 2) * 24;
+      var target = model.byId[e.to];
+      var shown = e.kind === 'next' ? '继续' : e.label;
+      labelsHtml += '<button type="button" class="bt-edge-label' + (e.kind === 'next' ? ' is-next' : '') + '" data-bt-edge="' + esc(e.id) + '" style="left:' + x + 'px;top:' + y + 'px" title="' + esc((e.kind === 'next' ? '无选项时继续' : e.label) + ' → ' + target.label) + '">' + esc(shown) + '</button>';
+    });
+    labelsEl.innerHTML = labelsHtml;
+    btState.selectedEdge = '';
+    detailEl.textContent = '点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。';
+  }
+  function btClampScale(s) { return Math.max(0.22, Math.min(1.6, s)); }
+  function btApplyView() {
+    var stage = document.getElementById('btStage');
+    if (stage) stage.style.transform = 'translate(' + btState.tx + 'px,' + btState.ty + 'px) scale(' + btState.scale + ')';
+  }
+  function btFit() {
+    var vp = document.getElementById('btViewport');
+    if (!vp || !btState.layout) return;
+    var vw = vp.clientWidth || 1, vh = vp.clientHeight || 1;
+    var insetX = 16, insetTop = 36, insetBottom = 34;
+    var availW = Math.max(40, vw - insetX * 2), availH = Math.max(40, vh - insetTop - insetBottom);
+    var s = btClampScale(Math.min(availW / btState.layout.width, availH / btState.layout.height, 1.15));
+    btState.scale = s;
+    btState.tx = insetX + (availW - btState.layout.width * s) / 2;
+    btState.ty = insetTop + (availH - btState.layout.height * s) / 2;
+    btApplyView();
+  }
+  function btZoomAt(factor, cx, cy) {
+    var old = btState.scale, s = btClampScale(old * factor);
+    if (s === old) return;
+    btState.tx = cx - (cx - btState.tx) * (s / old);
+    btState.ty = cy - (cy - btState.ty) * (s / old);
+    btState.scale = s;
+    btApplyView();
+  }
+  function btSelectEdge(id) {
+    btState.selectedEdge = id || '';
+    var vp = document.getElementById('btViewport'), detail = document.getElementById('btDetail');
+    if (!vp || !detail) return;
+    Array.prototype.forEach.call(vp.querySelectorAll('[data-bt-edge]'), function (el) {
+      el.classList.toggle('is-selected', !!id && el.getAttribute('data-bt-edge') === id);
+    });
+    if (!id) { detail.textContent = '点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。'; return; }
+    var e = null;
+    (btState.model ? btState.model.edges : []).forEach(function (x) { if (x.id === id) e = x; });
+    if (!e) { detail.textContent = ''; return; }
+    var target = btState.model.byId[e.to];
+    detail.innerHTML = (e.kind === 'next' ? '无选项时继续 → <b>' + esc(target.label) + '</b>' : '选项「<b>' + esc(e.label) + '</b>」→ <b>' + esc(target.label) + '</b>') + '（点纸签进入场景编辑器）';
+  }
+  function btOpenScene(sceneId) {
+    if (!state.page || state.page.name !== 'story-edit') { btClose(); return; }
+    var ctx = resolveStoryScene(getStory(), sceneId);
+    if (!ctx || ctx.eventId !== state.page.id) { showToast('这个场景已经不在当前事件里了'); return; }
+    syncStoryFromForm();
+    var route = state.page;
+    btClose();
+    if (route.sceneId === ctx.sceneId) return;
+    route.sceneId = ctx.sceneId;
+    route.confirmChoice = null;
+    route.confirmDeleteScene = null;
+    route.newSceneConfirm = null;
+    resetRuleTransient(route);
+    saveNow();
+    fillCurrentRoute();
+    if (mainEl) mainEl.scrollTop = 0;
+  }
+  function btOpen() {
+    if (!btIsAvailable()) return;
+    var sheet = btSheetEl();
+    if (!sheet) return;
+    syncStoryFromForm();
+    btState.open = true;
+    btState.eventId = state.page.id;
+    btState.selectedEdge = '';
+    var topbar = document.querySelector('.topbar');
+    if (topbar) {
+      var tr = topbar.getBoundingClientRect();
+      sheet.style.top = Math.max(0, Math.round(tr.bottom)) + 'px';
+    }
+    sheet.hidden = false;
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('bt-open');
+    if (mainEl) mainEl.inert = true;
+    ['btnMenu', 'btnSearch'].forEach(function (id) { var b = document.getElementById(id); if (b) b.inert = true; });
+    btRender();
+    btFit();
+    btSyncLogo();
+  }
+  function btClose() {
+    if (!btState.open) return;
+    btState.open = false;
+    btState.selectedEdge = '';
+    btState.drag = null;
+    btState.pinch = null;
+    btState.pointers = {};
+    var sheet = btSheetEl();
+    if (sheet) { sheet.hidden = true; sheet.setAttribute('aria-hidden', 'true'); }
+    var vp = document.getElementById('btViewport');
+    if (vp) vp.classList.remove('is-dragging');
+    document.body.classList.remove('bt-open');
+    if (mainEl) mainEl.inert = false;
+    ['btnMenu', 'btnSearch'].forEach(function (id) { var b = document.getElementById(id); if (b) b.inert = false; });
+    btSyncLogo();
+  }
+  function btToggle() { if (!btIsAvailable()) return; if (btState.open) btClose(); else btOpen(); }
+  function bindBranchTree() {
+    var sheet = btSheetEl(), vp = document.getElementById('btViewport');
+    if (!sheet || !vp) return;
+    var logo = document.querySelector('.topbar .logo');
+    if (logo) logo.addEventListener('click', function (e) { e.preventDefault(); btToggle(); });
+    var closeBtn = document.getElementById('btClose');
+    if (closeBtn) closeBtn.addEventListener('click', btClose);
+    var zin = document.getElementById('btZoomIn'), zout = document.getElementById('btZoomOut'), zfit = document.getElementById('btZoomFit');
+    if (zin) zin.addEventListener('click', function () { btZoomAt(1.2, vp.clientWidth / 2, vp.clientHeight / 2); });
+    if (zout) zout.addEventListener('click', function () { btZoomAt(0.84, vp.clientWidth / 2, vp.clientHeight / 2); });
+    if (zfit) zfit.addEventListener('click', btFit);
+    vp.addEventListener('click', function (e) {
+      var nodeEl = e.target.closest ? e.target.closest('[data-bt-scene]') : null;
+      if (nodeEl) { btOpenScene(nodeEl.getAttribute('data-bt-scene')); return; }
+      var edgeEl = e.target.closest ? e.target.closest('[data-bt-edge]') : null;
+      if (edgeEl) {
+        var isLabel = e.target.closest ? e.target.closest('.bt-edge-label') : null;
+        if (!isLabel && Date.now() < btState.suppressClickUntil) return;
+        var eid = edgeEl.getAttribute('data-bt-edge');
+        btSelectEdge(btState.selectedEdge === eid ? '' : eid);
+        return;
+      }
+      if (Date.now() < btState.suppressClickUntil) return;
+      btSelectEdge('');
+    });
+    function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function pinchInfo() {
+      var ids = Object.keys(btState.pointers);
+      if (ids.length < 2) return null;
+      var a = btState.pointers[ids[0]], b = btState.pointers[ids[1]];
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    }
+    vp.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('.bt-node, .bt-edge-label, .bt-tools')) return;
+      var p = localPoint(e);
+      btState.pointers[e.pointerId] = p;
+      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
+      var ids = Object.keys(btState.pointers);
+      if (ids.length === 1) {
+        btState.drag = { id: e.pointerId, x: p.x, y: p.y, tx: btState.tx, ty: btState.ty, moved: false };
+        vp.classList.add('is-dragging');
+      } else if (ids.length === 2) {
+        btState.drag = null;
+        vp.classList.remove('is-dragging');
+        var info = pinchInfo();
+        if (info) { info.scale = btState.scale; info.tx = btState.tx; info.ty = btState.ty; btState.pinch = info; }
+      }
+    });
+    vp.addEventListener('pointermove', function (e) {
+      if (!btState.pointers[e.pointerId]) return;
+      var p = localPoint(e);
+      btState.pointers[e.pointerId] = p;
+      var ids = Object.keys(btState.pointers);
+      if (ids.length >= 2 && btState.pinch) {
+        var cur = pinchInfo(), pin = btState.pinch;
+        if (!cur) return;
+        var s = btClampScale(pin.scale * cur.dist / pin.dist);
+        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
+        btState.scale = s;
+        btState.tx = cur.mid.x - wx * s;
+        btState.ty = cur.mid.y - wy * s;
+        btApplyView();
+      } else if (btState.drag && btState.drag.id === e.pointerId) {
+        var dx = p.x - btState.drag.x, dy = p.y - btState.drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 5) btState.drag.moved = true;
+        btState.tx = btState.drag.tx + dx;
+        btState.ty = btState.drag.ty + dy;
+        btApplyView();
+      }
+    });
+    function endPointer(e) {
+      if (!btState.pointers[e.pointerId]) return;
+      delete btState.pointers[e.pointerId];
+      var ids = Object.keys(btState.pointers);
+      if (ids.length < 2) btState.pinch = null;
+      if (btState.drag && btState.drag.id === e.pointerId) {
+        if (btState.drag.moved) btState.suppressClickUntil = Date.now() + 280;
+        btState.drag = null;
+        vp.classList.remove('is-dragging');
+      }
+      if (ids.length === 1) {
+        var rem = btState.pointers[ids[0]];
+        btState.drag = { id: Number(ids[0]), x: rem.x, y: rem.y, tx: btState.tx, ty: btState.ty, moved: true };
+        btState.suppressClickUntil = Date.now() + 280;
+      }
+    }
+    vp.addEventListener('pointerup', endPointer);
+    vp.addEventListener('pointercancel', endPointer);
+    vp.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var p = localPoint(e);
+      btZoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
+    }, { passive: false });
+    window.addEventListener('resize', function () {
+      if (!btState.open) return;
+      var topbar = document.querySelector('.topbar');
+      if (topbar) sheet.style.top = Math.max(0, Math.round(topbar.getBoundingClientRect().bottom)) + 'px';
+      btFit();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && btState.open) { e.preventDefault(); btClose(); } });
+  }
+
+  /* ============================================================
    * 8. 启动与测试钩子
    * ============================================================ */
   try {
@@ -14644,6 +15111,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     bindEvents();
     bindTicketEvents();
     bindPressFeedback();
+    bindBranchTree();
     fitHeroArt();
   } catch (startupError) {
     if (window.__edenReportBootError) {
@@ -14779,6 +15247,13 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     exportStory: exportStory,
     readCoverImageFile: readCoverImageFile,
     fitHeroArt: fitHeroArt,
+    branchTree: {
+      open: btOpen,
+      close: btClose,
+      toggle: btToggle,
+      refresh: function () { if (btState.open) { btRender(); btFit(); } },
+      state: function () { return { open: btState.open, eventId: btState.eventId, scale: btState.scale, tx: btState.tx, ty: btState.ty, selectedEdge: btState.selectedEdge }; }
+    },
     handleBack: handleBack
   };
   try {
