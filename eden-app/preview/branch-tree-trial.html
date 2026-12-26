@@ -1,0 +1,1777 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EEE5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F3EEE5'/%3E%3Cpath d='M18 21h28M18 32h28M18 43h28' stroke='%23B4532F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>分支树试作 · 雨夜旧宅 · EDEN</title>
+<style>
+  :root {
+    --bg: #F3EEE5;
+    --paper: #FCF9F4;
+    --paper-2: #F8F2E8;
+    --ink: #2B241F;
+    --text: #4E443B;
+    --muted: #7C6F63;
+    --line: #E4D8C8;
+    --line-strong: #D7C6B3;
+    --accent: #B4532F;
+    --accent-deep: #964324;
+    --moss: #5F7355;
+    --ochre: #C08A3E;
+    --blush: #BF6A55;
+    --topbar-h: 56px;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+    --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { background: #E9E1D5; -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #E9E1D5;
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ============ 纸面底 ============ */
+  .app {
+    position: relative;
+    max-width: 780px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding-top: var(--topbar-h);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 4%, rgba(192, 138, 62, .085), transparent 34%),
+      radial-gradient(circle at 92% 78%, rgba(180, 83, 47, .065), transparent 38%),
+      repeating-linear-gradient(112deg, rgba(87, 68, 52, .022) 0 1px, transparent 1px 11px);
+    box-shadow: 0 0 0 1px rgba(120, 96, 70, .06), 0 22px 55px rgba(70, 50, 30, .09);
+  }
+
+  /* ============ 顶部 EDEN 栏 ============ */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    width: min(100vw, 780px);
+    height: var(--topbar-h);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    padding: 0 12px;
+    background: rgba(247, 242, 233, .94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(160, 136, 108, .32);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .16s ease, border-color .16s ease, transform .08s ease;
+  }
+  .icon-btn:hover { background: rgba(180, 83, 47, .07); border-color: rgba(180, 83, 47, .14); }
+  .icon-btn:active { transform: scale(.94); background: rgba(180, 83, 47, .11); }
+  .icon-btn svg { width: 21px; height: 21px; display: block; }
+  .logo-btn {
+    justify-self: center;
+    height: 100%;
+    padding: 0 18px;
+    border: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .logo {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .16em;
+    padding-left: .16em;
+    color: var(--ink);
+  }
+  .logo-sub {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: .15em;
+    color: var(--muted);
+    opacity: .78;
+    transition: opacity .2s ease;
+  }
+  .logo-sub svg { width: 10px; height: 10px; display: block; }
+  body.sheet-open .logo-sub { opacity: 0; }
+
+  /* ============ 示意写作页（分支树收起后可见） ============ */
+  .workspace {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 16px 110px;
+  }
+  .ws-kicker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 9px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: .12em;
+  }
+  .ws-kicker i { display: inline-block; width: 18px; height: 1px; background: var(--line-strong); }
+  .ws-title {
+    margin: 0 0 7px;
+    font-family: var(--serif);
+    font-size: 31px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: .02em;
+  }
+  .ws-lead { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+  .ws-card {
+    position: relative;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(252, 249, 244, .84);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset, 0 12px 28px rgba(80, 60, 40, .055);
+  }
+  .ws-card::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent);
+  }
+  .ws-text { font-family: var(--serif); font-size: 17px; line-height: 1.95; color: var(--text); }
+  .ws-text p { margin: 0 0 9px; }
+  .ws-text p:last-child { margin-bottom: 0; }
+  .ws-choices { display: grid; gap: 10px; margin-top: 18px; }
+  .ws-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 1px 0 rgba(111, 85, 55, .04);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .ws-choice .no {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #F0E5D6;
+    color: var(--accent);
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ws-choice .dest { margin-left: auto; display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .pull-coach {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 15px 2px 12px;
+    padding: 8px 12px;
+    border: 1px dashed rgba(180, 83, 47, .34);
+    border-radius: 999px;
+    background: rgba(252, 249, 244, .62);
+    color: var(--accent-deep);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .pull-coach .chev { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(2px); } }
+  .ws-foot {
+    margin: 0 4px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+  }
+  .ws-foot b { color: var(--accent-deep); font-weight: 600; }
+
+  /* ============ 右侧书签 ============ */
+  .branch-tab {
+    position: fixed;
+    z-index: 25;
+    top: 33%;
+    right: max(0px, calc((100vw - 780px) / 2));
+    width: 38px;
+    padding: 11px 0 12px;
+    border: 1px solid rgba(180, 83, 47, .26);
+    border-right: 0;
+    border-radius: 14px 0 0 14px;
+    background: rgba(252, 249, 244, .96);
+    box-shadow: -3px 4px 13px rgba(70, 50, 30, .1);
+    color: var(--accent-deep);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .branch-tab:hover { background: #FFFDF9; box-shadow: -4px 5px 16px rgba(70, 50, 30, .13); }
+  .branch-tab:active { transform: scale(.96); }
+  .branch-tab svg { width: 18px; height: 18px; display: block; }
+  .branch-tab span {
+    writing-mode: vertical-rl;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: .18em;
+  }
+
+  /* ============ 侧边栏 ============ */
+  .drawer-scrim {
+    position: fixed;
+    z-index: 40;
+    top: var(--topbar-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(43, 36, 31, .27);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease;
+  }
+  body.drawer-open .drawer-scrim { opacity: 1; pointer-events: auto; }
+  .nav-drawer {
+    position: fixed;
+    z-index: 45;
+    top: var(--topbar-h);
+    bottom: 0;
+    left: max(0px, calc((100vw - 780px) / 2));
+    width: min(76vw, 272px);
+    padding: 20px 15px calc(18px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(112deg, rgba(87, 68, 52, .018) 0 1px, transparent 1px 9px);
+    border-right: 1px solid var(--line);
+    box-shadow: 14px 0 32px rgba(60, 40, 20, .12);
+    visibility: hidden;
+    transform: translateX(calc(-100% - max(0px, (100vw - 780px) / 2)));
+    transition: transform .28s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .28s;
+    will-change: transform;
+  }
+  body.drawer-open .nav-drawer { visibility: visible; transform: translateX(0); transition: transform .28s cubic-bezier(.2, .8, .25, 1), visibility 0s; }
+  .drawer-brand {
+    margin: 0 9px 13px;
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: .12em;
+  }
+  .drawer-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .drawer-item svg { width: 19px; height: 19px; flex: none; color: var(--muted); }
+  .drawer-item:hover { background: rgba(180, 83, 47, .06); }
+  .drawer-item.is-highlight { background: rgba(180, 83, 47, .09); color: var(--accent-deep); font-weight: 600; }
+  .drawer-item.is-highlight svg { color: var(--accent); }
+  .drawer-note {
+    margin-top: auto;
+    padding: 14px 9px 0;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.75;
+  }
+
+  /* ============ 底部装饰导航 ============ */
+  .bottom-nav {
+    position: fixed;
+    z-index: 20;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: min(100vw, 780px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(250, 246, 239, .93);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    border-top: 1px solid rgba(160, 136, 108, .24);
+  }
+  .bn-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 0; color: var(--muted); font-size: 10px; }
+  .bn-item svg { width: 20px; height: 20px; display: block; }
+  .bn-item.is-on { color: var(--accent); }
+
+  /* ============ 分支树：从顶部拉下的面板 ============ */
+  .tree-sheet {
+    position: fixed;
+    z-index: 30;
+    top: var(--topbar-h);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: min(100vw, 780px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background-color: #F7F1E7;
+    background-image:
+      radial-gradient(circle at 16% 0%, rgba(192, 138, 62, .09), transparent 34%),
+      radial-gradient(circle at 90% 88%, rgba(180, 83, 47, .055), transparent 38%),
+      repeating-linear-gradient(112deg, rgba(87, 68, 52, .02) 0 1px, transparent 1px 10px);
+    border-top: 1px solid rgba(160, 136, 108, .26);
+    box-shadow: 0 -9px 28px rgba(70, 50, 30, .085);
+    transform: translateY(calc(-100% - var(--topbar-h) - 20px));
+    transition: transform .48s cubic-bezier(.2, .78, .25, 1);
+    will-change: transform;
+    overflow: hidden;
+  }
+  .tree-sheet.is-open { transform: translateY(0); }
+  .tree-sheet.is-dragging { transition: none !important; }
+  .sheet-pull {
+    flex: none;
+    padding: 6px 14px 8px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sheet-pull:active { cursor: grabbing; }
+  .grabber {
+    width: 44px;
+    height: 5px;
+    margin: 0 auto 7px;
+    border-radius: 999px;
+    background: rgba(124, 111, 99, .28);
+  }
+  .sheet-head { display: flex; align-items: center; gap: 7px; min-height: 42px; }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+    padding: 8px 8px 8px 3px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .15s ease, transform .08s ease;
+  }
+  .back-btn:hover { background: rgba(180, 83, 47, .06); border-color: rgba(180, 83, 47, .11); }
+  .back-btn:active { transform: scale(.96); }
+  .back-btn svg { width: 16px; height: 16px; display: block; }
+  .sheet-title-wrap { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sheet-kicker {
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.35;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .sheet-title .dot { color: var(--accent); margin: 0 2px; }
+  .sheet-title b { color: var(--accent-deep); font-weight: 700; }
+  .add-btn {
+    flex: none;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(180, 83, 47, .38);
+    border-radius: 999px;
+    background: rgba(252, 249, 244, .86);
+    color: var(--accent-deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .15s ease, box-shadow .15s ease, transform .08s ease;
+  }
+  .add-btn:hover { background: #FFFAF3; box-shadow: 0 2px 9px rgba(180, 83, 47, .12); }
+  .add-btn:active { transform: scale(.955); background: #F4E7D9; }
+
+  .graph-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .graph-viewport.is-panning { cursor: grabbing; }
+  .graph-viewport::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(78, 68, 59, .155) 1px, transparent 1.25px);
+    background-size: 21px 21px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, .78), transparent 82%);
+    mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, .78), transparent 82%);
+    opacity: .78;
+  }
+  .graph-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .graph-stage.is-animating { transition: transform .36s cubic-bezier(.2, .78, .25, 1); }
+  .wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wire-under { stroke: rgba(247, 241, 231, .96); stroke-width: 6.5; }
+  .wire-line { stroke-width: 2.6; }
+  .wire-depth-0 .wire-line { stroke: var(--accent); }
+  .wire-depth-1 .wire-line { stroke: var(--moss); }
+  .wire-depth-2 .wire-line { stroke: var(--ochre); }
+  .wire-depth-3 .wire-line { stroke: var(--accent); }
+  .pad { fill: var(--paper); stroke-width: 2.3; }
+  .pad-depth-0 { stroke: var(--accent); }
+  .pad-depth-1 { stroke: var(--moss); }
+  .pad-depth-2 { stroke: var(--ochre); }
+  .pad-depth-3 { stroke: var(--accent); }
+
+  .tree-node {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 9px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #FFFDF9, #FBF6EE);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 2px 0 rgba(111, 85, 55, .055), 0 7px 16px rgba(75, 54, 30, .08);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .13s ease, box-shadow .18s ease, border-color .18s ease, opacity .3s ease;
+  }
+  .tree-node:hover {
+    transform: translateY(-1px);
+    border-color: #CDB7A2;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 9px 20px rgba(75, 54, 30, .12);
+  }
+  .tree-node:active { transform: scale(.96); box-shadow: 0 2px 6px rgba(75, 54, 30, .08); }
+  .tree-node.is-current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(180, 83, 47, .11), 0 9px 20px rgba(120, 68, 38, .13);
+  }
+  .tree-node.is-root { padding: 10px; gap: 10px; }
+  .node-thumb {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #F1E6D7;
+    box-shadow: 0 0 0 1px rgba(124, 100, 72, .13) inset;
+  }
+  .tree-node.is-root .node-thumb { width: 58px; height: 58px; }
+  .node-thumb svg { display: block; width: 100%; height: 100%; }
+  .node-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .node-title {
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tree-node.is-root .node-title { font-size: 17px; }
+  .node-snippet {
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .node-check {
+    position: absolute;
+    top: -8px;
+    right: -7px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #FFF7EE;
+    box-shadow: 0 0 0 3px #F7F1E7;
+  }
+  .node-check svg { width: 12px; height: 12px; display: block; }
+  .node-new-tag {
+    position: absolute;
+    bottom: -8px;
+    left: 10px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ochre);
+    color: #FFF9EF;
+    font-size: 9.5px;
+    line-height: 1.5;
+    box-shadow: 0 0 0 2px #F7F1E7;
+  }
+
+  .edge-label {
+    position: absolute;
+    z-index: 2;
+    max-width: 128px;
+    padding: 3px 9px 4px;
+    border: 1px solid rgba(124, 111, 99, .26);
+    border-radius: 999px;
+    background: #FBF6EE;
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(70, 50, 30, .07);
+    touch-action: manipulation;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .edge-label:hover { z-index: 3; background: #FFFAF3; border-color: rgba(180, 83, 47, .42); color: var(--accent-deep); }
+  .edge-label:active { background: #F2E4D4; }
+
+  .legend {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid rgba(124, 111, 99, .14);
+    border-radius: 999px;
+    background: rgba(252, 249, 244, .82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .lg { width: 15px; height: 0; border-top: 2px solid var(--accent); border-radius: 2px; }
+  .lg.moss { border-top-color: var(--moss); }
+  .lg.ochre { border-top-color: var(--ochre); }
+
+  .graph-controls {
+    position: absolute;
+    z-index: 6;
+    top: 53px;
+    right: 11px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(124, 111, 99, .2);
+    border-radius: 13px;
+    background: rgba(252, 249, 244, .93);
+    box-shadow: 0 3px 10px rgba(70, 50, 30, .09);
+  }
+  .graph-controls button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .graph-controls button + button { border-top: 1px solid rgba(124, 111, 99, .14); }
+  .graph-controls button:hover { background: rgba(180, 83, 47, .07); color: var(--accent-deep); }
+  .graph-controls button:active { background: rgba(180, 83, 47, .13); }
+  .graph-controls svg { width: 16px; height: 16px; display: block; }
+
+  .graph-hint {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(247, 241, 231, .84);
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  /* ============ 场景写作预览（点纸签后进入） ============ */
+  .scene-view {
+    position: fixed;
+    z-index: 35;
+    top: var(--topbar-h);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: min(100vw, 780px);
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 14% 2%, rgba(192, 138, 62, .085), transparent 34%),
+      radial-gradient(circle at 90% 85%, rgba(180, 83, 47, .06), transparent 40%),
+      repeating-linear-gradient(112deg, rgba(87, 68, 52, .022) 0 1px, transparent 1px 11px);
+    visibility: hidden;
+    transform: translateX(calc(100% + max(0px, (100vw - 780px) / 2)));
+    transition: transform .34s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .34s;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .scene-view.is-open { visibility: visible; transform: translateX(0); pointer-events: auto; transition: transform .34s cubic-bezier(.2, .8, .25, 1), visibility 0s; }
+  .scene-inner { max-width: 660px; margin: 0 auto; padding: 8px 16px calc(48px + env(safe-area-inset-bottom)); }
+  .scene-topline {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 10px;
+    background: linear-gradient(var(--bg) 72%, rgba(243, 238, 229, 0));
+  }
+  .scene-topline .trial-note { margin-left: auto; color: var(--muted); font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; }
+  .scene-head { margin: 10px 2px 15px; }
+  .scene-kicker { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; letter-spacing: .11em; margin-bottom: 7px; }
+  .scene-kicker i { display: inline-block; width: 17px; height: 1px; background: var(--line-strong); }
+  .scene-title { margin: 0 0 7px; color: var(--ink); font-family: var(--serif); font-size: 31px; line-height: 1.25; font-weight: 700; letter-spacing: .02em; }
+  .scene-arrival { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+  .scene-arrival b { color: var(--accent-deep); font-weight: 600; }
+  .editor-card {
+    position: relative;
+    margin-top: 16px;
+    padding: 16px 16px 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(252, 249, 244, .84);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 12px 28px rgba(80, 60, 40, .055);
+  }
+  .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .editor-label { color: var(--muted); font-size: 11px; letter-spacing: .12em; }
+  .editor-sub { color: var(--muted); font-size: 10.5px; opacity: .86; }
+  .scene-textarea {
+    display: block;
+    width: 100%;
+    min-height: 210px;
+    padding: 2px 0;
+    border: 0;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.95;
+  }
+  .scene-textarea::placeholder { color: rgba(124, 111, 99, .55); }
+  .scene-textarea:focus-visible { outline: 1px dashed rgba(180, 83, 47, .32); outline-offset: 6px; border-radius: 2px; }
+  .next-block { margin-top: 18px; }
+  .next-head { display: flex; align-items: baseline; gap: 8px; margin: 0 3px 9px; }
+  .next-title { color: var(--ink); font-family: var(--serif); font-size: 18px; font-weight: 700; }
+  .next-count { color: var(--muted); font-size: 11px; }
+  .next-list { display: grid; gap: 10px; }
+  .next-choice {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: rgba(252, 249, 244, .88);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset;
+    touch-action: manipulation;
+    transition: border-color .15s ease, background .15s ease, transform .1s ease, box-shadow .15s ease;
+  }
+  .next-choice:hover { border-color: rgba(180, 83, 47, .36); background: #FFFAF3; box-shadow: 0 4px 12px rgba(70, 50, 30, .07); }
+  .next-choice:active { transform: scale(.985); background: #F4E8DA; }
+  .next-choice .nc-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #F0E5D6; color: var(--accent); font-family: var(--serif); font-size: 12px; font-weight: 700; }
+  .next-choice .nc-text { min-width: 0; font-size: 14px; line-height: 1.5; }
+  .next-choice .nc-arrow { color: var(--line-strong); font-size: 16px; }
+  .next-choice .nc-target { margin-left: auto; color: var(--accent-deep); font-family: var(--serif); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .ending-note {
+    margin: 0 0 2px;
+    padding: 13px 15px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 13px;
+    background: rgba(252, 249, 244, .48);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .scene-footnote { margin: 20px 4px 0; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 11px; line-height: 1.8; }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: fixed;
+    z-index: 80;
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    padding: 9px 15px;
+    border: 1px solid rgba(124, 111, 99, .16);
+    border-radius: 999px;
+    background: rgba(43, 36, 31, .88);
+    color: #FBF6EE;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 6px 20px rgba(43, 36, 31, .18);
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+  body.sheet-open .toast { bottom: calc(42px + env(safe-area-inset-bottom)); }
+
+  @media (max-width: 390px) {
+    .sheet-kicker { font-size: 10px; }
+    .sheet-title { font-size: 19px; }
+    .add-btn { padding: 0 10px; font-size: 12px; }
+    .ws-title, .scene-title { font-size: 28px; }
+  }
+  @media (min-width: 781px) {
+    .topbar { box-shadow: 0 1px 0 rgba(255, 255, 255, .65), 0 2px 12px rgba(70, 50, 30, .05); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar" id="topbar" aria-label="EDEN 顶栏">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="打开侧边栏" aria-controls="navDrawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button class="logo-btn" id="logoBtn" type="button" aria-label="EDEN，点按或往下拉打开分支树" title="点按，或从这里往下拉">
+      <span class="logo" aria-hidden="true">EDEN</span>
+      <span class="logo-sub" aria-hidden="true">下拉分支树 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
+    </button>
+    <button class="icon-btn" id="treeBtn" type="button" aria-label="打开分支树" title="分支树">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M8.2 5h1.3c1.5 0 2 1.3 2 3v3.5c0 2.2-.8 4-3 5M16.1 7.6c-1.5.7-2.3 2-2.4 3.9"/></svg>
+    </button>
+  </header>
+
+  <main class="workspace" id="workspace" aria-label="示意写作页">
+    <div class="ws-kicker"><span>雨夜旧宅</span><i aria-hidden="true"></i><span>场景 1</span></div>
+    <h1 class="ws-title">客厅</h1>
+    <p class="ws-lead">你可以先看看这段，再把它当作分支树拉出来之前的写作页。</p>
+    <article class="ws-card">
+      <div class="ws-text">
+        <p>雨点把窗玻璃敲得发闷。</p>
+        <p>沙发还留着余温，壁炉里的火却快熄了。楼上传来一声很轻的响动，像是有人碰倒了什么。</p>
+      </div>
+      <div class="ws-choices" aria-label="这个场景的分支选项">
+        <div class="ws-choice"><span class="no">A</span><span>去走廊看看</span><span class="dest">走廊 <span aria-hidden="true">→</span></span></div>
+        <div class="ws-choice"><span class="no">B</span><span>进书房翻找</span><span class="dest">书房 <span aria-hidden="true">→</span></span></div>
+      </div>
+    </article>
+    <div class="pull-coach"><span class="chev" aria-hidden="true">↓</span><span>从顶部 EDEN 往下拉，拉出分支树</span></div>
+    <p class="ws-foot">这是<b>分支树试作页</b>，底下的写作页只是示意，不会改正式手稿。点右上角的树形按钮、右侧书签或左上角侧边栏，也能打开分支树。</p>
+  </main>
+
+  <button class="branch-tab" id="branchTab" type="button" aria-label="打开分支树">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="6" r="2"/><circle cx="18.5" cy="6" r="2"/><circle cx="12" cy="18.5" r="2"/><path d="M7.5 6h9M6.6 7.7l4.2 8.8M17.4 7.7l-4.2 8.8"/></svg>
+    <span>分支树</span>
+  </button>
+
+  <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="EDEN 侧边栏" aria-hidden="true">
+    <div class="drawer-brand">EDEN · 写作台</div>
+    <button class="drawer-item" type="button" id="drawerWorkspace">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V6.2A1.2 1.2 0 0 1 5.2 5H19v14.5H5.2A1.2 1.2 0 0 1 4 18.3v1.2Z"/><path d="M4 18.3c0-.8.6-1.3 1.3-1.3H19"/><path d="M8 9h6M8 12h4"/></svg>
+      <span>写作台</span>
+    </button>
+    <button class="drawer-item is-highlight" type="button" id="drawerTree">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M8.2 5h1.3c1.5 0 2 1.3 2 3v3.5c0 2.2-.8 4-3 5M16.1 7.6c-1.5.7-2.3 2-2.4 3.9"/></svg>
+      <span>分支树 · 客厅</span>
+    </button>
+    <p class="drawer-note">试作者按：侧边栏和顶部下拉是同一个分支树的两种入口。正式版才会接进现有事件与手稿存档。</p>
+  </aside>
+
+  <nav class="bottom-nav" aria-hidden="true">
+    <div class="bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5M6.5 10v9h11v-9"/></svg><span>首页</span></div>
+    <div class="bn-item is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 2.6 3 14.4 0 17M12 3.5c-3 2.6-3 14.4 0 17"/></svg><span>世界</span></div>
+    <div class="bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5 12 4l7.5 4.5v8L12 20l-7.5-3.5v-8Z"/><path d="M4.5 8.5 12 12.5l7.5-4M12 12.5V20"/></svg><span>物品</span></div>
+    <div class="bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5c.8-3.4 3.1-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/></svg><span>人物</span></div>
+    <div class="bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.3M12 18.7V21M3 12h2.3M18.7 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>设置</span></div>
+  </nav>
+
+  <!-- 分支树：PCB 连线布局 -->
+  <section class="tree-sheet" id="treeSheet" role="dialog" aria-modal="true" aria-label="分支树" aria-hidden="false">
+    <div class="sheet-pull" id="sheetPull">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <button class="back-btn" id="closeTree" type="button" aria-label="收起分支树，回到写作页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+          <span>返回</span>
+        </button>
+        <div class="sheet-title-wrap">
+          <div class="sheet-kicker">雨夜旧宅 · <span id="sceneCount">4</span> 个场景 · 试作</div>
+          <h1 class="sheet-title">分支树 <span class="dot">·</span> <b id="sheetCurrentName">客厅</b></h1>
+        </div>
+        <button class="add-btn" id="addBranch" type="button" aria-label="给当前场景添加一个分支">
+          <span aria-hidden="true">＋</span><span>添加分支</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="graph-viewport" id="graphViewport" aria-label="分支线路图，可拖动空白处平移和缩放">
+      <div class="graph-stage" id="graphStage">
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+        <div class="edge-labels" id="edgeLabels"></div>
+        <div class="nodes" id="nodes"></div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="lg" aria-hidden="true"></i>主线</span>
+        <span><i class="lg moss" aria-hidden="true"></i>支线</span>
+        <span><i class="lg ochre" aria-hidden="true"></i>后续</span>
+      </div>
+      <div class="graph-controls" role="group" aria-label="分支树缩放">
+        <button type="button" id="zoomIn" aria-label="放大" title="放大">＋</button>
+        <button type="button" id="zoomOut" aria-label="缩小" title="缩小">－</button>
+        <button type="button" id="zoomFit" aria-label="让整张图适应窗口" title="适应窗口">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.3"/></svg>
+        </button>
+      </div>
+      <div class="graph-hint">方案二 PCB 连线 · 点纸签跳转 · 拖空白平移</div>
+    </div>
+  </section>
+
+  <!-- 点纸签后的场景写作预览 -->
+  <section class="scene-view" id="sceneView" role="dialog" aria-modal="true" aria-labelledby="sceneTitle" aria-hidden="true">
+    <div class="scene-inner">
+      <div class="scene-topline">
+        <button class="back-btn" id="backToTree" type="button" aria-label="返回分支树">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+          <span>分支树</span>
+        </button>
+        <span class="trial-note">试作页 · 正文改动不存档</span>
+      </div>
+
+      <header class="scene-head">
+        <div class="scene-kicker"><span id="scenePlace">雨夜旧宅</span><i aria-hidden="true"></i><span id="sceneNo">场景 1</span></div>
+        <h1 class="scene-title" id="sceneTitle">客厅</h1>
+        <p class="scene-arrival" id="sceneArrival">故事从这场开始。</p>
+      </header>
+
+      <article class="editor-card">
+        <div class="editor-head">
+          <span class="editor-label">台词 / 正文</span>
+          <span class="editor-sub">一段一行，写在这里的改动只留在本页</span>
+        </div>
+        <textarea class="scene-textarea" id="sceneText" spellcheck="false" aria-label="场景正文" placeholder="接着写这个场景的正文……"></textarea>
+      </article>
+
+      <section class="next-block" aria-labelledby="nextTitle">
+        <div class="next-head">
+          <h2 class="next-title" id="nextTitle">下一步</h2>
+          <span class="next-count" id="nextCount"></span>
+        </div>
+        <div class="next-list" id="nextList"></div>
+      </section>
+
+      <p class="scene-footnote">试作页只演示分支树和点按跳转的手感：这里的正文改写不会保存进正式手稿，刷新会恢复示例内容。正式版会直接复用现有场景与选项数据。</p>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // 试作数据：只演示一个事件里的场景与跳转，保存格式与正式版无关
+  // ------------------------------------------------------------------
+  const story = {
+    title: '雨夜旧宅',
+    entry: 'living',
+    scenes: {
+      living: {
+        id: 'living',
+        title: '客厅',
+        snippet: '沙发还留着余温，壁炉里的火却快熄了。',
+        text: [
+          '雨点把窗玻璃敲得发闷。',
+          '沙发还留着余温，壁炉里的火却快熄了。',
+          '楼上传来一声很轻的响动，像是有人碰倒了什么。'
+        ],
+        choices: [
+          { id: 'c1', label: '去走廊看看', to: 'hall' },
+          { id: 'c2', label: '进书房翻找', to: 'study' }
+        ],
+        thumb: 'living'
+      },
+      hall: {
+        id: 'hall',
+        title: '走廊',
+        snippet: '挂钟停在十一点一刻，烛火一直朝楼梯那边歪。',
+        text: [
+          '走廊尽头的挂钟停在了十一点一刻。',
+          '墙上没有风，烛火却一直朝楼梯那边歪。',
+          '再往里，只有一扇虚掩着的门。'
+        ],
+        choices: [],
+        thumb: 'hall'
+      },
+      study: {
+        id: 'study',
+        title: '书房',
+        snippet: '书脊上落了薄灰，书架后却透出一线暖光。',
+        text: [
+          '书脊上落了薄灰，唯独靠墙那一排被擦得很干净。',
+          '你把最后一本书推回去，书架后面传来一声轻响。',
+          '一线暖光从木板缝里漏出来，底下藏着一只小小的铜烛台。'
+        ],
+        choices: [
+          { id: 'c3', label: '转动书架后的烛台', to: 'vault' }
+        ],
+        thumb: 'study'
+      },
+      vault: {
+        id: 'vault',
+        title: '密室',
+        snippet: '没有窗，只有一张小桌和摊开的日记。',
+        text: [
+          '墙后不是暗格，是一间没有窗的小书房。',
+          '桌上摊着一本日记，最后一行只写了半个字。'],
+        choices: [],
+        thumb: 'vault'
+      }
+    }
+  };
+
+  const state = {
+    currentScene: 'living',
+    sheetOpen: true,
+    sheetEverOpened: true,
+    view: { scale: 1, tx: 0, ty: 0 },
+    userAdjustedView: false,
+    dragOpen: null,
+    dragClose: null,
+    pan: null,
+    pinch: null,
+    pointers: new Map(),
+    newCount: 0,
+    toastTimer: 0
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const topbar = $('topbar');
+  const app = $('app');
+  const treeSheet = $('treeSheet');
+  const sheetPull = $('sheetPull');
+  const graphViewport = $('graphViewport');
+  const graphStage = $('graphStage');
+  const wires = $('wires');
+  const edgeLabels = $('edgeLabels');
+  const nodesEl = $('nodes');
+  const sceneView = $('sceneView');
+  const sceneText = $('sceneText');
+  const nextList = $('nextList');
+  const toastEl = $('toast');
+  const navDrawer = $('navDrawer');
+  const drawerScrim = $('drawerScrim');
+  const menuBtn = $('menuBtn');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ------------------------------------------------------------------
+  // 小工具
+  // ------------------------------------------------------------------
+  function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+  function sceneList() { return Object.keys(story.scenes).map((id) => story.scenes[id]); }
+  function showToast(message) {
+    window.clearTimeout(state.toastTimer);
+    toastEl.textContent = message;
+    toastEl.classList.add('is-show');
+    state.toastTimer = window.setTimeout(() => toastEl.classList.remove('is-show'), 2300);
+  }
+  function validChoice(choice) {
+    return choice && typeof choice.to === 'string' && !!story.scenes[choice.to];
+  }
+  function setInert(el, on) {
+    if ('inert' in el) el.inert = !!on;
+  }
+
+  // ------------------------------------------------------------------
+  // 手绘小图：用纸色块和暖线稿给纸签一点表情
+  // ------------------------------------------------------------------
+  function thumbSvg(kind) {
+    const bg = { living: '#EFE0CF', hall: '#E8DCCF', study: '#E6D8C5', vault: '#E9DBC9', fresh: '#F1E7DA' }[kind] || '#EFE0CF';
+    const open = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" fill="${bg}"/>`;
+    const end = `</svg>`;
+    if (kind === 'living') {
+      return open +
+        `<path d="M0 52h64" stroke="#8B6C56" stroke-width="1.4" opacity=".55"/>` +
+        `<rect x="7" y="10" width="19" height="19" rx="1.5" fill="#F6D9A9" stroke="#6B5142" stroke-width="1.4"/>` +
+        `<path d="M16.5 10v19M7 19.5h19" stroke="#8B6C56" stroke-width="1.1"/>` +
+        `<circle cx="48" cy="18" r="6" fill="#F8D79C" stroke="#A26C3E" stroke-width="1.3"/>` +
+        `<path d="M48 24v14M42 38h12" stroke="#6B5142" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<rect x="24" y="36" width="29" height="12" rx="3.5" fill="#C99776" stroke="#6B5142" stroke-width="1.5"/>` +
+        `<path d="M20 32v16M57 32v16M24 42h29" stroke="#6B5142" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M24 48v3M53 48v3" stroke="#6B5142" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M46 11c2.2-2 3.6-2 5.8 0" stroke="#A26C3E" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7"/>` +
+        end;
+    }
+    if (kind === 'hall') {
+      return open +
+        `<path d="M0 54h64" stroke="#8B6C56" stroke-width="1.4" opacity=".5"/>` +
+        `<path d="M17 55V27c0-10 6.2-17 15-17s15 7 15 17v28" fill="#D9C0A8" stroke="#6B5142" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<path d="M24 55V29c0-7 3.1-11.4 8-11.4s8 4.4 8 11.4v26" fill="#7F6553" opacity=".82"/>` +
+        `<path d="M32 28v20" stroke="#F0DEBE" stroke-width="1.2" opacity=".35"/>` +
+        `<circle cx="32" cy="25" r="3.6" fill="#F6D7A2" stroke="#A26C3E" stroke-width="1.1"/>` +
+        `<path d="M32 21.5V19" stroke="#6B5142" stroke-width="1.4" stroke-linecap="round"/>` +
+        `<path d="M11 39h5M48 39h5" stroke="#A6856C" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>` +
+        end;
+    }
+    if (kind === 'study') {
+      return open +
+        `<rect x="11" y="8" width="42" height="48" rx="2" fill="#DFC6AB" stroke="#6B5142" stroke-width="1.5"/>` +
+        `<path d="M11 22.5h42M11 37h42M11 51h42" stroke="#6B5142" stroke-width="1.5"/>` +
+        `<rect x="15" y="11" width="4" height="11.5" fill="#B4532F" opacity=".8"/><rect x="20.5" y="12.5" width="3.5" height="10" fill="#5F7355" opacity=".85"/><rect x="25.5" y="10" width="4.5" height="12.5" fill="#C08A3E" opacity=".88"/>` +
+        `<rect x="37" y="14" width="3.5" height="8.5" fill="#B4532F" opacity=".58"/><rect x="41.5" y="12" width="4" height="10.5" fill="#8B6C56" opacity=".6"/>` +
+        `<rect x="15" y="26" width="5" height="11" fill="#5F7355" opacity=".75"/><rect x="21.5" y="27" width="4" height="10" fill="#C08A3E" opacity=".8"/><rect x="27" y="25" width="4" height="12" fill="#B4532F" opacity=".72"/><rect x="32.5" y="28" width="4" height="9" fill="#8B6C56" opacity=".6"/><rect x="42" y="26" width="3.5" height="11" fill="#5F7355" opacity=".65"/>` +
+        `<rect x="14" y="40" width="4" height="11" fill="#C08A3E" opacity=".75"/><rect x="19.5" y="41" width="4.5" height="10" fill="#B4532F" opacity=".72"/><rect x="25" y="39.5" width="3.5" height="11.5" fill="#8B6C56" opacity=".58"/><rect x="38" y="41.5" width="4" height="9.5" fill="#5F7355" opacity=".7"/><rect x="43" y="40" width="4.5" height="11" fill="#C08A3E" opacity=".72"/>` +
+        `<path d="M45 20c3-1.4 5.6-1 8.5.4" stroke="#B4532F" stroke-width="1.1" fill="none" opacity=".4"/>` +
+        end;
+    }
+    if (kind === 'vault') {
+      return open +
+        `<path d="M0 54h64" stroke="#8B6C56" stroke-width="1.4" opacity=".5"/>` +
+        `<path d="M19 54V28c0-9.5 5.5-15.5 13-15.5S45 18.5 45 28v26" fill="#D7B899" stroke="#6B5142" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<path d="M25.5 54V29c0-6.5 2.8-10.5 6.5-10.5S38.5 22.5 38.5 29v25" fill="#8A6B56" opacity=".83"/>` +
+        `<circle cx="32" cy="34" r="3.2" fill="#F2D39D" stroke="#6B5142" stroke-width="1.2"/>` +
+        `<path d="M32 37.2v4.6" stroke="#F2D39D" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M11 47h5M49 47h5" stroke="#A6856C" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>` +
+        end;
+    }
+    return open +
+      `<rect x="12" y="12" width="40" height="40" rx="8" fill="none" stroke="#9C7D66" stroke-width="1.8" stroke-dasharray="4 4"/>` +
+      `<path d="M32 23v18M23 32h18" stroke="#B4532F" stroke-width="2.1" stroke-linecap="round"/>` +
+      end;
+  }
+
+  // ------------------------------------------------------------------
+  // 线路图排版：按层排布，父节点在上，分支在下；连接线走 90° 圆角路径
+  // ------------------------------------------------------------------
+  const LAYOUT = {
+    rootWidth: 178, rootHeight: 94,
+    nodeWidth: 160, nodeHeight: 90,
+    colGap: 184, rowGap: 160, topCenter: 54, pad: 24, edgeSpread: 18, inSpread: 14
+  };
+
+  function computeLayout() {
+    const scenes = story.scenes;
+    const depths = Object.create(null);
+    const layers = [];
+    const queued = new Set([story.entry]);
+    let frontier = [story.entry];
+    depths[story.entry] = 0;
+    let depth = 0;
+    while (frontier.length) {
+      layers[depth] = frontier.slice();
+      const next = [];
+      frontier.forEach((id) => {
+        (scenes[id].choices || []).forEach((ch) => {
+          if (!validChoice(ch) || queued.has(ch.to)) return;
+          queued.add(ch.to);
+          depths[ch.to] = depth + 1;
+          next.push(ch.to);
+        });
+      });
+      frontier = next;
+      depth += 1;
+      if (depth > 30) break; // 防御异常数据成环
+    }
+    const allIds = sceneList().map((s) => s.id);
+    const orphanIds = allIds.filter((id) => depths[id] === undefined);
+    if (orphanIds.length) {
+      layers.push(orphanIds);
+      orphanIds.forEach((id) => { depths[id] = layers.length - 1; });
+    }
+
+    const pos = {};
+    layers.forEach((ids, layerIndex) => {
+      ids.forEach((id, i) => {
+        const isRoot = id === story.entry;
+        const w = isRoot ? LAYOUT.rootWidth : LAYOUT.nodeWidth;
+        const h = isRoot ? LAYOUT.rootHeight : LAYOUT.nodeHeight;
+        const cx = (i - (ids.length - 1) / 2) * LAYOUT.colGap;
+        const cy = LAYOUT.topCenter + layerIndex * LAYOUT.rowGap;
+        pos[id] = { x: cx, y: cy, w, h, depth: layerIndex, isRoot };
+      });
+    });
+
+    // 归一化到正坐标，四周留出纸边
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    Object.keys(pos).forEach((id) => {
+      const p = pos[id];
+      minX = Math.min(minX, p.x - p.w / 2);
+      maxX = Math.max(maxX, p.x + p.w / 2);
+      minY = Math.min(minY, p.y - p.h / 2);
+      maxY = Math.max(maxY, p.y + p.h / 2);
+    });
+    const shiftX = LAYOUT.pad - minX;
+    const shiftY = LAYOUT.pad - minY;
+    Object.keys(pos).forEach((id) => { pos[id].x += shiftX; pos[id].y += shiftY; });
+    const stageW = maxX - minX + LAYOUT.pad * 2;
+    const stageH = maxY - minY + LAYOUT.pad * 2;
+
+    // 收集所有有效连接
+    const rawEdges = [];
+    layers.flat().forEach((from) => {
+      if (!scenes[from]) return;
+      (scenes[from].choices || []).forEach((ch, index) => {
+        if (validChoice(ch)) rawEdges.push({ from, to: ch.to, label: ch.label || '继续', choiceIndex: index });
+      });
+    });
+    const outMap = {}, inMap = {};
+    rawEdges.forEach((e) => {
+      (outMap[e.from] = outMap[e.from] || []).push(e);
+      (inMap[e.to] = inMap[e.to] || []).push(e);
+    });
+    const edges = rawEdges.map((e) => {
+      const sp = pos[e.from], tp = pos[e.to];
+      const outs = outMap[e.from], ins = inMap[e.to];
+      const oi = outs.indexOf(e), ii = ins.indexOf(e);
+      const ox = outs.length > 1 ? (oi - (outs.length - 1) / 2) * LAYOUT.edgeSpread : 0;
+      const ix = ins.length > 1 ? (ii - (ins.length - 1) / 2) * LAYOUT.inSpread : 0;
+      const sx = sp.x + ox, sy = sp.y + sp.h / 2;
+      const tx = tp.x + ix, ty = tp.y - tp.h / 2;
+      const gap = Math.max(1, ty - sy);
+      const r = Math.min(11, gap / 2.3);
+      const midY = sy + gap * 0.5;
+      let path;
+      if (Math.abs(tx - sx) < 0.6) {
+        path = `M ${sx.toFixed(2)} ${sy.toFixed(2)} L ${tx.toFixed(2)} ${ty.toFixed(2)}`;
+      } else {
+        const dir = tx > sx ? 1 : -1;
+        path = `M ${sx.toFixed(2)} ${sy.toFixed(2)} ` +
+          `L ${sx.toFixed(2)} ${(midY - r).toFixed(2)} ` +
+          `Q ${sx.toFixed(2)} ${midY.toFixed(2)} ${(sx + dir * r).toFixed(2)} ${midY.toFixed(2)} ` +
+          `L ${(tx - dir * r).toFixed(2)} ${midY.toFixed(2)} ` +
+          `Q ${tx.toFixed(2)} ${midY.toFixed(2)} ${tx.toFixed(2)} ${(midY + r).toFixed(2)} ` +
+          `L ${tx.toFixed(2)} ${ty.toFixed(2)}`;
+      }
+      return Object.assign({}, e, {
+        sx, sy, tx, ty, path, depth: sp.depth,
+        labelX: (sx + tx) / 2, labelY: midY
+      });
+    });
+
+    return { pos, edges, width: stageW, height: stageH, layers };
+  }
+
+  function applyView(animate) {
+    if (animate && !reduceMotion) {
+      graphStage.classList.add('is-animating');
+      window.clearTimeout(applyView._timer);
+      applyView._timer = window.setTimeout(() => graphStage.classList.remove('is-animating'), 400);
+    } else {
+      graphStage.classList.remove('is-animating');
+    }
+    graphStage.style.transform = `translate(${state.view.tx.toFixed(2)}px, ${state.view.ty.toFixed(2)}px) scale(${state.view.scale.toFixed(4)})`;
+  }
+
+  let currentLayout = null;
+
+  function fitGraph(animate) {
+    if (!currentLayout) return;
+    const vw = graphViewport.clientWidth;
+    const vh = graphViewport.clientHeight;
+    if (!vw || !vh) return;
+    const marginX = 10, marginTop = 46, marginBottom = 82;
+    const scale = clamp(Math.min((vw - marginX * 2) / currentLayout.width, (vh - marginTop - marginBottom) / currentLayout.height, 1.12), 0.42, 1.25);
+    state.view.scale = scale;
+    state.view.tx = (vw - currentLayout.width * scale) / 2;
+    state.view.ty = marginTop + Math.max(0, (vh - marginTop - marginBottom - currentLayout.height * scale) / 2);
+    state.userAdjustedView = false;
+    applyView(animate);
+  }
+
+  function zoomAt(px, py, factor, animate) {
+    const oldScale = state.view.scale;
+    const newScale = clamp(oldScale * factor, 0.38, 2.35);
+    if (Math.abs(newScale - oldScale) < 0.0001) return;
+    state.view.tx = px - (px - state.view.tx) * (newScale / oldScale);
+    state.view.ty = py - (py - state.view.ty) * (newScale / oldScale);
+    state.view.scale = newScale;
+    state.userAdjustedView = true;
+    applyView(animate);
+  }
+  function zoomCenter(factor) {
+    zoomAt(graphViewport.clientWidth / 2, graphViewport.clientHeight / 2, factor, true);
+  }
+
+  // ------------------------------------------------------------------
+  // 渲染分支图
+  // ------------------------------------------------------------------
+  function renderGraph() {
+    if (!state.sheetOpen && !state.sheetEverOpened) return;
+    currentLayout = computeLayout();
+    const { pos, edges, width, height } = currentLayout;
+    graphStage.style.width = width + 'px';
+    graphStage.style.height = height + 'px';
+
+    const NS = 'http://www.w3.org/2000/svg';
+    wires.setAttribute('width', width);
+    wires.setAttribute('height', height);
+    wires.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    while (wires.firstChild) wires.removeChild(wires.firstChild);
+
+    edges.forEach((e) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'wire wire-depth-' + (e.depth % 4));
+      g.dataset.from = e.from;
+      g.dataset.to = e.to;
+      const under = document.createElementNS(NS, 'path');
+      under.setAttribute('class', 'wire wire-under');
+      under.setAttribute('d', e.path);
+      const line = document.createElementNS(NS, 'path');
+      line.setAttribute('class', 'wire wire-line');
+      line.setAttribute('d', e.path);
+      g.appendChild(under);
+      g.appendChild(line);
+      [ [e.sx, e.sy], [e.tx, e.ty] ].forEach(([cx, cy]) => {
+        const pad = document.createElementNS(NS, 'circle');
+        pad.setAttribute('class', 'pad pad-depth-' + (e.depth % 4));
+        pad.setAttribute('cx', cx);
+        pad.setAttribute('cy', cy);
+        pad.setAttribute('r', '4.1');
+        g.appendChild(pad);
+      });
+      wires.appendChild(g);
+    });
+
+    edgeLabels.innerHTML = '';
+    edges.forEach((e) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'edge-label';
+      b.textContent = e.label;
+      b.title = `${e.label} → ${story.scenes[e.to].title}`;
+      b.setAttribute('aria-label', `选「${e.label}」去 ${story.scenes[e.to].title}`);
+      b.style.left = e.labelX.toFixed(2) + 'px';
+      b.style.top = e.labelY.toFixed(2) + 'px';
+      b.style.transform = 'translate(-50%, -50%)';
+      b.addEventListener('click', (ev) => { ev.stopPropagation(); openScene(e.to); });
+      edgeLabels.appendChild(b);
+    });
+
+    nodesEl.innerHTML = '';
+    Object.keys(pos).forEach((id) => {
+      const p = pos[id];
+      const scene = story.scenes[id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tree-node' + (p.isRoot ? ' is-root' : '') + (id === state.currentScene ? ' is-current' : '') + (scene.isNew ? ' is-new' : '');
+      btn.dataset.scene = id;
+      btn.style.left = (p.x - p.w / 2).toFixed(2) + 'px';
+      btn.style.top = (p.y - p.h / 2).toFixed(2) + 'px';
+      btn.style.width = p.w + 'px';
+      btn.style.height = p.h + 'px';
+      btn.setAttribute('aria-label', `场景 ${scene.title}，${id === state.currentScene ? '当前正在写，' : ''}点按进入`);
+      btn.innerHTML =
+        `<span class="node-thumb" aria-hidden="true">${thumbSvg(scene.thumb)}</span>` +
+        `<span class="node-copy"><span class="node-title"></span><span class="node-snippet"></span></span>` +
+        (id === state.currentScene ? `<span class="node-check" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.6 6.2 2.2 2.2 4.6-4.8"/></svg></span>` : '') +
+        (scene.isNew ? `<span class="node-new-tag">新分支</span>` : '');
+      btn.querySelector('.node-title').textContent = scene.title;
+      btn.querySelector('.node-snippet').textContent = scene.snippet || '点开写这一场的正文……';
+      btn.addEventListener('click', (ev) => { ev.stopPropagation(); openScene(id); });
+      nodesEl.appendChild(btn);
+    });
+
+    $('sceneCount').textContent = String(sceneList().length);
+    $('sheetCurrentName').textContent = story.scenes[state.currentScene].title;
+  }
+
+  // ------------------------------------------------------------------
+  // 分支树开关：顶部下拉 / 顶部按钮 / 侧边栏 / 右侧书签
+  // ------------------------------------------------------------------
+  function openTree() {
+    closeDrawer();
+    state.sheetOpen = true;
+    state.sheetEverOpened = true;
+    treeSheet.classList.remove('is-dragging');
+    treeSheet.style.transform = '';
+    treeSheet.classList.add('is-open');
+    treeSheet.setAttribute('aria-hidden', 'false');
+    setInert(treeSheet, false);
+    document.body.classList.add('sheet-open');
+    renderGraph();
+    requestAnimationFrame(() => {
+      if (!state.userAdjustedView) fitGraph(false);
+      else applyView(false);
+    });
+  }
+  function closeTree() {
+    if (sceneView.classList.contains('is-open')) closeSceneView();
+    state.sheetOpen = false;
+    treeSheet.classList.remove('is-open', 'is-dragging');
+    treeSheet.style.transform = '';
+    treeSheet.setAttribute('aria-hidden', 'true');
+    setInert(treeSheet, true);
+    document.body.classList.remove('sheet-open');
+  }
+
+  function openDrawer() {
+    if (state.sheetOpen) closeTree();
+    document.body.classList.add('drawer-open');
+    navDrawer.setAttribute('aria-hidden', 'false');
+    setInert(navDrawer, false);
+    menuBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeDrawer() {
+    document.body.classList.remove('drawer-open');
+    navDrawer.setAttribute('aria-hidden', 'true');
+    setInert(navDrawer, true);
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleDrawer() {
+    if (document.body.classList.contains('drawer-open')) closeDrawer(); else openDrawer();
+  }
+
+  menuBtn.addEventListener('click', toggleDrawer);
+  $('treeBtn').addEventListener('click', openTree);
+  $('branchTab').addEventListener('click', openTree);
+  $('closeTree').addEventListener('click', closeTree);
+  $('logoBtn').addEventListener('click', openTree);
+  drawerScrim.addEventListener('click', closeDrawer);
+  $('drawerWorkspace').addEventListener('click', closeDrawer);
+  $('drawerTree').addEventListener('click', openTree);
+
+  // 顶部往下拉：从隐藏位置跟着手指出来
+  topbar.addEventListener('pointerdown', (ev) => {
+    if (state.sheetOpen || document.body.classList.contains('drawer-open')) return;
+    if (ev.target.closest('button') && !ev.target.closest('#logoBtn')) return;
+    if (ev.button !== undefined && ev.button !== 0) return;
+    state.dragOpen = { id: ev.pointerId, startX: ev.clientX, startY: ev.clientY, moved: false };
+    topbar.setPointerCapture(ev.pointerId);
+  });
+  topbar.addEventListener('pointermove', (ev) => {
+    const d = state.dragOpen;
+    if (!d || d.id !== ev.pointerId) return;
+    const dy = Math.max(0, ev.clientY - d.startY);
+    if (dy > 4) d.moved = true;
+    if (!d.moved) return;
+    treeSheet.classList.add('is-dragging');
+    const sheetH = treeSheet.offsetHeight;
+    treeSheet.style.transform = `translateY(${(-sheetH + Math.min(dy, sheetH)).toFixed(1)}px)`;
+  });
+  function endDragOpen(ev) {
+    const d = state.dragOpen;
+    if (!d || d.id !== ev.pointerId) return;
+    const dy = Math.max(0, ev.clientY - d.startY);
+    const moved = d.moved;
+    state.dragOpen = null;
+    if (!moved) return;
+    treeSheet.classList.remove('is-dragging');
+    treeSheet.style.transform = '';
+    if (dy > 72) openTree();
+  }
+  topbar.addEventListener('pointerup', endDragOpen);
+  topbar.addEventListener('pointercancel', endDragOpen);
+
+  // 分支图顶部向上推回：收起面板
+  sheetPull.addEventListener('pointerdown', (ev) => {
+    if (!state.sheetOpen) return;
+    if (ev.target.closest('button')) return;
+    if (ev.button !== undefined && ev.button !== 0) return;
+    state.dragClose = { id: ev.pointerId, startY: ev.clientY, moved: false };
+    sheetPull.setPointerCapture(ev.pointerId);
+  });
+  sheetPull.addEventListener('pointermove', (ev) => {
+    const d = state.dragClose;
+    if (!d || d.id !== ev.pointerId) return;
+    const dy = Math.min(0, ev.clientY - d.startY);
+    if (dy < -4) d.moved = true;
+    if (!d.moved) return;
+    treeSheet.classList.add('is-dragging');
+    treeSheet.style.transform = `translateY(${dy.toFixed(1)}px)`;
+  });
+  function endDragClose(ev) {
+    const d = state.dragClose;
+    if (!d || d.id !== ev.pointerId) return;
+    const dy = Math.min(0, ev.clientY - d.startY);
+    const moved = d.moved;
+    state.dragClose = null;
+    treeSheet.classList.remove('is-dragging');
+    treeSheet.style.transform = '';
+    if (moved && dy < -68) closeTree();
+  }
+  sheetPull.addEventListener('pointerup', endDragClose);
+  sheetPull.addEventListener('pointercancel', endDragClose);
+
+  // 键盘：Esc 先关场景，再关抽屉/分支树
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    if (sceneView.classList.contains('is-open')) { closeSceneView(); ev.preventDefault(); return; }
+    if (document.body.classList.contains('drawer-open')) { closeDrawer(); ev.preventDefault(); return; }
+    if (state.sheetOpen) { closeTree(); ev.preventDefault(); }
+  });
+
+  // ------------------------------------------------------------------
+  // 分支图平移 / 缩放 / 双指捏合
+  // ------------------------------------------------------------------
+  graphViewport.addEventListener('wheel', (ev) => {
+    if (!state.sheetOpen) return;
+    ev.preventDefault();
+    const rect = graphViewport.getBoundingClientRect();
+    zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, Math.exp(-ev.deltaY * 0.0014), false);
+  }, { passive: false });
+
+  graphViewport.addEventListener('pointerdown', (ev) => {
+    if (!state.sheetOpen) return;
+    if (ev.target.closest('button')) return;
+    if (ev.button !== undefined && ev.button !== 0) return;
+    state.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    graphViewport.setPointerCapture(ev.pointerId);
+    if (state.pointers.size === 1) {
+      state.pan = { startX: ev.clientX, startY: ev.clientY, tx: state.view.tx, ty: state.view.ty, moved: false };
+      state.pinch = null;
+      graphViewport.classList.add('is-panning');
+    } else if (state.pointers.size === 2) {
+      state.pan = null;
+      const pts = Array.from(state.pointers.values());
+      const rect = graphViewport.getBoundingClientRect();
+      const a = { x: pts[0].x - rect.left, y: pts[0].y - rect.top };
+      const b = { x: pts[1].x - rect.left, y: pts[1].y - rect.top };
+      state.pinch = {
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+        scale: state.view.scale, tx: state.view.tx, ty: state.view.ty
+      };
+    }
+  });
+  graphViewport.addEventListener('pointermove', (ev) => {
+    if (!state.pointers.has(ev.pointerId)) return;
+    state.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    const rect = graphViewport.getBoundingClientRect();
+    if (state.pinch && state.pointers.size >= 2) {
+      const pts = Array.from(state.pointers.values()).slice(0, 2);
+      const a = { x: pts[0].x - rect.left, y: pts[0].y - rect.top };
+      const b = { x: pts[1].x - rect.left, y: pts[1].y - rect.top };
+      const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const factor = dist / state.pinch.dist;
+      const newScale = clamp(state.pinch.scale * factor, 0.38, 2.35);
+      const ratio = newScale / state.pinch.scale;
+      state.view.scale = newScale;
+      state.view.tx = mid.x - (state.pinch.mid.x - state.pinch.tx) * ratio;
+      state.view.ty = mid.y - (state.pinch.mid.y - state.pinch.ty) * ratio;
+      state.userAdjustedView = true;
+      applyView(false);
+      return;
+    }
+    if (state.pan) {
+      const dx = ev.clientX - state.pan.startX;
+      const dy = ev.clientY - state.pan.startY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) state.pan.moved = true;
+      state.view.tx = state.pan.tx + dx;
+      state.view.ty = state.pan.ty + dy;
+      if (state.pan.moved) state.userAdjustedView = true;
+      applyView(false);
+    }
+  });
+  function releaseGraphPointer(ev) {
+    state.pointers.delete(ev.pointerId);
+    if (state.pointers.size < 2) state.pinch = null;
+    if (state.pointers.size === 0) { state.pan = null; graphViewport.classList.remove('is-panning'); }
+    else if (state.pointers.size === 1 && !state.pinch) {
+      // 从双指回到单指：从当前指针和当前视角重新开始拖
+      const rest = Array.from(state.pointers.values())[0];
+      state.pan = { startX: rest.x, startY: rest.y, tx: state.view.tx, ty: state.view.ty, moved: true };
+    }
+  }
+  graphViewport.addEventListener('pointerup', releaseGraphPointer);
+  graphViewport.addEventListener('pointercancel', releaseGraphPointer);
+  graphViewport.addEventListener('pointerleave', (ev) => { if (!graphViewport.hasPointerCapture(ev.pointerId)) return; });
+
+  $('zoomIn').addEventListener('click', () => zoomCenter(1.2));
+  $('zoomOut').addEventListener('click', () => zoomCenter(1 / 1.2));
+  $('zoomFit').addEventListener('click', () => fitGraph(true));
+
+  // ------------------------------------------------------------------
+  // 场景写作预览
+  // ------------------------------------------------------------------
+  function incomingText(sceneId) {
+    if (sceneId === story.entry) return '故事从这场开始。';
+    for (const fromId of Object.keys(story.scenes)) {
+      const from = story.scenes[fromId];
+      for (const ch of from.choices || []) {
+        if (ch.to === sceneId) return `从「${from.title}」选了「${ch.label}」来到这里。`;
+      }
+    }
+    return '这一场还没接到主线，先放在旁边。';
+  }
+
+  function renderSceneView() {
+    const scene = story.scenes[state.currentScene];
+    if (!scene) return;
+    $('sceneTitle').textContent = scene.title;
+    const idx = sceneList().findIndex((s) => s.id === scene.id) + 1;
+    $('sceneNo').textContent = '场景 ' + (idx > 0 ? idx : '—');
+    $('scenePlace').textContent = story.title;
+    const arrive = $('sceneArrival');
+    arrive.textContent = incomingText(scene.id);
+    sceneText.value = (scene.text || []).join('\n');
+    sceneText.placeholder = scene.isNew ? '接着写「' + scene.title + '」的正文……' : '写下这个场景的正文……';
+    autoGrowText();
+
+    const choices = (scene.choices || []).filter((ch) => validChoice(ch));
+    nextList.innerHTML = '';
+    if (!choices.length) {
+      $('nextCount').textContent = '';
+      const note = document.createElement('p');
+      note.className = 'ending-note';
+      note.textContent = scene.choices && scene.choices.length
+        ? '这里有一个还没接目标的选项，回分支树补上连接吧。'
+        : '这一场目前是结尾。回分支树点「＋ 添加分支」，就能给这里接上后续。';
+      nextList.appendChild(note);
+      return;
+    }
+    $('nextCount').textContent = choices.length + ' 个分支';
+    choices.forEach((ch, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'next-choice';
+      btn.dataset.goto = ch.to;
+      const mark = document.createElement('span');
+      mark.className = 'nc-mark'; mark.setAttribute('aria-hidden', 'true'); mark.textContent = String.fromCharCode(65 + (i % 26));
+      const text = document.createElement('span'); text.className = 'nc-text'; text.textContent = '「' + ch.label + '」';
+      const arrow = document.createElement('span'); arrow.className = 'nc-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '→';
+      const target = document.createElement('span'); target.className = 'nc-target'; target.textContent = story.scenes[ch.to].title;
+      btn.append(mark, text, arrow, target);
+      btn.addEventListener('click', () => openScene(ch.to));
+      nextList.appendChild(btn);
+    });
+  }
+
+  function autoGrowText() {
+    sceneText.style.height = 'auto';
+    sceneText.style.height = Math.max(210, sceneText.scrollHeight) + 'px';
+  }
+
+  function syncSceneTextFromEditor() {
+    const scene = story.scenes[state.currentScene];
+    if (!scene) return;
+    const val = sceneText.value;
+    scene.text = val.split(/\r?\n/);
+    const first = (scene.text.find((line) => line.trim()) || '').trim();
+    if (first) scene.snippet = first.length > 34 ? first.slice(0, 34) + '…' : first;
+    else scene.snippet = scene.isNew ? '点开写这一场的正文……' : scene.snippet;
+  }
+  sceneText.addEventListener('input', () => { syncSceneTextFromEditor(); autoGrowText(); });
+
+  function openScene(sceneId) {
+    if (!story.scenes[sceneId]) return;
+    if (sceneView.classList.contains('is-open')) syncSceneTextFromEditor();
+    state.currentScene = sceneId;
+    renderSceneView();
+    sceneView.classList.add('is-open');
+    sceneView.setAttribute('aria-hidden', 'false');
+    setInert(sceneView, false);
+    $('sheetCurrentName').textContent = story.scenes[sceneId].title;
+    // 让当前节点在树里立刻带上高亮标记
+    renderGraph();
+    if (!state.userAdjustedView) fitGraph(false);
+    else applyView(false);
+    sceneView.scrollTop = 0;
+  }
+  function closeSceneView() {
+    if (!sceneView.classList.contains('is-open')) return;
+    syncSceneTextFromEditor();
+    sceneView.classList.remove('is-open');
+    sceneView.setAttribute('aria-hidden', 'true');
+    setInert(sceneView, true);
+    renderGraph();
+    if (!state.userAdjustedView) fitGraph(false);
+    else applyView(false);
+    const node = nodesEl.querySelector(`[data-scene="${state.currentScene}"]`);
+    if (node) node.focus({ preventScroll: true });
+  }
+  $('backToTree').addEventListener('click', closeSceneView);
+
+  // ------------------------------------------------------------------
+  // 添加分支：在当前场景后面接一个新场景（试作版直接添加，不写存档）
+  // ------------------------------------------------------------------
+  function addBranch() {
+    const parent = story.scenes[state.currentScene];
+    if (!parent) return;
+    if (Object.keys(story.scenes).length >= 12) {
+      showToast('试作页先演示到这里，最多 12 个场景');
+      return;
+    }
+    state.newCount += 1;
+    const newId = 'fresh_' + state.newCount;
+    const isFirst = state.newCount === 1;
+    const scene = {
+      id: newId,
+      title: '新场景' + (isFirst ? '' : ' ' + (state.newCount + 1)),
+      snippet: '接着写这个选择的后续……',
+      text: [''],
+      choices: [],
+      thumb: 'fresh',
+      isNew: true
+    };
+    story.scenes[newId] = scene;
+    const label = isFirst ? '新的选择' : '新的选择 ' + (state.newCount + 1);
+    parent.choices.push({ id: 'fresh_choice_' + state.newCount, label, to: newId });
+    state.currentScene = newId;
+    renderGraph();
+    fitGraph(true);
+    const node = nodesEl.querySelector(`[data-scene="${newId}"]`);
+    if (node) node.focus({ preventScroll: true });
+    showToast('已接在「' + parent.title + '」后面，点纸签开始写');
+  }
+  $('addBranch').addEventListener('click', addBranch);
+
+  // ------------------------------------------------------------------
+  // 尺寸变化
+  // ------------------------------------------------------------------
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (state.sheetOpen) {
+        if (!state.userAdjustedView) fitGraph(false);
+        else applyView(false);
+      }
+    }, 120);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => { if (state.sheetOpen && !state.userAdjustedView) fitGraph(false); }, 120);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // 启动：默认直接把分支树拉出来，方便打开就看；点「返回」可看顶部下拉的入口
+  // ------------------------------------------------------------------
+  renderGraph();
+  renderSceneView();
+  setInert(sceneView, true);
+  setInert(navDrawer, true);
+  setInert(treeSheet, false);
+  requestAnimationFrame(() => {
+    fitGraph(false);
+    treeSheet.classList.add('is-open');
+    document.body.classList.add('sheet-open');
+    treeSheet.setAttribute('aria-hidden', 'false');
+    // 第一次打开后给一次轻提示
+    window.setTimeout(() => { if (state.sheetOpen) showToast('点纸签进场景 · 拖空白处平移 · 右上角可缩放'); }, 650);
+  });
+
+  // 给测试/试玩用的小把手（不会写入正式应用）
+  window.__branchTrial = {
+    story, state,
+    openTree, closeTree, openScene, closeSceneView, addBranch, fitGraph, zoomCenter, renderGraph
+  };
+})();
+</script>
+</body>
+</html>
