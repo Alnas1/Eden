@@ -4939,6 +4939,33 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   .logo.is-branch-ready { cursor: pointer; }
   .logo.is-branch-ready:active { opacity: .72; }
   body.bt-open { overflow: hidden; }
+  #btSheet .bt-mode { min-width: 52px; min-height: 40px; padding: 0 11px; font: inherit; font-size: 12.5px; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; cursor: pointer; }
+  #btSheet .bt-mode:hover { background: var(--clay-surface-2, #f3ede2); }
+  #btSheet .bt-mode:active { background: var(--clay-surface-3, #ebe3d5); }
+  #btSheet .bt-mode.is-on { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-accent-soft, #f4e2d5); border-color: var(--clay-accent-line, #e7c7b3); font-weight: 600; }
+  #btSheet .bt-edit-panel[hidden] { display: none !important; }
+  #btSheet .bt-edit-panel { flex: none; max-height: min(42vh, 310px); overflow: auto; padding: 9px 14px 11px; border-top: 1px solid var(--clay-line, #e2d8c9); background: var(--clay-surface, #fcf9f4); color: var(--clay-text, #3a322a); }
+  #btSheet .bt-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #btSheet .bt-edit-title { font-size: 12px; font-weight: 600; color: var(--clay-accent-ink, #8c3f24); letter-spacing: .02em; }
+  #btSheet .bt-edit-history { display: inline-flex; align-items: center; gap: 6px; }
+  #btSheet .bt-edit-kicker { margin: 8px 0 5px; font-size: 11px; font-weight: 600; color: var(--clay-muted, #7a6e60); }
+  #btSheet .bt-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+  #btSheet .bt-edit-label { flex: none; width: 52px; font-size: 11.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); }
+  #btSheet .bt-edit-input { flex: 1 1 142px; min-width: 0; min-height: 36px; padding: 6px 9px; font: inherit; font-size: 12.5px; line-height: 1.4; color: var(--clay-ink, #2c2620); background: #fffdf9; border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 8px; box-sizing: border-box; }
+  #btSheet .bt-edit-input:focus { outline: 2px solid var(--clay-accent-line, #e7c7b3); outline-offset: 1px; border-color: var(--clay-accent, #c15f3c); }
+  #btSheet .bt-btn { flex: none; min-height: 36px; padding: 0 11px; font: inherit; font-size: 12px; line-height: 1.3; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+  #btSheet .bt-btn:hover:not(:disabled) { background: var(--clay-surface-2, #f3ede2); }
+  #btSheet .bt-btn:active:not(:disabled) { background: var(--clay-surface-3, #ebe3d5); }
+  #btSheet .bt-btn:disabled { opacity: .42; cursor: default; }
+  #btSheet .bt-btn.is-primary { color: #fff9f2; background: #b4532f; border-color: #9c4526; }
+  #btSheet .bt-btn.is-primary:hover:not(:disabled) { background: #a44726; }
+  #btSheet .bt-btn.is-danger { color: #8c3f24; background: #fbf1e8; border-color: #e1c2b4; }
+  #btSheet .bt-btn.is-danger:hover:not(:disabled) { background: #f5e1d8; }
+  #btSheet .bt-edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  #btSheet .bt-edit-note { margin: 4px 0; font-size: 11px; line-height: 1.55; color: var(--clay-muted, #7a6e60); }
+  #btSheet .bt-edit-empty { padding: 4px 0 2px; }
+  #btSheet .bt-confirm { margin-top: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #8c3f24; background: var(--clay-danger-soft, #f5e1d8); border: 1px solid #e7c7b3; border-radius: 8px; }
+  #btSheet .bt-confirm-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
   @media (max-width: 520px) {
     #btSheet .bt-head { padding: 10px 12px 8px; }
     #btSheet .bt-title { font-size: 19px; }
@@ -4946,6 +4973,10 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     #btSheet .bt-detail { padding-left: 12px; padding-right: 12px; font-size: 11px; }
     #btSheet .bt-legend { left: 8px; top: 8px; gap: 7px; padding: 4px 8px; }
     #btSheet .bt-hint { max-width: calc(100% - 104px); font-size: 9.5px; }
+    #btSheet .bt-head-actions { gap: 6px; }
+    #btSheet .bt-edit-panel { max-height: 44vh; padding: 8px 10px 10px; }
+    #btSheet .bt-edit-label { width: 46px; font-size: 11px; }
+    #btSheet .bt-btn, #btSheet .bt-edit-input { min-height: 38px; }
   }
   /* ===== EDEN branch tree css END ===== */
 </style>
@@ -5243,6 +5274,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       </div>
       <div class="bt-head-actions">
         <span class="bt-count" id="btCount"></span>
+        <button class="bt-mode" id="btEditToggle" type="button" aria-pressed="false" title="在树上编辑当前事件">编辑</button>
         <button class="bt-close" id="btClose" type="button" aria-label="收起分支树">收起</button>
       </div>
     </div>
@@ -5260,6 +5292,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       </div>
       <div class="bt-hint">双指缩放 · 拖动平移 · 点纸签进场景编辑器</div>
     </div>
+    <div class="bt-edit-panel" id="btEditPanel" hidden></div>
     <div class="bt-detail" id="btDetail" aria-live="polite">点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。</div>
   </section>
   <!-- ===== EDEN branch tree html END ===== -->
@@ -5570,7 +5603,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.21.1';
+  var APP_VERSION = '0.22.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -14748,11 +14781,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
 
   /* ===== EDEN branch tree js BEGIN ===== */
   /* ============================================================
-   * 7.5 当前事件分支树（0.21.0 Batch 1：只读视图）
-   * 只读当前事件：真正的正文与选项编辑仍走原有场景编辑器。
+   * 7.5 当前事件分支树（0.22.0 Batch 2：树上编辑）
+   * 直接改当前事件同一份场景/选项数据并保存；正文仍走原场景编辑器。
    * ============================================================ */
   var BT_NODE_W = 156, BT_NODE_H = 94, BT_GAP_X = 34, BT_GAP_Y = 78, BT_PAD = 30;
-  var btState = { open: false, eventId: '', selectedEdge: '', scale: 1, tx: 0, ty: 0, layout: null, model: null, drag: null, pinch: null, pointers: {}, suppressClickUntil: 0 };
+  var BT_HISTORY_LIMIT = 50;
+  var btState = { open: false, eventId: '', edit: false, selectedNode: '', selectedEdge: '', confirm: null, undoStack: [], redoStack: [], scale: 1, tx: 0, ty: 0, layout: null, model: null, drag: null, pinch: null, pointers: {}, suppressClickUntil: 0 };
 
   function btSheetEl() { return document.getElementById('btSheet'); }
   function btSnippet(sceneNode) {
@@ -14793,11 +14827,11 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         var to = typeof choice.to === 'string' ? choice.to : '';
         if (!to) return;
         var label = String(choice.t || '').trim() || '（未写选项）';
-        if (byId[to]) edges.push({ id: 'c:' + s.id + ':' + ci, from: s.id, to: to, kind: 'choice', label: label });
+        if (byId[to]) edges.push({ id: 'c:' + s.id + ':' + ci, from: s.id, to: to, kind: 'choice', label: label, ci: ci });
         else broken[s.id] = (broken[s.id] || 0) + 1;
       });
       if (!choices.length && typeof s.node.next === 'string' && s.node.next) {
-        if (byId[s.node.next]) edges.push({ id: 'n:' + s.id, from: s.id, to: s.node.next, kind: 'next', label: '继续' });
+        if (byId[s.node.next]) edges.push({ id: 'n:' + s.id, from: s.id, to: s.node.next, kind: 'next', label: '继续', ci: -1 });
         else broken[s.id] = (broken[s.id] || 0) + 1;
       }
     });
@@ -14867,7 +14901,23 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var stage = document.getElementById('btStage'), nodesEl = document.getElementById('btNodes'), wiresEl = document.getElementById('btWires'), labelsEl = document.getElementById('btEdgeLabels');
     var titleEl = document.getElementById('btTitle'), subEl = document.getElementById('btSub'), countEl = document.getElementById('btCount'), detailEl = document.getElementById('btDetail');
     if (!stage || !nodesEl || !wiresEl || !labelsEl || !titleEl || !subEl || !countEl || !detailEl) return;
-    if (!model) { btState.layout = null; nodesEl.innerHTML = ''; wiresEl.innerHTML = ''; labelsEl.innerHTML = ''; titleEl.textContent = '分支树'; subEl.textContent = ''; detailEl.textContent = ''; return; }
+    if (!model) {
+      btState.layout = null;
+      btState.selectedNode = ''; btState.selectedEdge = ''; btState.confirm = null;
+      nodesEl.innerHTML = ''; wiresEl.innerHTML = ''; labelsEl.innerHTML = '';
+      titleEl.textContent = '分支树'; subEl.textContent = ''; countEl.textContent = ''; detailEl.textContent = '';
+      btSyncEditChrome();
+      btRenderEditPanel();
+      return;
+    }
+    if (btState.selectedNode && !model.byId[btState.selectedNode]) btState.selectedNode = '';
+    if (btState.selectedEdge && !btFindEdgeIn(model, btState.selectedEdge)) btState.selectedEdge = '';
+    if (btState.confirm) {
+      var confirmTarget = btState.confirm.type === 'scene' ? model.byId[btState.confirm.id] : btFindEdgeIn(model, btState.confirm.id);
+      var confirmStillValid = btState.confirm.type === 'scene' ? !!(confirmTarget && !confirmTarget.main) :
+        (btState.confirm.type === 'edge' && !!(confirmTarget && confirmTarget.kind === 'choice'));
+      if (!confirmStillValid) btState.confirm = null;
+    }
     var layout = btComputeLayout(model);
     btState.layout = layout;
     stage.style.width = layout.width + 'px';
@@ -14880,7 +14930,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     nodesEl.innerHTML = model.scenes.map(function (s) {
       var p = layout.pos[s.id], isOrphan = !!layout.orphan[s.id], brk = model.broken[s.id] || 0;
       var no = (s.index < 9 ? '0' : '') + (s.index + 1);
-      return '<button type="button" class="bt-node' + (s.main ? ' is-root' : '') + (isOrphan ? ' is-orphan' : '') + '" data-bt-scene="' + esc(s.id) + '" style="left:' + p.x + 'px;top:' + p.y + 'px" aria-label="' + esc(s.label) + (s.main ? '（开头）' : '') + (isOrphan ? '，未接上' : '') + '，点按进入这个场景的编辑器">' +
+      var hint = btState.edit ? '，点按选中编辑' : '，点按进入这个场景的编辑器';
+      return '<button type="button" class="bt-node' + (s.main ? ' is-root' : '') + (isOrphan ? ' is-orphan' : '') + (btState.selectedNode === s.id ? ' is-selected' : '') + '" data-bt-scene="' + esc(s.id) + '" style="left:' + p.x + 'px;top:' + p.y + 'px" aria-label="' + esc(s.label) + (s.main ? '（开头）' : '') + (isOrphan ? '，未接上' : '') + hint + '">' +
         '<span class="bt-node-top"><span class="bt-node-no">' + no + '</span><span class="bt-node-tags">' + (s.main ? '<span class="bt-tag is-start">开头</span>' : '') + (isOrphan ? '<span class="bt-tag">未接上</span>' : '') + (brk ? '<span class="bt-tag is-broken">断链 ' + brk + '</span>' : '') + '</span></span>' +
         '<span class="bt-node-name">' + esc(s.label) + '</span><span class="bt-node-snippet">' + esc(btSnippet(s.node)) + '</span></button>';
     }).join('');
@@ -14889,7 +14940,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       var g = btEdgeGeometry(e, layout);
       if (!g) return;
       e._geo = g;
-      wiresHtml += '<path class="bt-wire' + (e.kind === 'next' ? ' is-next' : '') + '" data-bt-edge="' + esc(e.id) + '" d="' + g.d + '"></path>';
+      wiresHtml += '<path class="bt-wire' + (e.kind === 'next' ? ' is-next' : '') + (btState.selectedEdge === e.id ? ' is-selected' : '') + '" data-bt-edge="' + esc(e.id) + '" d="' + g.d + '"></path>';
     });
     wiresEl.innerHTML = wiresHtml;
     var labelsHtml = '';
@@ -14900,11 +14951,11 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       if (same.length > 1) y += (same.indexOf(e) - (same.length - 1) / 2) * 24;
       var target = model.byId[e.to];
       var shown = e.kind === 'next' ? '继续' : e.label;
-      labelsHtml += '<button type="button" class="bt-edge-label' + (e.kind === 'next' ? ' is-next' : '') + '" data-bt-edge="' + esc(e.id) + '" style="left:' + x + 'px;top:' + y + 'px" title="' + esc((e.kind === 'next' ? '无选项时继续' : e.label) + ' → ' + target.label) + '">' + esc(shown) + '</button>';
+      labelsHtml += '<button type="button" class="bt-edge-label' + (e.kind === 'next' ? ' is-next' : '') + (btState.selectedEdge === e.id ? ' is-selected' : '') + '" data-bt-edge="' + esc(e.id) + '" style="left:' + x + 'px;top:' + y + 'px" title="' + esc((e.kind === 'next' ? '无选项时继续' : e.label) + ' → ' + target.label) + '">' + esc(shown) + '</button>';
     });
     labelsEl.innerHTML = labelsHtml;
-    btState.selectedEdge = '';
-    detailEl.textContent = '点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。';
+    btSyncEditChrome();
+    btUpdateSelectionUi();
   }
   function btClampScale(s) { return Math.max(0.22, Math.min(1.6, s)); }
   function btApplyView() {
@@ -14931,19 +14982,359 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     btState.scale = s;
     btApplyView();
   }
+  function btFindEdgeIn(model, id) {
+    if (!model || !id) return null;
+    for (var i = 0; i < model.edges.length; i++) if (model.edges[i].id === id) return model.edges[i];
+    return null;
+  }
+  function btSyncEditChrome() {
+    var toggle = document.getElementById('btEditToggle'), hint = document.querySelector('#btSheet .bt-hint');
+    if (toggle) {
+      toggle.textContent = btState.edit ? '完成' : '编辑';
+      toggle.setAttribute('aria-pressed', btState.edit ? 'true' : 'false');
+      toggle.classList.toggle('is-on', !!btState.edit);
+    }
+    if (hint) hint.textContent = btState.edit ? '双指缩放 · 拖动平移 · 点纸签或连线来编辑' : '双指缩放 · 拖动平移 · 点纸签进场景编辑器';
+  }
+  function btUpdateSelectionUi() {
+    var vp = document.getElementById('btViewport'), detail = document.getElementById('btDetail');
+    if (vp) {
+      Array.prototype.forEach.call(vp.querySelectorAll('.bt-node[data-bt-scene]'), function (el) {
+        el.classList.toggle('is-selected', !!btState.selectedNode && el.getAttribute('data-bt-scene') === btState.selectedNode);
+      });
+      Array.prototype.forEach.call(vp.querySelectorAll('[data-bt-edge]'), function (el) {
+        el.classList.toggle('is-selected', !!btState.selectedEdge && el.getAttribute('data-bt-edge') === btState.selectedEdge);
+      });
+    }
+    var model = btState.model;
+    if (detail && model) {
+      var e = btFindEdgeIn(model, btState.selectedEdge);
+      var node = model.byId[btState.selectedNode];
+      if (btState.edit) {
+        if (node) {
+          detail.innerHTML = '已选纸签「<b>' + esc(node.label) + '</b>」：在下方改名、加子分支或删除。';
+        } else if (e) {
+          var editTarget = model.byId[e.to];
+          detail.innerHTML = (e.kind === 'next' ? '已选继续连线 → <b>' + esc(editTarget.label) + '</b>' : '已选选项「<b>' + esc(e.label) + '</b>」→ <b>' + esc(editTarget.label) + '</b>') + '：在下方改文字、改接或删除。';
+        } else {
+          detail.textContent = '编辑模式：点一张纸签或一条连线，在下方修改；点右上角「完成」回到只读浏览。';
+        }
+      } else if (e) {
+        var target = model.byId[e.to];
+        detail.innerHTML = (e.kind === 'next' ? '无选项时继续 → <b>' + esc(target.label) + '</b>' : '选项「<b>' + esc(e.label) + '</b>」→ <b>' + esc(target.label) + '</b>') + '（点纸签进入场景编辑器）';
+      } else {
+        detail.textContent = '点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。';
+      }
+    }
+    btRenderEditPanel();
+  }
   function btSelectEdge(id) {
     btState.selectedEdge = id || '';
-    var vp = document.getElementById('btViewport'), detail = document.getElementById('btDetail');
-    if (!vp || !detail) return;
-    Array.prototype.forEach.call(vp.querySelectorAll('[data-bt-edge]'), function (el) {
-      el.classList.toggle('is-selected', !!id && el.getAttribute('data-bt-edge') === id);
+    btState.selectedNode = '';
+    btState.confirm = null;
+    btUpdateSelectionUi();
+  }
+  function btSelectNode(id) {
+    btState.selectedNode = id || '';
+    btState.selectedEdge = '';
+    btState.confirm = null;
+    btUpdateSelectionUi();
+  }
+  function btClearSelection() {
+    btState.selectedNode = '';
+    btState.selectedEdge = '';
+    btState.confirm = null;
+    btUpdateSelectionUi();
+  }
+  function btRenderEditPanel() {
+    var panel = document.getElementById('btEditPanel');
+    if (!panel) return;
+    var vp = document.getElementById('btViewport');
+    var beforeH = vp ? vp.clientHeight : 0;
+    if (!btState.edit || !btState.model) {
+      panel.hidden = true; panel.innerHTML = '';
+      btShiftViewportForPanel(beforeH);
+      return;
+    }
+    var model = btState.model;
+    var html = '<div class="bt-edit-bar"><strong class="bt-edit-title">编辑分支</strong><span class="bt-edit-history">' +
+      '<button type="button" class="bt-btn" id="btUndo"' + (btState.undoStack.length ? '' : ' disabled') + '>撤销</button>' +
+      '<button type="button" class="bt-btn" id="btRedo"' + (btState.redoStack.length ? '' : ' disabled') + '>重做</button></span></div>';
+    var node = model.byId[btState.selectedNode];
+    var edge = btFindEdgeIn(model, btState.selectedEdge);
+    if (node) {
+      html += '<div class="bt-edit-block" data-bt-edit="scene"><div class="bt-edit-kicker">' + (node.main ? '纸签 · 开头' : '纸签 · 场景 ' + (node.index + 1)) + '</div>' +
+        '<div class="bt-edit-row"><label class="bt-edit-label" for="btNodeNameInput">场景名</label><input class="bt-edit-input" id="btNodeNameInput" type="text" maxlength="40" value="' + esc(node.node.sceneName || '') + '" placeholder="留空按序号显示" autocomplete="off"><button type="button" class="bt-btn is-primary" id="btNodeRename">改名</button></div>' +
+        '<div class="bt-edit-actions"><button type="button" class="bt-btn" id="btAddChild">＋ 子分支</button>' +
+        (node.main ? '<span class="bt-edit-note">开头纸签不能删除</span>' : '<button type="button" class="bt-btn is-danger" id="btDeleteNode">删除纸签</button>') + '</div>';
+      if (btState.confirm && btState.confirm.type === 'scene' && btState.confirm.id === node.id) {
+        html += '<div class="bt-confirm" role="alert"><div>删除「' + esc(node.label) + '」？其他场景里指向它的选项会变成断链。</div><div class="bt-confirm-actions"><button type="button" class="bt-btn is-danger" id="btConfirmDelete">确认删除场景</button><button type="button" class="bt-btn" id="btCancelDelete">取消</button></div></div>';
+      }
+      html += '</div>';
+    } else if (edge) {
+      var src = model.byId[edge.from];
+      var choice = edge.kind === 'choice' && src && Array.isArray(src.node.choices) ? src.node.choices[edge.ci] : null;
+      html += '<div class="bt-edit-block" data-bt-edit="edge"><div class="bt-edit-kicker">' + (edge.kind === 'next' ? '继续连线' : '选项 ' + (edge.ci + 1)) + '</div>';
+      if (edge.kind === 'choice') {
+        html += '<div class="bt-edit-row"><label class="bt-edit-label" for="btChoiceTextInput">选项文字</label><input class="bt-edit-input" id="btChoiceTextInput" type="text" maxlength="500" value="' + esc(choice && typeof choice.t === 'string' ? choice.t : '') + '" placeholder="玩家点的话" autocomplete="off"><button type="button" class="bt-btn is-primary" id="btEdgeRename">改文字</button></div>';
+      } else {
+        html += '<p class="bt-edit-note">无选项时继续到下一场景；这条虚线没有按钮文字。</p>';
+      }
+      var opts = model.scenes.map(function (sc) {
+        return '<option value="' + esc(sc.id) + '"' + (sc.id === edge.to ? ' selected' : '') + '>' + esc(sc.label) + '</option>';
+      }).join('');
+      html += '<div class="bt-edit-row"><label class="bt-edit-label" for="btRetargetSelect">改接到</label><select class="bt-edit-input" id="btRetargetSelect">' + opts + '</select><button type="button" class="bt-btn is-primary" id="btEdgeRelink">改接</button></div>' +
+        '<div class="bt-edit-actions"><button type="button" class="bt-btn is-danger" id="btDeleteEdge">' + (edge.kind === 'next' ? '断开继续' : '删除连线') + '</button></div>';
+      if (btState.confirm && btState.confirm.type === 'edge' && btState.confirm.id === edge.id) {
+        html += '<div class="bt-confirm" role="alert"><div>确定删除选项 ' + (edge.ci + 1) + '？</div><div class="bt-confirm-actions"><button type="button" class="bt-btn is-danger" id="btConfirmDelete">确认删除</button><button type="button" class="bt-btn" id="btCancelDelete">取消</button></div></div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<p class="bt-edit-note bt-edit-empty">点纸签或连线选中；纸签可改名、加子分支、删除，连线可改选项文字、改接、删除。</p>';
+    }
+    panel.innerHTML = html;
+    panel.hidden = false;
+    btShiftViewportForPanel(beforeH);
+  }
+  function btShiftViewportForPanel(beforeH) {
+    var vp = document.getElementById('btViewport');
+    if (!vp || !beforeH || !btState.layout) return;
+    var afterH = vp.clientHeight;
+    if (afterH > 0 && afterH !== beforeH) {
+      btState.ty -= (beforeH - afterH) / 2;
+      btApplyView();
+    }
+  }
+  function btClone(value) { return JSON.parse(JSON.stringify(value)); }
+  function btSceneInEvent(eventNode, sceneId) {
+    if (!eventNode) return null;
+    if (sceneId === btState.eventId) return eventNode;
+    var scenes = Array.isArray(eventNode.scenes) ? eventNode.scenes : [];
+    for (var i = 0; i < scenes.length; i++) if (scenes[i] && scenes[i].id === sceneId) return scenes[i];
+    return null;
+  }
+  function btSyncEditorForEdit() {
+    if (state.page && state.page.name === 'story-edit') syncStoryFromForm();
+    return getStoryNode(btState.eventId);
+  }
+  function btAfterTreeChange() {
+    var route = state.page;
+    if (route && route.name === 'story-edit') {
+      var ctx = resolveStoryScene(getStory(), route.sceneId || route.id);
+      if (!ctx || ctx.eventId !== btState.eventId) route.sceneId = route.id;
+      route.confirmChoice = null;
+      route.confirmDeleteScene = null;
+      route.newSceneConfirm = null;
+      resetRuleTransient(route);
+    }
+    saveNow();
+    if (route && route.name === 'story-edit' && btState.open) fillCurrentRoute();
+    btRender();
+  }
+  function btApplyTreeEdit(mutator) {
+    if (!btState.open || !btState.edit || !btState.eventId) return false;
+    var current = btSyncEditorForEdit();
+    if (!current) return false;
+    var before = btClone(current);
+    if (mutator(current) === false) return false;
+    btState.undoStack.push(before);
+    if (btState.undoStack.length > BT_HISTORY_LIMIT) btState.undoStack.shift();
+    btState.redoStack = [];
+    btState.confirm = null;
+    btAfterTreeChange();
+    return true;
+  }
+  function btUndoRedo(isRedo) {
+    if (!btState.open || !btState.edit || !btState.eventId) return;
+    var from = isRedo ? btState.redoStack : btState.undoStack;
+    var to = isRedo ? btState.undoStack : btState.redoStack;
+    if (!from.length || !btSyncEditorForEdit()) return;
+    var current = btClone(getStoryNode(btState.eventId));
+    var snapshot = from.pop();
+    to.push(current);
+    if (to.length > BT_HISTORY_LIMIT) to.shift();
+    getStory().nodes[btState.eventId] = btClone(snapshot);
+    btState.confirm = null;
+    btAfterTreeChange();
+    showToast(isRedo ? '已重做并保存' : '已撤销并保存');
+  }
+  function btToggleEdit() {
+    if (!btState.open) return;
+    btState.edit = !btState.edit;
+    btState.selectedNode = '';
+    btState.selectedEdge = '';
+    btState.confirm = null;
+    btRender();
+    btFit();
+  }
+  function btRenameSelectedScene() {
+    if (!btState.edit) return;
+    var input = document.getElementById('btNodeNameInput'), id = btState.selectedNode;
+    if (!input || !id) return;
+    var model = btBuildModel(), scene = model && model.byId[id];
+    if (!scene) return;
+    var clean = cleanSceneName(input.value);
+    if (clean === cleanSceneName(scene.node.sceneName || '')) { input.value = clean; return; }
+    var ok = btApplyTreeEdit(function (eventNode) {
+      var sceneNode = btSceneInEvent(eventNode, id);
+      if (!sceneNode) return false;
+      if (clean) sceneNode.sceneName = clean; else delete sceneNode.sceneName;
+      return true;
     });
-    if (!id) { detail.textContent = '点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。'; return; }
-    var e = null;
-    (btState.model ? btState.model.edges : []).forEach(function (x) { if (x.id === id) e = x; });
-    if (!e) { detail.textContent = ''; return; }
-    var target = btState.model.byId[e.to];
-    detail.innerHTML = (e.kind === 'next' ? '无选项时继续 → <b>' + esc(target.label) + '</b>' : '选项「<b>' + esc(e.label) + '</b>」→ <b>' + esc(target.label) + '</b>') + '（点纸签进入场景编辑器）';
+    if (ok) showToast('场景名已更新');
+  }
+  function btRenameSelectedEdge() {
+    if (!btState.edit) return;
+    var input = document.getElementById('btChoiceTextInput'), edgeId = btState.selectedEdge;
+    if (!input || !edgeId) return;
+    var model = btBuildModel(), edge = btFindEdgeIn(model, edgeId);
+    if (!edge || edge.kind !== 'choice') return;
+    var src = model.byId[edge.from];
+    var choice = src && Array.isArray(src.node.choices) ? src.node.choices[edge.ci] : null;
+    if (!choice) return;
+    var value = input.value, oldValue = typeof choice.t === 'string' ? choice.t : '';
+    if (value === oldValue) return;
+    var ok = btApplyTreeEdit(function () {
+      var fresh = btBuildModel(), freshEdge = btFindEdgeIn(fresh, edgeId);
+      if (!freshEdge || freshEdge.kind !== 'choice') return false;
+      var freshSrc = fresh.byId[freshEdge.from];
+      var freshChoice = freshSrc && Array.isArray(freshSrc.node.choices) ? freshSrc.node.choices[freshEdge.ci] : null;
+      if (!freshChoice) return false;
+      freshChoice.t = value;
+      return true;
+    });
+    if (ok) showToast('选项文字已更新');
+  }
+  function btRelinkSelectedEdge() {
+    if (!btState.edit) return;
+    var select = document.getElementById('btRetargetSelect'), edgeId = btState.selectedEdge;
+    if (!select || !edgeId) return;
+    var newTo = select.value, model = btBuildModel(), edge = btFindEdgeIn(model, edgeId);
+    if (!edge || !model.byId[newTo] || edge.to === newTo) return;
+    var ok = btApplyTreeEdit(function () {
+      var fresh = btBuildModel(), freshEdge = btFindEdgeIn(fresh, edgeId);
+      if (!freshEdge) return false;
+      var freshSrc = fresh.byId[freshEdge.from];
+      if (!freshSrc) return false;
+      if (freshEdge.kind === 'next') {
+        freshSrc.node.next = newTo;
+      } else {
+        var freshChoice = Array.isArray(freshSrc.node.choices) ? freshSrc.node.choices[freshEdge.ci] : null;
+        if (!freshChoice) return false;
+        freshChoice.to = newTo;
+      }
+      return true;
+    });
+    if (ok) showToast('连线已改接并保存');
+  }
+  function btAddBranchChild() {
+    if (!btState.edit) return;
+    var fromId = btState.selectedNode, pre = getStoryNode(btState.eventId);
+    if (!fromId || !pre) return;
+    if ((Array.isArray(pre.scenes) ? pre.scenes.length : 0) >= 99) { showToast('一个事件最多加 99 个额外场景'); return; }
+    var newId = newSceneId(getStory());
+    btState.selectedNode = newId;
+    btState.selectedEdge = '';
+    var ok = btApplyTreeEdit(function (eventNode) {
+      var src = btSceneInEvent(eventNode, fromId);
+      if (!src) return false;
+      if (!Array.isArray(eventNode.scenes)) eventNode.scenes = [];
+      eventNode.scenes.push({ id: newId, speaker: '', text: [], choices: [] });
+      if (!Array.isArray(src.choices)) src.choices = [];
+      if (!src.choices.length && typeof src.next === 'string' && src.next) {
+        src.choices.push({ t: '继续', to: src.next });
+        delete src.next;
+      }
+      src.choices.push({ t: '新分支', to: newId });
+      return true;
+    });
+    if (!ok) { btState.selectedNode = ''; btRender(); return; }
+    showToast('已加子分支，可给新纸签改名');
+  }
+  function btAskDeleteSelectedScene() {
+    if (!btState.edit) return;
+    var model = btBuildModel(), scene = model && model.byId[btState.selectedNode];
+    if (!scene || scene.main) return;
+    btState.confirm = { type: 'scene', id: scene.id };
+    btRenderEditPanel();
+  }
+  function btAskDeleteSelectedEdge() {
+    if (!btState.edit) return;
+    var model = btBuildModel(), edge = btFindEdgeIn(model, btState.selectedEdge);
+    if (!edge) return;
+    if (edge.kind === 'next') {
+      var ok = btApplyTreeEdit(function () {
+        var fresh = btBuildModel(), freshEdge = btFindEdgeIn(fresh, btState.selectedEdge);
+        if (!freshEdge || freshEdge.kind !== 'next') return false;
+        var src = fresh.byId[freshEdge.from];
+        if (!src) return false;
+        delete src.node.next;
+        return true;
+      });
+      if (ok) showToast('已断开继续连线，可撤销');
+      return;
+    }
+    btState.confirm = { type: 'edge', id: edge.id };
+    btRenderEditPanel();
+  }
+  function btConfirmDelete() {
+    var confirm = btState.confirm;
+    if (!confirm || !btState.edit) return;
+    if (confirm.type === 'scene') {
+      var model = btBuildModel(), scene = model && model.byId[confirm.id];
+      if (!scene || scene.main) { btState.confirm = null; btRenderEditPanel(); return; }
+      btState.confirm = null;
+      var okScene = btApplyTreeEdit(function (eventNode) {
+        if (!Array.isArray(eventNode.scenes)) return false;
+        var before = eventNode.scenes.length;
+        eventNode.scenes = eventNode.scenes.filter(function (sc) { return sc && sc.id !== confirm.id; });
+        if (eventNode.scenes.length === before) return false;
+        if (!eventNode.scenes.length) delete eventNode.scenes;
+        return true;
+      });
+      if (okScene) showToast('场景已删除，可撤销');
+      return;
+    }
+    if (confirm.type === 'edge') {
+      var modelE = btBuildModel(), edge = btFindEdgeIn(modelE, confirm.id);
+      if (!edge || edge.kind !== 'choice') { btState.confirm = null; btRenderEditPanel(); return; }
+      btState.confirm = null;
+      var okEdge = btApplyTreeEdit(function () {
+        var fresh = btBuildModel(), freshEdge = btFindEdgeIn(fresh, confirm.id);
+        if (!freshEdge || freshEdge.kind !== 'choice') return false;
+        var src = fresh.byId[freshEdge.from];
+        if (!src || !Array.isArray(src.node.choices) || !src.node.choices[freshEdge.ci]) return false;
+        src.node.choices.splice(freshEdge.ci, 1);
+        return true;
+      });
+      if (okEdge) showToast('选项已删除，可撤销');
+    }
+  }
+  function btCancelDelete() {
+    if (!btState.confirm) return;
+    btState.confirm = null;
+    btRenderEditPanel();
+  }
+  function btHandleEditClick(e) {
+    if (!btState.edit) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var id = btn.id;
+    if (id === 'btUndo') btUndoRedo(false);
+    else if (id === 'btRedo') btUndoRedo(true);
+    else if (id === 'btNodeRename') btRenameSelectedScene();
+    else if (id === 'btAddChild') btAddBranchChild();
+    else if (id === 'btEdgeRename') btRenameSelectedEdge();
+    else if (id === 'btEdgeRelink') btRelinkSelectedEdge();
+    else if (id === 'btDeleteNode') btAskDeleteSelectedScene();
+    else if (id === 'btDeleteEdge') btAskDeleteSelectedEdge();
+    else if (id === 'btConfirmDelete') btConfirmDelete();
+    else if (id === 'btCancelDelete') btCancelDelete();
+  }
+  function btHandleEditKeydown(e) {
+    if (!btState.edit || e.key !== 'Enter' || !e.target) return;
+    if (e.target.id === 'btNodeNameInput') { e.preventDefault(); btRenameSelectedScene(); }
+    else if (e.target.id === 'btChoiceTextInput') { e.preventDefault(); btRenameSelectedEdge(); }
   }
   function btOpenScene(sceneId) {
     if (!state.page || state.page.name !== 'story-edit') { btClose(); return; }
@@ -14969,7 +15360,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     syncStoryFromForm();
     btState.open = true;
     btState.eventId = state.page.id;
+    btState.edit = false;
+    btState.selectedNode = '';
     btState.selectedEdge = '';
+    btState.confirm = null;
+    btState.undoStack = [];
+    btState.redoStack = [];
     var topbar = document.querySelector('.topbar');
     if (topbar) {
       var tr = topbar.getBoundingClientRect();
@@ -14987,7 +15383,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   function btClose() {
     if (!btState.open) return;
     btState.open = false;
+    btState.edit = false;
+    btState.selectedNode = '';
     btState.selectedEdge = '';
+    btState.confirm = null;
+    btState.undoStack = [];
+    btState.redoStack = [];
     btState.drag = null;
     btState.pinch = null;
     btState.pointers = {};
@@ -15008,13 +15409,21 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (logo) logo.addEventListener('click', function (e) { e.preventDefault(); btToggle(); });
     var closeBtn = document.getElementById('btClose');
     if (closeBtn) closeBtn.addEventListener('click', btClose);
+    var editBtn = document.getElementById('btEditToggle');
+    if (editBtn) editBtn.addEventListener('click', btToggleEdit);
+    sheet.addEventListener('click', btHandleEditClick);
+    sheet.addEventListener('keydown', btHandleEditKeydown);
     var zin = document.getElementById('btZoomIn'), zout = document.getElementById('btZoomOut'), zfit = document.getElementById('btZoomFit');
     if (zin) zin.addEventListener('click', function () { btZoomAt(1.2, vp.clientWidth / 2, vp.clientHeight / 2); });
     if (zout) zout.addEventListener('click', function () { btZoomAt(0.84, vp.clientWidth / 2, vp.clientHeight / 2); });
     if (zfit) zfit.addEventListener('click', btFit);
     vp.addEventListener('click', function (e) {
       var nodeEl = e.target.closest ? e.target.closest('[data-bt-scene]') : null;
-      if (nodeEl) { btOpenScene(nodeEl.getAttribute('data-bt-scene')); return; }
+      if (nodeEl) {
+        if (btState.edit) btSelectNode(nodeEl.getAttribute('data-bt-scene'));
+        else btOpenScene(nodeEl.getAttribute('data-bt-scene'));
+        return;
+      }
       var edgeEl = e.target.closest ? e.target.closest('[data-bt-edge]') : null;
       if (edgeEl) {
         var isLabel = e.target.closest ? e.target.closest('.bt-edge-label') : null;
@@ -15024,7 +15433,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         return;
       }
       if (Date.now() < btState.suppressClickUntil) return;
-      btSelectEdge('');
+      if (btState.edit) btClearSelection();
+      else btSelectEdge('');
     });
     function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     function pinchInfo() {
