@@ -21,6 +21,7 @@
     --moss: #5F7355;
     --ochre: #C08A3E;
     --blush: #BF6A55;
+    --danger: #A8453B;
     --topbar-h: 56px;
     --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
     --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
@@ -489,14 +490,41 @@
     will-change: transform;
   }
   .graph-stage.is-animating { transition: transform .36s cubic-bezier(.2, .78, .25, 1); }
+  .nodes { position: absolute; inset: 0; z-index: 1; }
+  .edge-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .orphan-frame {
+    position: absolute;
+    z-index: 0;
+    border: 1.5px dashed rgba(124, 111, 99, .42);
+    border-radius: 18px;
+    background: rgba(252, 249, 244, .3);
+    pointer-events: none;
+  }
+  .orphan-frame span {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    padding: 1px 8px;
+    border: 1px solid rgba(124, 111, 99, .24);
+    border-radius: 999px;
+    background: #F7F1E7;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
   .wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
   .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .wire-under { stroke: rgba(247, 241, 231, .96); stroke-width: 6.5; }
-  .wire-line { stroke-width: 2.6; }
+  .wire-line { stroke-width: 2.6; transition: stroke-width .16s ease; }
   .wire-depth-0 .wire-line { stroke: var(--accent); }
   .wire-depth-1 .wire-line { stroke: var(--moss); }
   .wire-depth-2 .wire-line { stroke: var(--ochre); }
   .wire-depth-3 .wire-line { stroke: var(--accent); }
+  .wire.is-dim { opacity: .26; }
+  .wire.is-related .wire-line { stroke-width: 3.2; }
+  .wire.is-selected .wire-line { stroke: var(--accent); stroke-width: 3.8; }
+  .wire.is-selected .pad { stroke: var(--accent); }
   .pad { fill: var(--paper); stroke-width: 2.3; }
   .pad-depth-0 { stroke: var(--accent); }
   .pad-depth-1 { stroke: var(--moss); }
@@ -528,6 +556,10 @@
   .tree-node.is-current {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(180, 83, 47, .11), 0 9px 20px rgba(120, 68, 38, .13);
+  }
+  .tree-node.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(180, 83, 47, .14), 0 10px 22px rgba(120, 68, 38, .14);
   }
   .tree-node.is-root { padding: 10px; gap: 10px; }
   .node-thumb {
@@ -588,10 +620,21 @@
     line-height: 1.5;
     box-shadow: 0 0 0 2px #F7F1E7;
   }
+  .node-orphan-tag {
+    position: absolute;
+    bottom: -8px;
+    left: 10px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--muted);
+    color: #FBF6EE;
+    font-size: 9.5px;
+    line-height: 1.5;
+    box-shadow: 0 0 0 2px #F7F1E7;
+  }
 
   .edge-label {
     position: absolute;
-    z-index: 2;
     max-width: 128px;
     padding: 3px 9px 4px;
     border: 1px solid rgba(124, 111, 99, .26);
@@ -606,10 +649,21 @@
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(70, 50, 30, .07);
     touch-action: manipulation;
-    transition: background .15s ease, border-color .15s ease, color .15s ease;
+    pointer-events: auto;
+    transition: background .15s ease, border-color .15s ease, color .15s ease, opacity .16s ease, box-shadow .15s ease;
   }
   .edge-label:hover { z-index: 3; background: #FFFAF3; border-color: rgba(180, 83, 47, .42); color: var(--accent-deep); }
   .edge-label:active { background: #F2E4D4; }
+  .edge-label.is-dim { opacity: .34; }
+  .edge-label.is-related { border-color: rgba(180, 83, 47, .42); color: var(--accent-deep); }
+  .edge-label.is-selected {
+    z-index: 3;
+    border-color: var(--accent);
+    background: #FFF6EC;
+    color: var(--accent-deep);
+    font-weight: 600;
+    box-shadow: 0 0 0 2px rgba(180, 83, 47, .13), 0 3px 8px rgba(70, 50, 30, .1);
+  }
 
   .legend {
     position: absolute;
@@ -665,6 +719,32 @@
   .graph-controls button:hover { background: rgba(180, 83, 47, .07); color: var(--accent-deep); }
   .graph-controls button:active { background: rgba(180, 83, 47, .13); }
   .graph-controls svg { width: 16px; height: 16px; display: block; }
+  .history-controls {
+    position: absolute;
+    z-index: 6;
+    top: 46px;
+    left: 12px;
+    display: flex;
+    gap: 5px;
+  }
+  .history-controls button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(124, 111, 99, .2);
+    border-radius: 11px;
+    background: rgba(252, 249, 244, .93);
+    color: var(--text);
+    box-shadow: 0 3px 10px rgba(70, 50, 30, .07);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .history-controls button:hover { background: #FFFDF9; color: var(--accent-deep); border-color: rgba(180, 83, 47, .3); }
+  .history-controls button:active { background: rgba(180, 83, 47, .1); }
+  .history-controls button:disabled { opacity: .3; cursor: default; background: rgba(252, 249, 244, .93); color: var(--text); border-color: rgba(124, 111, 99, .2); }
+  .history-controls svg { width: 17px; height: 17px; display: block; }
 
   .graph-hint {
     position: absolute;
@@ -795,6 +875,116 @@
   }
   .scene-footnote { margin: 20px 4px 0; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 11px; line-height: 1.8; }
 
+  /* ============ 选中纸签 / 连线后的底部操作条 ============ */
+  .inspector {
+    flex: none;
+    padding: 9px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(160, 136, 108, .26);
+    background: rgba(252, 249, 244, .97);
+    box-shadow: 0 -7px 20px rgba(70, 50, 30, .07);
+  }
+  .inspector > div {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .inspector-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 15px;
+  }
+  .inspector-kind { color: var(--accent-deep); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+  .inspector-state { color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inspector-row { display: flex; align-items: flex-end; gap: 6px; flex-wrap: nowrap; }
+  .inspector-field { flex: 1 1 90px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .inspector-label { color: var(--muted); font-size: 10px; line-height: 1.25; letter-spacing: .04em; white-space: nowrap; }
+  .inspector-input {
+    display: block;
+    width: 100%;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: #FFFDF9;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  input.inspector-input { font-family: var(--serif); font-size: 14px; font-weight: 700; }
+  select.inspector-input { font-family: var(--sans); font-size: 12.5px; font-weight: 400; padding-right: 4px; }
+  .inspector-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(180, 83, 47, .11); }
+  .inspector-input::placeholder { color: rgba(124, 111, 99, .55); font-weight: 400; }
+  .ins-btn {
+    flex: none;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: #FBF6EE;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .15s ease, border-color .15s ease, transform .08s ease, color .15s ease;
+  }
+  .ins-btn:hover { background: #FFFDF9; border-color: rgba(180, 83, 47, .38); color: var(--accent-deep); }
+  .ins-btn:active { transform: scale(.96); background: #F3E6D6; }
+  .ins-btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF8F0; font-weight: 600; }
+  .ins-btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #FFF8F0; }
+  .ins-btn.danger { color: var(--danger); border-color: rgba(168, 69, 59, .34); background: rgba(252, 249, 244, .7); }
+  .ins-btn.danger:hover { background: rgba(168, 69, 59, .07); border-color: var(--danger); color: var(--danger); }
+  .ins-btn:disabled, .ins-btn:disabled:hover { opacity: .34; cursor: not-allowed; background: #FBF6EE; border-color: var(--line-strong); color: var(--muted); transform: none; }
+
+  /* ============ 删除前的二次确认 ============ */
+  .confirm-backdrop {
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background: rgba(43, 36, 31, .34);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .confirm-card {
+    width: min(100%, 372px);
+    padding: 20px 18px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(112deg, rgba(87, 68, 52, .018) 0 1px, transparent 1px 9px);
+    box-shadow: 0 18px 46px rgba(43, 36, 31, .22), 0 1px 0 rgba(255, 255, 255, .9) inset;
+  }
+  .confirm-title { margin: 0 0 8px; color: var(--ink); font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.35; }
+  .confirm-text { margin: 0; color: var(--text); font-size: 13px; line-height: 1.8; }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 17px; }
+  .confirm-btn {
+    min-height: 38px;
+    padding: 0 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: #FBF6EE;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .15s ease, border-color .15s ease, transform .08s ease;
+  }
+  .confirm-btn:hover { background: #FFFDF9; border-color: rgba(180, 83, 47, .34); }
+  .confirm-btn:active { transform: scale(.97); }
+  .confirm-btn.danger { background: var(--danger); border-color: var(--danger); color: #FFF8F0; font-weight: 600; }
+  .confirm-btn.danger:hover { background: #913B32; border-color: #913B32; color: #FFF8F0; }
+
   /* ============ Toast ============ */
   .toast {
     position: fixed;
@@ -822,6 +1012,7 @@
   }
   .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
   body.sheet-open .toast { bottom: calc(42px + env(safe-area-inset-bottom)); }
+  body.sheet-open.has-selection .toast { bottom: calc(var(--inspector-h, 120px) + 22px + env(safe-area-inset-bottom)); }
 
   @media (max-width: 390px) {
     .sheet-kicker { font-size: 10px; }
@@ -910,7 +1101,7 @@
           <div class="sheet-kicker">雨夜旧宅 · <span id="sceneCount">4</span> 个场景 · 试作</div>
           <h1 class="sheet-title">分支树 <span class="dot">·</span> <b id="sheetCurrentName">客厅</b></h1>
         </div>
-        <button class="add-btn" id="addBranch" type="button" aria-label="给当前场景添加一个分支">
+        <button class="add-btn" id="addBranch" type="button" aria-label="给选中的纸签添加一个子分支">
           <span aria-hidden="true">＋</span><span>添加分支</span>
         </button>
       </div>
@@ -919,6 +1110,7 @@
     <div class="graph-viewport" id="graphViewport" aria-label="分支线路图，可拖动空白处平移和缩放">
       <div class="graph-stage" id="graphStage">
         <svg class="wires" id="wires" aria-hidden="true"></svg>
+        <div class="orphan-frame" id="orphanFrame" hidden><span>未接上 · 可改接回来或删除</span></div>
         <div class="edge-labels" id="edgeLabels"></div>
         <div class="nodes" id="nodes"></div>
       </div>
@@ -927,6 +1119,14 @@
         <span><i class="lg moss" aria-hidden="true"></i>支线</span>
         <span><i class="lg ochre" aria-hidden="true"></i>后续</span>
       </div>
+      <div class="history-controls" role="group" aria-label="撤销与重做">
+        <button type="button" id="undoBtn" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h8.2c3.8 0 6.3 2 6.3 5.5"/></svg>
+        </button>
+        <button type="button" id="redoBtn" aria-label="重做" title="重做 (Ctrl+Shift+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 4.5 4.5L15 16"/><path d="M19 11.5h-8.2c-3.8 0-6.3 2-6.3 5.5"/></svg>
+        </button>
+      </div>
       <div class="graph-controls" role="group" aria-label="分支树缩放">
         <button type="button" id="zoomIn" aria-label="放大" title="放大">＋</button>
         <button type="button" id="zoomOut" aria-label="缩小" title="缩小">－</button>
@@ -934,8 +1134,45 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.3"/></svg>
         </button>
       </div>
-      <div class="graph-hint">方案二 PCB 连线 · 点纸签跳转 · 拖空白平移</div>
+      <div class="graph-hint">双指缩放 · 拖空白平移 · 点纸签或连线可选中</div>
     </div>
+    <aside class="inspector" id="inspector" hidden aria-label="选中的纸签或连线">
+      <div class="inspector-node" id="inspectorNode" hidden>
+        <div class="inspector-head">
+          <span class="inspector-kind">已选纸签 · 名字改完立刻生效</span>
+          <span class="inspector-state" id="nodeState"></span>
+        </div>
+        <div class="inspector-row">
+          <label class="inspector-field">
+            <span class="inspector-label">纸签名字</span>
+            <input class="inspector-input" id="nodeTitleInput" type="text" maxlength="24" autocomplete="off" placeholder="给这张纸签起个名字">
+          </label>
+          <button class="ins-btn primary" id="inspectorAddChild" type="button">＋ 子分支</button>
+          <button class="ins-btn" id="previewNode" type="button" aria-label="预览这个场景">预览</button>
+          <button class="ins-btn danger" id="deleteNode" type="button" aria-label="删除选中的纸签">删除</button>
+        </div>
+      </div>
+      <div class="inspector-edge" id="inspectorEdge" hidden>
+        <div class="inspector-head">
+          <span class="inspector-kind">已选连线 · 选项文字和去处都能改</span>
+          <span class="inspector-state" id="edgeState"></span>
+        </div>
+        <div class="inspector-row">
+          <label class="inspector-field">
+            <span class="inspector-label">选项文字</span>
+            <input class="inspector-input" id="edgeLabelInput" type="text" maxlength="30" autocomplete="off" placeholder="玩家点按钮时看到的话">
+          </label>
+        </div>
+        <div class="inspector-row">
+          <label class="inspector-field">
+            <span class="inspector-label">接着去</span>
+            <select class="inspector-input" id="edgeTargetSelect"></select>
+          </label>
+          <button class="ins-btn" id="previewEdgeTarget" type="button">预览目标</button>
+          <button class="ins-btn danger" id="disconnectEdge" type="button">删除选项</button>
+        </div>
+      </div>
+    </aside>
   </section>
 
   <!-- 点纸签后的场景写作预览 -->
@@ -971,9 +1208,20 @@
         <div class="next-list" id="nextList"></div>
       </section>
 
-      <p class="scene-footnote">试作页只演示分支树和点按跳转的手感：这里的正文改写不会保存进正式手稿，刷新会恢复示例内容。正式版会直接复用现有场景与选项数据。</p>
+      <p class="scene-footnote">试作页的分支树操作和这里的正文改写都只在当前页面，刷新会恢复示例；回分支树后，改名、加分支、删除、改接都可以点左上方的撤销。正式版会把纸签选中接回正常的场景编辑与存档。</p>
     </div>
   </section>
+
+  <div class="confirm-backdrop" id="confirmBackdrop" hidden>
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <h2 class="confirm-title" id="confirmTitle">删除纸签？</h2>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="confirm-actions">
+        <button class="confirm-btn" id="confirmCancel" type="button">取消</button>
+        <button class="confirm-btn danger" id="confirmOk" type="button">确认删除</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -1045,6 +1293,7 @@
 
   const state = {
     currentScene: 'living',
+    selected: null,
     sheetOpen: true,
     sheetEverOpened: true,
     view: { scale: 1, tx: 0, ty: 0 },
@@ -1054,6 +1303,8 @@
     pan: null,
     pinch: null,
     pointers: new Map(),
+    multiTouched: false,
+    suppressClickUntil: 0,
     newCount: 0,
     toastTimer: 0
   };
@@ -1068,6 +1319,23 @@
   const wires = $('wires');
   const edgeLabels = $('edgeLabels');
   const nodesEl = $('nodes');
+  const orphanFrame = $('orphanFrame');
+  const inspector = $('inspector');
+  const inspectorNode = $('inspectorNode');
+  const inspectorEdge = $('inspectorEdge');
+  const nodeTitleInput = $('nodeTitleInput');
+  const nodeStateEl = $('nodeState');
+  const edgeLabelInput = $('edgeLabelInput');
+  const edgeTargetSelect = $('edgeTargetSelect');
+  const edgeStateEl = $('edgeState');
+  const deleteNodeBtn = $('deleteNode');
+  const confirmBackdrop = $('confirmBackdrop');
+  const confirmTitle = $('confirmTitle');
+  const confirmText = $('confirmText');
+  const confirmCancel = $('confirmCancel');
+  const confirmOk = $('confirmOk');
+  const undoBtn = $('undoBtn');
+  const redoBtn = $('redoBtn');
   const sceneView = $('sceneView');
   const sceneText = $('sceneText');
   const nextList = $('nextList');
@@ -1093,6 +1361,131 @@
   }
   function setInert(el, on) {
     if ('inert' in el) el.inert = !!on;
+  }
+  function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  // ------------------------------------------------------------------
+  // 撤销 / 重做：只记分支树的操作，最多保留 40 步
+  // ------------------------------------------------------------------
+  const historyStore = { list: [], index: -1 };
+  function snapshotState() {
+    return {
+      story: deepClone(story),
+      currentScene: state.currentScene,
+      selected: state.selected ? deepClone(state.selected) : null,
+      newCount: state.newCount
+    };
+  }
+  function snapshotKey(snap) { return JSON.stringify(snap); }
+  function updateHistoryButtons() {
+    undoBtn.disabled = historyStore.index <= 0;
+    redoBtn.disabled = historyStore.index >= historyStore.list.length - 1;
+  }
+  function recordHistory() {
+    const snap = snapshotState();
+    if (historyStore.index >= 0 && snapshotKey(snap) === snapshotKey(historyStore.list[historyStore.index])) return false;
+    if (historyStore.index < historyStore.list.length - 1) {
+      historyStore.list = historyStore.list.slice(0, historyStore.index + 1);
+    }
+    historyStore.list.push(snap);
+    if (historyStore.list.length > 40) historyStore.list.shift();
+    historyStore.index = historyStore.list.length - 1;
+    updateHistoryButtons();
+    return true;
+  }
+  function applySnapshot(snap) {
+    const copy = deepClone(snap);
+    story.title = copy.story.title;
+    story.entry = copy.story.entry;
+    story.scenes = copy.story.scenes;
+    state.currentScene = story.scenes[copy.currentScene] ? copy.currentScene : story.entry;
+    state.selected = copy.selected;
+    state.newCount = copy.newCount || 0;
+  }
+  function afterHistoryJump(message) {
+    if (!getSelectedNode() && !getSelectedEdge()) state.selected = null;
+    renderGraph();
+    renderInspector();
+    updateHistoryButtons();
+    if (state.sheetOpen) {
+      requestAnimationFrame(() => {
+        if (!state.userAdjustedView) fitGraph(true);
+        else applyView(false);
+      });
+    }
+    if (message) showToast(message);
+  }
+  function undo() {
+    if (sceneView.classList.contains('is-open') || historyStore.index <= 0) return;
+    historyStore.index -= 1;
+    applySnapshot(historyStore.list[historyStore.index]);
+    afterHistoryJump('已撤销');
+  }
+  function redo() {
+    if (sceneView.classList.contains('is-open') || historyStore.index >= historyStore.list.length - 1) return;
+    historyStore.index += 1;
+    applySnapshot(historyStore.list[historyStore.index]);
+    afterHistoryJump('已重做');
+  }
+
+  function getSelectedNode() {
+    return state.selected && state.selected.type === 'node' && story.scenes[state.selected.id]
+      ? story.scenes[state.selected.id] : null;
+  }
+  function getSelectedEdge() {
+    const sel = state.selected;
+    if (!sel || sel.type !== 'edge') return null;
+    const source = story.scenes[sel.from];
+    if (!source) return null;
+    const choice = (source.choices || []).find((ch) => ch.id === sel.choiceId);
+    if (!choice || !validChoice(choice)) return null;
+    return { from: sel.from, choice, to: choice.to, source };
+  }
+  function descendantsOf(sceneId) {
+    const seen = new Set();
+    const work = [sceneId];
+    while (work.length) {
+      const from = work.pop();
+      const scene = story.scenes[from];
+      if (!scene) continue;
+      for (const ch of scene.choices || []) {
+        if (!validChoice(ch)) continue;
+        if (seen.has(ch.to)) continue;
+        seen.add(ch.to);
+        work.push(ch.to);
+      }
+    }
+    return seen;
+  }
+  function canConnectEdge(from, to) {
+    if (!story.scenes[from] || !story.scenes[to] || from === to) return false;
+    if (descendantsOf(from).has(to)) return false;
+    const orphanSet = new Set((currentLayout && currentLayout.orphanIds) || []);
+    if (orphanSet.has(to)) return true;
+    const layers = (currentLayout && currentLayout.layers) || [];
+    const depth = (id) => layers.findIndex((layer) => layer.includes(id));
+    return depth(to) > depth(from);
+  }
+  function updateSheetTitle() {
+    let name = story.scenes[state.currentScene] ? story.scenes[state.currentScene].title : '未接上';
+    const sel = state.selected;
+    if (sel && sel.type === 'node' && story.scenes[sel.id]) name = story.scenes[sel.id].title;
+    else if (sel && sel.type === 'edge' && story.scenes[sel.from]) name = story.scenes[sel.from].title;
+    $('sheetCurrentName').textContent = name;
+    $('sceneCount').textContent = String(sceneList().length);
+  }
+  function refitAfterLayout(animate) {
+    if (!state.sheetOpen) return;
+    requestAnimationFrame(() => {
+      if (!state.userAdjustedView) fitGraph(animate !== false);
+      else applyView(false);
+    });
+  }
+  function updateInspectorSpace() {
+    requestAnimationFrame(() => {
+      const h = inspector.hidden ? 0 : inspector.offsetHeight;
+      document.documentElement.style.setProperty('--inspector-h', h + 'px');
+    });
   }
 
   // ------------------------------------------------------------------
@@ -1224,7 +1617,7 @@
     layers.flat().forEach((from) => {
       if (!scenes[from]) return;
       (scenes[from].choices || []).forEach((ch, index) => {
-        if (validChoice(ch)) rawEdges.push({ from, to: ch.to, label: ch.label || '继续', choiceIndex: index });
+        if (validChoice(ch)) rawEdges.push({ from, to: ch.to, label: ch.label || '（未写选项）', choiceIndex: index, choiceId: ch.id });
       });
     });
     const outMap = {}, inMap = {};
@@ -1261,7 +1654,19 @@
       });
     });
 
-    return { pos, edges, width: stageW, height: stageH, layers };
+    let orphanBox = null;
+    if (orphanIds.length) {
+      let ox1 = Infinity, oy1 = Infinity, ox2 = -Infinity, oy2 = -Infinity;
+      orphanIds.forEach((id) => {
+        const p = pos[id];
+        ox1 = Math.min(ox1, p.x - p.w / 2);
+        oy1 = Math.min(oy1, p.y - p.h / 2);
+        ox2 = Math.max(ox2, p.x + p.w / 2);
+        oy2 = Math.max(oy2, p.y + p.h / 2);
+      });
+      orphanBox = { x: ox1 - 14, y: oy1 - 17, w: ox2 - ox1 + 28, h: oy2 - oy1 + 33 };
+    }
+    return { pos, edges, width: stageW, height: stageH, layers, orphanIds, orphanBox };
   }
 
   function applyView(animate) {
@@ -1310,8 +1715,14 @@
   // ------------------------------------------------------------------
   function renderGraph() {
     if (!state.sheetOpen && !state.sheetEverOpened) return;
+    if (state.selected) {
+      if (state.selected.type === 'node' && !story.scenes[state.selected.id]) state.selected = null;
+      else if (state.selected.type === 'edge' && !getSelectedEdge()) state.selected = null;
+    }
     currentLayout = computeLayout();
-    const { pos, edges, width, height } = currentLayout;
+    const { pos, edges, width, height, orphanIds, orphanBox } = currentLayout;
+    const orphanSet = new Set(orphanIds || []);
+    const sel = state.selected;
     graphStage.style.width = width + 'px';
     graphStage.style.height = height + 'px';
 
@@ -1322,8 +1733,12 @@
     while (wires.firstChild) wires.removeChild(wires.firstChild);
 
     edges.forEach((e) => {
+      const selectedEdge = !!(sel && sel.type === 'edge' && sel.from === e.from && sel.choiceId === e.choiceId);
+      const incident = !!(sel && sel.type === 'node' && (sel.id === e.from || sel.id === e.to));
+      const related = selectedEdge || incident;
+      const dim = !!sel && !related;
       const g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', 'wire wire-depth-' + (e.depth % 4));
+      g.setAttribute('class', 'wire wire-depth-' + (e.depth % 4) + (selectedEdge ? ' is-selected' : incident ? ' is-related' : '') + (dim ? ' is-dim' : ''));
       g.dataset.from = e.from;
       g.dataset.to = e.to;
       const under = document.createElementNS(NS, 'path');
@@ -1347,16 +1762,24 @@
 
     edgeLabels.innerHTML = '';
     edges.forEach((e) => {
+      const selectedEdge = !!(sel && sel.type === 'edge' && sel.from === e.from && sel.choiceId === e.choiceId);
+      const incident = !!(sel && sel.type === 'node' && (sel.id === e.from || sel.id === e.to));
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'edge-label';
+      b.className = 'edge-label' + (selectedEdge ? ' is-selected' : incident ? ' is-related' : '') + (sel && !selectedEdge && !incident ? ' is-dim' : '');
       b.textContent = e.label;
       b.title = `${e.label} → ${story.scenes[e.to].title}`;
-      b.setAttribute('aria-label', `选「${e.label}」去 ${story.scenes[e.to].title}`);
+      b.dataset.from = e.from;
+      b.dataset.choiceId = e.choiceId;
+      b.setAttribute('aria-label', `选项「${e.label}」，去 ${story.scenes[e.to].title}，点按选中连线`);
       b.style.left = e.labelX.toFixed(2) + 'px';
       b.style.top = e.labelY.toFixed(2) + 'px';
       b.style.transform = 'translate(-50%, -50%)';
-      b.addEventListener('click', (ev) => { ev.stopPropagation(); openScene(e.to); });
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (Date.now() < state.suppressClickUntil) return;
+        selectEdge(e.from, e.choiceId);
+      });
       edgeLabels.appendChild(b);
     });
 
@@ -1364,28 +1787,277 @@
     Object.keys(pos).forEach((id) => {
       const p = pos[id];
       const scene = story.scenes[id];
+      const selected = !!(sel && sel.type === 'node' && sel.id === id);
+      const orphan = orphanSet.has(id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'tree-node' + (p.isRoot ? ' is-root' : '') + (id === state.currentScene ? ' is-current' : '') + (scene.isNew ? ' is-new' : '');
+      btn.className = 'tree-node' + (p.isRoot ? ' is-root' : '') + (selected ? ' is-selected' : '') + (scene.isNew ? ' is-new' : '') + (orphan ? ' is-orphan' : '');
       btn.dataset.scene = id;
       btn.style.left = (p.x - p.w / 2).toFixed(2) + 'px';
       btn.style.top = (p.y - p.h / 2).toFixed(2) + 'px';
       btn.style.width = p.w + 'px';
       btn.style.height = p.h + 'px';
-      btn.setAttribute('aria-label', `场景 ${scene.title}，${id === state.currentScene ? '当前正在写，' : ''}点按进入`);
+      btn.setAttribute('aria-label', `场景 ${scene.title}${orphan ? '，未接上' : ''}，点按选中`);
       btn.innerHTML =
         `<span class="node-thumb" aria-hidden="true">${thumbSvg(scene.thumb)}</span>` +
         `<span class="node-copy"><span class="node-title"></span><span class="node-snippet"></span></span>` +
-        (id === state.currentScene ? `<span class="node-check" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.6 6.2 2.2 2.2 4.6-4.8"/></svg></span>` : '') +
-        (scene.isNew ? `<span class="node-new-tag">新分支</span>` : '');
+        (selected ? `<span class="node-check" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.6 6.2 2.2 2.2 4.6-4.8"/></svg></span>` : '') +
+        (orphan ? `<span class="node-orphan-tag">未接上</span>` : scene.isNew ? `<span class="node-new-tag">新分支</span>` : '');
       btn.querySelector('.node-title').textContent = scene.title;
       btn.querySelector('.node-snippet').textContent = scene.snippet || '点开写这一场的正文……';
-      btn.addEventListener('click', (ev) => { ev.stopPropagation(); openScene(id); });
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (Date.now() < state.suppressClickUntil) return;
+        selectNode(id);
+      });
       nodesEl.appendChild(btn);
     });
 
-    $('sceneCount').textContent = String(sceneList().length);
-    $('sheetCurrentName').textContent = story.scenes[state.currentScene].title;
+    if (orphanBox) {
+      orphanFrame.hidden = false;
+      orphanFrame.style.left = orphanBox.x.toFixed(2) + 'px';
+      orphanFrame.style.top = orphanBox.y.toFixed(2) + 'px';
+      orphanFrame.style.width = orphanBox.w.toFixed(2) + 'px';
+      orphanFrame.style.height = orphanBox.h.toFixed(2) + 'px';
+    } else {
+      orphanFrame.hidden = true;
+    }
+    updateSheetTitle();
+  }
+
+  // ------------------------------------------------------------------
+  // 选中与底部操作条（纸签：改名 / 加子分支 / 预览 / 删除；连线：改选项 / 改接 / 删除）
+  // ------------------------------------------------------------------
+  function selectNode(id) {
+    if (!story.scenes[id]) return;
+    state.selected = { type: 'node', id };
+    state.currentScene = id;
+    renderGraph();
+    renderInspector();
+  }
+  function selectEdge(from, choiceId) {
+    const source = story.scenes[from];
+    const choice = source && (source.choices || []).find((ch) => ch.id === choiceId);
+    if (!choice || !validChoice(choice)) return;
+    state.selected = { type: 'edge', from, choiceId };
+    state.currentScene = from;
+    renderGraph();
+    renderInspector();
+  }
+  function clearSelection() {
+    if (!state.selected) return;
+    state.selected = null;
+    renderGraph();
+    renderInspector();
+  }
+  function renderInspector() {
+    const node = getSelectedNode();
+    const edge = getSelectedEdge();
+    if (!node && !edge) state.selected = null;
+    inspector.hidden = !node && !edge;
+    inspectorNode.hidden = !node;
+    inspectorEdge.hidden = !edge;
+    document.body.classList.toggle('has-selection', !inspector.hidden);
+    if (node) {
+      nodeTitleInput.value = node.title;
+      const isEntry = node.id === story.entry;
+      const orphan = !!currentLayout && (currentLayout.orphanIds || []).includes(node.id);
+      nodeStateEl.textContent = isEntry ? '故事开头 · 不能删除' : orphan ? '还没接上主线' : '';
+      deleteNodeBtn.disabled = isEntry;
+      deleteNodeBtn.title = isEntry ? '故事开头不能删除' : '删除这张纸签';
+    }
+    if (edge) {
+      edgeLabelInput.value = edge.choice.label || '';
+      edgeStateEl.textContent = edge.choice.label ? '' : '还没写选项文字';
+      const orphanSet = new Set((currentLayout && currentLayout.orphanIds) || []);
+      edgeTargetSelect.innerHTML = '';
+      sceneList().forEach((scene) => {
+        if (scene.id !== edge.choice.to && !canConnectEdge(edge.from, scene.id)) return;
+        const opt = document.createElement('option');
+        opt.value = scene.id;
+        opt.textContent = scene.title + (orphanSet.has(scene.id) && scene.id !== edge.choice.to ? ' · 未接上' : '');
+        opt.selected = scene.id === edge.choice.to;
+        edgeTargetSelect.appendChild(opt);
+      });
+    }
+    updateInspectorSpace();
+    refitAfterLayout(true);
+  }
+  function syncNodeTitleToDom(node) {
+    const el = nodesEl.querySelector(`.tree-node[data-scene="${node.id}"]`);
+    if (!el) return;
+    const title = el.querySelector('.node-title');
+    if (title) title.textContent = node.title;
+    el.setAttribute('aria-label', `场景 ${node.title}${el.classList.contains('is-orphan') ? '，未接上' : ''}，点按选中`);
+  }
+  function syncEdgeLabelToDom(from, choiceId, value) {
+    const el = edgeLabels.querySelector(`.edge-label[data-from="${from}"][data-choice-id="${choiceId}"]`);
+    if (!el) return;
+    const edge = getSelectedEdge();
+    if (!edge) return;
+    const shown = (value || '').trim() || '（未写选项）';
+    el.textContent = shown;
+    el.title = `${shown} → ${story.scenes[edge.to].title}`;
+    el.setAttribute('aria-label', `选项「${shown}」，去 ${story.scenes[edge.to].title}，点按选中连线`);
+  }
+
+  nodeTitleInput.addEventListener('input', () => {
+    const node = getSelectedNode();
+    if (!node) return;
+    const title = nodeTitleInput.value.trim();
+    node.title = title || '未命名场景';
+    syncNodeTitleToDom(node);
+    updateSheetTitle();
+    updateInspectorSpace();
+  });
+  nodeTitleInput.addEventListener('blur', () => {
+    const node = getSelectedNode();
+    if (!node) return;
+    if (!nodeTitleInput.value.trim()) {
+      node.title = '未命名场景';
+      nodeTitleInput.value = node.title;
+      syncNodeTitleToDom(node);
+      updateSheetTitle();
+    }
+    recordHistory();
+    updateInspectorSpace();
+  });
+  nodeTitleInput.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); nodeTitleInput.blur(); }
+  });
+
+  edgeLabelInput.addEventListener('input', () => {
+    const edge = getSelectedEdge();
+    if (!edge) return;
+    edge.choice.label = edgeLabelInput.value;
+    syncEdgeLabelToDom(edge.from, edge.choice.id, edge.choice.label);
+    edgeStateEl.textContent = edgeLabelInput.value.trim() ? '' : '还没写选项文字';
+    updateInspectorSpace();
+  });
+  edgeLabelInput.addEventListener('blur', () => {
+    const edge = getSelectedEdge();
+    if (!edge) return;
+    const label = edgeLabelInput.value.trim() || '新的选择';
+    const changed = edge.choice.label !== label;
+    edge.choice.label = label;
+    edgeLabelInput.value = label;
+    if (changed) syncEdgeLabelToDom(edge.from, edge.choice.id, label);
+    edgeStateEl.textContent = '';
+    recordHistory();
+    updateInspectorSpace();
+  });
+  edgeLabelInput.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); edgeLabelInput.blur(); }
+  });
+
+  edgeTargetSelect.addEventListener('change', () => {
+    const edge = getSelectedEdge();
+    if (!edge) return;
+    const to = edgeTargetSelect.value;
+    if (!story.scenes[to] || to === edge.from) {
+      edgeTargetSelect.value = edge.choice.to;
+      return;
+    }
+    if (!canConnectEdge(edge.from, to)) {
+      showToast('试作页先保持向下的树状连线，不能接回前面或自己的后续');
+      edgeTargetSelect.value = edge.choice.to;
+      return;
+    }
+    edge.choice.to = to;
+    renderGraph();
+    renderInspector();
+    recordHistory();
+    refitAfterLayout(true);
+    showToast('已改接到「' + story.scenes[to].title + '」');
+  });
+
+  // ------------------------------------------------------------------
+  // 删除前的二次确认（默认焦点在取消；确认后才真正删）
+  // ------------------------------------------------------------------
+  let pendingConfirm = null;
+  function askConfirm(title, text, okText, action) {
+    pendingConfirm = action;
+    confirmTitle.textContent = title;
+    confirmText.textContent = text;
+    confirmOk.textContent = okText;
+    confirmBackdrop.hidden = false;
+    setInert(topbar, true);
+    setInert(treeSheet, true);
+    window.requestAnimationFrame(() => confirmCancel.focus({ preventScroll: true }));
+  }
+  function closeConfirm(restoreFocus) {
+    pendingConfirm = null;
+    confirmBackdrop.hidden = true;
+    setInert(topbar, false);
+    setInert(treeSheet, state.sheetOpen ? false : true);
+    document.body.classList.remove('confirm-open');
+    if (restoreFocus !== false && state.sheetOpen) {
+      const target = state.selected && state.selected.type === 'edge' ? $('disconnectEdge') : $('deleteNode');
+      if (target && !target.disabled) target.focus({ preventScroll: true });
+    }
+  }
+  confirmCancel.addEventListener('click', () => closeConfirm());
+  confirmBackdrop.addEventListener('click', (ev) => { if (ev.target === confirmBackdrop) closeConfirm(); });
+  confirmOk.addEventListener('click', () => {
+    const action = pendingConfirm;
+    closeConfirm(false);
+    if (action) action();
+  });
+
+  function requestDeleteNode() {
+    const node = getSelectedNode();
+    if (!node) return;
+    if (node.id === story.entry) {
+      showToast('故事开头不能删除，可以改名字或加子分支');
+      return;
+    }
+    const title = node.title;
+    askConfirm(
+      '删除「' + title + '」这张纸签？',
+      '连接它的选项会一起删掉；它后面的纸签不会删，没人接上的会放进「未接上」。删完可以点撤销或 Ctrl+Z 恢复。',
+      '确认删除',
+      () => doDeleteNode(node.id)
+    );
+  }
+  function doDeleteNode(id) {
+    const node = story.scenes[id];
+    if (!node || id === story.entry) return;
+    const title = node.title;
+    Object.keys(story.scenes).forEach((fromId) => {
+      const scene = story.scenes[fromId];
+      if (Array.isArray(scene.choices)) scene.choices = scene.choices.filter((ch) => ch.to !== id);
+    });
+    delete story.scenes[id];
+    if (state.currentScene === id) state.currentScene = story.entry;
+    if (state.selected && state.selected.type === 'node' && state.selected.id === id) state.selected = null;
+    renderGraph();
+    renderInspector();
+    recordHistory();
+    refitAfterLayout(true);
+    showToast('已删除「' + title + '」，可点撤销恢复');
+  }
+  function requestDisconnectEdge() {
+    const edge = getSelectedEdge();
+    if (!edge) return;
+    const label = (edge.choice.label || '').trim() || '未命名选项';
+    const targetTitle = story.scenes[edge.to].title;
+    askConfirm(
+      '删除选项「' + label + '」？',
+      '会从「' + edge.source.title + '」里移除这个选项；「' + targetTitle + '」这张纸签不会删。删完可以点撤销恢复。',
+      '确认删除',
+      () => doDisconnectEdge(edge.from, edge.choice.id)
+    );
+  }
+  function doDisconnectEdge(from, choiceId) {
+    const source = story.scenes[from];
+    if (!source) return;
+    source.choices = (source.choices || []).filter((ch) => ch.id !== choiceId);
+    state.selected = null;
+    renderGraph();
+    renderInspector();
+    recordHistory();
+    refitAfterLayout(true);
+    showToast('已删除这个选项，可点撤销恢复');
   }
 
   // ------------------------------------------------------------------
@@ -1402,6 +2074,7 @@
     setInert(treeSheet, false);
     document.body.classList.add('sheet-open');
     renderGraph();
+    renderInspector();
     requestAnimationFrame(() => {
       if (!state.userAdjustedView) fitGraph(false);
       else applyView(false);
@@ -1409,6 +2082,9 @@
   }
   function closeTree() {
     if (sceneView.classList.contains('is-open')) closeSceneView();
+    state.selected = null;
+    document.body.classList.remove('has-selection');
+    inspector.hidden = true;
     state.sheetOpen = false;
     treeSheet.classList.remove('is-open', 'is-dragging');
     treeSheet.style.transform = '';
@@ -1505,12 +2181,36 @@
   sheetPull.addEventListener('pointerup', endDragClose);
   sheetPull.addEventListener('pointercancel', endDragClose);
 
-  // 键盘：Esc 先关场景，再关抽屉/分支树
+  // 键盘：撤销/重做、删除选中纸签、Esc 逐层退出
   document.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape') return;
-    if (sceneView.classList.contains('is-open')) { closeSceneView(); ev.preventDefault(); return; }
-    if (document.body.classList.contains('drawer-open')) { closeDrawer(); ev.preventDefault(); return; }
-    if (state.sheetOpen) { closeTree(); ev.preventDefault(); }
+    if (!confirmBackdrop.hidden) {
+      if (ev.key === 'Escape') { closeConfirm(); ev.preventDefault(); }
+      return;
+    }
+    const target = ev.target;
+    const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+    if (ev.key === 'Escape') {
+      if (sceneView.classList.contains('is-open')) { closeSceneView(); ev.preventDefault(); return; }
+      if (typing && state.sheetOpen) { target.blur(); ev.preventDefault(); return; }
+      if (document.body.classList.contains('drawer-open')) { closeDrawer(); ev.preventDefault(); return; }
+      if (state.sheetOpen) {
+        if (state.selected) clearSelection();
+        else closeTree();
+        ev.preventDefault();
+      }
+      return;
+    }
+    if (!state.sheetOpen || sceneView.classList.contains('is-open')) return;
+    if (typing) return;
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey) {
+      const key = ev.key.toLowerCase();
+      if (key === 'z') { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
+      if (key === 'y') { ev.preventDefault(); redo(); return; }
+    }
+    if (ev.key === 'Delete' || ev.key === 'Backspace') {
+      if (state.selected && state.selected.type === 'node') { ev.preventDefault(); requestDeleteNode(); }
+      else if (state.selected && state.selected.type === 'edge') { ev.preventDefault(); requestDisconnectEdge(); }
+    }
   });
 
   // ------------------------------------------------------------------
@@ -1523,27 +2223,41 @@
     zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, Math.exp(-ev.deltaY * 0.0014), false);
   }, { passive: false });
 
+  function setupPinch() {
+    const pts = Array.from(state.pointers.values()).slice(0, 2);
+    const rect = graphViewport.getBoundingClientRect();
+    const a = { x: pts[0].x - rect.left, y: pts[0].y - rect.top };
+    const b = { x: pts[1].x - rect.left, y: pts[1].y - rect.top };
+    return {
+      dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      scale: state.view.scale, tx: state.view.tx, ty: state.view.ty,
+      moved: false
+    };
+  }
+  // 双指可以从任意纸签/连线/空白处开始：不靠“手指必须先落在空白处”
   graphViewport.addEventListener('pointerdown', (ev) => {
     if (!state.sheetOpen) return;
-    if (ev.target.closest('button')) return;
+    if (ev.target.closest('.graph-controls, .history-controls')) return;
     if (ev.button !== undefined && ev.button !== 0) return;
     state.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    graphViewport.setPointerCapture(ev.pointerId);
     if (state.pointers.size === 1) {
-      state.pan = { startX: ev.clientX, startY: ev.clientY, tx: state.view.tx, ty: state.view.ty, moved: false };
-      state.pinch = null;
-      graphViewport.classList.add('is-panning');
-    } else if (state.pointers.size === 2) {
-      state.pan = null;
-      const pts = Array.from(state.pointers.values());
-      const rect = graphViewport.getBoundingClientRect();
-      const a = { x: pts[0].x - rect.left, y: pts[0].y - rect.top };
-      const b = { x: pts[1].x - rect.left, y: pts[1].y - rect.top };
-      state.pinch = {
-        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
-        mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-        scale: state.view.scale, tx: state.view.tx, ty: state.view.ty
+      state.pan = {
+        pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY,
+        tx: state.view.tx, ty: state.view.ty, moved: false,
+        startedOnBlank: !ev.target.closest('button')
       };
+      state.pinch = null;
+      state.multiTouched = false;
+    } else if (state.pointers.size === 2) {
+      state.multiTouched = true;
+      state.suppressClickUntil = Date.now() + 400;
+      state.pan = null;
+      state.pinch = setupPinch();
+      graphViewport.classList.remove('is-panning');
+      for (const id of state.pointers.keys()) {
+        try { graphViewport.setPointerCapture(id); } catch (e) { /* 指针刚抬起时可能已失效 */ }
+      }
     }
   });
   graphViewport.addEventListener('pointermove', (ev) => {
@@ -1551,6 +2265,8 @@
     state.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const rect = graphViewport.getBoundingClientRect();
     if (state.pinch && state.pointers.size >= 2) {
+      state.pinch.moved = true;
+      state.suppressClickUntil = Date.now() + 400;
       const pts = Array.from(state.pointers.values()).slice(0, 2);
       const a = { x: pts[0].x - rect.left, y: pts[0].y - rect.top };
       const b = { x: pts[1].x - rect.left, y: pts[1].y - rect.top };
@@ -1566,29 +2282,51 @@
       applyView(false);
       return;
     }
-    if (state.pan) {
+    if (state.pan && state.pan.pointerId === ev.pointerId) {
       const dx = ev.clientX - state.pan.startX;
       const dy = ev.clientY - state.pan.startY;
-      if (Math.abs(dx) + Math.abs(dy) > 3) state.pan.moved = true;
+      if (!state.pan.moved) {
+        if (Math.hypot(dx, dy) < 7) return;
+        state.pan.moved = true;
+        state.userAdjustedView = true;
+        state.suppressClickUntil = Date.now() + 400;
+        try { graphViewport.setPointerCapture(ev.pointerId); } catch (e) {}
+        graphViewport.classList.add('is-panning');
+      }
       state.view.tx = state.pan.tx + dx;
       state.view.ty = state.pan.ty + dy;
-      if (state.pan.moved) state.userAdjustedView = true;
       applyView(false);
     }
   });
   function releaseGraphPointer(ev) {
+    if (!state.pointers.has(ev.pointerId)) return;
     state.pointers.delete(ev.pointerId);
-    if (state.pointers.size < 2) state.pinch = null;
-    if (state.pointers.size === 0) { state.pan = null; graphViewport.classList.remove('is-panning'); }
-    else if (state.pointers.size === 1 && !state.pinch) {
-      // 从双指回到单指：从当前指针和当前视角重新开始拖
-      const rest = Array.from(state.pointers.values())[0];
-      state.pan = { startX: rest.x, startY: rest.y, tx: state.view.tx, ty: state.view.ty, moved: true };
+    const pan = state.pan;
+    if (state.pinch) {
+      if (state.pinch.moved) state.suppressClickUntil = Date.now() + 350;
+      state.pinch = null;
+    }
+    if (state.pointers.size === 0) {
+      if (pan && pan.moved) state.suppressClickUntil = Date.now() + 250;
+      if (pan && !pan.moved && pan.startedOnBlank && !state.multiTouched && Date.now() >= state.suppressClickUntil) clearSelection();
+      state.pan = null;
+      state.multiTouched = false;
+      graphViewport.classList.remove('is-panning');
+    } else if (state.pointers.size === 1) {
+      const rest = Array.from(state.pointers.entries())[0];
+      state.pan = {
+        pointerId: rest[0], startX: rest[1].x, startY: rest[1].y,
+        tx: state.view.tx, ty: state.view.ty, moved: true, startedOnBlank: false
+      };
+      try { graphViewport.setPointerCapture(rest[0]); } catch (e) {}
+      state.suppressClickUntil = Date.now() + 400;
     }
   }
   graphViewport.addEventListener('pointerup', releaseGraphPointer);
   graphViewport.addEventListener('pointercancel', releaseGraphPointer);
-  graphViewport.addEventListener('pointerleave', (ev) => { if (!graphViewport.hasPointerCapture(ev.pointerId)) return; });
+  graphViewport.addEventListener('click', (ev) => {
+    if (Date.now() < state.suppressClickUntil) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
 
   $('zoomIn').addEventListener('click', () => zoomCenter(1.2));
   $('zoomOut').addEventListener('click', () => zoomCenter(1 / 1.2));
@@ -1670,15 +2408,13 @@
     if (!story.scenes[sceneId]) return;
     if (sceneView.classList.contains('is-open')) syncSceneTextFromEditor();
     state.currentScene = sceneId;
+    state.selected = { type: 'node', id: sceneId };
     renderSceneView();
     sceneView.classList.add('is-open');
     sceneView.setAttribute('aria-hidden', 'false');
     setInert(sceneView, false);
-    $('sheetCurrentName').textContent = story.scenes[sceneId].title;
-    // 让当前节点在树里立刻带上高亮标记
     renderGraph();
-    if (!state.userAdjustedView) fitGraph(false);
-    else applyView(false);
+    renderInspector();
     sceneView.scrollTop = 0;
   }
   function closeSceneView() {
@@ -1688,9 +2424,8 @@
     sceneView.setAttribute('aria-hidden', 'true');
     setInert(sceneView, true);
     renderGraph();
-    if (!state.userAdjustedView) fitGraph(false);
-    else applyView(false);
-    const node = nodesEl.querySelector(`[data-scene="${state.currentScene}"]`);
+    renderInspector();
+    const node = nodesEl.querySelector('.tree-node.is-selected');
     if (node) node.focus({ preventScroll: true });
   }
   $('backToTree').addEventListener('click', closeSceneView);
@@ -1699,7 +2434,10 @@
   // 添加分支：在当前场景后面接一个新场景（试作版直接添加，不写存档）
   // ------------------------------------------------------------------
   function addBranch() {
-    const parent = story.scenes[state.currentScene];
+    let parentId = state.currentScene;
+    if (state.selected && state.selected.type === 'node') parentId = state.selected.id;
+    else if (state.selected && state.selected.type === 'edge') parentId = state.selected.from;
+    const parent = story.scenes[parentId];
     if (!parent) return;
     if (Object.keys(story.scenes).length >= 12) {
       showToast('试作页先演示到这里，最多 12 个场景');
@@ -1721,13 +2459,29 @@
     const label = isFirst ? '新的选择' : '新的选择 ' + (state.newCount + 1);
     parent.choices.push({ id: 'fresh_choice_' + state.newCount, label, to: newId });
     state.currentScene = newId;
+    state.selected = { type: 'node', id: newId };
     renderGraph();
+    renderInspector();
     fitGraph(true);
+    recordHistory();
     const node = nodesEl.querySelector(`[data-scene="${newId}"]`);
     if (node) node.focus({ preventScroll: true });
-    showToast('已接在「' + parent.title + '」后面，点纸签开始写');
+    showToast('已接在「' + parent.title + '」后面，可在下方改名');
   }
   $('addBranch').addEventListener('click', addBranch);
+  $('inspectorAddChild').addEventListener('click', addBranch);
+  $('previewNode').addEventListener('click', () => {
+    const node = getSelectedNode();
+    if (node) openScene(node.id);
+  });
+  $('deleteNode').addEventListener('click', requestDeleteNode);
+  $('disconnectEdge').addEventListener('click', requestDisconnectEdge);
+  $('previewEdgeTarget').addEventListener('click', () => {
+    const edge = getSelectedEdge();
+    if (edge) openScene(edge.to);
+  });
+  undoBtn.addEventListener('click', undo);
+  redoBtn.addEventListener('click', redo);
 
   // ------------------------------------------------------------------
   // 尺寸变化
@@ -1752,7 +2506,9 @@
   // ------------------------------------------------------------------
   // 启动：默认直接把分支树拉出来，方便打开就看；点「返回」可看顶部下拉的入口
   // ------------------------------------------------------------------
+  recordHistory();
   renderGraph();
+  renderInspector();
   renderSceneView();
   setInert(sceneView, true);
   setInert(navDrawer, true);
@@ -1763,13 +2519,17 @@
     document.body.classList.add('sheet-open');
     treeSheet.setAttribute('aria-hidden', 'false');
     // 第一次打开后给一次轻提示
-    window.setTimeout(() => { if (state.sheetOpen) showToast('点纸签进场景 · 拖空白处平移 · 右上角可缩放'); }, 650);
+    window.setTimeout(() => { if (state.sheetOpen) showToast('点纸签选中可改名·加分支·删除，点连线改选项'); }, 650);
   });
 
   // 给测试/试玩用的小把手（不会写入正式应用）
   window.__branchTrial = {
     story, state,
-    openTree, closeTree, openScene, closeSceneView, addBranch, fitGraph, zoomCenter, renderGraph
+    openTree, closeTree, openScene, closeSceneView, addBranch, fitGraph, zoomCenter, renderGraph,
+    selectNode, selectEdge, clearSelection, renderInspector,
+    undo, redo, requestDeleteNode, requestDisconnectEdge, doDeleteNode, getSelectedNode, getSelectedEdge,
+    snapshotState,
+    layout: () => currentLayout
   };
 })();
 </script>
