@@ -4870,6 +4870,7 @@ html[data-eden-view="clay"] .play-state-item .play-state-chip { min-width: 0; }
 html[data-eden-view="clay"] .play-state-use { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 38px; padding: 6px 12px; border: 1px solid #9c4526; border-radius: 999px; background: #b4532f; color: #fff9f2; font-family: var(--font-text); font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal; overflow-wrap: anywhere; cursor: pointer; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border-color: #85371a; }
 /* ===== EDEN ticket skin v5 end ===== */
+  /* ===== EDEN branch tree css BEGIN ===== */
   /* ============================================================
    * 0.21.0 当前事件分支树（只读视图，Batch 1）
    * ============================================================ */
@@ -4946,6 +4947,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     #btSheet .bt-legend { left: 8px; top: 8px; gap: 7px; padding: 4px 8px; }
     #btSheet .bt-hint { max-width: calc(100% - 104px); font-size: 9.5px; }
   }
+  /* ===== EDEN branch tree css END ===== */
 </style>
 </head>
 <body>
@@ -5231,6 +5233,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   <div id="storyImmersion" class="ed-immersion" role="dialog" aria-modal="true" aria-label="沉浸写正文" hidden></div>
   <div id="coverCropLayer" class="cover-crop" role="dialog" aria-modal="true" aria-labelledby="coverCropTitle" hidden></div>
 
+  <!-- ===== EDEN branch tree html BEGIN ===== -->
   <section class="bt-sheet" id="btSheet" role="dialog" aria-modal="true" aria-label="当前事件分支树" hidden>
     <div class="bt-head">
       <div class="bt-head-main">
@@ -5259,6 +5262,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     </div>
     <div class="bt-detail" id="btDetail" aria-live="polite">点一张纸签，进入现有的场景编辑器；点连线看它是哪个选项。</div>
   </section>
+  <!-- ===== EDEN branch tree html END ===== -->
 
 </div>
 
@@ -5566,7 +5570,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.21.0';
+  var APP_VERSION = '0.21.1';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -14742,6 +14746,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     return 'exit';
   }
 
+  /* ===== EDEN branch tree js BEGIN ===== */
   /* ============================================================
    * 7.5 当前事件分支树（0.21.0 Batch 1：只读视图）
    * 只读当前事件：真正的正文与选项编辑仍走原有场景编辑器。
@@ -15099,6 +15104,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && btState.open) { e.preventDefault(); btClose(); } });
   }
+  /* ===== EDEN branch tree js END ===== */
 
   /* ============================================================
    * 8. 启动与测试钩子
