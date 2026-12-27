@@ -4978,6 +4978,127 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     #btSheet .bt-edit-label { width: 46px; font-size: 11px; }
     #btSheet .bt-btn, #btSheet .bt-edit-input { min-height: 38px; }
   }
+
+  /* ============================================================
+   * 0.23.0 世界 / 切片 / 区域：内嵌结构树主视图（A+B）
+   * ============================================================ */
+  .bt-main-shell { display: flex; flex-direction: column; gap: 8px; }
+  .bt-main-page { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; min-width: 0; }
+  .bt-main-orig[hidden] { display: none !important; }
+  .bt-main-page [hidden], .bt-main-shell [hidden] { display: none !important; }
+  .bt-main-switch { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 2px; min-width: 0; }
+  .bt-main-switch-btns { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--clay-surface-2, #f3ede2); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 999px; flex: none; }
+  .btm-switch-btn { min-height: 32px; padding: 4px 13px; font: inherit; font-family: var(--font-text); font-size: 12px; line-height: 1.3; color: var(--clay-muted, #7a6e60); background: transparent; border: 0; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btm-switch-btn.is-on { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-surface, #fcf9f4); font-weight: 600; box-shadow: 0 1px 2px rgba(68, 48, 30, .08); }
+  .bt-main-switch-hint { font-family: var(--font-text); font-size: 11px; line-height: 1.4; color: var(--clay-muted, #7a6e60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .btm-head { display: flex; flex-direction: column; gap: 8px; margin: 0 2px 2px; min-width: 0; }
+  .btm-head-main { min-width: 0; }
+  .btm-crumb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .btm-crumb { display: inline-flex; align-items: center; min-height: 28px; margin-left: -6px; padding: 3px 7px; font: inherit; font-family: var(--font-text); font-size: 11.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+  .btm-crumb:hover { color: var(--clay-ink, #2c2620); background: var(--clay-surface-2, #f3ede2); }
+  .btm-kicker { font-family: var(--font-text); font-size: 10.5px; font-weight: 600; line-height: 1.4; letter-spacing: .08em; color: var(--clay-accent-ink, #8c3f24); }
+  .btm-title { margin: 1px 0 0; font-family: var(--clay-serif, Georgia, serif); font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: .01em; color: var(--clay-ink, #2c2620); overflow-wrap: anywhere; }
+  .btm-stats { margin: 4px 0 0; font-family: var(--font-text); font-size: 12px; line-height: 1.55; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .btm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btm-act { min-height: 36px; padding: 5px 11px; font: inherit; font-family: var(--font-text); font-size: 12px; line-height: 1.3; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btm-act:hover { background: var(--clay-surface-2, #f3ede2); }
+  .btm-act:active { background: var(--clay-surface-3, #ebe3d5); }
+  .btm-act.is-primary { color: #fff9f2; background: #b4532f; border-color: #9c4526; font-weight: 600; }
+  .btm-act.is-primary:hover { background: #a44726; }
+
+  .bt-main-tree { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .bt-main-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 1px 2px 0; min-width: 0; }
+  .bt-main-bar-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; flex: 1 1 100%; }
+  .bt-main-kicker { font-family: var(--font-text); font-size: 10.5px; font-weight: 600; line-height: 1.4; letter-spacing: .05em; color: var(--clay-accent-ink, #8c3f24); white-space: nowrap; }
+  .bt-main-title { font-family: var(--clay-serif, Georgia, serif); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--clay-ink, #2c2620); overflow-wrap: anywhere; }
+  .bt-main-sub { flex-basis: 100%; font-family: var(--font-text); font-size: 11px; line-height: 1.45; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .bt-main-bar-actions { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+  .btm-btn { flex: none; min-height: 38px; padding: 0 12px; font: inherit; font-family: var(--font-text); font-size: 12.5px; line-height: 1.3; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .btm-btn:hover:not(:disabled) { background: var(--clay-surface-2, #f3ede2); }
+  .btm-btn:active:not(:disabled) { background: var(--clay-surface-3, #ebe3d5); }
+  .btm-btn:disabled { opacity: .42; cursor: default; }
+  .btm-btn.is-primary { color: #fff9f2; background: #b4532f; border-color: #9c4526; font-weight: 600; }
+  .btm-btn.is-primary:hover:not(:disabled) { background: #a44726; }
+  .btm-btn.is-on { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-accent-soft, #f4e2d5); border-color: var(--clay-accent-line, #e7c7b3); font-weight: 600; }
+  .btm-btn.is-danger { color: #8c3f24; background: #fbf1e8; border-color: #e1c2b4; }
+  .btm-btn.is-danger:hover:not(:disabled) { background: #f5e1d8; }
+
+  .bt-main-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 2px; font-family: var(--font-text); font-size: 10.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); min-width: 0; }
+  .bt-main-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .bt-main-legend i { display: inline-block; width: 15px; height: 0; border-top: 2px solid #8f8372; }
+  .bt-main-legend i.is-dash { border-top-style: dashed; border-top-color: #b3a48f; }
+
+  .bt-main-viewport { position: relative; height: clamp(360px, 48vh, 480px); min-height: 0; overflow: hidden; border: 1px solid var(--clay-line, #e2d8c9); border-radius: 16px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background:
+      radial-gradient(circle at 1px 1px, rgba(120, 95, 60, .13) 1px, transparent 1.4px) 0 0 / 22px 22px,
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 60%),
+      var(--clay-bg, #f3eee5);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+  .bt-main-tree.is-editing .bt-main-viewport { height: clamp(260px, 34vh, 360px); }
+  .bt-main-viewport.is-dragging { cursor: grabbing; }
+  .bt-main-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .bt-main-wires { position: absolute; left: 0; top: 0; display: block; overflow: visible; pointer-events: none; }
+  .bt-main-wire { fill: none; stroke: rgba(122, 110, 96, .52); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bt-main-wire.is-ref { stroke: rgba(122, 110, 96, .42); stroke-dasharray: 5 6; }
+  .bt-main-nodes { position: absolute; inset: 0; }
+  .btm-node { position: absolute; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 9px 10px 8px; text-align: left; font: inherit; font-family: var(--font-text); color: var(--clay-text, #3a322a); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 12px; box-shadow: 0 1px 0 rgba(80, 55, 30, .06), 0 10px 18px -14px rgba(68, 48, 30, .42); box-sizing: border-box; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .12s ease, box-shadow .12s ease, transform .12s ease; }
+  .btm-node::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #6f8a6a; }
+  .btm-node.is-root { border-color: #d5c8b5; background: #fffaf4; }
+  .btm-node.is-root::before { background: var(--clay-accent, #c15f3c); }
+  .btm-node.is-kind-region::before { background: #8a9a7a; }
+  .btm-node.is-kind-event::before { background: #6f8a6a; }
+  .btm-node.is-kind-ref-common::before, .btm-node.is-kind-ref-global::before, .btm-node.is-kind-ref-orphan::before { background: #b3a48f; }
+  .btm-node.is-ref { background: rgba(247, 242, 233, .9); border-style: dashed; box-shadow: none; }
+  .btm-node:hover { border-color: var(--clay-accent-line, #e7c7b3); }
+  .btm-node:active { transform: scale(.985); }
+  .btm-node.is-selected { border-style: solid; border-color: var(--clay-accent, #c15f3c); box-shadow: 0 0 0 2px rgba(193, 95, 60, .14), 0 10px 18px -14px rgba(68, 48, 30, .42); }
+  .btm-node-top { flex: none; display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .btm-node-kicker { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 600; line-height: 1.45; letter-spacing: .03em; color: var(--clay-accent-ink, #8c3f24); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btm-node-tags { flex: none; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+  .btm-tag { padding: 1px 5px; font-size: 9px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: var(--clay-surface-2, #f3ede2); border-radius: 4px; white-space: nowrap; }
+  .btm-tag.is-off { color: #7a6e60; background: #ebe3d6; }
+  .btm-tag.is-warn { color: #8c3f24; background: #f4e2d5; }
+  .btm-tag.is-shared { color: #566b4d; background: #e6efe0; }
+  .btm-node-name { flex: none; font-family: var(--clay-serif, Georgia, serif); font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--clay-ink, #2c2620); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btm-node.is-root .btm-node-name { font-size: 18px; }
+  .btm-node-sub { flex: 1 1 auto; min-height: 0; font-size: 10px; line-height: 1.45; color: var(--clay-muted, #7a6e60); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .btm-node.is-root .btm-node-sub { font-size: 10.5px; }
+  .bt-main-tools { position: absolute; right: 9px; bottom: 10px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+  .bt-main-tools button { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; font: inherit; font-size: 18px; line-height: 1; color: var(--clay-ink, #2c2620); background: rgba(252, 249, 244, .96); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; box-shadow: 0 4px 10px -6px rgba(68, 48, 30, .28); cursor: pointer; }
+  .bt-main-tools button:hover { background: var(--clay-surface-2, #f3ede2); }
+  .bt-main-tools button svg { width: 16px; height: 16px; display: block; }
+  .bt-main-hint { position: absolute; left: 50%; bottom: 10px; z-index: 2; max-width: calc(100% - 118px); transform: translateX(-50%); padding: 4px 10px; font-family: var(--font-text); font-size: 10px; line-height: 1.45; text-align: center; color: var(--clay-muted, #7a6e60); background: rgba(252, 249, 244, .9); border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+  .bt-main-edit-panel { padding: 10px 12px 12px; background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 14px; box-shadow: var(--clay-shadow-card, 0 1px 2px rgba(68, 48, 30, .04), 0 10px 24px -18px rgba(68, 48, 30, .22)); }
+  .btm-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .btm-edit-title { font-family: var(--font-text); font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--clay-accent-ink, #8c3f24); }
+  .btm-edit-history { display: inline-flex; align-items: center; gap: 6px; }
+  .btm-edit-kicker { margin: 8px 0 5px; font-family: var(--font-text); font-size: 11px; font-weight: 600; color: var(--clay-muted, #7a6e60); }
+  .btm-edit-note { margin: 4px 0; font-family: var(--font-text); font-size: 11.5px; line-height: 1.6; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .btm-edit-empty { padding: 4px 0 2px; }
+  .btm-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+  .btm-edit-label { flex: none; width: 52px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); }
+  .btm-edit-input { flex: 1 1 140px; min-width: 0; min-height: 38px; padding: 6px 9px; font: inherit; font-family: var(--font-text); font-size: 12.5px; line-height: 1.4; color: var(--clay-ink, #2c2620); background: #fffdf9; border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 8px; box-sizing: border-box; }
+  .btm-edit-input:focus { outline: 2px solid var(--clay-accent-line, #e7c7b3); outline-offset: 1px; border-color: var(--clay-accent, #c15f3c); }
+  .btm-edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .btm-confirm { margin-top: 8px; padding: 8px 10px; font-family: var(--font-text); font-size: 12px; line-height: 1.6; color: #8c3f24; background: var(--clay-danger-soft, #f5e1d8); border: 1px solid #e7c7b3; border-radius: 8px; }
+  .btm-confirm-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .bt-main-detail { padding: 2px 3px 0; font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .bt-main-detail b { color: var(--clay-ink, #2c2620); font-weight: 600; }
+
+  @media (max-width: 520px) {
+    .bt-main-switch-hint { display: none; }
+    .btm-title { font-size: 23px; }
+    .btm-act { min-height: 36px; padding: 5px 10px; font-size: 11.5px; }
+    .btm-head { gap: 7px; }
+    .btm-actions { gap: 5px; }
+    .btm-btn { min-height: 40px; padding: 0 11px; }
+    .btm-edit-panel { padding: 9px 10px 10px; }
+    .btm-edit-label { width: 46px; font-size: 11px; }
+    .bt-main-legend { font-size: 10px; gap: 4px 8px; }
+    .bt-main-viewport { height: clamp(350px, 47vh, 460px); }
+    .bt-main-tree.is-editing .bt-main-viewport { height: clamp(250px, 33vh, 340px); }
+  }
   /* ===== EDEN branch tree css END ===== */
 </style>
 </head>
@@ -5603,7 +5724,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.22.0';
+  var APP_VERSION = '0.23.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -6599,6 +6720,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     else if (route.name === 'settings') content.innerHTML = renderSettings();
     else content.innerHTML = renderSoon(route);
     hydrateTicketSlots(content);
+    btMainAfterRender();
     btSyncLogo();
   }
 
@@ -9622,7 +9744,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
 
   /* ---------- 世界页：名称/简介/规则是只读的，点「编辑设定」才展开 ---------- */
-  function renderWorldHome() {
+  function renderWorldHome(route) {
     var story = getStory();
     var allIds = Object.keys(story.nodes);
     var totalRegions = 0;
@@ -9665,6 +9787,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         '<span class="wb-entry-num">' + orphanCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     }
     html += '</div></div>';
+    if (typeof btMainIsTree === 'function' && btMainIsTree(route)) return btMainRender(route, html);
+    if (typeof btMainListWrap === 'function') return btMainListWrap(route, html);
     return html;
   }
 
@@ -9742,6 +9866,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         '<span class="wb-entry-main"><span class="wb-entry-title">全局事件</span><span class="wb-entry-sub">' + esc(GLOBAL_SCOPE_COPY) + '</span></span>' +
         '<span class="wb-entry-num">' + gCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     html += '</div>';
+    if (typeof btMainIsTree === 'function' && btMainIsTree(route)) return btMainRender(route, html);
+    if (typeof btMainListWrap === 'function') return btMainListWrap(route, html);
     return html;
   }
 
@@ -9951,6 +10077,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
           '<span class="wb-entry-num">' + gAll.length + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>' +
         '</div></div>';
     }
+    if (typeof btMainIsTree === 'function' && btMainIsTree(route)) return btMainRender(route, html);
+    if (typeof btMainListWrap === 'function') return btMainListWrap(route, html);
     return html;
   }
 
@@ -14803,11 +14931,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   function btSyncLogo() {
     var logo = document.querySelector('.topbar .logo');
     if (!logo) return;
-    var ready = btIsAvailable();
+    var evtReady = btIsAvailable();
+    var structReady = typeof btStructureReady === 'function' ? btStructureReady(state.page) : false;
+    var ready = evtReady || structReady;
     logo.classList.toggle('is-branch-ready', ready);
     if (ready) {
-      logo.setAttribute('title', btState.open ? '点此收起分支树' : '点此展开当前事件的分支树');
-      logo.setAttribute('aria-expanded', btState.open ? 'true' : 'false');
+      var expanded = btState.open || (structReady && btMainMode === 'tree');
+      logo.setAttribute('title', expanded ? '点此收起分支树' : (evtReady ? '点此展开当前事件的分支树' : '点此展开分支树'));
+      logo.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     } else {
       logo.removeAttribute('title');
       logo.removeAttribute('aria-expanded');
@@ -15401,7 +15532,15 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     ['btnMenu', 'btnSearch'].forEach(function (id) { var b = document.getElementById(id); if (b) b.inert = false; });
     btSyncLogo();
   }
-  function btToggle() { if (!btIsAvailable()) return; if (btState.open) btClose(); else btOpen(); }
+  function btToggle() {
+    if (btState.open) { btClose(); return; }
+    if (typeof btStructureReady === 'function' && btStructureReady(state.page)) {
+      btMainSetMode(btMainMode === 'tree' ? 'list' : 'tree');
+      return;
+    }
+    if (!btIsAvailable()) return;
+    btOpen();
+  }
   function bindBranchTree() {
     var sheet = btSheetEl(), vp = document.getElementById('btViewport');
     if (!sheet || !vp) return;
@@ -15507,12 +15646,1033 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       btZoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
     }, { passive: false });
     window.addEventListener('resize', function () {
+      if (typeof btMainOnResize === 'function') btMainOnResize();
       if (!btState.open) return;
       var topbar = document.querySelector('.topbar');
       if (topbar) sheet.style.top = Math.max(0, Math.round(topbar.getBoundingClientRect().bottom)) + 'px';
       btFit();
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && btState.open) { e.preventDefault(); btClose(); } });
+    if (typeof bindBranchMain === 'function') bindBranchMain();
+  }
+
+  /* ============================================================
+   * 7.6 世界 / 切片 / 区域结构树主视图（0.23.0 A+B）
+   * 主视图内嵌页面主体；结构节点只读钻取（A）+ 树上编辑（B）。
+   * 事件场景编辑仍走 7.5 的 #btSheet 与原场景编辑器。
+   * ============================================================ */
+  var BT_MAIN_ROOT_W = 216, BT_MAIN_ROOT_H = 96;
+  var BT_MAIN_CHILD_W = 150, BT_MAIN_CHILD_H = 92;
+  var BT_MAIN_GAP_X = 14, BT_MAIN_ROW_GAP = 12, BT_MAIN_BRANCH_GAP = 54, BT_MAIN_PAD = 14;
+  var BT_MAIN_HISTORY_LIMIT = 50;
+  var btMainMode = 'tree';
+  var btMain = {
+    active: false, scopeKey: '', edit: false, selectedKey: '', confirm: null,
+    undoStack: [], redoStack: [], scale: 1, tx: 0, ty: 0, layout: null, model: null,
+    sub: null, drag: null, pinch: null, pointers: {}, suppressClickUntil: 0,
+    pendingEventId: '', keepHistory: false
+  };
+
+  function btMainPageKey(route) {
+    if (!route) return '';
+    if (route.name === 'world') return 'world';
+    if (route.name === 'slice') return 'slice:' + (route.sliceId || '');
+    if (route.name === 'region') return route.regionId === GLOBAL_REGION ? 'global' : 'region:' + (route.sliceId || '') + ':' + (route.regionId || '');
+    return '';
+  }
+  function btStructureReady(route) {
+    return !!btMainPageKey(route) && btMainCanTreeFor(route);
+  }
+  function btMainCanTreeFor(route) {
+    if (!route) return false;
+    var story = getStory();
+    if (route.name === 'world') {
+      return (Array.isArray(data.slices) && data.slices.length > 0) || globalEventIds(story).length > 0 || orphanEventIds(story).length > 0;
+    }
+    if (route.name === 'slice') {
+      var sl = getSlice(route.sliceId);
+      if (!sl) return false;
+      return (Array.isArray(sl.regions) && sl.regions.length > 0) || sliceCommonEventIds(story, sl.id).length > 0 || globalEventIds(story).length > 0;
+    }
+    if (route.name === 'region') {
+      if (route.regionId === GLOBAL_REGION) return globalEventIds(story).length > 0;
+      var host = getSlice(route.sliceId);
+      var reg = getRegion(route.sliceId, route.regionId);
+      if (!host || !reg) return false;
+      return eventIdsForRegion(story, host.id, reg.id).length > 0 || sliceCommonEventIds(story, host.id).length > 0 || globalEventIds(story).length > 0;
+    }
+    return false;
+  }
+  function btMainIsTree(route) {
+    return btMainMode === 'tree' && btMainCanTreeFor(route);
+  }
+  function btMainIssueMap() {
+    var map = {};
+    try {
+      storyIssues(getStory(), data.items, data.slices).forEach(function (issue) {
+        if (!issue || !issue.nodeId || issue.soft) return;
+        map[issue.nodeId] = (map[issue.nodeId] || 0) + 1;
+      });
+    } catch (_) { }
+    return map;
+  }
+  function btMainEventCard(id, node, issues) {
+    var display = eventDisplay(node);
+    var mode = eventShowMode(node);
+    var rule = mode === 'random' ? '随机 · 权重 ' + eventWeight(node) : mode === 'condition' ? '条件出现' : '总是出现';
+    var badges = [];
+    if (!eventEnabled(node)) badges.push({ text: '已停用', cls: 'is-off' });
+    if (issues && issues[id]) badges.push({ text: '待检查 ' + issues[id], cls: 'is-warn' });
+    return {
+      key: 'e:' + id, kind: 'event', eventId: id, label: display.title, kicker: rule,
+      sub: display.sceneCount + ' 个场景' + (display.excerpt ? ' · ' + display.excerpt : ''), badges: badges
+    };
+  }
+  function btMainCommonCard(sliceId, shared) {
+    var n = sliceCommonEventIds(getStory(), sliceId).length;
+    return {
+      key: 'ref:common', kind: 'ref-common', sliceId: sliceId, label: '本世界通用事件', kicker: '事件池',
+      sub: n + ' 件 · ' + (shared ? '共享引用，在所有区域都可能出现' : '只在所属切片的区域出现'),
+      ref: !!shared, badges: shared ? [{ text: '共享', cls: 'is-shared' }] : []
+    };
+  }
+  function btMainGlobalCard(shared) {
+    var n = globalEventIds(getStory()).length;
+    return {
+      key: 'ref:global', kind: 'ref-global', label: '全局事件', kicker: '不挑世界、不挑区域',
+      sub: n + ' 件 · ' + (shared ? '共享引用，在所有切片的任何区域都可能出现' : '不挑地方的事件'),
+      ref: !!shared, badges: shared ? [{ text: '共享', cls: 'is-shared' }] : []
+    };
+  }
+  function btMainBuildModel(route) {
+    if (!route) return null;
+    var story = getStory();
+    var issues = btMainIssueMap();
+    if (btMain.sub && btMain.sub.type === 'common' && (route.name === 'slice' || route.name === 'region')) {
+      var poolSlice = getSlice(btMain.sub.sliceId);
+      if (poolSlice && route.sliceId === poolSlice.id) {
+        var pids = sliceCommonEventIds(story, poolSlice.id);
+        return {
+          root: {
+            key: 'root', kind: 'pool', isRoot: true, sliceId: poolSlice.id, label: '本世界通用事件',
+            kicker: '事件池 · ' + sliceName(poolSlice),
+            sub: pids.length + ' 件 · 只在「' + sliceName(poolSlice) + '」的区域出现', badges: []
+          },
+          children: pids.map(function (id) { return btMainEventCard(id, story.nodes[id], issues); })
+        };
+      }
+      btMain.sub = null;
+    }
+    if (route.name === 'world') {
+      var slices = Array.isArray(data.slices) ? data.slices : [];
+      var kids = [];
+      var totalRegions = 0;
+      slices.forEach(function (sl) {
+        if (!sl || !sl.id) return;
+        var regs = Array.isArray(sl.regions) ? sl.regions : [];
+        totalRegions += regs.length;
+        var regNames = regs.map(function (r) { return regionName(r); });
+        var count = eventIdsForSlice(story, sl.id).length;
+        kids.push({
+          key: 's:' + sl.id, kind: 'slice', sliceId: sl.id, label: sliceName(sl), kicker: '切片世界',
+          sub: regs.length + ' 个区域 · ' + count + ' 件事件' + (regNames.length ? ' · 区域：' + regNames.join('、') : ' · 还没有区域'),
+          badges: []
+        });
+      });
+      var gids = globalEventIds(story);
+      if (gids.length) kids.push(btMainGlobalCard(false));
+      var oids = orphanEventIds(story);
+      if (oids.length) {
+        kids.push({
+          key: 'ref:orphan', kind: 'ref-orphan', label: '待归属事件', kicker: '需重新安排',
+          sub: oids.length + ' 件 · 所在切片或区域不在了', ref: true, badges: [{ text: '待处理', cls: 'is-warn' }]
+        });
+      }
+      return {
+        root: {
+          key: 'root', kind: 'world', isRoot: true, label: '世界', kicker: '所有世界',
+          sub: slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + Object.keys(story.nodes).length + ' 件事件', badges: []
+        },
+        children: kids
+      };
+    }
+    if (route.name === 'slice') {
+      var slice = getSlice(route.sliceId);
+      if (!slice) return null;
+      var regions = Array.isArray(slice.regions) ? slice.regions : [];
+      var items = regions.map(function (reg) {
+        if (!reg || !reg.id) return null;
+        return {
+          key: 'r:' + slice.id + ':' + reg.id, kind: 'region', sliceId: slice.id, regionId: reg.id,
+          label: regionName(reg), kicker: '区域',
+          sub: eventIdsForRegion(story, slice.id, reg.id).length + ' 件区域事件', badges: []
+        };
+      }).filter(Boolean);
+      items.push(btMainCommonCard(slice.id, false));
+      items.push(btMainGlobalCard(true));
+      var tags = sliceTagsOf(slice);
+      return {
+        root: {
+          key: 'root', kind: 'slice', isRoot: true, sliceId: slice.id, label: sliceName(slice), kicker: '切片世界',
+          sub: (tags.length ? '标签：' + tags.join('、') + ' · ' : '') + regions.length + ' 个区域 · ' + eventIdsForSlice(story, slice.id).length + ' 件事件', badges: []
+        },
+        children: items
+      };
+    }
+    if (route.name === 'region') {
+      if (route.regionId === GLOBAL_REGION) {
+        var globalIds = globalEventIds(story);
+        if (!globalIds.length) return null;
+        var enabledGlobal = globalIds.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+        return {
+          root: {
+            key: 'root', kind: 'global', isRoot: true, label: '全局事件', kicker: '不挑世界、不挑区域',
+            sub: '共 ' + globalIds.length + ' 件事件 · 已启用 ' + enabledGlobal + ' 件', badges: []
+          },
+          children: globalIds.map(function (id) { return btMainEventCard(id, story.nodes[id], issues); })
+        };
+      }
+      var rs = getSlice(route.sliceId);
+      var rg = getRegion(route.sliceId, route.regionId);
+      if (!rs || !rg) return null;
+      var ids = eventIdsForRegion(story, rs.id, rg.id);
+      var enabled = ids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      var regionKids = ids.map(function (id) { return btMainEventCard(id, story.nodes[id], issues); });
+      regionKids.push(btMainCommonCard(rs.id, true));
+      regionKids.push(btMainGlobalCard(true));
+      return {
+        root: {
+          key: 'root', kind: 'region', isRoot: true, sliceId: rs.id, regionId: rg.id,
+          label: regionName(rg), kicker: sliceName(rs) + ' · 区域',
+          sub: '共 ' + ids.length + ' 件区域事件 · 已启用 ' + enabled + ' 件', badges: []
+        },
+        children: regionKids
+      };
+    }
+    return null;
+  }
+  function btMainFindNode(model, key) {
+    if (!model || !key) return null;
+    if (model.root && model.root.key === key) return model.root;
+    for (var i = 0; i < model.children.length; i++) if (model.children[i].key === key) return model.children[i];
+    return null;
+  }
+  function btMainSelectedNode() { return btMainFindNode(btMain.model, btMain.selectedKey); }
+  function btMainComputeLayout(model, viewportW) {
+    var rootW = BT_MAIN_ROOT_W, rootH = BT_MAIN_ROOT_H, childW = BT_MAIN_CHILD_W, childH = BT_MAIN_CHILD_H;
+    var gapX = BT_MAIN_GAP_X, rowGap = BT_MAIN_ROW_GAP, branchGap = BT_MAIN_BRANCH_GAP, pad = BT_MAIN_PAD;
+    var vw = Math.max(280, viewportW || 390);
+    var cols = Math.max(1, Math.min(4, Math.floor((vw - pad * 2 + gapX) / (childW + gapX))));
+    var n = model.children.length;
+    var rows = n ? Math.ceil(n / cols) : 0;
+    var gridW = cols * childW + (cols - 1) * gapX;
+    var contentW = Math.max(rootW, gridW);
+    var width = contentW + pad * 2;
+    var height = pad + rootH + (n ? branchGap + rows * childH + (rows - 1) * rowGap : 0) + pad;
+    var pos = {};
+    pos.root = { x: pad + (contentW - rootW) / 2, y: pad, w: rootW, h: rootH };
+    for (var i = 0; i < n; i++) {
+      var row = Math.floor(i / cols), col = i % cols;
+      var rowStart = Math.ceil(i / cols) * cols;
+      var rowCount = Math.min(cols, n - rowStart);
+      var rowW = rowCount * childW + (rowCount - 1) * gapX;
+      var startX = pad + (contentW - rowW) / 2;
+      pos[model.children[i].key] = {
+        x: startX + col * (childW + gapX),
+        y: pad + rootH + branchGap + row * (childH + rowGap),
+        w: childW, h: childH
+      };
+    }
+    return { width: width, height: height, pos: pos, cols: cols, rows: rows, vw: vw };
+  }
+  function btMainApplyView() {
+    var stage = document.getElementById('btMainStage');
+    if (stage) stage.style.transform = 'translate(' + btMain.tx + 'px,' + btMain.ty + 'px) scale(' + btMain.scale + ')';
+  }
+  function btMainFit(all) {
+    var vp = document.getElementById('btMainViewport'), layout = btMain.layout;
+    if (!vp || !layout) return;
+    var vw = vp.clientWidth || 390, vh = vp.clientHeight || 420;
+    var s;
+    if (all) s = Math.min((vw - 20) / layout.width, (vh - 20) / layout.height, 1.05);
+    else s = Math.min((vw - 10) / layout.width, 1);
+    s = Math.max(0.22, Math.min(1.6, s));
+    btMain.scale = s;
+    btMain.tx = Math.round((vw - layout.width * s) / 2);
+    btMain.ty = all ? Math.max(8, Math.round((vh - layout.height * s) / 2)) : 8;
+    btMainApplyView();
+  }
+  function btMainZoomAt(factor, cx, cy) {
+    var vp = document.getElementById('btMainViewport');
+    if (!vp) return;
+    if (cx === undefined || cy === undefined) { cx = vp.clientWidth / 2; cy = vp.clientHeight / 2; }
+    var old = btMain.scale, s = Math.max(0.22, Math.min(1.6, old * factor));
+    if (s === old) return;
+    btMain.tx = cx - (cx - btMain.tx) * (s / old);
+    btMain.ty = cy - (cy - btMain.ty) * (s / old);
+    btMain.scale = s;
+    btMainApplyView();
+  }
+  function btMainTagHtml(node) {
+    return (node.badges || []).map(function (b) {
+      return '<span class="btm-tag ' + esc(b.cls || '') + '">' + esc(b.text) + '</span>';
+    }).join('');
+  }
+  function btMainNodeHtml(node, p, isRoot) {
+    var cls = 'btm-node is-kind-' + node.kind + (isRoot ? ' is-root' : '') + (node.ref ? ' is-ref' : '') + (btMain.selectedKey === node.key ? ' is-selected' : '');
+    var aria = (node.label || '') + (node.sub ? '：' + node.sub : '') + (node.ref ? '（共享引用）' : '');
+    return '<button type="button" class="' + cls + '" data-btm-node="' + esc(node.key) + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px" aria-label="' + esc(aria) + '">' +
+      '<span class="btm-node-top"><span class="btm-node-kicker">' + esc(node.kicker || '') + '</span><span class="btm-node-tags">' + btMainTagHtml(node) + '</span></span>' +
+      '<span class="btm-node-name">' + esc(node.label) + '</span><span class="btm-node-sub">' + esc(node.sub || '') + '</span></button>';
+  }
+  function btMainPaint() {
+    var model = btMain.model, layout = btMain.layout;
+    if (!model || !layout) return;
+    var titleEl = document.getElementById('btMainTitle'), subEl = document.getElementById('btMainSub');
+    var legendEl = document.getElementById('btMainLegend'), nodesEl = document.getElementById('btMainNodes');
+    var wiresEl = document.getElementById('btMainWires'), stageEl = document.getElementById('btMainStage');
+    var treeEl = document.getElementById('btMainTree'), backBtn = document.getElementById('btMainBack');
+    var editBtn = document.getElementById('btMainEditToggle');
+    var barMain = document.querySelector('.bt-main-bar-main');
+    if (barMain) barMain.style.display = btMain.sub ? '' : 'none';
+    if (titleEl) titleEl.textContent = model.root.label;
+    if (subEl) subEl.textContent = model.root.sub || '';
+    if (legendEl) legendEl.innerHTML = '<span><i class="is-solid"></i>归属 / 包含</span><span><i class="is-dash"></i>共享引用</span>';
+    if (treeEl) treeEl.classList.toggle('is-editing', !!btMain.edit);
+    if (backBtn) backBtn.hidden = !btMain.sub;
+    if (editBtn) {
+      editBtn.textContent = btMain.edit ? '完成' : '编辑';
+      editBtn.setAttribute('aria-pressed', btMain.edit ? 'true' : 'false');
+      editBtn.classList.toggle('is-on', !!btMain.edit);
+    }
+    if (!nodesEl || !wiresEl || !stageEl) return;
+    stageEl.style.width = layout.width + 'px';
+    stageEl.style.height = layout.height + 'px';
+    var wires = '';
+    var rp = layout.pos.root;
+    var rootCx = rp.x + rp.w / 2, rootBottom = rp.y + rp.h, busY = rootBottom + 22;
+    var nodesHtml = btMainNodeHtml(model.root, rp, true);
+    model.children.forEach(function (node) {
+      var p = layout.pos[node.key];
+      if (!p) return;
+      nodesHtml += btMainNodeHtml(node, p, false);
+      var cx = p.x + p.w / 2;
+      wires += '<path class="bt-main-wire' + (node.ref ? ' is-ref' : '') + '" d="M ' + rootCx + ' ' + rootBottom + ' V ' + busY + ' H ' + cx + ' V ' + p.y + '"></path>';
+    });
+    wiresEl.setAttribute('viewBox', '0 0 ' + layout.width + ' ' + layout.height);
+    wiresEl.setAttribute('width', layout.width);
+    wiresEl.setAttribute('height', layout.height);
+    wiresEl.innerHTML = wires;
+    nodesEl.innerHTML = nodesHtml;
+    btMainApplyView();
+    btMainRenderEditPanel();
+    btMainUpdateDetail();
+  }
+  function btMainUpdateDetail() {
+    var el = document.getElementById('btMainDetail');
+    if (!el) return;
+    var node = btMainSelectedNode();
+    if (btMain.edit) {
+      if (node) el.innerHTML = '已选「<b>' + esc(node.label) + '</b>」：在下方改名、新建、改归属或删除；点右上角「完成」回到只读浏览。';
+      else el.textContent = '编辑模式：点一张纸签或根节点选中，在下方编辑；点「完成」回到只读浏览。';
+      return;
+    }
+    if (btMain.sub) el.textContent = '事件池视图：点事件卡直接打开它的分支树；点「返回上一级」回上一张结构图。';
+    else if (modelHasReferenceOnly()) el.textContent = '点共享引用看该事件池；点切片或区域纸签进入下一层。顶部 EDEN 或「列表」切回原页面。';
+    else el.textContent = '点纸签进入下一层；点事件卡直接打开它的分支树。顶部 EDEN 或「列表」切回原页面。';
+  }
+  function modelHasReferenceOnly() {
+    return false;
+  }
+  function btMainEditButtons(html) { return html; }
+  function btMainConfirmHtml(node) {
+    var c = btMain.confirm;
+    if (!c || !node) return '';
+    var text = '', label = '确认删除', match = false;
+    if (c.type === 'delete-event' && node.kind === 'event' && c.eventId === node.eventId) {
+      match = true; text = '把事件「' + esc(node.label) + '」移进垃圾桶？之后可以在垃圾桶里放回原样。'; label = '确认删除';
+    } else if (c.type === 'delete-slice' && node.kind === 'slice' && c.sliceId === node.sliceId) {
+      match = true; text = '删除切片「' + esc(node.label) + '」？里面的事件不会被删掉，会留在待归属。'; label = '确认删除切片';
+    } else if (c.type === 'delete-region' && node.kind === 'region' && c.sliceId === node.sliceId && c.regionId === node.regionId) {
+      match = true; text = '删除区域「' + esc(node.label) + '」？里面的事件不会被删掉，会留在待归属。'; label = '确认删除区域';
+    }
+    if (!match) return '';
+    return '<div class="btm-confirm" role="alert"><div>' + text + '</div><div class="btm-confirm-actions"><button type="button" class="btm-btn is-danger" data-btm-action="confirm-delete">' + label + '</button><button type="button" class="btm-btn" id="btMainCancelDelete" data-btm-action="cancel-delete">取消</button></div></div>';
+  }
+  function btMainLocationList() {
+    var list = [{ scope: 'global', sliceId: '', regionId: '', label: '全局事件' }];
+    var slices = Array.isArray(data.slices) ? data.slices : [];
+    slices.forEach(function (sl) {
+      if (!sl || !sl.id) return;
+      list.push({ scope: 'slice', sliceId: sl.id, regionId: '', label: sliceName(sl) + ' · 本世界通用' });
+      (Array.isArray(sl.regions) ? sl.regions : []).forEach(function (reg) {
+        if (!reg || !reg.id) return;
+        list.push({ scope: 'region', sliceId: sl.id, regionId: reg.id, label: sliceName(sl) + ' · ' + regionName(reg) });
+      });
+    });
+    return list;
+  }
+  function btMainCurrentLocationIndex(node, list) {
+    if (!node) return 0;
+    for (var i = 0; i < list.length; i++) {
+      var loc = list[i];
+      if (loc.scope !== node.scope || (loc.sliceId || '') !== (node.sliceId || '') || (loc.regionId || '') !== (node.regionId || '')) continue;
+      return i;
+    }
+    return 0;
+  }
+  function btMainNodeEditHtml(node) {
+    var html = '';
+    if (node.kind === 'world') {
+      html += '<div class="btm-edit-block" data-btm-edit="world"><div class="btm-edit-kicker">世界 · 根</div><p class="btm-edit-note">世界是所有切片世界的根；从这里新建切片，或点已有切片选中后改名、删除。</p><div class="btm-edit-actions"><button type="button" class="btm-btn is-primary" data-btm-action="add-slice">＋ 新切片</button></div></div>';
+      return html;
+    }
+    if (node.kind === 'slice') {
+      var sl = getSlice(node.sliceId);
+      if (!sl) return '';
+      html += '<div class="btm-edit-block" data-btm-edit="slice"><div class="btm-edit-kicker">' + (node.isRoot ? '切片世界 · 根' : '切片世界') + '</div>' +
+        '<div class="btm-edit-row"><label class="btm-edit-label" for="btMainRenameInput">切片名</label><input class="btm-edit-input" id="btMainRenameInput" type="text" maxlength="200" autocomplete="off" value="' + esc(sl.name || '') + '" placeholder="留空显示未命名切片"><button type="button" class="btm-btn is-primary" data-btm-action="rename">改名</button></div>' +
+        '<div class="btm-edit-actions">' +
+        (!node.isRoot ? '<button type="button" class="btm-btn" data-btm-action="open-node">打开切片</button>' : '') +
+        '<button type="button" class="btm-btn" data-btm-action="add-region">＋ 新区域</button>' +
+        '<button type="button" class="btm-btn" data-btm-action="add-event-common">＋ 通用事件</button>' +
+        '<button type="button" class="btm-btn" data-btm-action="edit-slice">编辑设定</button>' +
+        '<button type="button" class="btm-btn is-danger" data-btm-action="delete-start">删除切片</button></div>' +
+        btMainConfirmHtml(node) + '</div>';
+      return html;
+    }
+    if (node.kind === 'region') {
+      var reg = getRegion(node.sliceId, node.regionId);
+      if (!reg) return '';
+      html += '<div class="btm-edit-block" data-btm-edit="region"><div class="btm-edit-kicker">' + (node.isRoot ? '区域 · 根' : '区域') + '</div>' +
+        '<div class="btm-edit-row"><label class="btm-edit-label" for="btMainRenameInput">区域名</label><input class="btm-edit-input" id="btMainRenameInput" type="text" maxlength="200" autocomplete="off" value="' + esc(reg.name || '') + '" placeholder="留空显示未命名区域"><button type="button" class="btm-btn is-primary" data-btm-action="rename">改名</button></div>' +
+        '<div class="btm-edit-actions">' +
+        (!node.isRoot ? '<button type="button" class="btm-btn" data-btm-action="open-node">打开区域</button>' : '') +
+        '<button type="button" class="btm-btn" data-btm-action="add-event-region">＋ 本区域事件</button>' +
+        '<button type="button" class="btm-btn" data-btm-action="edit-region">编辑设定</button>' +
+        '<button type="button" class="btm-btn is-danger" data-btm-action="delete-start">删除区域</button></div>' +
+        btMainConfirmHtml(node) + '</div>';
+      return html;
+    }
+    if (node.kind === 'event') {
+      var ev = getStoryNode(node.eventId);
+      if (!ev) return '';
+      var locs = btMainLocationList();
+      var cur = btMainCurrentLocationIndex(ev, locs);
+      var opts = locs.map(function (loc, idx) {
+        return '<option value="' + idx + '"' + (idx === cur ? ' selected' : '') + '>' + esc(loc.label) + '</option>';
+      }).join('');
+      html += '<div class="btm-edit-block" data-btm-edit="event"><div class="btm-edit-kicker">事件</div>' +
+        '<div class="btm-edit-row"><label class="btm-edit-label" for="btMainRenameInput">事件名</label><input class="btm-edit-input" id="btMainRenameInput" type="text" maxlength="200" autocomplete="off" value="' + esc(typeof ev.title === 'string' ? ev.title : '') + '" placeholder="留空按正文开头显示"><button type="button" class="btm-btn is-primary" data-btm-action="rename">改名</button></div>' +
+        '<div class="btm-edit-row"><label class="btm-edit-label" for="btMainMoveSelect">所属位置</label><select class="btm-edit-input" id="btMainMoveSelect">' + opts + '</select><button type="button" class="btm-btn" data-btm-action="move-event">移动</button></div>' +
+        '<div class="btm-edit-actions"><button type="button" class="btm-btn" data-btm-action="open-node">打开分支树</button><button type="button" class="btm-btn is-danger" data-btm-action="delete-start">删除事件</button></div>' +
+        btMainConfirmHtml(node) + '</div>';
+      return html;
+    }
+    if (node.kind === 'global') {
+      html += '<div class="btm-edit-block" data-btm-edit="global"><div class="btm-edit-kicker">事件池 · 全局事件</div><p class="btm-edit-note">全局事件不挑世界、不挑区域，在所有切片的任何区域都可能出现。</p><div class="btm-edit-actions"><button type="button" class="btm-btn is-primary" data-btm-action="add-event-global">＋ 新全局事件</button></div></div>';
+      return html;
+    }
+    if (node.kind === 'pool') {
+      html += '<div class="btm-edit-block" data-btm-edit="pool"><div class="btm-edit-kicker">事件池 · 本世界通用</div><p class="btm-edit-note">本世界通用事件只在这个切片的区域出现，不跨切片。</p><div class="btm-edit-actions"><button type="button" class="btm-btn is-primary" data-btm-action="add-event-pool">＋ 新通用事件</button></div></div>';
+      return html;
+    }
+    if (node.kind === 'ref-common' || node.kind === 'ref-global' || node.kind === 'ref-orphan') {
+      var note = node.kind === 'ref-common' ? '本世界通用事件是共享事件池，不重复画进每个区域；打开事件池可查看并编辑事件。' : node.kind === 'ref-global' ? '全局事件是跨所有切片的共享事件池；打开后查看并编辑事件。' : '待归属事件原来的切片或区域不在了，事件没丢；去待归属列表重新安排。';
+      var label = node.kind === 'ref-common' ? '打开事件池' : node.kind === 'ref-global' ? '打开全局事件树' : '去处理待归属';
+      html += '<div class="btm-edit-block" data-btm-edit="ref"><div class="btm-edit-kicker">共享引用</div><p class="btm-edit-note">' + note + '</p><div class="btm-edit-actions"><button type="button" class="btm-btn is-primary" data-btm-action="open-node">' + label + '</button></div></div>';
+      return html;
+    }
+    return html;
+  }
+  function btMainRenderEditPanel() {
+    var panel = document.getElementById('btMainEditPanel');
+    if (!panel) return;
+    if (!btMain.edit || !btMain.model) { panel.hidden = true; panel.innerHTML = ''; return; }
+    var html = '<div class="btm-edit-bar"><strong class="btm-edit-title">编辑结构</strong><span class="btm-edit-history">' +
+      '<button type="button" class="btm-btn" data-btm-action="undo"' + (btMain.undoStack.length ? '' : ' disabled') + '>撤销</button>' +
+      '<button type="button" class="btm-btn" data-btm-action="redo"' + (btMain.redoStack.length ? '' : ' disabled') + '>重做</button></span></div>';
+    var node = btMainSelectedNode();
+    if (!node) html += '<p class="btm-edit-note btm-edit-empty">点一张纸签或根节点选中，在下方编辑；点「完成」回到只读浏览。</p>';
+    else html += btMainNodeEditHtml(node);
+    panel.innerHTML = html;
+    panel.hidden = false;
+    if (btMain.confirm) {
+      var cancel = document.getElementById('btMainCancelDelete');
+      if (cancel) { try { cancel.focus({ preventScroll: true }); } catch (_) { } }
+    }
+  }
+  function btMainBindViewport() {
+    var vp = document.getElementById('btMainViewport');
+    if (!vp) return;
+    function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function pinchInfo() {
+      var ids = Object.keys(btMain.pointers);
+      if (ids.length < 2) return null;
+      var a = btMain.pointers[ids[0]], b = btMain.pointers[ids[1]];
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    }
+    vp.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('.btm-node, .bt-main-tools')) return;
+      var p = localPoint(e);
+      btMain.pointers[e.pointerId] = p;
+      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
+      var ids = Object.keys(btMain.pointers);
+      if (ids.length === 1) {
+        btMain.drag = { id: e.pointerId, x: p.x, y: p.y, tx: btMain.tx, ty: btMain.ty, moved: false };
+        vp.classList.add('is-dragging');
+      } else if (ids.length === 2) {
+        btMain.drag = null;
+        vp.classList.remove('is-dragging');
+        var info = pinchInfo();
+        if (info) { info.scale = btMain.scale; info.tx = btMain.tx; info.ty = btMain.ty; btMain.pinch = info; }
+      }
+    });
+    vp.addEventListener('pointermove', function (e) {
+      if (!btMain.pointers[e.pointerId]) return;
+      var p = localPoint(e);
+      btMain.pointers[e.pointerId] = p;
+      var ids = Object.keys(btMain.pointers);
+      if (ids.length >= 2 && btMain.pinch) {
+        var cur = pinchInfo(), pin = btMain.pinch;
+        if (!cur) return;
+        var s = Math.max(0.22, Math.min(1.6, pin.scale * cur.dist / pin.dist));
+        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
+        btMain.scale = s;
+        btMain.tx = cur.mid.x - wx * s;
+        btMain.ty = cur.mid.y - wy * s;
+        btMainApplyView();
+      } else if (btMain.drag && btMain.drag.id === e.pointerId) {
+        var dx = p.x - btMain.drag.x, dy = p.y - btMain.drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 5) btMain.drag.moved = true;
+        btMain.tx = btMain.drag.tx + dx;
+        btMain.ty = btMain.drag.ty + dy;
+        btMainApplyView();
+      }
+    });
+    function endPointer(e) {
+      if (!btMain.pointers[e.pointerId]) return;
+      delete btMain.pointers[e.pointerId];
+      var ids = Object.keys(btMain.pointers);
+      if (ids.length < 2) btMain.pinch = null;
+      if (btMain.drag && btMain.drag.id === e.pointerId) {
+        if (btMain.drag.moved) btMain.suppressClickUntil = Date.now() + 280;
+        btMain.drag = null;
+        vp.classList.remove('is-dragging');
+      }
+      if (ids.length === 1) {
+        var rem = btMain.pointers[ids[0]];
+        btMain.drag = { id: Number(ids[0]), x: rem.x, y: rem.y, tx: btMain.tx, ty: btMain.ty, moved: true };
+        btMain.suppressClickUntil = Date.now() + 280;
+      }
+    }
+    vp.addEventListener('pointerup', endPointer);
+    vp.addEventListener('pointercancel', endPointer);
+    vp.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var p = localPoint(e);
+      btMainZoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
+    }, { passive: false });
+  }
+
+  function btMainSwitchHtml(mode) {
+    return '<div class="bt-main-switch"><div class="bt-main-switch-btns" role="group" aria-label="视图切换">' +
+      '<button type="button" class="btm-switch-btn' + (mode === 'tree' ? ' is-on' : '') + '" data-btm-action="view-tree" aria-pressed="' + (mode === 'tree') + '">树视图</button>' +
+      '<button type="button" class="btm-switch-btn' + (mode === 'list' ? ' is-on' : '') + '" data-btm-action="view-list" aria-pressed="' + (mode === 'list') + '">列表</button>' +
+      '</div><span class="bt-main-switch-hint">' + (mode === 'tree' ? '分支树 · 主视图' : '原页面 · 列表') + '</span></div>';
+  }
+  function btMainHeadHtml(route) {
+    var story = getStory();
+    var trashN = trashEntries().length;
+    var trashLabel = '垃圾桶' + (trashN ? ' ' + trashN : '');
+    function act(action, text, cls, proxy) {
+      return '<button type="button" class="btm-act' + (cls ? ' ' + cls : '') + '" data-btm-action="' + action + '"' + (proxy ? ' data-btm-proxy="' + proxy + '"' : '') + '>' + text + '</button>';
+    }
+    if (route.name === 'world') {
+      var totalRegions = 0;
+      data.slices.forEach(function (sl) { totalRegions += Array.isArray(sl.regions) ? sl.regions.length : 0; });
+      return '<div class="btm-head"><div class="btm-head-top"><div class="btm-head-main"><div class="btm-kicker">世界 · 主视图</div><h2 class="btm-title">世界</h2>' +
+        '<p class="btm-stats">' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + Object.keys(story.nodes).length + ' 件事件</p></div></div>' +
+        '<div class="btm-actions">' + act('proxy', '＋ 新切片', 'is-primary', 'new-slice') + act('proxy', '▶ 试玩', '', 'play-world') + act('proxy', trashLabel, '', 'trash') + '</div></div>';
+    }
+    if (route.name === 'slice') {
+      var sl = getSlice(route.sliceId);
+      if (!sl) return '';
+      var regs = Array.isArray(sl.regions) ? sl.regions : [];
+      var tags = sliceTagsOf(sl);
+      return '<div class="btm-head"><div class="btm-head-top"><div class="btm-head-main">' +
+        '<div class="btm-crumb-row"><button type="button" class="btm-crumb" data-btm-action="back-world">‹ 世界</button><span class="btm-kicker">切片世界 · 主视图</span></div>' +
+        '<h2 class="btm-title">' + esc(sliceName(sl)) + '</h2>' +
+        '<p class="btm-stats">' + (tags.length ? '标签：' + esc(tags.join('、')) + ' · ' : '') + regs.length + ' 个区域 · ' + eventIdsForSlice(story, sl.id).length + ' 件事件</p></div></div>' +
+        '<div class="btm-actions">' + act('proxy', '＋ 新区域', 'is-primary', 'new-region') + act('proxy', '＋ 通用事件', '', 'new-event-slice') + act('proxy', '编辑设定', '', 'edit-slice') + act('proxy', trashLabel, '', 'trash') + '</div></div>';
+    }
+    if (route.name === 'region') {
+      var enabledTotal;
+      if (route.regionId === GLOBAL_REGION) {
+        var gids = globalEventIds(story);
+        enabledTotal = gids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+        return '<div class="btm-head"><div class="btm-head-top"><div class="btm-head-main">' +
+          '<div class="btm-crumb-row"><button type="button" class="btm-crumb" data-btm-action="back-world">‹ 世界</button><span class="btm-kicker">全局事件 · 主视图</span></div>' +
+          '<h2 class="btm-title">全局事件</h2><p class="btm-stats">不挑世界、不挑区域 · 共 ' + gids.length + ' 件 · 已启用 ' + enabledTotal + ' 件</p></div></div>' +
+          '<div class="btm-actions">' + act('proxy', '＋ 新事件', 'is-primary', 'new-event-page') + (enabledTotal ? act('proxy', '▶ 试玩全局事件', '', 'play-region') : '') + act('proxy', '导入', '', 'import-story') + act('proxy', '导出', '', 'export-story') + act('proxy', trashLabel, '', 'trash') + '</div></div>';
+      }
+      var rs = getSlice(route.sliceId), rg = getRegion(route.sliceId, route.regionId);
+      if (!rs || !rg) return '';
+      var ids = eventIdsForRegion(story, rs.id, rg.id);
+      enabledTotal = ids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      return '<div class="btm-head"><div class="btm-head-top"><div class="btm-head-main">' +
+        '<div class="btm-crumb-row"><button type="button" class="btm-crumb" data-btm-action="back-slice">‹ ' + esc(sliceName(rs)) + '</button><span class="btm-kicker">区域 · 主视图</span></div>' +
+        '<h2 class="btm-title">' + esc(regionName(rg)) + '</h2><p class="btm-stats">共 ' + ids.length + ' 件区域事件 · 已启用 ' + enabledTotal + ' 件</p></div></div>' +
+        '<div class="btm-actions">' + act('proxy', '＋ 新事件', 'is-primary', 'new-event-page') + act('proxy', '▶ 试玩这个区域', '', 'play-region') + act('proxy', '编辑区域', '', 'edit-region') + act('proxy', '导入', '', 'import-story') + act('proxy', '导出', '', 'export-story') + act('proxy', trashLabel, '', 'trash') + '</div></div>';
+    }
+    return '';
+  }
+  function btMainRender(route, origHtml) {
+    return '<div class="bt-main-page" data-bt-main-page="' + esc(btMainPageKey(route)) + '" data-bt-view="tree">' +
+      btMainHeadHtml(route) + btMainSwitchHtml('tree') + '<div class="bt-main-orig" hidden>' + origHtml + '</div>' +
+      '<div class="bt-main-tree" id="btMainTree">' +
+        '<div class="bt-main-bar"><div class="bt-main-bar-main"><span class="bt-main-kicker">分支树 · 主视图</span><strong class="bt-main-title" id="btMainTitle">分支树</strong><span class="bt-main-sub" id="btMainSub"></span></div>' +
+        '<div class="bt-main-legend" id="btMainLegend"></div>' +
+        '<div class="bt-main-bar-actions"><button type="button" class="btm-btn" id="btMainBack" data-btm-action="back-pool" hidden>‹ 返回上一级</button><button type="button" class="btm-btn is-primary" id="btMainEditToggle" data-btm-action="edit-toggle" aria-pressed="false">编辑</button></div></div>' +
+        '<div class="bt-main-viewport" id="btMainViewport" aria-label="结构分支树"><div class="bt-main-stage" id="btMainStage"><svg class="bt-main-wires" id="btMainWires" aria-hidden="true" focusable="false"></svg><div class="bt-main-nodes" id="btMainNodes"></div></div>' +
+        '<div class="bt-main-tools" role="group" aria-label="分支树缩放"><button type="button" data-btm-action="zoom-in" aria-label="放大" title="放大">＋</button><button type="button" data-btm-action="zoom-out" aria-label="缩小" title="缩小">－</button><button type="button" data-btm-action="zoom-fit" aria-label="适应窗口" title="适应窗口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.2"/></svg></button></div>' +
+        '<div class="bt-main-hint">双指缩放 · 拖动平移 · 点纸签进入下一层</div></div>' +
+        '<div class="bt-main-edit-panel" id="btMainEditPanel" hidden></div>' +
+        '<div class="bt-main-detail" id="btMainDetail" aria-live="polite"></div>' +
+      '</div></div>';
+  }
+  function btMainListWrap(route, origHtml) {
+    if (!btStructureReady(route)) return origHtml;
+    return '<div class="bt-main-shell" data-bt-main-page="' + esc(btMainPageKey(route)) + '" data-bt-view="list">' +
+      btMainSwitchHtml('list') + '<div class="bt-main-orig">' + origHtml + '</div></div>';
+  }
+  function btMainResetSession() {
+    btMain.edit = false; btMain.selectedKey = ''; btMain.confirm = null;
+    btMain.undoStack = []; btMain.redoStack = []; btMain.sub = null;
+    btMain.scale = 1; btMain.tx = 0; btMain.ty = 0; btMain.layout = null; btMain.model = null;
+    btMain.drag = null; btMain.pinch = null; btMain.pointers = {};
+  }
+  function btMainAfterRender() {
+    var route = state.page;
+    if (route && route.name === 'story-edit' && btMain.pendingEventId) {
+      var pid = btMain.pendingEventId;
+      btMain.pendingEventId = '';
+      if (state.page && state.page.id === pid && btIsAvailable() && !btState.open) btOpen();
+    }
+    var host = document.getElementById('btMainViewport');
+    var showTree = !!(route && btMainIsTree(route) && host);
+    if (!showTree) {
+      btMain.active = false;
+      var absentKey = btMainPageKey(route);
+      if (absentKey !== btMain.scopeKey) {
+        var keepAbsent = btMain.keepHistory;
+        btMain.keepHistory = false;
+        if (!keepAbsent) btMainResetSession();
+        btMain.scopeKey = '';
+      }
+      return;
+    }
+    btMain.active = true;
+    var key = btMainPageKey(route);
+    if (btMain.scopeKey !== key) {
+      if (btMain.keepHistory) {
+        btMain.keepHistory = false;
+        btMain.selectedKey = ''; btMain.confirm = null; btMain.sub = null;
+        btMain.pointers = {}; btMain.drag = null; btMain.pinch = null;
+        btMain.scale = 1; btMain.tx = 0; btMain.ty = 0;
+      } else btMainResetSession();
+      btMain.scopeKey = key;
+    }
+    if (btMain.sub && (!getSlice(btMain.sub.sliceId) || route.name === 'world' || (route.sliceId && btMain.sub.sliceId !== route.sliceId))) btMain.sub = null;
+    var model = btMainBuildModel(route);
+    if (!model) { btMain.active = false; return; }
+    btMain.model = model;
+    if (btMain.selectedKey && !btMainFindNode(model, btMain.selectedKey)) btMain.selectedKey = '';
+    btMain.pointers = {}; btMain.drag = null; btMain.pinch = null;
+    btMain.layout = btMainComputeLayout(model, host.clientWidth || 390);
+    btMainPaint();
+    btMainBindViewport();
+    btMainFit(false);
+  }
+  function btMainOnResize() {
+    if (!btMain.active) return;
+    var host = document.getElementById('btMainViewport');
+    if (!host || !btMain.layout) return;
+    var ae = document.activeElement;
+    if (ae && ae.closest && ae.closest('#btMainEditPanel')) return;
+    var w = host.clientWidth || 390;
+    if (btMain.layout.vw === w) { btMainFit(false); return; }
+    btMainAfterRender();
+  }
+  function btMainSetMode(mode) {
+    if (mode !== 'tree' && mode !== 'list') return;
+    if (btMainMode === mode) return;
+    btMainMode = mode;
+    btMain.sub = null; btMain.edit = false; btMain.selectedKey = ''; btMain.confirm = null;
+    btMain.undoStack = []; btMain.redoStack = [];
+    btMain.pendingEventId = '';
+    if (btMainPageKey(state.page)) fillCurrentRoute();
+  }
+
+  function btMainSnapshot() {
+    var story = getStory();
+    var snap = { slices: btClone(Array.isArray(data.slices) ? data.slices : []), story: btClone(story), hasTrash: Object.prototype.hasOwnProperty.call(data, 'trash') };
+    if (snap.hasTrash) snap.trash = btClone(data.trash);
+    return snap;
+  }
+  function btMainRestore(snap) {
+    if (!snap) return;
+    data.slices = btClone(snap.slices);
+    data.story = btClone(snap.story);
+    if (snap.hasTrash) data.trash = btClone(snap.trash); else delete data.trash;
+  }
+  function btMainPushUndo(before) {
+    btMain.undoStack.push(before);
+    if (btMain.undoStack.length > BT_MAIN_HISTORY_LIMIT) btMain.undoStack.shift();
+    btMain.redoStack = [];
+  }
+  function btMainAfterChange() {
+    saveNow();
+    renderHome();
+    fillCurrentRoute();
+  }
+  function btMainApplyTreeEdit(mutator) {
+    if (!btMain.active || !btMain.edit || !btMain.model) return false;
+    var before = btMainSnapshot();
+    if (mutator(data) === false) return false;
+    btMainPushUndo(before);
+    btMain.confirm = null;
+    btMainAfterChange();
+    return true;
+  }
+  function btMainRenameSelected() {
+    if (!btMain.active || !btMain.edit) return;
+    var input = document.getElementById('btMainRenameInput'), node = btMainSelectedNode();
+    if (!input || !node) return;
+    var clean = String(input.value || '').trim();
+    if (node.kind === 'slice') {
+      var sl = getSlice(node.sliceId);
+      if (!sl) return;
+      var oldName = typeof sl.name === 'string' ? sl.name.trim() : '';
+      if (clean === oldName) { input.value = sl.name || ''; return; }
+      var okSlice = btMainApplyTreeEdit(function (d) {
+        var rec = null; (d.slices || []).forEach(function (s) { if (s && s.id === node.sliceId) rec = s; });
+        if (!rec) return false;
+        rec.name = clean; rec.updatedAt = isoNow(); return true;
+      });
+      if (okSlice) showToast('切片名已更新');
+      return;
+    }
+    if (node.kind === 'region') {
+      var reg = getRegion(node.sliceId, node.regionId);
+      if (!reg) return;
+      var oldRegion = typeof reg.name === 'string' ? reg.name.trim() : '';
+      if (clean === oldRegion) { input.value = reg.name || ''; return; }
+      var okRegion = btMainApplyTreeEdit(function (d) {
+        var rs = null, rr = null;
+        (d.slices || []).forEach(function (s) { if (s && s.id === node.sliceId) rs = s; });
+        if (rs && Array.isArray(rs.regions)) rs.regions.forEach(function (r) { if (r && r.id === node.regionId) rr = r; });
+        if (!rs || !rr) return false;
+        rr.name = clean; rr.updatedAt = isoNow(); rs.updatedAt = isoNow(); return true;
+      });
+      if (okRegion) showToast('区域名已更新');
+      return;
+    }
+    if (node.kind === 'event') {
+      var ev = getStoryNode(node.eventId);
+      if (!ev) return;
+      var oldTitle = explicitEventTitle(ev);
+      if (clean === oldTitle) { input.value = typeof ev.title === 'string' ? ev.title : ''; return; }
+      var okEvent = btMainApplyTreeEdit(function (d) {
+        var e0 = d.story && d.story.nodes ? d.story.nodes[node.eventId] : null;
+        if (!e0) return false;
+        if (clean) e0.title = clean; else delete e0.title;
+        e0.updatedAt = isoNow(); return true;
+      });
+      if (okEvent) showToast(clean ? '事件名已更新' : '事件名已清空，按正文开头显示');
+    }
+  }
+  function btMainAddSlice() {
+    if (!btMain.edit) return;
+    var id = uid('slice');
+    btMain.selectedKey = 's:' + id;
+    var ok = btMainApplyTreeEdit(function (d) {
+      if (!Array.isArray(d.slices)) d.slices = [];
+      d.slices.unshift({ id: id, createdAt: isoNow(), updatedAt: isoNow(), name: '新切片', summary: '', regions: [] });
+      return true;
+    });
+    if (ok) showToast('已新建切片，可在下方改名'); else btMain.selectedKey = '';
+  }
+  function btMainAddRegion(sliceId) {
+    if (!btMain.edit || !sliceId) return;
+    var rid = uid('reg');
+    btMain.selectedKey = 'r:' + sliceId + ':' + rid;
+    var ok = btMainApplyTreeEdit(function (d) {
+      var sl = null; (d.slices || []).forEach(function (s) { if (s && s.id === sliceId) sl = s; });
+      if (!sl) return false;
+      if (!Array.isArray(sl.regions)) sl.regions = [];
+      sl.regions.push({ id: rid, createdAt: isoNow(), updatedAt: isoNow(), name: '新区域', summary: '' });
+      sl.updatedAt = isoNow(); return true;
+    });
+    if (ok) showToast('已新建区域，可在下方改名'); else btMain.selectedKey = '';
+  }
+  function btMainAddEvent(scope, sliceId, regionId) {
+    if (!btMain.edit) return;
+    var story = getStory();
+    if (scope === 'region' && (!getSlice(sliceId) || !getRegion(sliceId, regionId))) { showToast('目标区域已经不在了'); return; }
+    if (scope === 'slice' && !getSlice(sliceId)) { showToast('目标切片已经不在了'); return; }
+    var id = newStoryNodeId(story);
+    var rec = { title: '', text: [], choices: [], scope: scope, showMode: 'always', enabled: true, done: false, createdAt: isoNow(), updatedAt: isoNow() };
+    if (scope === 'region') { rec.sliceId = sliceId; rec.regionId = regionId; }
+    else if (scope === 'slice') rec.sliceId = sliceId;
+    btMain.selectedKey = 'e:' + id;
+    var ok = btMainApplyTreeEdit(function (d) {
+      var st = d.story;
+      if (!st || !st.nodes) return false;
+      if (scope === 'region') {
+        var sl = null, rg = null;
+        (d.slices || []).forEach(function (s) { if (s && s.id === sliceId) sl = s; });
+        if (sl && Array.isArray(sl.regions)) sl.regions.forEach(function (r) { if (r && r.id === regionId) rg = r; });
+        if (!rg) return false;
+      } else if (scope === 'slice') {
+        var sl2 = null; (d.slices || []).forEach(function (s) { if (s && s.id === sliceId) sl2 = s; });
+        if (!sl2) return false;
+      }
+      st.nodes[id] = btClone(rec);
+      if (!st.start) st.start = id;
+      return true;
+    });
+    if (ok) showToast('已新建空事件；可改名或点「打开分支树」继续写');
+    else btMain.selectedKey = '';
+  }
+  function btMainMoveEventFromSelect() {
+    if (!btMain.edit) return;
+    var sel = document.getElementById('btMainMoveSelect'), node = btMainSelectedNode();
+    if (!sel || !node || node.kind !== 'event') return;
+    var list = btMainLocationList(), target = list[Number(sel.value)];
+    if (!target) return;
+    var ev = getStoryNode(node.eventId);
+    if (!ev) return;
+    var curIdx = btMainCurrentLocationIndex(ev, list);
+    if (curIdx === Number(sel.value)) { showToast('已经在当前位置'); return; }
+    var ok = btMainApplyTreeEdit(function (d) {
+      var e0 = d.story && d.story.nodes ? d.story.nodes[node.eventId] : null;
+      if (!e0) return false;
+      if (target.scope === 'global') { e0.scope = 'global'; delete e0.sliceId; delete e0.regionId; }
+      else if (target.scope === 'slice') { e0.scope = 'slice'; e0.sliceId = target.sliceId; delete e0.regionId; }
+      else { e0.scope = 'region'; e0.sliceId = target.sliceId; e0.regionId = target.regionId; }
+      e0.updatedAt = isoNow(); return true;
+    });
+    if (ok) showToast('已移动到「' + target.label + '」并保存');
+  }
+  function btMainAskDelete() {
+    if (!btMain.edit) return;
+    var node = btMainSelectedNode();
+    if (!node) return;
+    if (node.kind === 'event') btMain.confirm = { type: 'delete-event', eventId: node.eventId };
+    else if (node.kind === 'region') btMain.confirm = { type: 'delete-region', sliceId: node.sliceId, regionId: node.regionId, isRoot: !!node.isRoot };
+    else if (node.kind === 'slice') btMain.confirm = { type: 'delete-slice', sliceId: node.sliceId, isRoot: !!node.isRoot };
+    else return;
+    btMainRenderEditPanel();
+  }
+  function btMainCancelDelete() {
+    if (!btMain.confirm) return;
+    btMain.confirm = null;
+    btMainRenderEditPanel();
+  }
+  function btMainDeleteSlice(sliceId, isRoot) {
+    if (!btMain.edit) return;
+    var rec = getSlice(sliceId);
+    if (!rec) return;
+    var label = sliceName(rec);
+    var before = btMainSnapshot();
+    data.slices = (data.slices || []).filter(function (s) { return !s || s.id !== sliceId; });
+    btMainPushUndo(before);
+    btMain.confirm = null; btMain.selectedKey = ''; btMain.sub = null;
+    btMain.keepHistory = !!isRoot && state.page && state.page.name === 'slice' && state.page.sliceId === sliceId;
+    if (btMain.keepHistory) { btMain.edit = true; resetStackAndShow([worldRoute()]); }
+    else btMainAfterChange();
+    showToast('切片「' + label + '」已删除；里面的事件留在待归属，可撤销');
+  }
+  function btMainDeleteRegion(sliceId, regionId, isRoot) {
+    if (!btMain.edit) return;
+    var sl = getSlice(sliceId);
+    var reg = getRegion(sliceId, regionId);
+    if (!sl || !reg) return;
+    var label = regionName(reg);
+    var before = btMainSnapshot();
+    sl.regions = (Array.isArray(sl.regions) ? sl.regions : []).filter(function (r) { return !r || r.id !== regionId; });
+    sl.updatedAt = isoNow();
+    btMainPushUndo(before);
+    btMain.confirm = null; btMain.selectedKey = ''; btMain.sub = null;
+    btMain.keepHistory = !!isRoot && state.page && state.page.name === 'region' && state.page.regionId === regionId && state.page.sliceId === sliceId;
+    if (btMain.keepHistory) { btMain.edit = true; resetStackAndShow([worldRoute(), sliceRoute(sliceId)]); }
+    else btMainAfterChange();
+    showToast('区域「' + label + '」已删除；里面的事件留在待归属，可撤销');
+  }
+  function btMainConfirmDelete() {
+    var c = btMain.confirm;
+    if (!c || !btMain.edit) return;
+    btMain.confirm = null;
+    if (c.type === 'delete-event') {
+      var oldSel = btMain.selectedKey;
+      btMain.selectedKey = '';
+      var ok = btMainApplyTreeEdit(function () { return !!moveEventToTrash(c.eventId); });
+      if (!ok) btMain.selectedKey = oldSel;
+      else showToast('事件已移入垃圾桶，可撤销');
+    } else if (c.type === 'delete-region') btMainDeleteRegion(c.sliceId, c.regionId, !!c.isRoot);
+    else if (c.type === 'delete-slice') btMainDeleteSlice(c.sliceId, !!c.isRoot);
+  }
+  function btMainUndoRedo(isRedo) {
+    if (!btMain.active || !btMain.edit) return;
+    var from = isRedo ? btMain.redoStack : btMain.undoStack;
+    var to = isRedo ? btMain.undoStack : btMain.redoStack;
+    if (!from.length) return;
+    var current = btMainSnapshot();
+    var snap = from.pop();
+    to.push(current);
+    if (to.length > BT_MAIN_HISTORY_LIMIT) to.shift();
+    btMainRestore(snap);
+    btMain.confirm = null;
+    var route = state.page;
+    var msg = isRedo ? '已重做并保存' : '已撤销并保存';
+    if (route && route.name === 'slice' && !getSlice(route.sliceId)) {
+      btMain.keepHistory = true; btMain.edit = true; resetStackAndShow([worldRoute()]); showToast(msg); return;
+    }
+    if (route && route.name === 'region' && route.regionId !== GLOBAL_REGION && (!getSlice(route.sliceId) || !getRegion(route.sliceId, route.regionId))) {
+      var stillSlice = getSlice(route.sliceId);
+      btMain.keepHistory = true; btMain.edit = true;
+      if (stillSlice) resetStackAndShow([worldRoute(), sliceRoute(stillSlice.id)]); else resetStackAndShow([worldRoute()]);
+      showToast(msg); return;
+    }
+    btMainAfterChange();
+    showToast(msg);
+  }
+  function btMainOpenSlice(id) { if (!getSlice(id)) return; pushPage(sliceRoute(id)); }
+  function btMainOpenRegion(sliceId, regionId) {
+    if (regionId === GLOBAL_REGION) { pushPage(regionRoute(null, GLOBAL_REGION)); return; }
+    if (!getRegion(sliceId, regionId)) return;
+    pushPage(regionRoute(sliceId, regionId));
+  }
+  function btMainOpenEvent(eventId) {
+    if (!getStoryNode(eventId)) return;
+    btMain.pendingEventId = eventId;
+    pushPage(storyEditorRoute(eventId, false));
+  }
+  function btMainOpenPool(sliceId) {
+    if (!getSlice(sliceId)) return;
+    btMain.sub = { type: 'common', sliceId: sliceId };
+    btMain.selectedKey = ''; btMain.confirm = null;
+    fillCurrentRoute();
+  }
+  function btMainActivateNode(key) {
+    var node = btMainFindNode(btMain.model, key);
+    if (!node || node.isRoot) return;
+    if (node.kind === 'slice') btMainOpenSlice(node.sliceId);
+    else if (node.kind === 'region') btMainOpenRegion(node.sliceId, node.regionId);
+    else if (node.kind === 'event') btMainOpenEvent(node.eventId);
+    else if (node.kind === 'ref-common') btMainOpenPool(node.sliceId);
+    else if (node.kind === 'ref-global') btMainOpenRegion('', GLOBAL_REGION);
+    else if (node.kind === 'ref-orphan') pushPage(studioRoute('orphans', '待归属事件'));
+  }
+  function btMainBackWorld() {
+    for (var i = state.stack.length - 2; i >= 0; i--) if (state.stack[i] && state.stack[i].name === 'world') { goBack(); return; }
+    openPage(worldRoute());
+  }
+  function btMainBackSlice() {
+    var sid = state.page ? state.page.sliceId : '';
+    for (var i = state.stack.length - 2; i >= 0; i--) {
+      var r = state.stack[i];
+      if (r && r.name === 'slice' && r.sliceId === sid) { goBack(); return; }
+    }
+    if (sid && getSlice(sid)) pushPage(sliceRoute(sid)); else openPage(worldRoute());
+  }
+  function btMainProxy(which, el) {
+    var orig = document.querySelector('.bt-main-orig');
+    if (!orig) return false;
+    if (which === 'new-region') {
+      var sid = (btMainSelectedNode() && btMainSelectedNode().sliceId) || (state.page && state.page.sliceId) || '';
+      var btns = orig.querySelectorAll('[data-action="region-new"]'), chosen = null;
+      for (var i = 0; i < btns.length; i++) if ((btns[i].getAttribute('data-slice-id') || '') === sid) { chosen = btns[i]; break; }
+      if (!chosen) chosen = orig.querySelector('[data-action="region-new"]');
+      if (chosen) { chosen.click(); return true; }
+      if (getSlice(sid)) { pushPage(regionEditRoute(sid, null)); return true; }
+      return false;
+    }
+    var map = {
+      'new-slice': '[data-action="slice-new"]', 'edit-slice': '[data-action="slice-edit-open"]',
+      'edit-region': '[data-action="region-edit-open"]', 'play-world': '[data-action="play-scope-open"]',
+      'play-region': '[data-action="region-play"]', 'new-event-page': '[data-action="story-new"]',
+      'new-event-slice': '[data-action="story-new"][data-new-scope="slice"]', 'import-story': '[data-action="story-import"]',
+      'export-story': '[data-action="story-export"]', 'trash': '[data-action="trash-open"]',
+      'orphan': '[data-action="orphan-open"]', 'global': '[data-action="global-open"]'
+    };
+    var sel = map[which];
+    if (!sel) return false;
+    var target = orig.querySelector(sel);
+    if (!target) return false;
+    target.click();
+    return true;
+  }
+  function btMainRunAction(action, el) {
+    if (!action) return;
+    if (action === 'view-tree') { btMainSetMode('tree'); return; }
+    if (action === 'view-list') { btMainSetMode('list'); return; }
+    if (action === 'proxy') { btMainProxy(el.getAttribute('data-btm-proxy') || '', el); return; }
+    if (!btMain.active) return;
+    if (action === 'edit-toggle') {
+      btMain.edit = !btMain.edit; btMain.selectedKey = ''; btMain.confirm = null;
+      btMainPaint(); btMainFit(false); return;
+    }
+    if (action === 'zoom-in') { btMainZoomAt(1.2); return; }
+    if (action === 'zoom-out') { btMainZoomAt(0.84); return; }
+    if (action === 'zoom-fit') { btMainFit(true); return; }
+    if (action === 'undo') { btMainUndoRedo(false); return; }
+    if (action === 'redo') { btMainUndoRedo(true); return; }
+    if (action === 'back-pool') { btMain.sub = null; btMain.selectedKey = ''; btMain.confirm = null; fillCurrentRoute(); return; }
+    if (action === 'back-world') { btMainBackWorld(); return; }
+    if (action === 'back-slice') { btMainBackSlice(); return; }
+    if (action === 'open-node') { btMainActivateNode(btMain.selectedKey); return; }
+    if (!btMain.edit) return;
+    var node = btMainSelectedNode();
+    if (action === 'rename') { btMainRenameSelected(); return; }
+    if (action === 'add-slice') { btMainAddSlice(); return; }
+    if (action === 'add-region') { if (node) btMainAddRegion(node.sliceId); return; }
+    if (action === 'add-event-common') { if (node) btMainAddEvent('slice', node.sliceId, ''); return; }
+    if (action === 'add-event-pool') { if (node) btMainAddEvent('slice', node.sliceId, ''); return; }
+    if (action === 'add-event-global') { btMainAddEvent('global', '', ''); return; }
+    if (action === 'add-event-region') { if (node) btMainAddEvent('region', node.sliceId, node.regionId); return; }
+    if (action === 'edit-slice') { if (node && getSlice(node.sliceId)) pushPage(sliceEditRoute(node.sliceId)); return; }
+    if (action === 'edit-region') { if (node && getRegion(node.sliceId, node.regionId)) pushPage(regionEditRoute(node.sliceId, node.regionId)); return; }
+    if (action === 'delete-start') { btMainAskDelete(); return; }
+    if (action === 'confirm-delete') { btMainConfirmDelete(); return; }
+    if (action === 'cancel-delete') { btMainCancelDelete(); return; }
+    if (action === 'move-event') { btMainMoveEventFromSelect(); return; }
+  }
+  function bindBranchMain() {
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('[data-btm-action]') : null;
+      if (a) {
+        if (!a.closest('#btMainTree, .bt-main-page, .bt-main-shell')) return;
+        e.preventDefault();
+        btMainRunAction(a.getAttribute('data-btm-action') || '', a);
+        return;
+      }
+      var n = e.target && e.target.closest ? e.target.closest('[data-btm-node]') : null;
+      if (!n || !n.closest('#btMainTree')) return;
+      if (Date.now() < btMain.suppressClickUntil) return;
+      var key = n.getAttribute('data-btm-node') || '';
+      if (!btMain.active) return;
+      if (btMain.edit) { btMain.selectedKey = key; btMain.confirm = null; btMainPaint(); }
+      else btMainActivateNode(key);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.id === 'btMainRenameInput' && btMain.active && btMain.edit) {
+        e.preventDefault(); btMainRenameSelected();
+      }
+    });
   }
   /* ===== EDEN branch tree js END ===== */
 
@@ -15668,7 +16828,9 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       close: btClose,
       toggle: btToggle,
       refresh: function () { if (btState.open) { btRender(); btFit(); } },
-      state: function () { return { open: btState.open, eventId: btState.eventId, scale: btState.scale, tx: btState.tx, ty: btState.ty, selectedEdge: btState.selectedEdge }; }
+      state: function () { return { open: btState.open, eventId: btState.eventId, scale: btState.scale, tx: btState.tx, ty: btState.ty, selectedEdge: btState.selectedEdge }; },
+      mainState: function () { return { active: btMain.active, mode: btMainMode, scopeKey: btMain.scopeKey, edit: btMain.edit, selectedKey: btMain.selectedKey, sub: btMain.sub ? (btMain.sub.type + ':' + btMain.sub.sliceId) : '', undo: btMain.undoStack.length, redo: btMain.redoStack.length, scale: btMain.scale, tx: btMain.tx, ty: btMain.ty, confirm: btMain.confirm ? btMain.confirm.type : '' }; },
+      setMainMode: btMainSetMode
     },
     handleBack: handleBack
   };
