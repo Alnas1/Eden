@@ -5141,6 +5141,121 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     .btm-act { min-height: 36px; padding: 5px 10px; font-size: 11.5px; }
     .btm-more-btn { min-width: 38px; padding: 0 9px; }
   }
+
+  /* ============================================================
+   * 0.24.0 世界页「关系视图」+ 切片垃圾桶
+   * 唯一主题《苔纸手帖》：纸签、暖墨线、纸面胶囊；安静、不常驻图例。
+   * ============================================================ */
+  #main.is-rel-view { overflow: hidden; }
+  html[data-eden-view="clay"] .subpage.is-rel-view { padding: 0 !important; height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .subpage.is-rel-view > .back-btn { display: none !important; }
+  .subpage.is-rel-view > .sub-body { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; }
+  .subpage.is-rel-view > .sub-body > .sub-head { display: none !important; }
+  .subpage.is-rel-view > .sub-body > #pageContent { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .bt-rel-shell { gap: 8px; padding-bottom: 8px; }
+  .bt-rel-orig { min-width: 0; }
+  .bt-rel-page { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; }
+  .btr-toprow { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 4px 12px 2px; box-sizing: border-box; }
+  .btr-toprow-space { flex: 1; }
+  .btr-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 8px 0 2px; margin-left: -2px; font-family: var(--font-text); font-size: 13px; line-height: 1.2; color: var(--clay-muted, #7a6e60); background: transparent; border: 0; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btr-back:hover { color: var(--clay-ink, #2c2620); background: var(--clay-surface-2, #f3ede2); }
+  .btr-back-ico { font-size: 20px; line-height: 1; margin-top: -2px; }
+  .btr-switch { flex: none; margin: 0; }
+  .btr-switch .bt-main-switch-btns { padding: 2px; }
+  .btr-switch .btm-switch-btn { min-height: 40px; padding: 4px 11px; font-size: 12px; }
+  .btr-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(120, 95, 60, .13) 1px, transparent 1.4px) 0 0 / 22px 22px,
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .58), rgba(255, 255, 255, 0) 62%),
+      var(--clay-bg, #f3eee5); }
+  .btr-viewport.is-dragging { cursor: grabbing; }
+  .btr-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .btr-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; display: block; }
+  .btr-wire { fill: none; stroke: rgba(122, 110, 96, .58); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  .btr-wire.is-next { stroke: #6f8a6a; stroke-dasharray: 5 6; }
+  .btr-wire-hit { fill: none; stroke: transparent; stroke-width: 24; pointer-events: stroke; cursor: pointer; }
+  .btr-arrow { fill: rgba(122, 110, 96, .78); pointer-events: none; }
+  .btr-arrow.is-next { fill: #6f8a6a; }
+  .btr-nodes, .btr-labels { position: absolute; inset: 0; }
+  .btr-nodes { pointer-events: none; }
+  .btr-labels { pointer-events: none; }
+  .btr-node { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 2px; padding: 9px 10px 8px; text-align: left; box-sizing: border-box; overflow: hidden; pointer-events: auto;
+    font-family: var(--font-text); color: var(--clay-text, #3a322a); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 12px;
+    box-shadow: 0 1px 0 rgba(80, 55, 30, .06), 0 10px 18px -14px rgba(68, 48, 30, .42); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .12s ease, box-shadow .12s ease, transform .12s ease; }
+  .btr-node::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #6f8a6a; }
+  .btr-node:hover { border-color: var(--clay-accent-line, #e7c7b3); }
+  .btr-node:active { transform: scale(.985); }
+  .btr-node.is-selected { border-color: var(--clay-accent, #c15f3c); box-shadow: 0 0 0 2px rgba(193, 95, 60, .16), 0 10px 18px -14px rgba(68, 48, 30, .42); }
+  .btr-node-name { flex: none; font-family: var(--clay-serif, Georgia, serif); font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--clay-ink, #2c2620); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btr-node.has-items .btr-node-name { padding-right: 48px; }
+  .btr-node-meta { flex: none; font-family: var(--font-text); font-size: 10.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btr-itemtag { position: absolute; top: 7px; right: 6px; display: inline-flex; align-items: center; height: 18px; padding: 0 5px; font-family: var(--font-text); font-size: 9px; line-height: 1; font-weight: 600; color: #566b4d; background: #e6efe0; border: 1px solid #cfdfc4; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btr-label { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; max-width: min(44vw, 168px); min-height: 28px; padding: 3px 9px; box-sizing: border-box; pointer-events: auto;
+    font-family: var(--font-text); font-size: 11px; line-height: 1.3; color: var(--clay-text, #3a322a); background: rgba(252, 249, 244, .97); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 999px; box-shadow: 0 1px 2px rgba(68, 48, 30, .06); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btr-label:hover { border-color: var(--clay-accent-line, #e7c7b3); color: var(--clay-ink, #2c2620); }
+  .btr-label.is-next { border-style: dashed; border-color: #b9c8b2; }
+  .btr-label-text { min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .btr-label-more { flex: none; white-space: nowrap; font-size: 10px; color: var(--clay-muted, #7a6e60); font-weight: 500; }
+  .btr-stage.is-labels-hidden .btr-label { display: none; }
+  .btr-empty-note { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 2; padding: 3px 10px; font-family: var(--font-text); font-size: 11px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: rgba(252, 249, 244, .82); border-radius: 999px; pointer-events: none; white-space: nowrap; }
+  .btr-fit-btn { position: absolute; top: 10px; right: 10px; z-index: 8; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 13px; font-family: var(--font-text); font-size: 12px; line-height: 1.2; color: var(--clay-accent-ink, #8c3f24); background: rgba(252, 249, 244, .95); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 999px; box-shadow: 0 4px 10px -6px rgba(68, 48, 30, .28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btr-fit-btn:hover { background: #fffdf8; }
+  .btr-fit-btn[hidden] { display: none !important; }
+  .btr-island { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 4px; padding: 5px 7px; box-sizing: border-box; background: rgba(252, 249, 244, .96); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 999px; box-shadow: 0 10px 24px -12px rgba(68, 48, 30, .42), 0 2px 6px rgba(68, 48, 30, .08); }
+  .btr-isle-btn { width: 44px; height: 44px; min-width: 44px; display: grid; place-items: center; padding: 0; color: var(--clay-ink, #2c2620); background: transparent; border: 1px solid transparent; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .12s ease, color .12s ease; }
+  .btr-isle-btn svg { width: 20px; height: 20px; display: block; }
+  .btr-isle-btn:hover { background: var(--clay-surface-2, #f3ede2); }
+  .btr-isle-btn.is-primary { color: #fff9f2; background: #b4532f; border-color: #9c4526; box-shadow: 0 4px 10px -5px rgba(140, 63, 36, .55); }
+  .btr-isle-btn.is-primary:hover { background: #a44726; }
+  .btr-isle-btn.is-on { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-accent-soft, #f4e2d5); border-color: var(--clay-accent-line, #e7c7b3); }
+  .btr-panel { position: absolute; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 9; padding: 10px 12px 12px; box-sizing: border-box; background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 14px; box-shadow: 0 12px 28px -12px rgba(68, 48, 30, .45), 0 2px 6px rgba(68, 48, 30, .08); }
+  .btr-panel[hidden] { display: none !important; }
+  .btr-edit-kicker { margin-bottom: 6px; font-family: var(--font-text); font-size: 11px; line-height: 1.4; font-weight: 600; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .btr-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .btr-edit-label { flex: none; width: 46px; font-family: var(--font-text); font-size: 11.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); }
+  .btr-edit-input { flex: 1 1 140px; min-width: 0; min-height: 38px; padding: 6px 9px; font: inherit; font-family: var(--font-text); font-size: 13px; line-height: 1.4; color: var(--clay-ink, #2c2620); background: #fffdf9; border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 8px; box-sizing: border-box; }
+  .btr-edit-input:focus { outline: 2px solid var(--clay-accent-line, #e7c7b3); outline-offset: 1px; border-color: var(--clay-accent, #c15f3c); }
+  .btr-edit-actions, .btr-confirm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .btr-btn { flex: none; min-height: 38px; padding: 0 12px; font: inherit; font-family: var(--font-text); font-size: 12.5px; line-height: 1.3; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 9px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .btr-btn:hover { background: var(--clay-surface-2, #f3ede2); }
+  .btr-btn:active { background: var(--clay-surface-3, #ebe3d5); }
+  .btr-btn.is-primary { color: #fff9f2; background: #b4532f; border-color: #9c4526; font-weight: 600; }
+  .btr-btn.is-primary:hover { background: #a44726; }
+  .btr-btn.is-danger { color: #8c3f24; background: #fbf1e8; border-color: #e1c2b4; }
+  .btr-edit-confirm { font-family: var(--font-text); font-size: 12px; line-height: 1.6; color: #8c3f24; }
+  .btr-edit-confirm p { margin: 0; overflow-wrap: anywhere; }
+  .btr-sheet-wrap { position: absolute; inset: 0; z-index: 30; }
+  .btr-sheet-wrap[hidden] { display: none !important; }
+  .btr-sheet-scrim { position: absolute; inset: 0; background: rgba(44, 32, 22, .28); }
+  .btr-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 62%; display: flex; flex-direction: column; background: var(--clay-surface, #fcf9f4); border-top: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 30px -16px rgba(68, 48, 30, .45); overflow: hidden; box-sizing: border-box; }
+  .btr-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid var(--clay-line-soft, #ece3d6); }
+  .btr-sheet-title { min-width: 0; font-family: var(--clay-serif, Georgia, serif); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--clay-ink, #2c2620); overflow-wrap: anywhere; }
+  .btr-sheet-close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; font-size: 22px; line-height: 1; color: var(--clay-muted, #7a6e60); background: transparent; border: 0; border-radius: 10px; cursor: pointer; }
+  .btr-sheet-close:hover { background: var(--clay-surface-2, #f3ede2); color: var(--clay-ink, #2c2620); }
+  .btr-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .btr-sheet-note { margin: 2px 0 8px; font-family: var(--font-text); font-size: 11px; line-height: 1.55; color: var(--clay-muted, #7a6e60); }
+  .btr-sheet-group + .btr-sheet-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--clay-line-soft, #ece3d6); }
+  .btr-sheet-dir { margin: 2px 0 4px; font-family: var(--font-text); font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--clay-accent-ink, #8c3f24); }
+  .btr-jump-row, .btr-item-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+  .btr-jump-row + .btr-jump-row, .btr-item-row + .btr-item-row { border-top: 1px dashed var(--clay-line-soft, #ece3d6); }
+  .btr-jump-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .btr-jump-src { font-family: var(--font-text); font-size: 11px; line-height: 1.45; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .btr-jump-mainline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-family: var(--font-text); font-size: 13px; line-height: 1.45; color: var(--clay-ink, #2c2620); }
+  .btr-jump-label { font-weight: 600; overflow-wrap: anywhere; }
+  .btr-jump-label.is-next { color: #566b4d; }
+  .btr-jump-arrow { color: var(--clay-faint, #9b8e7d); }
+  .btr-jump-world { color: var(--clay-accent-ink, #8c3f24); font-weight: 600; overflow-wrap: anywhere; }
+  .btr-jump-target { font-family: var(--font-text); font-size: 10.5px; line-height: 1.45; color: var(--clay-faint, #9b8e7d); overflow-wrap: anywhere; }
+  .btr-jump-row .btr-btn { flex: none; min-height: 36px; padding: 0 11px; font-size: 12px; }
+  .btr-focus-flash { outline: 2px solid var(--clay-accent, #c15f3c) !important; outline-offset: 2px; border-radius: 8px; animation: btr-flash 1.8s ease-out; }
+  @keyframes btr-flash { 0% { background-color: rgba(193, 95, 60, .16); } 70% { background-color: rgba(193, 95, 60, .08); } 100% { background-color: transparent; } }
+  @media (max-width: 360px) {
+    .btr-toprow { padding-left: 8px; padding-right: 8px; min-height: 42px; }
+    .btr-switch .btm-switch-btn { min-height: 40px; padding: 3px 9px; font-size: 11.5px; }
+    .btr-panel { left: 8px; right: 8px; padding: 9px 10px 10px; }
+    .btr-sheet-head { padding-left: 12px; padding-right: 10px; }
+    .btr-sheet-body { padding-left: 12px; padding-right: 12px; }
+  }
   /* ===== EDEN branch tree css END ===== */
 </style>
 </head>
@@ -5766,7 +5881,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.23.0';
+  var APP_VERSION = '0.24.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -5897,6 +6012,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       wordHistory: [],
       story: createEmptyStory(),
       trash: [],
+      sliceTrash: [],
       settings: {},
       meta: { createdAt: t, updatedAt: t }
     };
@@ -6252,6 +6368,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         if (raw.coverImage !== undefined) rec.coverImage = raw.coverImage;
         if (raw.coverColor !== undefined) rec.coverColor = raw.coverColor;
         normalizeCoverFields(rec, '切片');
+        // 切片级未知旧字段原样保留（与 normalizeRegions 对区域的做法一致），不因重建已知字段而丢。
+        Object.keys(raw).forEach(function (key) {
+          if (['id', 'name', 'summary', 'createdAt', 'updatedAt', 'regions', 'tags', 'coverImage', 'coverColor'].indexOf(key) >= 0) return;
+          if (!safeStoryKey(key)) return;
+          if (raw[key] !== undefined) rec[key] = cloneStoryValue(raw[key], 0);
+        });
       }
     }
     return rec;
@@ -6286,6 +6408,10 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     out.events = [];
     // 0.17.x 垃圾桶：撕掉的票先留在本机存档里（随备份走，不进事件 JSON 导出）；放回原样时回到原位置。
     out.trash = normalizeTrash(raw.trash).filter(function (t) { return !Object.prototype.hasOwnProperty.call(out.story.nodes, t.id); });
+    // 0.24.0 切片垃圾桶：切片连同区域、名下事件整片封存（独立于事件票 data.trash，旧字段形状不动）。
+    out.sliceTrash = normalizeSliceTrash(raw.sliceTrash).filter(function (t) {
+      return !out.slices.some(function (s) { return s && s.id === t.id; });
+    });
 
     var settings = raw.settings || {};
     if (typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings 必须是对象');
@@ -6326,6 +6452,45 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     return out;
   }
 
+  function normalizeSliceTrash(raw) {
+    if (raw === undefined || raw === null) return [];
+    if (!Array.isArray(raw)) throw new Error('切片垃圾桶记录必须是数组');
+    if (raw.length > 200) throw new Error('垃圾桶里的切片记录过多，暂时无法安全导入');
+    var seen = {};
+    var out = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('切片垃圾桶里混进了不是对象的记录');
+      var id = item.id;
+      if (typeof id !== 'string' || !id || id.length > 200 || !safeStoryKey(id)) throw new Error('切片垃圾桶里有无效的切片 ID');
+      if (seen[id]) return;
+      seen[id] = true;
+      var slice = cloneStoryValue(item.slice, 0);
+      if (!isStoryMap(slice)) throw new Error('切片垃圾桶里的切片「' + id + '」内容无效');
+      if (slice.id !== id) throw new Error('切片垃圾桶里的切片「' + id + '」ID 对不上');
+      normalizeRecord(slice, 'slices');
+      if (!Array.isArray(item.events)) throw new Error('切片垃圾桶里的切片「' + id + '」事件列表无效');
+      if (item.events.length > 3000) throw new Error('切片垃圾桶里的切片「' + id + '」事件过多，暂时无法安全导入');
+      var evSeen = {};
+      var events = [];
+      item.events.forEach(function (ev) {
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) throw new Error('切片垃圾桶里混进了不是对象的事件记录');
+        var eid = ev.id;
+        if (typeof eid !== 'string' || !eid || eid.length > 200 || !safeStoryKey(eid)) throw new Error('切片垃圾桶里有无效的事件 ID');
+        if (evSeen[eid]) return;
+        evSeen[eid] = true;
+        var node = cloneStoryValue(ev.node, 0);
+        if (!isStoryMap(node)) throw new Error('切片垃圾桶里的事件「' + eid + '」内容无效');
+        normalizeSceneContent(node, '切片垃圾桶事件 ' + eid);
+        normalizeEventFields(eid, node);
+        var nIdx = typeof ev.nodeIndex === 'number' && isFinite(ev.nodeIndex) ? Math.max(0, Math.floor(ev.nodeIndex)) : 0;
+        events.push({ id: eid, node: node, nodeIndex: nIdx, wasStart: ev.wasStart === true });
+      });
+      var sIdx = typeof item.sliceIndex === 'number' && isFinite(item.sliceIndex) ? Math.max(0, Math.floor(item.sliceIndex)) : 0;
+      out.push({ id: id, slice: slice, sliceIndex: sIdx, events: events, deletedAt: normalizeTime(item.deletedAt, isoNow()) });
+    });
+    return out;
+  }
+
   function mergeData(localRaw, importedRaw) {
     var base = normalizeData(localRaw);
     var incoming = normalizeData(importedRaw);
@@ -6357,6 +6522,17 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       mergedTrash.push(t);
     });
     base.trash = mergedTrash;
+    // 切片垃圾桶按切片 ID 合并：本机在前；已经在现役切片里的同 ID 不留在桶里。
+    var sliceTrashSeen = {};
+    var liveSliceIds = {};
+    base.slices.forEach(function (s) { if (s && s.id) liveSliceIds[s.id] = true; });
+    var mergedSliceTrash = [];
+    base.sliceTrash.concat(incoming.sliceTrash).forEach(function (t) {
+      if (!t || sliceTrashSeen[t.id] || liveSliceIds[t.id]) return;
+      sliceTrashSeen[t.id] = true;
+      mergedSliceTrash.push(t);
+    });
+    base.sliceTrash = mergedSliceTrash;
     Object.keys(incoming.settings).forEach(function (key) { base.settings[key] = incoming.settings[key]; });
     base.meta.updatedAt = isoNow();
     return normalizeData(base);
@@ -6763,6 +6939,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     else content.innerHTML = renderSoon(route);
     hydrateTicketSlots(content);
     btMainAfterRender();
+    if (typeof btRelAfterRender === 'function') btRelAfterRender();
     btSyncLogo();
   }
 
@@ -7580,7 +7757,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* EDEN_AI_GUIDE_BEGIN */
   /* 由 _tools/_sync_eden_ai_guide.py 从 eden-app/EDEN_AI_GUIDE.md 生成；改工具书请改 md 后重跑同步脚本，不要手改这段 */
   var AI_GUIDE_TITLE = "Eden 写作台 AI 工具书";
-  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.23.0（当前安装包含试玩直达与树页头瘦身批；设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-28\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；只有用户勾选了“附上最近编辑的事件”，本次请求才会附上最近编辑事件的当前场景（事件名、位置、场景名、说话人、正文和按钮文字）。不勾就看不到任何手稿，不要假装看过；附上也只限那一个场景。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n试玩入口和范围：票券托盘「试玩」或编辑页「试玩这件事」是单事件试玩，只看这一件事及其跳转链路。世界页「▶ 试玩」先到「试玩范围」页（默认全选全部切片 + 全局）；区域页「▶ 试玩这个区域」和全局事件页「▶ 试玩全局事件」则直接进入对应的试玩池（区域页 = 本区域 + 本切片世界通用 + 全局；全局页 = 仅全局已启用事件）。它们旁边的「自定义范围」仍进「试玩范围」页，预选同样的令牌，可跨区域、跨世界勾选；只算已启用事件，勾选只存在本次打开，不写存档。试玩池里「改范围」：从范围页进来的回原范围页；直达进来的打开预选当前令牌的范围页，点开始后用新范围建新池并结束回最初的入口页。只选一个区域时，池子仍把三类来源合成同一个候选池；多选时是所有已选范围的并集：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n池里再按每条事件的启用状态与出现规则筛选：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：在这个试玩范围的候选池里每次都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n试玩会按当前写作台口径模拟已支持的小规则（与正式引擎同口径的部分）：选项的旗标条件 `need`、物品条件 `require`、天数变化 `dt`，场景进入效果 `gain` / `flags`，没有选项继续前的 `nextRequire`，以及正式剧情物品表里的使用设置 `use`。进入目标场景先执行场景进入效果，再结算选项天数；缺物时按设置显示禁用按钮和锁定文字，或直接隐藏。所有判定、获得/消耗物品和旗标变化只写本次试玩的临时状态，不写存档、备份或事件 JSON。\n\n试玩页右上「状态」面板默认收起：显示演示天数（起点固定 30，不等于正式游戏开局天数）和最近 12 条变化，可手动切换相关物品的持有/未持有、旗标的记下/没记下，用来验证条件。持有且该正式物品有合法 `use` 设置时，物品旁多一个「使用」按钮：按设置决定是否消耗，直接跳到目标顶层事件的开头场景，不查选项条件、不过继续门槛、不改天数。底部「上一场景」用完整快照回退这些临时状态，「重新开始」「结束试玩」会清空临时状态。\n\n试玩仍不模拟问答、收音机、专注、聊天、落座等特殊互动，也不支持 `choice.gain`、选项消耗物品/写旗标、场景级天数、通用数值变量等正式引擎扩展；遇到这些字段只保留原文或按普通文本提示，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"sceneName\": \"开头场景的名字（可选）\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"sceneName\": \"回声\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。0.18.0 新增可选 `sceneName`（最长 40 字）：第 1 个场景写在事件节点上，其余场景各写在自己的对象上；只用于工作台里辨认场景（场景标签、跳转选择、树、试玩来源等），留空就按「场景 1、场景 2…」显示，不改变 `id`、`next`、`choices[].to` 或试玩逻辑。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、`sceneName`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- `pinned` 是 0.16.0 起可选的事件布尔字段（置顶），随本机存档和整库备份保存，票券列表把置顶排最前；`favorite`（旧「收藏」）只在旧数据和备份里原样保留，不显示、不参与排序、不再有入口。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 小规则字段（0.20.x 起可在编辑页规则条里可视化编辑）：选项可带 `require`（物品条件组 `allItems` / `anyItems` / `noneItems`，可选 `hide`、`lockedText`）、`need`（旗标条件；布尔写法如 `a & !b | c`，旧式「名=值」只读兼容）、`dt`（选择后的天数变化，可为负）；场景可带 `gain`（进入时获得的物品名数组）、`flags`（进入时写入的旗标对象）、`nextRequire`（没有选项、点继续前的物品门槛，结构同 `require`）。正式剧情物品表 `story.items[物品名].use` 可写 `{ to, text, consume }`（跳转目标顶层事件、按钮文字、用后是否消耗）；只对正式物品表生效，不由「物品」页的自建资料条目生成。未知字段与坏形状旧数据只原样保留并提醒，不自动改写。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 结构页（顶层世界、切片世界、区域、全局事件）从 0.23.0 起默认主视图是「结构树」：纸签只画根和下一层，点切片/区域/事件卡逐级进入；点事件卡会进该事件编辑页并自动打开该事件的分支树。没有任何可画内容时不显示空树。原页面完整保留为「列表」：当前页头右侧的「树视图｜列表」或顶部 EDEN 可一键切换；视图偏好只在本次打开期间有效，刷新后回默认树。顶部 EDEN 不是回首页：在结构页切换树/列表，在事件编辑页展开/收起当前事件分支树。\n- 结构树页头四页统一紧凑：直接露出各页主操作（世界：＋新切片、▶试玩；切片：＋新区域、＋通用事件；区域：＋新事件、▶试玩这个区域；全局：＋新事件、▶试玩全局事件）；其余低频操作收在页头「⋯」更多菜单里（世界：垃圾桶；切片：编辑设定、垃圾桶；区域：自定义试玩范围…、编辑区域、导入、导出、垃圾桶；全局：自定义试玩范围…、导入、导出、垃圾桶）。垃圾桶有票时「⋯」按钮带角标、菜单项显示张数。树条不再重复当前根标题/统计（只有进入本世界通用事件池时显示池名/子树）；右上角仍是「编辑 / 完成」：编辑态点根或纸签可改名切片/区域/事件、新建切片/区域/事件、移动事件归属、删除（先内联确认，默认焦点取消）；撤销/重做上限 50，每次编辑/撤销/重做立即保存，切到列表或离开结构页会清空撤销。删事件进全局垃圾桶（撤销可还原）；删切片/区域不删事件，事件保留为待归属；若删的是当前页根，会退回上一级并可在当场撤销。事件正文、规则、配图、简介等深层内容仍在各自编辑页/「编辑设定」里改。\n- 列表模式下事件是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题（置顶时旁有图钉）、同一行的「N 个场景」与出现规则短标签（总是出现 / 条件出现 / 随机 · 权重 N；停用只显示「已停用」）、一行摘要（超出省略），不放封面配图、不放播放圆钮。整张票（含票根和空白处）点按进入编辑。在票上向左拖动露出托盘：置顶 / 试玩 / 删除；「试玩」直接进单事件试玩。删除先弹复核气泡「确认撕掉「标题」？」和一个小 ×，点气泡文字才逐帧撕开；撕完从列表消失并进入全局「垃圾桶」，原位不留占位。恢复要去垃圾桶点「放回原样」，按原顺序和原归属放回（原切片/区域已不在则成待归属）；清空垃圾桶后不能恢复。置顶事件在各票券列表排最前，其余保持原顺序。\n- 切回「列表」后仍是原页面：世界页顶部是汇总与操作（垃圾桶、▶ 试玩），下面是「切片世界目录」和「不挑地方的事件」（全局事件、待归属事件）；切片页显示切片封面卡（有图作底图、无图紧凑纸卡；切片名 + 固定「切片世界」与自定义标签 + 简介 + 底部统计和「编辑设定」）、按事件数决定大小的区域格子和本世界通用事件票券；区域页有封面卡、「▶ 试玩这个区域」主按钮与「自定义范围」次入口、区域专属事件票券，以及「本世界通用事件」「全局事件」两个只给入口和件数的共享入口；全局事件页只列全局事件，有已启用事件时是「▶ 试玩全局事件」与「自定义范围」。页面统一叫「区域」，不叫「房间」；页面里所有文字和统计都从当前本机数据实时算出。\n- 选项下方有默认收起的「规则」条（出现条件：物品条件 / 旗标条件；每次选了这个选项：天数变化），每个场景下有默认收起的「进入效果」条（每次进入这个场景：获得物品 / 记下或清掉旗标）和「继续门槛」条（没有选项继续前：物品条件）。规则条展开/收起不改数据；删除有内容的规则行要先就地确认，打开面板不会改数据。\n- 「物品」页顶部有「正式剧情物品表（导入）」区：只列 `story.items` 里导入过的正式物品，给每件配置「使用设置」（跳到哪里——只选顶层事件、按钮文字、用后消耗）；没有导入过就只显示提示，不列自建物品、不凭空新建正式物品。「物品」资料里的自建条目不算正式物品。\n- 事件编辑页顶部 EDEN 可展开/收起当前事件的「分支树」浮层（从结构树事件卡进入时自动展开，从列表票券进入编辑页时默认不自动展开）：纸签是场景，连线表示选项跳转/继续/开头，可缩放拖动；点纸签收起浮层并切到该场景。浮层右上「编辑 / 完成」后点纸签或连线选中，可改场景名、加子分支、改选项文字、改接、删场景纸签（二次确认，入边变断链但不暗改）、删选项（二次确认）、断开「继续」；给只有「继续」的场景加子分支时会先把它保留成「继续」选项，避免静默丢线。撤销/重做上限 50，只在本次分支树打开期间有效，每次编辑/撤销/重做立即保存。它只改当前事件同一份数据，不改其它事件，也不新增字段。\n- 切片/区域的设定在卡片上只读缩略，点「编辑设定」进编辑表单才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域也在各自编辑页有删除危险区，确认后提示不可撤销（结构树编辑态删除可撤销）；删除切片/区域不会连带删事件。\n- 备份是 JSON 文件，包含文字、配图、事件本机字段、便签、愿望、人物、物品、切片与垃圾桶里的票，导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话和 API Key。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n- “无选项时继续到”和选项的“选了之后去”旁还有“＋ 新建场景”：目标为空时直接在当前事件新建空白场景并连接；已有目标先确认再改连，旧场景和内容不删。条件树仍只选到事件，不选场景。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装当前新版 App（0.23.0 对应 APK v0.1.39，覆盖安装、不要卸载），或打开新网页，在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 试玩池把已选范围（例如单区域时的三类来源）的随机事件合成一个池，按权重抽 1 个，不是每类或每个区域各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、试玩范围有没有勾中它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“删掉的事件还能找回吗？”** 列表撕掉的票和编辑页删除的事件都会进全局「垃圾桶」，可在那里点「放回原样」按原顺序、原归属恢复；原切片/区域已经不在时恢复成待归属。清空垃圾桶后不能找回；结构树编辑态的撤销可还原刚删除的事件/切片/区域。\n- **“还有收藏按钮吗？置顶怎么排？”** 收藏已下线，旧存档里的 `favorite` 只保留不生效；托盘现在是置顶 / 试玩 / 删除。置顶（`pinned`）在最前，其余保持原顺序；结构树按原数据顺序显示。\n- **“为什么世界/切片/区域打开是树？”** 0.23.0 起这些结构页默认显示结构树主视图；原页面还在，用页头下的「树视图｜列表」或顶部 EDEN 切回列表。视图偏好不写存档。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则和界面时有没有按最新语义：三种范围与待归属、试玩范围与统一池、试玩的临时状态（不改存档）、文件夹树与空着也能展开、结构树默认与列表切换、事件分支树、票券托盘只有置顶/试玩/删除且摘要一行、删除进垃圾桶可放回原样？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
+  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.24.0（当前安装包含世界页「关系视图」与切片垃圾桶批；设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-28\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；只有用户勾选了“附上最近编辑的事件”，本次请求才会附上最近编辑事件的当前场景（事件名、位置、场景名、说话人、正文和按钮文字）。不勾就看不到任何手稿，不要假装看过；附上也只限那一个场景。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n试玩入口和范围：票券托盘「试玩」或编辑页「试玩这件事」是单事件试玩，只看这一件事及其跳转链路。世界页「▶ 试玩」先到「试玩范围」页（默认全选全部切片 + 全局）；区域页「▶ 试玩这个区域」和全局事件页「▶ 试玩全局事件」则直接进入对应的试玩池（区域页 = 本区域 + 本切片世界通用 + 全局；全局页 = 仅全局已启用事件）。它们旁边的「自定义范围」仍进「试玩范围」页，预选同样的令牌，可跨区域、跨世界勾选；只算已启用事件，勾选只存在本次打开，不写存档。试玩池里「改范围」：从范围页进来的回原范围页；直达进来的打开预选当前令牌的范围页，点开始后用新范围建新池并结束回最初的入口页。只选一个区域时，池子仍把三类来源合成同一个候选池；多选时是所有已选范围的并集：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n池里再按每条事件的启用状态与出现规则筛选：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：在这个试玩范围的候选池里每次都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n试玩会按当前写作台口径模拟已支持的小规则（与正式引擎同口径的部分）：选项的旗标条件 `need`、物品条件 `require`、天数变化 `dt`，场景进入效果 `gain` / `flags`，没有选项继续前的 `nextRequire`，以及正式剧情物品表里的使用设置 `use`。进入目标场景先执行场景进入效果，再结算选项天数；缺物时按设置显示禁用按钮和锁定文字，或直接隐藏。所有判定、获得/消耗物品和旗标变化只写本次试玩的临时状态，不写存档、备份或事件 JSON。\n\n试玩页右上「状态」面板默认收起：显示演示天数（起点固定 30，不等于正式游戏开局天数）和最近 12 条变化，可手动切换相关物品的持有/未持有、旗标的记下/没记下，用来验证条件。持有且该正式物品有合法 `use` 设置时，物品旁多一个「使用」按钮：按设置决定是否消耗，直接跳到目标顶层事件的开头场景，不查选项条件、不过继续门槛、不改天数。底部「上一场景」用完整快照回退这些临时状态，「重新开始」「结束试玩」会清空临时状态。\n\n试玩仍不模拟问答、收音机、专注、聊天、落座等特殊互动，也不支持 `choice.gain`、选项消耗物品/写旗标、场景级天数、通用数值变量等正式引擎扩展；遇到这些字段只保留原文或按普通文本提示，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"sceneName\": \"开头场景的名字（可选）\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"sceneName\": \"回声\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。0.18.0 新增可选 `sceneName`（最长 40 字）：第 1 个场景写在事件节点上，其余场景各写在自己的对象上；只用于工作台里辨认场景（场景标签、跳转选择、树、试玩来源等），留空就按「场景 1、场景 2…」显示，不改变 `id`、`next`、`choices[].to` 或试玩逻辑。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、`sceneName`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- `pinned` 是 0.16.0 起可选的事件布尔字段（置顶），随本机存档和整库备份保存，票券列表把置顶排最前；`favorite`（旧「收藏」）只在旧数据和备份里原样保留，不显示、不参与排序、不再有入口。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 小规则字段（0.20.x 起可在编辑页规则条里可视化编辑）：选项可带 `require`（物品条件组 `allItems` / `anyItems` / `noneItems`，可选 `hide`、`lockedText`）、`need`（旗标条件；布尔写法如 `a & !b | c`，旧式「名=值」只读兼容）、`dt`（选择后的天数变化，可为负）；场景可带 `gain`（进入时获得的物品名数组）、`flags`（进入时写入的旗标对象）、`nextRequire`（没有选项、点继续前的物品门槛，结构同 `require`）。正式剧情物品表 `story.items[物品名].use` 可写 `{ to, text, consume }`（跳转目标顶层事件、按钮文字、用后是否消耗）；只对正式物品表生效，不由「物品」页的自建资料条目生成。未知字段与坏形状旧数据只原样保留并提醒，不自动改写。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 顶层「世界」页从 0.24.0 起默认主视图是「关系视图」：每个切片世界是一张纸签（名字、区域数、事件数），线只画启用事件里真实存在的跨世界跳转（选项文字挂线上，空选项显示「（未写选项）」，无选项的继续用虚线写「继续」）；同一对世界的多条跳转只画一条线，首条文字后挂「＋N 条」；双方互达画一条两头带箭头的线。没有源世界的物品使用不画箭头，只在目标切片纸签上挂「物品可达」角标，点开能看物品名、按钮文字与目标事件。自动布局、不手拖：有关联的世界成簇排开，孤立世界按网格排在下面；可双指缩放、拖空白平移，视口只记在本机（不进存档/备份）；不在全景时右上角浮出「全景」按钮。点纸签进该切片页；点线或文字气泡弹出清单，逐条写清来源事件/场景、选项文字与目标世界，点「去改」会进源事件编辑页对应场景并滚到/高亮那句选项或「无选项时继续到」那行。底部是四颗纯图标灵动岛：＋新切片、▶测试、笔（整理态）、垃圾桶；整理态点纸签可改名或删除切片（删除二次确认，整片进垃圾桶，可放回原样）。原列表完整保留，用顶行右侧「关系视图｜列表」或顶部 EDEN 一键切；视图偏好只在本次打开期间有效，刷新后回默认关系视图。顶部 EDEN 不是回首页：在世界页切换关系视图/列表，在事件编辑页展开/收起当前事件分支树。\n- 切片世界、区域、全局事件三页从 0.23.0 起默认主视图仍是「结构树」：纸签只画根和下一层，点区域/事件卡逐级进入；点事件卡会进该事件编辑页并自动打开该事件的分支树。没有任何可画内容时不显示空树。原页面完整保留为「列表」：页头右侧的「树视图｜列表」或顶部 EDEN 可一键切换；视图偏好只在本次打开期间有效，刷新后回默认树。\n- 结构树页头三页（切片/区域/全局）统一紧凑：直接露出各页主操作（切片：＋新区域、＋通用事件；区域：＋新事件、▶试玩这个区域；全局：＋新事件、▶试玩全局事件）；其余低频操作收在页头「⋯」更多菜单里（切片：编辑设定、垃圾桶；区域：自定义试玩范围…、编辑区域、导入、导出、垃圾桶；全局：自定义试玩范围…、导入、导出、垃圾桶）。垃圾桶有记录时「⋯」按钮带角标、菜单项按「项」显示数量（切片记录和事件票都算一项）。树条不再重复当前根标题/统计（只有进入本世界通用事件池时显示池名/子树）；右上角仍是「编辑 / 完成」：编辑态点根或纸签可改名切片/区域/事件、新建切片/区域/事件、移动事件归属、删除（先内联确认，默认焦点取消）；撤销/重做上限 50，每次编辑/撤销/重做立即保存，切到列表或离开结构页会清空撤销。删事件进全局垃圾桶（撤销可还原）；结构树里删切片现在也会把切片连同区域与名下全部事件一起封存进垃圾桶（可放回原样，撤销/重做与桶同步）；单独删区域仍不删事件，事件保留为待归属。事件正文、规则、配图、简介等深层内容仍在各自编辑页/「编辑设定」里改。\n- 列表模式下事件是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题（置顶时旁有图钉）、同一行的「N 个场景」与出现规则短标签（总是出现 / 条件出现 / 随机 · 权重 N；停用只显示「已停用」）、一行摘要（超出省略），不放封面配图、不放播放圆钮。整张票（含票根和空白处）点按进入编辑。在票上向左拖动露出托盘：置顶 / 试玩 / 删除；「试玩」直接进单事件试玩。删除先弹复核气泡「确认撕掉「标题」？」和一个小 ×，点气泡文字才逐帧撕开；撕完从列表消失并进入全局「垃圾桶」，原位不留占位。恢复要去垃圾桶点「放回原样」，按原顺序和原归属放回（原切片/区域已不在则成待归属）；清空垃圾桶后不能恢复。置顶事件在各票券列表排最前，其余保持原顺序。\n- 切回「列表」后仍是原页面：世界页顶部是汇总与操作（垃圾桶、▶ 试玩），下面是「切片世界目录」和「不挑地方的事件」（全局事件、待归属事件）；切片页显示切片封面卡（有图作底图、无图紧凑纸卡；切片名 + 固定「切片世界」与自定义标签 + 简介 + 底部统计和「编辑设定」）、按事件数决定大小的区域格子和本世界通用事件票券；区域页有封面卡、「▶ 试玩这个区域」主按钮与「自定义范围」次入口、区域专属事件票券，以及「本世界通用事件」「全局事件」两个只给入口和件数的共享入口；全局事件页只列全局事件，有已启用事件时是「▶ 试玩全局事件」与「自定义范围」。页面统一叫「区域」，不叫「房间」；页面里所有文字和统计都从当前本机数据实时算出。\n- 选项下方有默认收起的「规则」条（出现条件：物品条件 / 旗标条件；每次选了这个选项：天数变化），每个场景下有默认收起的「进入效果」条（每次进入这个场景：获得物品 / 记下或清掉旗标）和「继续门槛」条（没有选项继续前：物品条件）。规则条展开/收起不改数据；删除有内容的规则行要先就地确认，打开面板不会改数据。\n- 「物品」页顶部有「正式剧情物品表（导入）」区：只列 `story.items` 里导入过的正式物品，给每件配置「使用设置」（跳到哪里——只选顶层事件、按钮文字、用后消耗）；没有导入过就只显示提示，不列自建物品、不凭空新建正式物品。「物品」资料里的自建条目不算正式物品。\n- 事件编辑页顶部 EDEN 可展开/收起当前事件的「分支树」浮层（从结构树事件卡进入时自动展开，从列表票券进入编辑页时默认不自动展开）：纸签是场景，连线表示选项跳转/继续/开头，可缩放拖动；点纸签收起浮层并切到该场景。浮层右上「编辑 / 完成」后点纸签或连线选中，可改场景名、加子分支、改选项文字、改接、删场景纸签（二次确认，入边变断链但不暗改）、删选项（二次确认）、断开「继续」；给只有「继续」的场景加子分支时会先把它保留成「继续」选项，避免静默丢线。撤销/重做上限 50，只在本次分支树打开期间有效，每次编辑/撤销/重做立即保存。它只改当前事件同一份数据，不改其它事件，也不新增字段。\n- 切片/区域的设定在卡片上只读缩略，点「编辑设定」进编辑表单才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域也在各自编辑页有删除危险区：删切片会把切片设定、区域和名下全部事件（含停用的）整片收进垃圾桶，可在垃圾桶「放回原样」；单独删区域不进垃圾桶、事件留待归属。关系视图整理态、结构树和切片编辑页删切片都走同一垃圾桶规则。\n- 备份是 JSON 文件，包含文字、配图、事件本机字段、便签、愿望、人物、物品、切片、垃圾桶里的事件票与切片桶（`data.sliceTrash`），导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话和 API Key。事件 JSON 导出只导剧情本体，不含两种垃圾桶。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n- “无选项时继续到”和选项的“选了之后去”旁还有“＋ 新建场景”：目标为空时直接在当前事件新建空白场景并连接；已有目标先确认再改连，旧场景和内容不删。条件树仍只选到事件，不选场景。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装当前新版 App（0.24.0 对应 APK v0.1.43，覆盖安装、不要卸载），或打开新网页，在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 试玩池把已选范围（例如单区域时的三类来源）的随机事件合成一个池，按权重抽 1 个，不是每类或每个区域各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、试玩范围有没有勾中它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“删掉的事件/切片还能找回吗？”** 列表撕掉的票和编辑页删除的事件都会进全局「垃圾桶」，可在那里点「放回原样」按原顺序、原归属恢复；原切片/区域已经不在时恢复成待归属。删掉的切片也会进同一个垃圾桶：切片设定、区域和名下全部事件（世界通用 + 各区域的）整片封存成一条「切片」记录，放回原样时一起回到原下标与原事件顺序（同名允许、占位顺延；同 ID 冲突会拒绝不覆盖）。清空垃圾桶会把切片记录与事件票一起清掉，清空后不能找回；结构树编辑态的撤销可还原刚删除的事件/区域/切片。\n- **“还有收藏按钮吗？置顶怎么排？”** 收藏已下线，旧存档里的 `favorite` 只保留不生效；托盘现在是置顶 / 试玩 / 删除。置顶（`pinned`）在最前，其余保持原顺序；结构树按原数据顺序显示。\n- **“为什么世界页打开是关系图，切片/区域还是树？”** 0.24.0 起顶层「世界」页默认显示关系视图（切片世界之间的真实跳转）；切片世界、区域、全局事件页仍是 0.23.0 起的结构树。两处的原页面都还在，用页头开关或顶部 EDEN 切回列表；视图偏好不写存档。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则和界面时有没有按最新语义：三种范围与待归属、试玩范围与统一池、试玩的临时状态（不改存档）、文件夹树与空着也能展开、顶层世界默认关系视图（其余结构页默认结构树）与列表切换、事件分支树、票券托盘只有置顶/试玩/删除且摘要一行、事件票与整片切片都进垃圾桶可放回原样？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
   /* EDEN_AI_GUIDE_END */
   /* ---- Key 只放闭包变量与独立的 localStorage 项，不进写作数据 / 备份 / 导出 / 导出状态 ---- */
   function aiTrimKey(value) { return String(value == null ? '' : value).replace(/^\s+|\s+$/g, ''); }
@@ -9169,8 +9346,10 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
   function ticketFocus(el) { if (!el) return; try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
 
-  /* ---------- 垃圾桶：撕掉的票进 data.trash，不再留在原位占位 ---------- */
+  /* ---------- 垃圾桶：撕掉的票进 data.trash，切片的整片封存进 data.sliceTrash ---------- */
   function trashEntries() { return Array.isArray(data.trash) ? data.trash : (data.trash = []); }
+  function sliceTrashEntries() { return Array.isArray(data.sliceTrash) ? data.sliceTrash : (data.sliceTrash = []); }
+  function trashTotalCount() { return trashEntries().length + sliceTrashEntries().length; }
   function trashRoute() {
     return { name: 'trash', title: '垃圾桶', icon: 'box', tone: 'violet', note: '', tab: state.page && state.page.tab || 'world', confirmClearTrash: false };
   }
@@ -9189,6 +9368,92 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     list.unshift(entry);
     data.trash = list;
     return entry;
+  }
+  // 切片删除：切片设定 + 区域 + 名下全部事件（区域事件、本世界通用事件）整片封存进 sliceTrash。
+  function moveSliceToTrash(sliceId) {
+    var slice = getSlice(sliceId);
+    if (!slice) return null;
+    if (sliceTrashEntries().length >= 200) {
+      showToast('垃圾桶里的切片已满，请先放回或清空一些再删');
+      return null;
+    }
+    var story = getStory();
+    var keys = Object.keys(story.nodes);
+    var events = [];
+    keys.forEach(function (eid, idx) {
+      var node = story.nodes[eid];
+      if (!node) return;
+      var scope = eventScopeOf(node);
+      var owned = scope === 'slice' ? node.sliceId === sliceId :
+        (scope === 'region' && node.sliceId === sliceId && !!getRegion(sliceId, node.regionId));
+      if (owned) events.push({ id: eid, node: cloneStoryValue(node, 0), nodeIndex: idx, wasStart: story.start === eid });
+    });
+    var sliceIndex = (data.slices || []).indexOf(slice);
+    var snap = cloneStoryValue(slice, 0);
+    if (events.length) {
+      var removed = {};
+      events.forEach(function (ev) { removed[ev.id] = true; });
+      var newNodes = {};
+      keys.forEach(function (k) { if (!removed[k]) newNodes[k] = story.nodes[k]; });
+      story.nodes = newNodes;
+      var hadStart = events.some(function (ev) { return ev.wasStart; });
+      if (hadStart) story.start = Object.keys(story.nodes)[0] || '';
+    }
+    data.slices = (data.slices || []).filter(function (s) { return s && s.id !== sliceId; });
+    var entry = { id: sliceId, slice: snap, sliceIndex: sliceIndex < 0 ? 0 : sliceIndex, events: events, deletedAt: isoNow() };
+    var list = sliceTrashEntries().filter(function (t) { return t && t.id !== sliceId; });
+    list.unshift(entry);
+    data.sliceTrash = list;
+    return entry;
+  }
+  function restoreSliceFromTrash(id) {
+    var list = sliceTrashEntries();
+    var at = -1;
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { at = i; break; }
+    if (at < 0) return false;
+    var entry = list[at];
+    if (getSlice(id)) { showToast('已经有一个同 ID 的切片，没有覆盖'); return false; }
+    var story = getStory();
+    var liveNodes = story.nodes || {};
+    var nestedSceneIds = {};
+    Object.keys(liveNodes).forEach(function (eid) {
+      var n = liveNodes[eid];
+      if (n && Array.isArray(n.scenes)) n.scenes.forEach(function (sc) { if (sc && typeof sc.id === 'string') nestedSceneIds[sc.id] = true; });
+    });
+    var evs = Array.isArray(entry.events) ? entry.events : [];
+    for (var j = 0; j < evs.length; j++) {
+      var ev = evs[j];
+      if (!ev || !ev.id) continue;
+      if (Object.prototype.hasOwnProperty.call(liveNodes, ev.id) || nestedSceneIds[ev.id]) {
+        showToast('事件 ID「' + ev.id + '」和现役内容冲突，没有覆盖');
+        return false;
+      }
+    }
+    if (!Array.isArray(data.slices)) data.slices = [];
+    var sIdx = Math.max(0, Math.min(data.slices.length, typeof entry.sliceIndex === 'number' ? entry.sliceIndex : 0));
+    data.slices.splice(sIdx, 0, cloneStoryValue(entry.slice, 0));
+    var curKeys = Object.keys(story.nodes);
+    var sorted = evs.slice().sort(function (a, b) { return (a.nodeIndex || 0) - (b.nodeIndex || 0); });
+    var byId = {};
+    sorted.forEach(function (ev) {
+      if (!ev || !ev.id) return;
+      var idx = Math.max(0, Math.min(curKeys.length, typeof ev.nodeIndex === 'number' ? ev.nodeIndex : curKeys.length));
+      curKeys.splice(idx, 0, ev.id);
+      byId[ev.id] = ev;
+    });
+    var rebuilt = {};
+    curKeys.forEach(function (k) {
+      if (byId[k]) rebuilt[k] = cloneStoryValue(byId[k].node, 0);
+      else rebuilt[k] = story.nodes[k];
+    });
+    story.nodes = rebuilt;
+    sorted.forEach(function (ev) { if (ev && ev.wasStart) story.start = ev.id; });
+    list.splice(at, 1);
+    saveNow();
+    renderHome();
+    if (state.page) fillCurrentRoute();
+    showToast('已放回「' + sliceName(entry.slice) + '」（' + (Array.isArray(entry.slice.regions) ? entry.slice.regions.length : 0) + ' 个区域、' + evs.length + ' 件事件）');
+    return true;
   }
   function restoreTrashEvent(id) {
     var list = trashEntries();
@@ -9217,14 +9482,24 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     return true;
   }
   function renderTrash(route) {
-    var items = trashEntries().slice();
+    var eItems = trashEntries().slice();
+    var sItems = sliceTrashEntries().slice();
+    var items = [];
+    eItems.forEach(function (t) { items.push({ kind: 'event', deletedAt: t.deletedAt, entry: t }); });
+    sItems.forEach(function (t) { items.push({ kind: 'slice', deletedAt: t.deletedAt, entry: t }); });
+    items.sort(function (a, b) { return String(b.deletedAt || '').localeCompare(String(a.deletedAt || '')); });
+    var total = items.length, sc = sItems.length, ec = eItems.length;
+    var countText = '共 ' + total + ' 项' + (total ? '（切片 ' + sc + ' 个 · 事件票 ' + ec + ' 张）' : '');
+    var clearParts = [];
+    if (sc) clearParts.push(sc + ' 个切片');
+    if (ec) clearParts.push(ec + ' 张票');
     var html = '<div class="trash-page" data-clay-page="trash">';
-    html += '<div class="card trash-head"><p class="trash-intro">撕掉的票先放在这里，不参与事件列表和统计。放回原样会回到原来的位置；清空后不能恢复。</p>';
+    html += '<div class="card trash-head"><p class="trash-intro">撕掉的事件票、删掉的切片先放在这里，不参与世界和事件列表。放回原样会回到原来的位置；清空后不能恢复。</p>';
     if (items.length) {
-      html += '<div class="trash-head-row"><span class="trash-count">共 ' + items.length + ' 张</span>' +
+      html += '<div class="trash-head-row"><span class="trash-count">' + esc(countText) + '</span>' +
         '<button class="btn danger small" type="button" data-action="trash-clear-start"' + (route.confirmClearTrash ? ' hidden' : '') + '>清空垃圾桶</button></div>';
       if (route.confirmClearTrash) {
-        html += '<div class="trash-confirm" id="trashClearConfirm"><p>确定清空垃圾桶里的 ' + items.length + ' 张票？清空后不能找回。</p>' +
+        html += '<div class="trash-confirm" id="trashClearConfirm"><p>确定清空垃圾桶里的 ' + esc(clearParts.join('和 ')) + '？清空后不能找回。</p>' +
           '<div class="button-row"><button class="btn danger" type="button" data-action="trash-clear-confirm">确认清空</button><button class="btn" type="button" data-action="trash-clear-cancel">取消</button></div></div>';
       }
     }
@@ -9233,12 +9508,24 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       html += '<div class="empty-state wb-empty"><div class="empty-title">垃圾桶是空的</div><p class="empty-text"></p></div></div>';
       return html;
     }
-    html += '<div class="trash-list">' + items.map(function (t) {
+    html += '<div class="trash-list">' + items.map(function (item) {
+      var t = item.entry;
+      if (item.kind === 'slice') {
+        var sl = t.slice || {};
+        var sTitle = sliceName(sl);
+        var rc = Array.isArray(sl.regions) ? sl.regions.length : 0;
+        var evc = Array.isArray(t.events) ? t.events.length : 0;
+        return '<article class="card trash-item trash-item-slice" data-trash-id="' + esc(t.id) + '" data-trash-kind="slice">' +
+          '<div class="trash-item-main"><span class="trash-item-title">' + esc(sTitle) + '</span>' +
+          '<span class="trash-item-meta">' + esc('切片 · ' + rc + ' 个区域 · ' + evc + ' 件事件 · 删于 ' + fmtDate(t.deletedAt)) + '</span></div>' +
+          '<button class="btn small trash-restore" type="button" data-action="trash-restore" data-kind="slice" data-id="' + esc(t.id) + '" aria-label="放回原样：' + esc(sTitle) + '（切片）">放回原样</button>' +
+        '</article>';
+      }
       var title = eventDisplay(t.node).title;
-      return '<article class="card trash-item" data-trash-id="' + esc(t.id) + '">' +
+      return '<article class="card trash-item" data-trash-id="' + esc(t.id) + '" data-trash-kind="event">' +
         '<div class="trash-item-main"><span class="trash-item-title">' + esc(title) + '</span>' +
         '<span class="trash-item-meta">' + esc(eventLocationLabel(t.node)) + ' · 撕掉于 ' + esc(fmtDate(t.deletedAt)) + '</span></div>' +
-        '<button class="btn small trash-restore" type="button" data-action="trash-restore" data-id="' + esc(t.id) + '" aria-label="放回原样：' + esc(title) + '">放回原样</button>' +
+        '<button class="btn small trash-restore" type="button" data-action="trash-restore" data-kind="event" data-id="' + esc(t.id) + '" aria-label="放回原样：' + esc(title) + '">放回原样</button>' +
       '</article>';
     }).join('') + '</div></div>';
     return html;
@@ -9799,10 +10086,10 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var totalRegions = 0;
     data.slices.forEach(function (slice) { totalRegions += Array.isArray(slice.regions) ? slice.regions.length : 0; });
     // 顶层的「世界」只负责浏览切片世界；列表行只留名字、统计与箭头，不放简介/封面/首字色块。
-    var worldTrashN = trashEntries().length;
+    var worldTrashN = trashTotalCount();
     var html = '<div class="clay-world-page" data-clay-page="world">' +
       '<div class="clay-world-top"><p class="clay-index-summary" data-clay-index-summary>' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + allIds.length + ' 件事件</p>' +
-      '<button class="btn small tk-trash-entry clay-trash-inline tk-world-trash" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + worldTrashN + ' 张撕掉的票" title="垃圾桶"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span>' + (worldTrashN ? '<span class="tk-trash-num">' + worldTrashN + '</span>' : '') + '</button>' +
+      '<button class="btn small tk-trash-entry clay-trash-inline tk-world-trash" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + worldTrashN + ' 项" title="垃圾桶"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span>' + (worldTrashN ? '<span class="tk-trash-num">' + worldTrashN + '</span>' : '') + '</button>' +
       '<button class="btn small clay-play-scope-entry" type="button" data-action="play-scope-open" aria-label="选择试玩范围">▶ 试玩</button></div>' +
       '<div class="wb-section-head wb-section-first"><h3 class="wb-section-title">' + claySproutSvg() + '切片世界目录</h3><button class="btn primary small" type="button" data-action="slice-new">＋ 新切片</button></div>';
     if (!data.slices.length) {
@@ -9836,6 +10123,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         '<span class="wb-entry-num">' + orphanCount + '<small>件</small></span><span class="wb-entry-arrow" aria-hidden="true">' + iconSvg('chevron', 2) + '</span></button>';
     }
     html += '</div></div>';
+    if (typeof btRelRender === 'function' && btRelIsReady(route)) return btRelRender(route, html);
     if (typeof btMainIsTree === 'function' && btMainIsTree(route)) return btMainRender(route, html);
     if (typeof btMainListWrap === 'function') return btMainListWrap(route, html);
     return html;
@@ -9902,9 +10190,9 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       if (!issue.nodeId) return;
       (sliceIssueByNode[issue.nodeId] = sliceIssueByNode[issue.nodeId] || []).push(issue);
     });
-    var sliceTrashN = trashEntries().length;
+    var sliceTrashN = trashTotalCount();
     html += '<div class="wb-section-head wb-common-head"><h3 class="wb-section-title">' + claySproutSvg() + '本世界通用事件</h3><span class="wb-count">' + commonIds.length + ' 件</span>' +
-      '<button class="btn small clay-trash-inline" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + sliceTrashN + ' 张撕掉的票" title="垃圾桶"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span>' + (sliceTrashN ? '<span class="tk-trash-num">' + sliceTrashN + '</span>' : '') + '</button>' +
+      '<button class="btn small clay-trash-inline" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + sliceTrashN + ' 项" title="垃圾桶"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span>' + (sliceTrashN ? '<span class="tk-trash-num">' + sliceTrashN + '</span>' : '') + '</button>' +
       '<button class="btn primary small" type="button" data-action="story-new" data-new-scope="slice">＋ 新事件</button></div>' +
       '<div class="wb-events" id="sliceCommonEvents">' +
       (commonIds.length ? renderEventRows(commonIds, story, { issueByNode: sliceIssueByNode, confirmDeleteId: route.confirmDeleteEventId || '', listKey: 'slice:' + slice.id }) :
@@ -9927,6 +10215,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     }
     var name = rec ? rec.name : '';
     var summary = rec ? rec.summary : '';
+    var delRegions = rec && Array.isArray(rec.regions) ? rec.regions.length : 0;
+    var delEvents = rec ? eventIdsForSlice(getStory(), rec.id).length : 0;
     return '<form id="sliceForm" data-id="' + esc(rec ? rec.id : '') + '" autocomplete="off">' +
       '<div class="card">' +
         renderCoverEditor('slice', rec, rec ? rec.id : 'draft-slice', { label: '世界配图 · 选一张图代表这个切片世界', inputId: 'sliceCoverFile' }) +
@@ -9937,7 +10227,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         '<div class="editor-error" id="sliceError" hidden>先写一个切片名，再保存。</div>' +
         '<div class="wb-toolbar"><button class="btn primary" type="button" data-action="slice-save">保存</button><button class="btn" type="button" data-action="slice-cancel">返回</button></div>' +
       '</div>' +
-      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这个切片</h2><p>删除切片不会删掉里面已经写好的事件；它们会放进「待归属」，等你重新安排。</p><div class="button-row"><button class="btn danger small" type="button" data-action="slice-delete-start"' + (route.confirmDeleteSlice ? ' hidden' : '') + '>删除切片</button></div><div id="sliceDeleteConfirm"' + (route.confirmDeleteSlice ? '' : ' hidden') + '><p>确定删除「' + esc(sliceName(rec)) + '」？这一步不能撤销。</p><div class="button-row"><button class="btn danger" type="button" data-action="slice-delete-confirm">确认删除</button><button class="btn" type="button" data-action="slice-delete-cancel">取消</button></div></div></div>' : '') +
+      (rec ? '<div class="card danger-zone"><h2 class="card-title">删除这个切片</h2><p>删除切片会把它连同区域设定和里面的事件一起收进垃圾桶，可在垃圾桶「放回原样」。</p><div class="button-row"><button class="btn danger small" type="button" data-action="slice-delete-start"' + (route.confirmDeleteSlice ? ' hidden' : '') + '>删除切片</button></div><div id="sliceDeleteConfirm"' + (route.confirmDeleteSlice ? '' : ' hidden') + '><p>确定删除「' + esc(sliceName(rec)) + '」？连同 ' + delRegions + ' 个区域、' + delEvents + ' 件事件一起进垃圾桶，可在垃圾桶放回原样。</p><div class="button-row"><button class="btn danger" type="button" data-action="slice-delete-confirm">确认删除</button><button class="btn" type="button" data-action="slice-delete-cancel">取消</button></div></div></div>' : '') +
     '</form>';
   }
 
@@ -10104,9 +10394,9 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         '</div>';
     }
     html += '<div class="wb-section-head"><h3 class="wb-section-title">' + (isGlobal ? '全局事件' : claySproutSvg() + '这个区域的事件') + '</h3><span class="wb-count">共 ' + ids.length + ' 件 · 已启用 ' + enabledCount + ' 件</span></div>';
-    var regionTrashN = trashEntries().length;
+    var regionTrashN = trashTotalCount();
     html += '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button>' +
-      '<button class="btn tk-trash-entry" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + regionTrashN + ' 张撕掉的票"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span><span>垃圾桶</span>' + (regionTrashN ? '<span class="tk-trash-num">' + regionTrashN + '</span>' : '') + '</button></div>' + storyNoticeHtml();
+      '<button class="btn tk-trash-entry" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + regionTrashN + ' 项"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span><span>垃圾桶</span>' + (regionTrashN ? '<span class="tk-trash-num">' + regionTrashN + '</span>' : '') + '</button></div>' + storyNoticeHtml();
     html += '<div class="wb-events" id="regionEventList">';
     var ticketListKey = isGlobal ? 'global' : ('region:' + slice.id + ':' + region.id);
     if (!ids.length) {
@@ -10162,7 +10452,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       '<div class="wb-help-panel" id="studioHelp"' + (route.helpOpen ? '' : ' hidden') + '>改动自动保存。新建的事件默认是全局事件，进编辑页可移动；也可以从切片页新建「当前世界通用」事件，或在区域里新建本区域事件。区域事件只在一个指定区域出现；当前世界通用只在一个切片的所有区域出现；全局事件在所有切片的任何区域都可能出现。导入按事件 ID 合并：同 ID 以文件为准，文件没带的摆放位置、出现规则和场景保留本机设置，本机独有事件也保留。</div>' +
       '<div class="story-summary"><span>事件总数<b>' + allIds.length + '</b></span><span>已启用<b>' + enabledCount + '</b></span><span>未完成<b>' + unfinishedCount + '</b></span></div>' +
       '<div class="wb-toolbar wb-toolbar-top"><button class="btn primary" type="button" data-action="story-new">＋ 新事件</button><button class="btn" type="button" data-action="story-import">导入</button><button class="btn" type="button" data-action="story-export">导出</button>' +
-        '<button class="btn tk-trash-entry" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + trashEntries().length + ' 张撕掉的票"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span><span>垃圾桶</span>' + (trashEntries().length ? '<span class="tk-trash-num">' + trashEntries().length + '</span>' : '') + '</button></div>' +
+        '<button class="btn tk-trash-entry" type="button" data-action="trash-open" aria-label="打开垃圾桶，' + trashTotalCount() + ' 项"><span class="tk-trash-ico" aria-hidden="true">' + TK_ICO.trash + '</span><span>垃圾桶</span>' + (trashTotalCount() ? '<span class="tk-trash-num">' + trashTotalCount() + '</span>' : '') + '</button></div>' +
       storyNoticeHtml() +
     '</div>';
     html += '<input class="story-search" id="storySearch" type="search" autocomplete="off" placeholder="搜索事件名、正文、选项或所属位置…" value="' + esc(route.query || '') + '" aria-label="搜索事件">';
@@ -13008,10 +13298,11 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (action === 'slice-delete-confirm' && route && route.name === 'slice-edit' && route.id) {
       var removingSlice = getSlice(route.id);
       var removingName = sliceName(removingSlice);
-      data.slices = data.slices.filter(function (s) { return s.id !== route.id; });
-      saveNow();
+      var movedSlice = moveSliceToTrash(route.id);
+      if (!movedSlice) return;
+      var savedSliceDelete = saveNow();
       renderHome();
-      showToast('切片「' + removingName + '」已删除；里面的事件留在待归属');
+      if (savedSliceDelete) showToast('切片「' + removingName + '」已移入垃圾桶，可放回原样');
       resetStackAndShow([worldRoute()]);
       return;
     }
@@ -13116,7 +13407,11 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       return;
     }
     if (action === 'trash-open') { pushPage(trashRoute()); return; }
-    if (action === 'trash-restore') { restoreTrashEvent(dataset.id || ''); return; }
+    if (action === 'trash-restore') {
+      if (dataset.kind === 'slice') restoreSliceFromTrash(dataset.id || '');
+      else restoreTrashEvent(dataset.id || '');
+      return;
+    }
     if (action === 'trash-clear-start') {
       if (!route || route.name !== 'trash') return;
       route.confirmClearTrash = true;
@@ -13137,6 +13432,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       if (!route || route.name !== 'trash' || !route.confirmClearTrash) return;
       route.confirmClearTrash = false;
       data.trash = [];
+      data.sliceTrash = [];
+      if (typeof btMainOnTrashCleared === 'function') btMainOnTrashCleared();
       saveNow();
       renderHome();
       fillCurrentRoute();
@@ -15005,11 +15302,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (!logo) return;
     var evtReady = btIsAvailable();
     var structReady = typeof btStructureReady === 'function' ? btStructureReady(state.page) : false;
-    var ready = evtReady || structReady;
+    var relReady = typeof btRelIsReady === 'function' ? btRelIsReady(state.page) : false;
+    var ready = evtReady || structReady || relReady;
     logo.classList.toggle('is-branch-ready', ready);
     if (ready) {
-      var expanded = btState.open || (structReady && btMainMode === 'tree');
-      logo.setAttribute('title', expanded ? '点此收起分支树' : (evtReady ? '点此展开当前事件的分支树' : '点此展开分支树'));
+      var expanded = btState.open || (structReady && btMainMode === 'tree') || (relReady && btRelMode === 'relation');
+      logo.setAttribute('title', relReady && !evtReady ? (expanded ? '点此切到列表' : '点此展开关系视图') : (expanded ? '点此收起分支树' : (evtReady ? '点此展开当前事件的分支树' : '点此展开分支树')));
       logo.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     } else {
       logo.removeAttribute('title');
@@ -15606,6 +15904,10 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
   function btToggle() {
     if (btState.open) { btClose(); return; }
+    if (typeof btRelIsReady === 'function' && btRelIsReady(state.page)) {
+      btRelSetMode(btRelMode === 'relation' ? 'list' : 'relation');
+      return;
+    }
     if (typeof btStructureReady === 'function' && btStructureReady(state.page)) {
       btMainSetMode(btMainMode === 'tree' ? 'list' : 'tree');
       return;
@@ -15719,6 +16021,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     }, { passive: false });
     window.addEventListener('resize', function () {
       if (typeof btMainOnResize === 'function') btMainOnResize();
+      if (typeof btRelOnResize === 'function') btRelOnResize();
       if (!btState.open) return;
       var topbar = document.querySelector('.topbar');
       if (topbar) sheet.style.top = Math.max(0, Math.round(topbar.getBoundingClientRect().bottom)) + 'px';
@@ -15726,6 +16029,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && btState.open) { e.preventDefault(); btClose(); } });
     if (typeof bindBranchMain === 'function') bindBranchMain();
+    if (typeof bindBranchRel === 'function') bindBranchRel();
   }
 
   /* ============================================================
@@ -15758,9 +16062,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   function btMainCanTreeFor(route) {
     if (!route) return false;
     var story = getStory();
-    if (route.name === 'world') {
-      return (Array.isArray(data.slices) && data.slices.length > 0) || globalEventIds(story).length > 0 || orphanEventIds(story).length > 0;
-    }
+    // 0.24.0：顶层世界页的默认主视图已由「关系视图」替代结构树，结构树只在切片/区域/全局页继续使用。
+    if (route.name === 'world') return false;
     if (route.name === 'slice') {
       var sl = getSlice(route.sliceId);
       if (!sl) return false;
@@ -16064,7 +16367,10 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (c.type === 'delete-event' && node.kind === 'event' && c.eventId === node.eventId) {
       match = true; text = '把事件「' + esc(node.label) + '」移进垃圾桶？之后可以在垃圾桶里放回原样。'; label = '确认删除';
     } else if (c.type === 'delete-slice' && node.kind === 'slice' && c.sliceId === node.sliceId) {
-      match = true; text = '删除切片「' + esc(node.label) + '」？里面的事件不会被删掉，会留在待归属。'; label = '确认删除切片';
+      var dsl = getSlice(c.sliceId);
+      var drc = dsl && Array.isArray(dsl.regions) ? dsl.regions.length : 0;
+      var dec = dsl ? eventIdsForSlice(getStory(), dsl.id).length : 0;
+      match = true; text = '删除切片「' + esc(node.label) + '」？连同 ' + drc + ' 个区域、' + dec + ' 件事件一起进垃圾桶，可在垃圾桶放回原样。'; label = '确认删除切片';
     } else if (c.type === 'delete-region' && node.kind === 'region' && c.sliceId === node.sliceId && c.regionId === node.regionId) {
       match = true; text = '删除区域「' + esc(node.label) + '」？里面的事件不会被删掉，会留在待归属。'; label = '确认删除区域';
     }
@@ -16259,8 +16565,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     return '<button type="button" class="btm-menu-item" role="menuitem" data-btm-action="proxy" data-btm-proxy="' + proxy + '">' + text + '</button>';
   }
   function btMainMoreHtml(route, enabledTotal) {
-    var trashN = trashEntries().length;
-    var trashText = trashN ? '垃圾桶（' + trashN + ' 张）' : '垃圾桶';
+    var trashN = typeof trashTotalCount === 'function' ? trashTotalCount() : trashEntries().length;
+    var trashText = trashN ? '垃圾桶（' + trashN + ' 项）' : '垃圾桶';
     var items = '';
     if (route.name === 'world') {
       items = btMainMoreItem('trash', trashText);
@@ -16276,7 +16582,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       items += btMainMoreItem('trash', trashText);
     }
     return '<div class="btm-more-wrap">' +
-      '<button type="button" class="btm-act btm-more-btn" id="btMainMoreBtn" data-btm-action="menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="btMainMoreMenu" aria-label="更多操作' + (trashN ? '，垃圾桶 ' + trashN + ' 张' : '') + '" title="更多操作"><span class="btm-more-glyph" aria-hidden="true">⋯</span>' + (trashN ? '<span class="btm-more-badge" aria-hidden="true">' + trashN + '</span>' : '') + '</button>' +
+        '<button type="button" class="btm-act btm-more-btn" id="btMainMoreBtn" data-btm-action="menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="btMainMoreMenu" aria-label="更多操作' + (trashN ? '，垃圾桶 ' + trashN + ' 项' : '') + '" title="更多操作"><span class="btm-more-glyph" aria-hidden="true">⋯</span>' + (trashN ? '<span class="btm-more-badge" aria-hidden="true">' + trashN + '</span>' : '') + '</button>' +
       '<div class="btm-menu" id="btMainMoreMenu" role="menu" aria-label="更多操作" hidden>' + items + '</div></div>';
   }
   function btMainSetMenu(open) {
@@ -16422,6 +16728,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var story = getStory();
     var snap = { slices: btClone(Array.isArray(data.slices) ? data.slices : []), story: btClone(story), hasTrash: Object.prototype.hasOwnProperty.call(data, 'trash') };
     if (snap.hasTrash) snap.trash = btClone(data.trash);
+    snap.hasSliceTrash = Object.prototype.hasOwnProperty.call(data, 'sliceTrash');
+    if (snap.hasSliceTrash) snap.sliceTrash = btClone(data.sliceTrash);
     return snap;
   }
   function btMainRestore(snap) {
@@ -16429,11 +16737,20 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     data.slices = btClone(snap.slices);
     data.story = btClone(snap.story);
     if (snap.hasTrash) data.trash = btClone(snap.trash); else delete data.trash;
+    if (snap.hasSliceTrash) data.sliceTrash = btClone(snap.sliceTrash); else delete data.sliceTrash;
   }
   function btMainPushUndo(before) {
     btMain.undoStack.push(before);
     if (btMain.undoStack.length > BT_MAIN_HISTORY_LIMIT) btMain.undoStack.shift();
     btMain.redoStack = [];
+  }
+  function btMainOnTrashCleared() {
+    // 清空垃圾桶后，旧的树编辑快照不能再撤销把已清空的切片复活。
+    if (btMain.active && (btMain.undoStack.length || btMain.redoStack.length)) {
+      btMain.undoStack = [];
+      btMain.redoStack = [];
+      if (btMain.edit) btMainPaint();
+    }
   }
   function btMainAfterChange() {
     saveNow();
@@ -16590,13 +16907,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (!rec) return;
     var label = sliceName(rec);
     var before = btMainSnapshot();
-    data.slices = (data.slices || []).filter(function (s) { return !s || s.id !== sliceId; });
+    var moved = typeof moveSliceToTrash === 'function' ? moveSliceToTrash(sliceId) : null;
+    if (!moved) return;
     btMainPushUndo(before);
     btMain.confirm = null; btMain.selectedKey = ''; btMain.sub = null;
     btMain.keepHistory = !!isRoot && state.page && state.page.name === 'slice' && state.page.sliceId === sliceId;
     if (btMain.keepHistory) { btMain.edit = true; resetStackAndShow([worldRoute()]); }
     else btMainAfterChange();
-    showToast('切片「' + label + '」已删除；里面的事件留在待归属，可撤销');
+    showToast('切片「' + label + '」已移入垃圾桶，可放回原样');
   }
   function btMainDeleteRegion(sliceId, regionId, isRoot) {
     if (!btMain.edit) return;
@@ -16801,6 +17119,904 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       }
     });
   }
+
+  /* ============================================================
+   * 7.7 世界页「关系视图」（0.24.0）
+   * 节点=切片世界，线=启用事件里真实存在的跨世界跳转；布局自动、可缩放平移、记视口。
+   * 只改界面与只读推导；跳转仍只在源事件编辑页改。整理态可改名 / 删除切片（整片进垃圾桶）。
+   * ============================================================ */
+  var BT_REL_W = 148, BT_REL_H = 64, BT_REL_GAP_X = 16, BT_REL_GAP_Y = 20;
+  var BT_REL_PAD = 24, BT_REL_VIEW_KEY = 'eden-app.worldview.v1';
+  var btRelMode = 'relation';
+  var btRel = {
+    active: false, pageKey: '', model: null, layout: null, edit: false, selectedId: '', confirm: null,
+    scale: 1, tx: 0, ty: 0, fitScale: 1, fitTx: 0, fitTy: 0, viewMode: 'fit',
+    anchorId: '', anchorX: 0, anchorY: 0,
+    pointers: {}, drag: null, pinch: null, suppressClickUntil: 0, sheet: null
+  };
+  function btRelIsReady(route) {
+    return !!(route && route.name === 'world' && Array.isArray(data.slices) && data.slices.length > 0);
+  }
+  function btRelSetMode(mode) {
+    btRelMode = mode === 'list' ? 'list' : 'relation';
+    if (state.page && state.page.name === 'world') fillCurrentRoute();
+  }
+  function btRelClampScale(s) { return Math.max(0.2, Math.min(2, s)); }
+  function btRelSwitchHtml(mode) {
+    return '<div class="bt-main-switch btr-switch"><div class="bt-main-switch-btns" role="group" aria-label="视图切换">' +
+      '<button type="button" class="btm-switch-btn' + (mode === 'relation' ? ' is-on' : '') + '" data-btr-action="view-relation" aria-pressed="' + (mode === 'relation') + '">关系视图</button>' +
+      '<button type="button" class="btm-switch-btn' + (mode === 'list' ? ' is-on' : '') + '" data-btr-action="view-list" aria-pressed="' + (mode === 'list') + '">列表</button>' +
+      '</div></div>';
+  }
+  function btRelRender(route, origHtml) {
+    if (btRelMode === 'list') {
+      return '<div class="bt-main-shell bt-rel-shell" data-bt-rel-page="world" data-bt-view="list">' +
+        btRelSwitchHtml('list') + '<div class="bt-main-orig bt-rel-orig">' + origHtml + '</div></div>';
+    }
+    return '<div class="bt-rel-page" id="btRelPage" data-bt-rel-page="world" data-bt-rel-view="relation">' +
+      '<div class="btr-toprow">' +
+        '<button type="button" class="btr-back" data-btr-action="back" aria-label="返回"><span class="btr-back-ico" aria-hidden="true">‹</span>返回</button>' +
+        '<span class="btr-toprow-space"></span>' + btRelSwitchHtml('relation') +
+      '</div>' +
+      '<div class="btr-viewport" id="btrViewport" aria-label="世界关系视图">' +
+        '<div class="btr-stage" id="btrStage"><svg class="btr-wires" id="btrWires" aria-hidden="true" focusable="false"></svg><div class="btr-nodes" id="btrNodes"></div><div class="btr-labels" id="btrLabels"></div></div>' +
+        '<div class="btr-empty-note" id="btrEmptyNote" hidden>还没有跨世界跳转</div>' +
+        '<button type="button" class="btr-fit-btn" id="btrFitBtn" data-btr-action="fit" hidden>全景</button>' +
+        '<div class="btr-island" id="btrIsland" role="toolbar" aria-label="世界操作"></div>' +
+        '<div class="btr-panel" id="btrEditPanel" hidden></div>' +
+        '<div class="btr-sheet-wrap" id="btrSheetWrap" hidden><div class="btr-sheet-scrim" data-btr-action="sheet-close"></div><section class="btr-sheet" id="btrSheet" role="dialog" aria-modal="true" aria-label="跳转清单"></section></div>' +
+      '</div>' +
+      '<div class="bt-main-orig bt-rel-orig" hidden>' + origHtml + '</div>' +
+    '</div>';
+  }
+  function btRelIslandIcon(kind) {
+    var svg = '';
+    if (kind === 'plus') svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    else if (kind === 'play') svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.6l10 6.4-10 6.4z"/></svg>';
+    else if (kind === 'pen') svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.1-4.6L16.7 3.8a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L8.6 18.9 4 20Z"/><path d="M14.8 5.7l3.5 3.5"/></svg>';
+    else svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M17.5 7l-.7 12.2a1.6 1.6 0 0 1-1.6 1.5H8.8a1.6 1.6 0 0 1-1.6-1.5L6.5 7"/><path d="M9.5 7V4.8A1.5 1.5 0 0 1 11 3.3h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M10 11v5.5M14 11v5.5"/></svg>';
+    return svg;
+  }
+  function btRelIslandHtml() {
+    var edit = btRel.edit;
+    var trashN = typeof trashTotalCount === 'function' ? trashTotalCount() : 0;
+    var html = '<button type="button" class="btr-isle-btn is-primary" data-btr-action="new-slice" aria-label="新建切片" title="新建切片">' + btRelIslandIcon('plus') + '</button>';
+    if (!edit) html += '<button type="button" class="btr-isle-btn" data-btr-action="test-world" aria-label="测试" title="测试">' + btRelIslandIcon('play') + '</button>';
+    html += '<button type="button" class="btr-isle-btn' + (edit ? ' is-on' : '') + '" data-btr-action="toggle-edit" aria-pressed="' + (edit ? 'true' : 'false') + '" aria-label="' + (edit ? '完成编辑' : '编辑') + '" title="' + (edit ? '完成编辑' : '编辑') + '">' + btRelIslandIcon('pen') + '</button>';
+    html += '<button type="button" class="btr-isle-btn" data-btr-action="trash" aria-label="垃圾桶' + (trashN ? '，' + trashN + ' 项' : '') + '" title="垃圾桶">' + btRelIslandIcon('trash') + '</button>';
+    return html;
+  }
+  function btRelPanelHtml() {
+    if (!btRel.edit || !btRel.selectedId) return '';
+    var sl = getSlice(btRel.selectedId);
+    if (!sl) return '';
+    var nm = sliceName(sl);
+    if (btRel.confirm && btRel.confirm.type === 'slice' && btRel.confirm.id === sl.id) {
+      var rc = Array.isArray(sl.regions) ? sl.regions.length : 0;
+      var ec = eventIdsForSlice(getStory(), sl.id).length;
+      return '<div class="btr-edit-confirm" role="alert"><p>删除切片「' + esc(nm) + '」？连同 ' + rc + ' 个区域、' + ec + ' 件事件一起进垃圾桶，可在垃圾桶放回原样。</p>' +
+        '<div class="btr-confirm-actions"><button type="button" class="btr-btn" data-btr-action="cancel-delete">取消</button><button type="button" class="btr-btn is-danger" data-btr-action="confirm-delete">确认删除切片</button></div></div>';
+    }
+    return '<div class="btr-edit-kicker">切片 · ' + esc(nm) + '</div>' +
+      '<div class="btr-edit-row"><label class="btr-edit-label" for="btrRenameInput">切片名</label><input class="btr-edit-input" id="btrRenameInput" type="text" maxlength="200" value="' + esc(typeof sl.name === 'string' ? sl.name : '') + '" placeholder="未命名切片" autocomplete="off"><button type="button" class="btr-btn is-primary" data-btr-action="rename-save">保存改名</button></div>' +
+      '<div class="btr-edit-actions"><button type="button" class="btr-btn is-danger" data-btr-action="delete-start">删除切片</button></div>';
+  }
+  function btRelEscapeHtml(v) { return esc(v); }
+  function btRelBuildModel() {
+    var story = getStory();
+    var slices = (Array.isArray(data.slices) ? data.slices : []).filter(function (s) { return s && s.id; });
+    var byId = {};
+    slices.forEach(function (sl) {
+      byId[sl.id] = {
+        id: sl.id, name: sliceName(sl), slice: sl,
+        regionCount: Array.isArray(sl.regions) ? sl.regions.length : 0,
+        eventCount: eventIdsForSlice(story, sl.id).length,
+        itemUses: []
+      };
+    });
+    var jumps = [];
+    Object.keys(story.nodes || {}).forEach(function (eid) {
+      var node = story.nodes[eid];
+      if (!node || !eventEnabled(node)) return;
+      var srcPlace = eventPlacement(node);
+      if (!srcPlace || !srcPlace.ok || srcPlace.scope === 'global' || !srcPlace.slice || !byId[srcPlace.slice.id]) return;
+      var srcTitle = eventDisplay(node).title;
+      var scenes = eventSceneList(node, eid);
+      scenes.forEach(function (sc) {
+        var choices = Array.isArray(sc.node.choices) ? sc.node.choices : [];
+        choices.forEach(function (ch, ci) {
+          if (!ch || typeof ch !== 'object') return;
+          var to = typeof ch.to === 'string' ? ch.to : '';
+          if (!to) return;
+          var tgt = resolveStoryScene(story, to);
+          if (!tgt) return;
+          var tgtPlace = eventPlacement(tgt.eventNode);
+          if (!tgtPlace || !tgtPlace.ok || tgtPlace.scope === 'global' || !tgtPlace.slice || !byId[tgtPlace.slice.id]) return;
+          if (tgtPlace.slice.id === srcPlace.slice.id) return;
+          var rawLabel = typeof ch.t === 'string' ? ch.t.trim() : '';
+          jumps.push({
+            kind: 'choice', label: rawLabel || '（未写选项）', text: rawLabel,
+            from: srcPlace.slice.id, to: tgtPlace.slice.id,
+            sourceEventId: eid, sourceTitle: srcTitle, sourceSceneId: sc.id, sourceSceneLabel: sceneDisplayLabel(sc), choiceIndex: ci,
+            targetEventId: tgt.eventId, targetTitle: eventDisplay(tgt.eventNode).title, targetSceneId: tgt.sceneId, targetSceneLabel: sceneDisplayLabel(tgt)
+          });
+        });
+        if (!choices.length && typeof sc.node.next === 'string' && sc.node.next) {
+          var nt = resolveStoryScene(story, sc.node.next);
+          if (!nt) return;
+          var np = eventPlacement(nt.eventNode);
+          if (!np || !np.ok || np.scope === 'global' || !np.slice || !byId[np.slice.id]) return;
+          if (np.slice.id === srcPlace.slice.id) return;
+          jumps.push({
+            kind: 'next', label: '继续', text: '',
+            from: srcPlace.slice.id, to: np.slice.id,
+            sourceEventId: eid, sourceTitle: srcTitle, sourceSceneId: sc.id, sourceSceneLabel: sceneDisplayLabel(sc), choiceIndex: -1,
+            targetEventId: nt.eventId, targetTitle: eventDisplay(nt.eventNode).title, targetSceneId: nt.sceneId, targetSceneLabel: sceneDisplayLabel(nt)
+          });
+        }
+      });
+    });
+    // 物品使用：use.to 只有目标顶层事件、没有源世界；不画世界箭头，只记在目标切片名下供「物品可达」角标。
+    if (typeof storyPlayUseInfo === 'function') {
+      Object.keys(story.items || {}).forEach(function (name) {
+        var info = storyPlayUseInfo(story, name);
+        if (!info) return;
+        var tp = eventPlacement(info.targetEvent);
+        if (!tp || !tp.ok || tp.scope === 'global' || !tp.slice || !byId[tp.slice.id]) return;
+        var item = story.items[name];
+        var itemTitle = typeof item.name === 'string' && item.name.trim() ? item.name.trim() : name;
+        var tc = resolveStoryScene(story, info.to);
+        (byId[tp.slice.id].itemUses).push({
+          key: name, label: itemTitle, action: info.label,
+          targetEventId: info.to, targetTitle: eventDisplay(info.targetEvent).title,
+          targetSceneLabel: tc ? sceneDisplayLabel(tc) : ''
+        });
+      });
+    }
+    var pairs = {}, pairOrder = [], connections = [], connMap = {};
+    var sep = '\u0001';
+    jumps.forEach(function (j) {
+      var pk = j.from + sep + j.to;
+      if (!pairs[pk]) {
+        pairs[pk] = { from: j.from, to: j.to, jumps: [] };
+        pairOrder.push(pk);
+      }
+      pairs[pk].jumps.push(j);
+    });
+    pairOrder.forEach(function (pk) {
+      var p = pairs[pk];
+      var a = p.from < p.to ? p.from : p.to;
+      var b = p.from < p.to ? p.to : p.from;
+      var ck = a + sep + b;
+      var conn = connMap[ck];
+      if (!conn) {
+        conn = { key: ck, a: a, b: b, dirs: {} };
+        connMap[ck] = conn;
+        connections.push(conn);
+      }
+      conn.dirs[pk] = p;
+    });
+    return { slices: slices, byId: byId, jumps: jumps, pairs: pairs, connections: connections, sep: sep };
+  }
+  function btRelClusterLayout(ids, conns) {
+    // 0.24.0 实际落地：确定性的分层自动布局（按连通关系找最高度枢纽做根，逐层排开）。
+    // 手机竖屏下三角形/树形比纯力导向更可读：同层兄弟不会叠在一起，边上的选项文字有地方放。
+    var COL_GAP = 88, ROW_GAP = 104;
+    var orderIndex = {};
+    ids.forEach(function (id, i) { orderIndex[id] = i; });
+    var adj = {};
+    ids.forEach(function (id) { adj[id] = []; });
+    conns.forEach(function (c) {
+      if (adj[c.a] && adj[c.b]) { adj[c.a].push(c.b); adj[c.b].push(c.a); }
+    });
+    ids.forEach(function (id) { adj[id].sort(function (a, b) { return orderIndex[a] - orderIndex[b]; }); });
+    var root = ids[0];
+    ids.forEach(function (id) { if (adj[id].length > adj[root].length) root = id; });
+    var depth = {}, bfs = [], q = [root];
+    depth[root] = 0;
+    for (var qi = 0; qi < q.length; qi++) {
+      var cur = q[qi];
+      bfs.push(cur);
+      adj[cur].forEach(function (nx) {
+        if (depth[nx] === undefined) { depth[nx] = depth[cur] + 1; q.push(nx); }
+      });
+    }
+    ids.forEach(function (id) { if (depth[id] === undefined) { depth[id] = 0; bfs.push(id); } });
+    var layers = {}, maxD = 0;
+    bfs.forEach(function (id) {
+      var d = depth[id];
+      (layers[d] = layers[d] || []).push(id);
+      if (d > maxD) maxD = d;
+    });
+    var maxCols = 3;
+    var rows = [];
+    for (var d = 0; d <= maxD; d++) {
+      var layer = layers[d] || [];
+      for (var i = 0; i < layer.length; i += maxCols) rows.push({ depth: d, ids: layer.slice(i, i + maxCols) });
+    }
+    var contentW = 0;
+    rows.forEach(function (row) {
+      var rw = row.ids.length * BT_REL_W + (row.ids.length - 1) * COL_GAP;
+      if (rw > contentW) contentW = rw;
+    });
+    var pos = {}, y = 0;
+    rows.forEach(function (row) {
+      var rw = row.ids.length * BT_REL_W + (row.ids.length - 1) * COL_GAP;
+      var x0 = (contentW - rw) / 2;
+      row.ids.forEach(function (id, i) {
+        pos[id] = { x: x0 + i * (BT_REL_W + COL_GAP), y: y };
+      });
+      y += BT_REL_H + ROW_GAP;
+    });
+    if (!rows.length) return { ids: ids, pos: {}, width: 0, height: 0 };
+    var height = y - ROW_GAP;
+    return { ids: ids, pos: pos, width: contentW, height: height };
+  }
+  function btRelComputeLayout(model, viewportW) {
+    var slices = model.slices || [];
+    var order = [], indexOf = {};
+    slices.forEach(function (sl, i) { indexOf[sl.id] = i; order.push(sl.id); });
+    var adj = {};
+    order.forEach(function (id) { adj[id] = []; });
+    model.connections.forEach(function (c) {
+      if (!adj[c.a] || !adj[c.b]) return;
+      adj[c.a].push(c.b); adj[c.b].push(c.a);
+    });
+    var visited = {}, comps = [];
+    order.forEach(function (id) {
+      if (visited[id]) return;
+      var q = [id], comp = [];
+      visited[id] = true;
+      for (var qi = 0; qi < q.length; qi++) {
+        var cur = q[qi]; comp.push(cur);
+        (adj[cur] || []).forEach(function (nx) { if (!visited[nx]) { visited[nx] = true; q.push(nx); } });
+      }
+      comp.sort(function (a, b) { return indexOf[a] - indexOf[b]; });
+      comps.push(comp);
+    });
+    var multi = comps.filter(function (c) { return c.length > 1; });
+    multi.sort(function (a, b) {
+      if (b.length !== a.length) return b.length - a.length;
+      return indexOf[a[0]] - indexOf[b[0]];
+    });
+    var isolated = [];
+    comps.forEach(function (c) { if (c.length === 1) isolated.push(c[0]); });
+    var multiLayouts = multi.map(function (ids) { return btRelClusterLayout(ids, model.connections); });
+    var vw = viewportW || 390;
+    var cols = vw <= 430 ? 2 : vw <= 719 ? 3 : 4;
+    var usedCols = Math.max(1, Math.min(cols, isolated.length || 1));
+    var rows = Math.ceil(isolated.length / cols);
+    var gridW = isolated.length ? usedCols * BT_REL_W + (usedCols - 1) * BT_REL_GAP_X : 0;
+    var gridH = rows ? rows * BT_REL_H + (rows - 1) * BT_REL_GAP_Y : 0;
+    var contentW = gridW;
+    multiLayouts.forEach(function (cl) { contentW = Math.max(contentW, cl.width); });
+    if (!isolated.length) contentW = multiLayouts.reduce(function (m, cl) { return Math.max(m, cl.width); }, 0);
+    var pos = {};
+    var y = BT_REL_PAD;
+    multiLayouts.forEach(function (cl, idx) {
+      var left = BT_REL_PAD + (contentW - cl.width) / 2;
+      cl.ids.forEach(function (id) {
+        var p = cl.pos[id];
+        pos[id] = { x: Math.round(left + p.x), y: Math.round(y + p.y) };
+      });
+      y += cl.height;
+      if (idx < multiLayouts.length - 1 || isolated.length) y += 64;
+    });
+    if (isolated.length) {
+      var gx = BT_REL_PAD + (contentW - gridW) / 2;
+      isolated.forEach(function (id, i) {
+        var col = i % cols, row = Math.floor(i / cols);
+        pos[id] = { x: Math.round(gx + col * (BT_REL_W + BT_REL_GAP_X)), y: Math.round(y + row * (BT_REL_H + BT_REL_GAP_Y)) };
+      });
+      y += gridH;
+    }
+    var width = Math.round(contentW + BT_REL_PAD * 2);
+    var height = Math.round(y + BT_REL_PAD);
+    return { width: width, height: height, pos: pos, columns: cols, multiCount: multiLayouts.length, isolatedCount: isolated.length };
+  }
+  function btRelConnAllNext(conn) {
+    var allNext = true, count = 0;
+    Object.keys(conn.dirs).forEach(function (k) {
+      conn.dirs[k].jumps.forEach(function (j) { count++; if (j.kind !== 'next') allNext = false; });
+    });
+    return count > 0 && allNext;
+  }
+  function btRelConnGeometry(conn, layout) {
+    var pa = layout.pos[conn.a], pb = layout.pos[conn.b];
+    if (!pa || !pb) return null;
+    var ac = { x: pa.x + BT_REL_W / 2, y: pa.y + BT_REL_H / 2 };
+    var bc = { x: pb.x + BT_REL_W / 2, y: pb.y + BT_REL_H / 2 };
+    var dx = bc.x - ac.x, dy = bc.y - ac.y;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / dist, uy = dy / dist;
+    var nx = -uy, ny = ux;
+    function edgePoint(center, vx, vy) {
+      var tx = Math.abs(vx) > 1e-6 ? (BT_REL_W / 2 + 2) / Math.abs(vx) : Infinity;
+      var ty = Math.abs(vy) > 1e-6 ? (BT_REL_H / 2 + 2) / Math.abs(vy) : Infinity;
+      var t = Math.min(tx, ty);
+      return { x: center.x + vx * t, y: center.y + vy * t };
+    }
+    var pA = edgePoint(ac, ux, uy), pB = edgePoint(bc, -ux, -uy);
+    var sep = '\u0001';
+    var hasAB = !!conn.dirs[conn.a + sep + conn.b];
+    var hasBA = !!conn.dirs[conn.b + sep + conn.a];
+    var labels = [];
+    if (hasAB && hasBA) {
+      if (dist < 150) {
+        var mx = (ac.x + bc.x) / 2, my = (ac.y + bc.y) / 2;
+        labels.push({ dir: conn.a + sep + conn.b, x: mx - nx * 16, y: my - ny * 16 });
+        labels.push({ dir: conn.b + sep + conn.a, x: mx + nx * 16, y: my + ny * 16 });
+      } else {
+        labels.push({ dir: conn.a + sep + conn.b, x: ac.x + dx * 0.38 - nx * 14, y: ac.y + dy * 0.38 - ny * 14 });
+        labels.push({ dir: conn.b + sep + conn.a, x: ac.x + dx * 0.62 + nx * 14, y: ac.y + dy * 0.62 + ny * 14 });
+      }
+    } else if (hasAB) {
+      labels.push({ dir: conn.a + sep + conn.b, x: ac.x + dx * 0.5, y: ac.y + dy * 0.5 });
+    } else if (hasBA) {
+      labels.push({ dir: conn.b + sep + conn.a, x: ac.x + dx * 0.5, y: ac.y + dy * 0.5 });
+    }
+    var arrows = [];
+    var x1 = pA.x, y1 = pA.y, x2 = pB.x, y2 = pB.y;
+    function arrowPolygon(tip, vx, vy) {
+      var bx = tip.x - vx * 9, by = tip.y - vy * 9;
+      var wx = -vy * 4.5, wy = vx * 4.5;
+      return Math.round(tip.x) + ',' + Math.round(tip.y) + ' ' + Math.round(bx + wx) + ',' + Math.round(by + wy) + ' ' + Math.round(bx - wx) + ',' + Math.round(by - wy);
+    }
+    if (hasAB) { arrows.push(arrowPolygon(pB, ux, uy)); x2 = pB.x - ux * 7; y2 = pB.y - uy * 7; }
+    if (hasBA) { arrows.push(arrowPolygon(pA, -ux, -uy)); x1 = pA.x + ux * 7; y1 = pA.y + uy * 7; }
+    return { x1: Math.round(x1 * 10) / 10, y1: Math.round(y1 * 10) / 10, x2: Math.round(x2 * 10) / 10, y2: Math.round(y2 * 10) / 10, labels: labels, arrows: arrows };
+  }
+  function btRelPaint() {
+    if (!btRel.model || !btRel.layout) return;
+    var stage = document.getElementById('btrStage'), wiresEl = document.getElementById('btrWires'), nodesEl = document.getElementById('btrNodes'), labelsEl = document.getElementById('btrLabels');
+    if (!stage || !wiresEl || !nodesEl || !labelsEl) return;
+    stage.style.width = btRel.layout.width + 'px';
+    stage.style.height = btRel.layout.height + 'px';
+    var nodesHtml = btRel.model.slices.map(function (sl) {
+      var node = btRel.model.byId[sl.id], p = btRel.layout.pos[sl.id];
+      if (!p) return '';
+      var nm = node.name;
+      var hasItems = node.itemUses.length > 0;
+      return '<div class="btr-node' + (btRel.edit && btRel.selectedId === sl.id ? ' is-selected' : '') + (hasItems ? ' has-items' : '') + '" role="button" tabindex="0" data-btr-node="' + esc(sl.id) + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + BT_REL_W + 'px;height:' + BT_REL_H + 'px" title="' + esc(nm) + '" aria-label="进入世界：' + esc(nm) + '，' + node.regionCount + ' 个区域，' + node.eventCount + ' 件事件">' +
+        '<span class="btr-node-name">' + esc(nm) + '</span>' +
+        '<span class="btr-node-meta">' + esc(node.regionCount + ' 个区域 · ' + node.eventCount + ' 件事件') + '</span>' +
+        (hasItems ? '<button type="button" class="btr-itemtag" data-btr-action="item-open" data-btr-slice="' + esc(sl.id) + '" aria-label="物品可达：' + esc(nm) + '">物品可达</button>' : '') +
+      '</div>';
+    }).join('');
+    nodesEl.innerHTML = nodesHtml;
+    var wiresHtml = '', labelsHtml = '';
+    btRel.model.connections.forEach(function (conn, ci) {
+      var geo = btRelConnGeometry(conn, btRel.layout);
+      if (!geo) return;
+      conn._geo = geo;
+      var allNext = btRelConnAllNext(conn);
+      var d = 'M ' + geo.x1 + ' ' + geo.y1 + ' L ' + geo.x2 + ' ' + geo.y2;
+      wiresHtml += '<path class="btr-wire' + (allNext ? ' is-next' : '') + '" d="' + d + '"></path>';
+      wiresHtml += '<path class="btr-wire-hit" data-btr-conn="' + ci + '" d="' + d + '"></path>';
+      geo.arrows.forEach(function (pts) {
+        wiresHtml += '<polygon class="btr-arrow' + (allNext ? ' is-next' : '') + '" points="' + pts + '"></polygon>';
+      });
+      geo.labels.forEach(function (lb) {
+        var dirs = conn.dirs[lb.dir];
+        if (!dirs) return;
+        var first = dirs.jumps[0];
+        var more = dirs.jumps.length - 1;
+        var toNode = btRel.model.byId[dirs.to];
+        labelsHtml += '<button type="button" class="btr-label' + (first.kind === 'next' ? ' is-next' : '') + '" data-btr-conn="' + ci + '" data-btr-dir="' + esc(lb.dir) + '" style="left:' + Math.round(lb.x) + 'px;top:' + Math.round(lb.y) + 'px" title="' + esc(first.label + ' → ' + (toNode ? toNode.name : '')) + '">' +
+          '<span class="btr-label-text">' + esc(first.label) + '</span>' +
+          (more > 0 ? '<span class="btr-label-more">＋' + more + ' 条</span>' : '') +
+        '</button>';
+      });
+    });
+    wiresEl.innerHTML = wiresHtml;
+    labelsEl.innerHTML = labelsHtml;
+    var emptyNote = document.getElementById('btrEmptyNote');
+    if (emptyNote) emptyNote.hidden = btRel.model.connections.length > 0;
+    btRelPaintChrome();
+    btRelPaintSheet();
+  }
+  function btRelPaintChrome() {
+    var island = document.getElementById('btrIsland');
+    if (island) island.innerHTML = btRelIslandHtml();
+    var panel = document.getElementById('btrEditPanel');
+    if (panel) {
+      var html = btRelPanelHtml();
+      panel.innerHTML = html;
+      panel.hidden = !html;
+    }
+  }
+  function btRelPaintSheet() {
+    var wrap = document.getElementById('btrSheetWrap'), sheet = document.getElementById('btrSheet');
+    if (!wrap || !sheet) return;
+    if (!btRel.sheet || !btRel.model) { wrap.hidden = true; sheet.innerHTML = ''; return; }
+    var html = '';
+    if (btRel.sheet.type === 'items') {
+      var sl = btRel.model.byId[btRel.sheet.sliceId];
+      if (!sl) { btRel.sheet = null; wrap.hidden = true; return; }
+      html = '<div class="btr-sheet-head"><strong class="btr-sheet-title">物品可达 · ' + esc(sl.name) + '</strong><button type="button" class="btr-sheet-close" data-btr-action="sheet-close" aria-label="关闭">×</button></div>' +
+        '<div class="btr-sheet-body"><p class="btr-sheet-note">物品使用不挑当前世界，只写目标事件；持有后即可使用。</p>' +
+        sl.itemUses.map(function (u) {
+          return '<div class="btr-item-row"><div class="btr-jump-src">物品「' + esc(u.label) + '」</div><div class="btr-jump-mainline"><span class="btr-jump-label">按钮「' + esc(u.action) + '」</span><span class="btr-jump-arrow">→</span><span class="btr-jump-world">' + esc(u.targetTitle) + '</span></div></div>';
+        }).join('') + '</div>';
+    } else {
+      var ci = btRel.sheet.conn, conn = btRel.model.connections[ci];
+      if (!conn) { btRel.sheet = null; wrap.hidden = true; return; }
+      var sep = btRel.model.sep;
+      var A = btRel.model.byId[conn.a], B = btRel.model.byId[conn.b];
+      var AB = conn.dirs[conn.a + sep + conn.b], BA = conn.dirs[conn.b + sep + conn.a];
+      var total = (AB ? AB.jumps.length : 0) + (BA ? BA.jumps.length : 0);
+      var title = AB && BA ? (A.name + ' ⇄ ' + B.name + ' · 共 ' + total + ' 条') : (AB ? (A.name + ' → ' + B.name) : (B.name + ' → ' + A.name)) + ' · 共 ' + total + ' 条';
+      function groupHtml(fromNode, toNode, dirs) {
+        if (!dirs) return '';
+        return '<div class="btr-sheet-group"><div class="btr-sheet-dir">' + esc(fromNode.name + ' → ' + toNode.name + ' · ' + dirs.jumps.length + ' 条') + '</div>' +
+          dirs.jumps.map(function (j) {
+            return '<div class="btr-jump-row" data-btr-jump="' + esc(j.kind + ':' + j.sourceEventId + ':' + j.sourceSceneId + ':' + j.choiceIndex + ':' + j.to) + '">' +
+              '<div class="btr-jump-main"><div class="btr-jump-src">事件「' + esc(j.sourceTitle) + '」· ' + esc(j.sourceSceneLabel) + '</div>' +
+              '<div class="btr-jump-mainline"><span class="btr-jump-label' + (j.kind === 'next' ? ' is-next' : '') + '">' + esc(j.label) + '</span><span class="btr-jump-arrow">→</span><span class="btr-jump-world">' + esc(toNode.name) + '</span></div>' +
+              '<div class="btr-jump-target">去「' + esc(j.targetTitle) + '」· ' + esc(j.targetSceneLabel) + '</div></div>' +
+              '<button type="button" class="btr-btn is-primary" data-btr-action="jump-edit" data-btr-event="' + esc(j.sourceEventId) + '" data-btr-scene="' + esc(j.sourceSceneId) + '" data-btr-kind="' + esc(j.kind) + '" data-btr-ci="' + Number(j.choiceIndex) + '">去改</button></div>';
+          }).join('') + '</div>';
+      }
+      html = '<div class="btr-sheet-head"><strong class="btr-sheet-title">' + esc(title) + '</strong><button type="button" class="btr-sheet-close" data-btr-action="sheet-close" aria-label="关闭">×</button></div>' +
+        '<div class="btr-sheet-body">' + groupHtml(A, B, AB) + groupHtml(B, A, BA) + '</div>';
+    }
+    sheet.innerHTML = html;
+    wrap.hidden = false;
+  }
+  function btRelApplyView() {
+    var stage = document.getElementById('btrStage');
+    if (!stage) return;
+    stage.style.transform = 'translate(' + btRel.tx + 'px,' + btRel.ty + 'px) scale(' + btRel.scale + ')';
+    stage.classList.toggle('is-labels-hidden', btRel.scale < 0.6);
+    var fitBtn = document.getElementById('btrFitBtn');
+    if (fitBtn) fitBtn.hidden = !btRelOffFit();
+  }
+  function btRelOffFit() {
+    return Math.abs(btRel.scale - btRel.fitScale) > 0.002 || Math.abs(btRel.tx - btRel.fitTx) > 1 || Math.abs(btRel.ty - btRel.fitTy) > 1;
+  }
+  function btRelComputeFit() {
+    var vp = document.getElementById('btrViewport');
+    if (!vp || !btRel.layout) return;
+    var vw = vp.clientWidth || 390, vh = vp.clientHeight || 600;
+    var insetX = 16, top = 18, bottom = 92;
+    var availW = Math.max(40, vw - insetX * 2), availH = Math.max(40, vh - top - bottom);
+    var s = btRelClampScale(Math.min(availW / btRel.layout.width, availH / btRel.layout.height, 1.15));
+    btRel.fitScale = s;
+    btRel.fitTx = insetX + (availW - btRel.layout.width * s) / 2;
+    btRel.fitTy = top + (availH - btRel.layout.height * s) / 2;
+  }
+  function btRelFit(save) {
+    btRelComputeFit();
+    btRel.scale = btRel.fitScale;
+    btRel.tx = btRel.fitTx;
+    btRel.ty = btRel.fitTy;
+    btRel.viewMode = 'fit';
+    btRelApplyView();
+    if (save !== false) btRelSaveViewport();
+  }
+  function btRelCaptureAnchor() {
+    var vp = document.getElementById('btrViewport');
+    if (!vp || !btRel.layout || !btRel.model) return;
+    var vw = vp.clientWidth || 1, vh = vp.clientHeight || 1;
+    var cx = vw / 2, cy = vh / 2;
+    var best = null, bestD = Infinity;
+    btRel.model.slices.forEach(function (sl) {
+      var p = btRel.layout.pos[sl.id];
+      if (!p) return;
+      var sx = btRel.tx + btRel.scale * (p.x + BT_REL_W / 2);
+      var sy = btRel.ty + btRel.scale * (p.y + BT_REL_H / 2);
+      var d = (sx - cx) * (sx - cx) + (sy - cy) * (sy - cy);
+      if (d < bestD) { bestD = d; best = { id: sl.id, x: (sx - cx) / vw, y: (sy - cy) / vh }; }
+    });
+    if (best) { btRel.anchorId = best.id; btRel.anchorX = best.x; btRel.anchorY = best.y; }
+  }
+  function btRelSaveViewport() {
+    if (!btRel.active || !btRel.model) return;
+    try {
+      if (btRel.viewMode === 'fit') {
+        localStorage.setItem(BT_REL_VIEW_KEY, JSON.stringify({ v: 1, mode: 'fit', scale: btRel.scale }));
+        return;
+      }
+      btRelCaptureAnchor();
+      localStorage.setItem(BT_REL_VIEW_KEY, JSON.stringify({ v: 1, mode: 'custom', scale: btRel.scale, anchorId: btRel.anchorId, anchorX: btRel.anchorX, anchorY: btRel.anchorY }));
+    } catch (e) { /* 本机界面状态，写不进就下次回全图，不影响写作数据 */ }
+  }
+  function btRelLoadStored() {
+    try {
+      var raw = localStorage.getItem(BT_REL_VIEW_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || o.v !== 1 || !isFinite(o.scale) || o.scale <= 0) return null;
+      if (o.mode === 'fit') return { v: 1, mode: 'fit', scale: o.scale };
+      if (o.mode !== 'custom' || typeof o.anchorId !== 'string' || !o.anchorId || !isFinite(o.anchorX) || !isFinite(o.anchorY)) return null;
+      return { v: 1, mode: 'custom', scale: o.scale, anchorId: o.anchorId, anchorX: o.anchorX, anchorY: o.anchorY };
+    } catch (e) { return null; }
+  }
+  function btRelApplyAnchorState(scale, anchorId, ax, ay) {
+    var vp = document.getElementById('btrViewport');
+    if (!vp || !btRel.layout) return false;
+    var p = btRel.layout.pos[anchorId];
+    if (!p) return false;
+    var s = btRelClampScale(scale);
+    var vw = vp.clientWidth || 390, vh = vp.clientHeight || 600;
+    btRel.scale = s;
+    btRel.tx = (vw / 2 + ax * vw) - s * (p.x + BT_REL_W / 2);
+    btRel.ty = (vh / 2 + ay * vh) - s * (p.y + BT_REL_H / 2);
+    btRel.viewMode = 'custom';
+    btRel.anchorId = anchorId; btRel.anchorX = ax; btRel.anchorY = ay;
+    return true;
+  }
+  function btRelFallbackCustom(scale) {
+    var vp = document.getElementById('btrViewport');
+    if (!vp || !btRel.layout || !btRel.model.slices.length) { btRelFit(false); return; }
+    btRelComputeFit();
+    var vw = vp.clientWidth || 390, vh = vp.clientHeight || 600;
+    var lx = (vw / 2 - btRel.fitTx) / btRel.fitScale, ly = (vh / 2 - btRel.fitTy) / btRel.fitScale;
+    var nearest = null, bd = Infinity;
+    btRel.model.slices.forEach(function (sl) {
+      var p = btRel.layout.pos[sl.id];
+      if (!p) return;
+      var dx = p.x + BT_REL_W / 2 - lx, dy = p.y + BT_REL_H / 2 - ly;
+      var d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; nearest = sl.id; }
+    });
+    if (!nearest) { btRelFit(false); return; }
+    var s = btRelClampScale(scale);
+    var p = btRel.layout.pos[nearest];
+    btRel.scale = s;
+    btRel.tx = vw / 2 - s * (p.x + BT_REL_W / 2);
+    btRel.ty = vh / 2 - s * (p.y + BT_REL_H / 2);
+    btRel.viewMode = 'custom';
+    btRel.anchorId = nearest; btRel.anchorX = 0; btRel.anchorY = 0;
+    btRelApplyView();
+  }
+  function btRelRebuildPreserve() {
+    var prevMode = btRel.viewMode;
+    var oldScale = btRel.scale;
+    if (prevMode === 'custom') btRelCaptureAnchor();
+    var vp = document.getElementById('btrViewport');
+    btRel.model = btRelBuildModel();
+    btRel.layout = btRelComputeLayout(btRel.model, vp ? (vp.clientWidth || 390) : 390);
+    btRelComputeFit();
+    if (btRel.selectedId && !getSlice(btRel.selectedId)) { btRel.selectedId = ''; btRel.confirm = null; }
+    if (btRel.sheet && btRel.sheet.type === 'jumps' && !btRel.model.connections[btRel.sheet.conn]) btRel.sheet = null;
+    if (prevMode === 'custom') {
+      if (!btRelApplyAnchorState(oldScale, btRel.anchorId, btRel.anchorX, btRel.anchorY)) btRelFallbackCustom(oldScale);
+    } else {
+      btRelFit(false);
+    }
+  }
+  function btRelEnter() {
+    btRel.active = true; btRel.pageKey = 'world';
+    btRel.edit = false; btRel.selectedId = ''; btRel.confirm = null; btRel.sheet = null;
+    btRel.pointers = {}; btRel.drag = null; btRel.pinch = null;
+    var vp = document.getElementById('btrViewport');
+    btRel.model = btRelBuildModel();
+    btRel.layout = btRelComputeLayout(btRel.model, vp ? (vp.clientWidth || 390) : 390);
+    btRelComputeFit();
+    var saved = btRelLoadStored();
+    if (saved && saved.mode === 'custom') {
+      if (!btRelApplyAnchorState(saved.scale, saved.anchorId, saved.anchorX, saved.anchorY)) btRelFallbackCustom(saved.scale);
+    } else {
+      btRel.viewMode = 'fit';
+      btRelFit(false);
+    }
+  }
+  function btRelAfterRender() {
+    btRelFocusPendingJump();
+    var route = state.page;
+    var subpage = document.getElementById('subpage'), main = document.getElementById('main');
+    var activeNow = !!(btRelIsReady(route) && btRelMode === 'relation' && document.getElementById('btRelPage'));
+    if (activeNow) {
+      if (subpage) subpage.classList.add('is-rel-view');
+      if (main) main.classList.add('is-rel-view');
+      if (!btRel.active || btRel.pageKey !== 'world' || !btRel.model) btRelEnter();
+      else btRelRebuildPreserve();
+      btRelBindViewport();
+      btRelPaint();
+      btRelApplyView();
+    } else {
+      if (btRel.active) btRelSaveViewport();
+      btRel.active = false; btRel.pageKey = '';
+      btRel.edit = false; btRel.selectedId = ''; btRel.confirm = null; btRel.sheet = null;
+      btRel.pointers = {}; btRel.drag = null; btRel.pinch = null;
+      if (subpage) subpage.classList.remove('is-rel-view');
+      if (main) main.classList.remove('is-rel-view');
+    }
+  }
+  function btRelOpenSheet(ci) {
+    if (!btRel.model || !btRel.model.connections[ci]) return;
+    btRel.sheet = { type: 'jumps', conn: ci };
+    btRelPaintSheet();
+  }
+  function btRelOpenItems(sliceId) {
+    if (!btRel.model || !btRel.model.byId[sliceId]) return;
+    btRel.sheet = { type: 'items', sliceId: sliceId };
+    btRelPaintSheet();
+  }
+  function btRelCloseSheet() {
+    btRel.sheet = null;
+    btRelPaintSheet();
+  }
+  function btRelRenameSelected() {
+    var input = document.getElementById('btrRenameInput'), id = btRel.selectedId;
+    var sl = id ? getSlice(id) : null;
+    if (!input || !sl) return;
+    var clean = String(input.value || '').trim();
+    var old = typeof sl.name === 'string' ? sl.name.trim() : '';
+    if (clean === old) { input.value = typeof sl.name === 'string' ? sl.name : ''; return; }
+    sl.name = clean;
+    sl.updatedAt = isoNow();
+    var saved = saveNow();
+    renderHome();
+    btRelRebuildPreserve();
+    btRelPaint();
+    btRelApplyView();
+    if (saved) showToast('切片名已更新');
+  }
+  function btRelConfirmDelete() {
+    if (!btRel.confirm || btRel.confirm.type !== 'slice') return;
+    var id = btRel.confirm.id;
+    if (!getSlice(id)) return;
+    if (btRel.viewMode === 'custom') btRelCaptureAnchor();
+    var entry = typeof moveSliceToTrash === 'function' ? moveSliceToTrash(id) : null;
+    if (!entry) return;
+    var saved = saveNow();
+    renderHome();
+    btRel.edit = false; btRel.selectedId = ''; btRel.confirm = null; btRel.sheet = null;
+    btRel.model = btRelBuildModel();
+    var vp = document.getElementById('btrViewport');
+    btRel.layout = btRelComputeLayout(btRel.model, vp ? (vp.clientWidth || 390) : 390);
+    btRelComputeFit();
+    if (btRel.viewMode === 'custom') {
+      if (!btRelApplyAnchorState(btRel.scale, btRel.anchorId, btRel.anchorX, btRel.anchorY)) btRelFallbackCustom(btRel.scale);
+    } else btRelFit(false);
+    btRelPaint();
+    btRelApplyView();
+    if (saved) showToast('切片已移入垃圾桶，可在垃圾桶放回原样');
+  }
+  function btRelGoEditJump(el) {
+    var eventId = el.getAttribute('data-btr-event') || '';
+    var sceneId = el.getAttribute('data-btr-scene') || '';
+    var kind = el.getAttribute('data-btr-kind') || 'choice';
+    var ci = Number(el.getAttribute('data-btr-ci'));
+    if (!getStoryNode(eventId)) { showToast('这条跳转已经不在了'); btRelCloseSheet(); return; }
+    var r = storyEditorRoute(eventId, false);
+    if (sceneId) r.sceneId = sceneId;
+    r.btrFocus = { kind: kind, ci: ci };
+    btRelCloseSheet();
+    pushPage(r);
+  }
+  function btRelFocusPendingJump() {
+    var r = state.page;
+    if (!r || r.name !== 'story-edit' || !r.btrFocus) return;
+    var f = r.btrFocus;
+    r.btrFocus = null;
+    setTimeout(function () {
+      if (state.page !== r) return;
+      var target = null, focusEl = null;
+      if (f.kind === 'next') {
+        target = document.querySelector('#pageContent .ed-next-field');
+        if (target) {
+          var candidates = target.querySelectorAll('button,select,input');
+          for (var ci = 0; ci < candidates.length; ci++) {
+            var c = candidates[ci];
+            if (c.disabled) continue;
+            if (c.tagName === 'INPUT' && String(c.type || '').toLowerCase() === 'hidden') continue;
+            if (c.offsetParent === null) continue;
+            focusEl = c; break;
+          }
+        }
+      } else {
+        target = document.querySelector('#pageContent .story-choice[data-choice-index="' + Number(f.ci) + '"]');
+        focusEl = target ? target.querySelector('[data-choice-field="t"]') : null;
+      }
+      if (!target) return;
+      try { target.scrollIntoView({ block: 'center' }); } catch (_) { }
+      target.classList.add('btr-focus-flash');
+      if (focusEl && typeof focusEl.focus === 'function') { try { focusEl.focus({ preventScroll: true }); } catch (_) { } }
+      setTimeout(function () { try { target.classList.remove('btr-focus-flash'); } catch (_) { } }, 1800);
+    }, 160);
+  }
+  function btRelRunAction(action, el) {
+    if (!action) return;
+    if (action === 'back') { goBack(); return; }
+    if (action === 'view-relation') { btRelSetMode('relation'); return; }
+    if (action === 'view-list') { btRelSetMode('list'); return; }
+    if (action === 'new-slice') { pushPage(sliceEditRoute(null)); return; }
+    if (action === 'test-world') { pushPage(playScopeRoute(allScopeTokens(data.slices))); return; }
+    if (action === 'trash') { pushPage(trashRoute()); return; }
+    if (!btRel.active) return;
+    if (action === 'fit') { btRelFit(true); return; }
+    if (action === 'toggle-edit') {
+      btRel.edit = !btRel.edit;
+      btRel.selectedId = ''; btRel.confirm = null;
+      btRelPaint();
+      return;
+    }
+    if (action === 'rename-save') { btRelRenameSelected(); return; }
+    if (action === 'delete-start') {
+      if (!btRel.selectedId || !getSlice(btRel.selectedId)) return;
+      btRel.confirm = { type: 'slice', id: btRel.selectedId };
+      btRelPaintChrome();
+      var cancelBtn = document.querySelector('#btrEditPanel [data-btr-action="cancel-delete"]');
+      if (cancelBtn) { try { cancelBtn.focus({ preventScroll: true }); } catch (_) { } }
+      return;
+    }
+    if (action === 'cancel-delete') {
+      btRel.confirm = null;
+      btRelPaintChrome();
+      var inp = document.getElementById('btrRenameInput');
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (_) { } }
+      return;
+    }
+    if (action === 'confirm-delete') { btRelConfirmDelete(); return; }
+    if (action === 'sheet-close') { btRelCloseSheet(); return; }
+    if (action === 'jump-edit') { btRelGoEditJump(el); return; }
+    if (action === 'item-open') { btRelOpenItems(el.getAttribute('data-btr-slice') || ''); return; }
+  }
+  function btRelBindViewport() {
+    var vp = document.getElementById('btrViewport');
+    if (!vp || vp.getAttribute('data-btr-bound') === '1') return;
+    vp.setAttribute('data-btr-bound', '1');
+    function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function pinchInfo() {
+      var ids = Object.keys(btRel.pointers);
+      if (ids.length < 2) return null;
+      var a = btRel.pointers[ids[0]], b = btRel.pointers[ids[1]];
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    }
+    vp.addEventListener('pointerdown', function (e) {
+      if (!btRel.active) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('button, .btr-node, .btr-label, .btr-itemtag, .btr-island, .btr-panel, .btr-sheet-wrap, [data-btr-conn], [data-btr-action]')) return;
+      var p = localPoint(e);
+      btRel.pointers[e.pointerId] = p;
+      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
+      var ids = Object.keys(btRel.pointers);
+      if (ids.length === 1) {
+        btRel.drag = { id: e.pointerId, x: p.x, y: p.y, tx: btRel.tx, ty: btRel.ty, moved: false };
+        vp.classList.add('is-dragging');
+      } else if (ids.length === 2) {
+        btRel.drag = null;
+        vp.classList.remove('is-dragging');
+        var info = pinchInfo();
+        if (info) { info.scale = btRel.scale; info.tx = btRel.tx; info.ty = btRel.ty; btRel.pinch = info; }
+      }
+    });
+    vp.addEventListener('pointermove', function (e) {
+      if (!btRel.active || !btRel.pointers[e.pointerId]) return;
+      var p = localPoint(e);
+      btRel.pointers[e.pointerId] = p;
+      var ids = Object.keys(btRel.pointers);
+      if (ids.length >= 2 && btRel.pinch) {
+        var cur = pinchInfo(), pin = btRel.pinch;
+        if (!cur) return;
+        var s = btRelClampScale(pin.scale * cur.dist / pin.dist);
+        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
+        btRel.scale = s;
+        btRel.tx = cur.mid.x - wx * s;
+        btRel.ty = cur.mid.y - wy * s;
+        btRel.viewMode = 'custom';
+        btRelApplyView();
+      } else if (btRel.drag && btRel.drag.id === e.pointerId) {
+        var dx = p.x - btRel.drag.x, dy = p.y - btRel.drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 5) {
+          btRel.drag.moved = true;
+          btRel.viewMode = 'custom';
+        }
+        if (btRel.drag.moved) {
+          btRel.tx = btRel.drag.tx + dx;
+          btRel.ty = btRel.drag.ty + dy;
+          btRelApplyView();
+        }
+      }
+    });
+    function endPointer(e) {
+      if (!btRel.pointers[e.pointerId]) return;
+      delete btRel.pointers[e.pointerId];
+      var ids = Object.keys(btRel.pointers);
+      if (ids.length < 2) btRel.pinch = null;
+      if (btRel.drag && btRel.drag.id === e.pointerId) {
+        if (btRel.drag.moved) { btRel.suppressClickUntil = Date.now() + 280; btRelSaveViewport(); }
+        btRel.drag = null;
+        vp.classList.remove('is-dragging');
+      }
+      if (ids.length === 1) {
+        var rem = btRel.pointers[ids[0]];
+        btRel.drag = { id: Number(ids[0]), x: rem.x, y: rem.y, tx: btRel.tx, ty: btRel.ty, moved: true };
+        btRel.suppressClickUntil = Date.now() + 280;
+        btRelSaveViewport();
+      }
+    }
+    vp.addEventListener('pointerup', endPointer);
+    vp.addEventListener('pointercancel', endPointer);
+    vp.addEventListener('wheel', function (e) {
+      if (!btRel.active) return;
+      if (e.target.closest && e.target.closest('.btr-sheet-wrap, .btr-panel')) return;
+      e.preventDefault();
+      var p = localPoint(e);
+      var old = btRel.scale, s = btRelClampScale(old * Math.exp(-e.deltaY * 0.0015));
+      if (s === old) return;
+      btRel.tx = p.x - (p.x - btRel.tx) * (s / old);
+      btRel.ty = p.y - (p.y - btRel.ty) * (s / old);
+      btRel.scale = s;
+      btRel.viewMode = 'custom';
+      btRelApplyView();
+      btRelSaveViewport();
+    }, { passive: false });
+  }
+  function btRelOnResize() {
+    if (!btRel.active || !btRel.model) return;
+    var vp = document.getElementById('btrViewport');
+    if (!vp) return;
+    var prevMode = btRel.viewMode, oldScale = btRel.scale;
+    if (prevMode === 'custom') btRelCaptureAnchor();
+    btRel.layout = btRelComputeLayout(btRel.model, vp.clientWidth || 390);
+    btRelComputeFit();
+    if (prevMode === 'custom') {
+      if (!btRelApplyAnchorState(oldScale, btRel.anchorId, btRel.anchorX, btRel.anchorY)) btRelFallbackCustom(oldScale);
+    } else btRelFit(false);
+    btRelPaint();
+    btRelApplyView();
+  }
+  function bindBranchRel() {
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('[data-btr-action]') : null;
+      if (!a || !a.closest('.bt-rel-page, .bt-rel-shell')) return;
+      e.preventDefault();
+      btRelRunAction(a.getAttribute('data-btr-action') || '', a);
+    });
+    document.addEventListener('click', function (e) {
+      if (!btRel.active) return;
+      var connEl = e.target && e.target.closest ? e.target.closest('[data-btr-conn]') : null;
+      if (connEl && connEl.closest('.bt-rel-page')) {
+        e.preventDefault();
+        btRelOpenSheet(Number(connEl.getAttribute('data-btr-conn')));
+        return;
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!btRel.active) return;
+      if (e.target && e.target.closest && e.target.closest('[data-btr-action]')) return;
+      var nodeEl = e.target && e.target.closest ? e.target.closest('[data-btr-node]') : null;
+      if (!nodeEl || !nodeEl.closest('.bt-rel-page')) return;
+      if (Date.now() < btRel.suppressClickUntil) return;
+      var id = nodeEl.getAttribute('data-btr-node') || '';
+      if (!getSlice(id)) return;
+      e.preventDefault();
+      if (btRel.edit) {
+        btRel.selectedId = id; btRel.confirm = null;
+        btRelPaint();
+      } else {
+        pushPage(sliceRoute(id));
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!btRel.active) return;
+      if (e.key === 'Escape') {
+        if (btRel.sheet) { e.preventDefault(); btRelCloseSheet(); return; }
+        if (btRel.edit) {
+          e.preventDefault();
+          if (btRel.confirm) { btRel.confirm = null; btRelPaintChrome(); }
+          else { btRel.edit = false; btRel.selectedId = ''; btRelPaint(); }
+        }
+        return;
+      }
+      if (e.key === 'Enter' && e.target && e.target.id === 'btrRenameInput') {
+        e.preventDefault(); btRelRenameSelected(); return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-btr-node')) {
+        e.preventDefault();
+        var id = e.target.getAttribute('data-btr-node');
+        if (!getSlice(id)) return;
+        if (btRel.edit) { btRel.selectedId = id; btRel.confirm = null; btRelPaint(); }
+        else pushPage(sliceRoute(id));
+      }
+    });
+    window.addEventListener('pagehide', function () { try { btRelSaveViewport(); } catch (_) { } });
+  }
   /* ===== EDEN branch tree js END ===== */
 
   /* ============================================================
@@ -16845,6 +18061,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       mergeData: mergeData,
       createEmptyStory: createEmptyStory,
       normalizeStory: normalizeStory,
+      normalizeSliceTrash: normalizeSliceTrash,
       mergeStory: mergeStory,
       parseStoryText: parseStoryText,
       storyIssues: storyIssues,
@@ -16957,7 +18174,31 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       refresh: function () { if (btState.open) { btRender(); btFit(); } },
       state: function () { return { open: btState.open, eventId: btState.eventId, scale: btState.scale, tx: btState.tx, ty: btState.ty, selectedEdge: btState.selectedEdge }; },
       mainState: function () { return { active: btMain.active, mode: btMainMode, scopeKey: btMain.scopeKey, edit: btMain.edit, selectedKey: btMain.selectedKey, sub: btMain.sub ? (btMain.sub.type + ':' + btMain.sub.sliceId) : '', undo: btMain.undoStack.length, redo: btMain.redoStack.length, scale: btMain.scale, tx: btMain.tx, ty: btMain.ty, confirm: btMain.confirm ? btMain.confirm.type : '' }; },
-      setMainMode: btMainSetMode
+      setMainMode: btMainSetMode,
+      setRelationMode: btRelSetMode,
+      relationState: function () {
+        var labels = document.querySelectorAll('#btrLabels .btr-label');
+        var nodes = document.querySelectorAll('#btrNodes .btr-node');
+        var panel = document.getElementById('btrEditPanel');
+        var fit = document.getElementById('btrFitBtn');
+        return {
+          active: btRel.active, mode: btRelMode, scopeKey: btRel.pageKey, edit: btRel.edit, selectedId: btRel.selectedId,
+          confirm: btRel.confirm ? btRel.confirm.type : '', scale: btRel.scale, tx: btRel.tx, ty: btRel.ty,
+          fitScale: btRel.fitScale, fitTx: btRel.fitTx, fitTy: btRel.fitTy, viewMode: btRel.viewMode,
+          offFit: btRelOffFit(), anchorId: btRel.anchorId,
+          nodeCount: nodes.length, connectionCount: btRel.model ? btRel.model.connections.length : 0,
+          jumpCount: btRel.model ? btRel.model.jumps.length : 0,
+          labelCount: labels.length, labelsHidden: !!(document.getElementById('btrStage') && document.getElementById('btrStage').classList.contains('is-labels-hidden')),
+          fitHidden: !fit || fit.hidden, sheetType: btRel.sheet ? btRel.sheet.type : '',
+          panelHidden: !panel || panel.hidden,
+          layoutWidth: btRel.layout ? btRel.layout.width : 0, layoutHeight: btRel.layout ? btRel.layout.height : 0,
+          nodes: Array.prototype.map.call(nodes, function (n) {
+            var r = n.getBoundingClientRect();
+            return { id: n.getAttribute('data-btr-node'), label: n.querySelector('.btr-node-name') ? n.querySelector('.btr-node-name').textContent : '', meta: n.querySelector('.btr-node-meta') ? n.querySelector('.btr-node-meta').textContent : '', selected: n.classList.contains('is-selected'), itemTag: !!n.querySelector('.btr-itemtag'), rect: { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } };
+          }),
+          labels: Array.prototype.map.call(labels, function (l) { return { conn: Number(l.getAttribute('data-btr-conn')), dir: l.getAttribute('data-btr-dir'), text: l.textContent }; })
+        };
+      }
     },
     handleBack: handleBack
   };
