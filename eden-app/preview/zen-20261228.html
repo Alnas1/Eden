@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>EDEN 写作台 · 世界页「目录」禅视图预览</title>
+<style>
+:root{
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --paper:#f4efe6;
+  --paper-2:#fbf8f2;
+  --ink:#28231d;
+  --ink-2:#3c352d;
+  --muted:#7c7264;
+  --faint:#a69a88;
+  --rule:rgba(105,86,62,.19);
+  --rule-soft:rgba(105,86,62,.11);
+  --accent:#b5522c;
+  --accent-ink:#8e4123;
+  --accent-soft:rgba(181,82,44,.075);
+  --moss:#6b8163;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  min-height:100vh;
+  background:#e3dccf radial-gradient(120% 90% at 50% 0%, #ece6da 0%, #ddd5c6 58%, #cfc6b5 100%) fixed;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+
+/* ---------- 桌面外框 ---------- */
+.stage{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:72px;padding:28px 24px}
+.note{width:308px;color:#2e2822}
+.note .eyebrow{margin:0 0 20px;font-size:11.5px;letter-spacing:.22em;color:#8a7a66;font-weight:600}
+.note h1{margin:0 0 22px;font-family:var(--serif);font-weight:700;font-size:36px;line-height:1.42;letter-spacing:.02em;color:#26211b}
+.note .intro{margin:0 0 28px;font-size:14px;line-height:1.95;color:#5c5245;letter-spacing:.02em}
+.note dl{margin:0 0 26px;border-top:1px solid rgba(105,86,62,.22)}
+.note dl div{display:flex;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid rgba(105,86,62,.14)}
+.note dt{flex:none;width:72px;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:#332c24}
+.note dd{margin:0;font-size:12.5px;color:#75695a;letter-spacing:.03em}
+.note .tiny{margin:0;font-size:11.5px;line-height:1.8;color:#94877a}
+
+/* ---------- 手机外壳 ---------- */
+.phone{
+  position:relative;
+  width:390px;height:844px;height:min(844px, calc(100dvh - 56px));
+  flex:none;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;
+  border-radius:46px;background-color:var(--paper);
+  background-image:var(--grain), radial-gradient(120% 55% at 50% 0%, rgba(255,252,246,.75) 0%, rgba(255,252,246,0) 62%);
+  box-shadow:0 0 0 9px #221e1a,0 0 0 10px #4c4439,0 40px 80px -30px rgba(40,30,18,.62),0 12px 26px -14px rgba(40,30,18,.4);
+}
+.phone::before{
+  content:"";position:absolute;left:50%;top:8px;width:78px;height:20px;border-radius:999px;background:#1c1916;transform:translateX(-50%);z-index:40;pointer-events:none;
+}
+.phone .appbar{height:76px;padding-top:20px}
+
+/* ---------- 顶栏（沿用原 App 外壳） ---------- */
+.appbar{
+  flex:none;position:relative;z-index:10;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;
+  height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;
+}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;color:#2d2822;border-radius:12px;transition:background .15s ease}
+.icon-btn:hover{background:rgba(110,88,60,.06)}
+.icon-btn svg{width:22px;height:22px}
+.wordmark{text-align:center;font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.2em;text-indent:.2em;color:#26211b;line-height:1;user-select:none}
+
+/* ---------- 可滚动正文 ---------- */
+.screen{
+  position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px 22px 172px;scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.page{animation:pagein .26s cubic-bezier(.2,.8,.25,1)}
+@keyframes pagein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* 页头 */
+.back{
+  display:inline-flex;align-items:center;gap:2px;min-height:42px;margin:0 0 2px -8px;padding:0 10px 0 6px;
+  color:var(--muted);font-size:13px;letter-spacing:.08em;border-radius:10px;transition:color .15s ease,background .15s ease;
+}
+.back svg{width:15px;height:15px}
+.back:hover{color:var(--ink);background:rgba(110,88,60,.05)}
+.back:active{background:rgba(110,88,60,.09)}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.h1{margin:0;font-family:var(--serif);font-weight:700;font-size:34px;line-height:1.22;letter-spacing:.04em;color:#241f19}
+.views{display:flex;align-items:center;gap:2px;margin-bottom:1px;flex:none}
+.views button{position:relative;height:42px;padding:0 9px;font-size:12.5px;font-weight:500;letter-spacing:.1em;color:var(--faint);transition:color .15s ease}
+.views button.on{color:var(--ink);font-weight:600}
+.views button.on::after{content:"";position:absolute;left:50%;bottom:4px;width:14px;height:2px;border-radius:2px;background:var(--accent);transform:translateX(-50%)}
+.views button:not(.on):active{color:var(--muted)}
+.meta{margin:9px 0 0;padding-left:.06em;font-size:11.5px;line-height:1.7;letter-spacing:.13em;color:var(--muted);font-variant-numeric:tabular-nums}
+.lede{margin:13px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.9;letter-spacing:.03em;color:#5a5044}
+.tags{margin:6px 0 0;font-size:11.5px;letter-spacing:.14em;color:var(--faint)}
+.tags span{margin:0 6px;opacity:.7}
+
+/* 整理提示 */
+.edit-hint{
+  display:flex;align-items:center;gap:9px;margin-top:16px;padding:10px 13px;border-radius:12px;
+  background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;line-height:1.5;letter-spacing:.04em;
+  animation:pagein .22s ease;
+}
+.accent-dot{flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+
+/* ---------- 目录（树） ---------- */
+.outline{margin-top:14px}
+.block{padding-bottom:26px}
+.block + .block{border-top:1px solid var(--rule-soft);padding-top:24px}
+.block:last-child{padding-bottom:2px}
+
+.row{display:flex;align-items:center;min-height:46px}
+.fold{
+  flex:none;width:36px;height:46px;margin-left:-12px;display:grid;place-items:center;color:var(--muted);border-radius:12px;
+  transition:background .15s ease,color .15s ease;
+}
+.fold:hover{background:rgba(110,88,60,.06);color:var(--ink-2)}
+.fold:active{background:rgba(110,88,60,.1)}
+.fold svg{width:14px;height:14px;transition:transform .22s cubic-bezier(.2,.8,.25,1)}
+.fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.main{
+  flex:1;min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;text-align:left;border-radius:10px;
+  transition:opacity .12s ease;
+}
+.main:active .name{opacity:.55}
+.main .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.main .count{
+  margin-left:auto;padding-left:8px;flex:none;font-family:var(--sans);font-size:11.5px;font-weight:500;letter-spacing:.06em;
+  color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.go{flex:none;width:14px;height:14px;color:#b4a898;transition:transform .15s ease,color .15s ease}
+.main:hover .go{color:var(--accent);transform:translateX(2px)}
+.edit-dots{flex:none;width:18px;height:18px;color:var(--faint)}
+.edit-dots svg{width:18px;height:18px}
+
+.row.world{min-height:56px}
+.row.world .name{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.035em;color:var(--ink);line-height:1.3}
+.row.world .count{font-size:11.5px}
+
+.row.region{min-height:46px}
+.row.region .name{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:.08em;color:#3a332b}
+.common-branch .row.region .name{font-weight:500;color:#5b5144}
+
+.kids{margin-left:6px;padding-left:17px;border-left:1px solid var(--rule)}
+
+/* 事件行 */
+.ev{
+  position:relative;display:flex;align-items:center;width:100%;min-height:46px;padding:0;text-align:left;border-radius:9px;
+  transition:background .15s ease;
+}
+.ev .dot{flex:none;width:5px;height:5px;margin-right:11px;border-radius:50%;background:var(--moss);transition:background .15s ease}
+.ev.off .dot{background:transparent;box-shadow:inset 0 0 0 1.2px var(--faint)}
+.ev .t{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--serif);font-size:16.5px;font-weight:500;letter-spacing:.015em;color:var(--ink);line-height:1.4;
+}
+.ev.off .t{color:var(--faint)}
+.ev .trail{margin-left:auto;padding-left:10px;flex:none;white-space:nowrap;font-size:11px;letter-spacing:.04em;color:var(--faint);font-variant-numeric:tabular-nums}
+.ev .edit-dots{margin-left:auto;padding-left:10px}
+.ev.off .trail.rule{color:#b8a696}
+.ev:hover{background:rgba(110,88,60,.045)}
+.ev:active{background:rgba(110,88,60,.085)}
+.kids .ev::before{content:"";position:absolute;left:-17px;top:50%;width:10px;height:1px;background:var(--rule);pointer-events:none}
+
+/* 区域页 / 全局页的平级事件列表 */
+.ev-list{margin-top:6px}
+.ev-list .ev{padding:0 10px;margin:0 -10px;width:calc(100% + 20px)}
+
+/* 空区域与空页 */
+.ghost-row{position:relative;display:flex;align-items:center;min-height:46px}
+.kids .ghost-row::before{content:"";position:absolute;left:-17px;top:50%;width:10px;height:1px;background:var(--rule)}
+.add-empty{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-right:10px;font-size:12.5px;letter-spacing:.05em;color:var(--accent-ink);border-radius:9px}
+.add-empty svg{width:12px;height:12px;opacity:.85}
+.add-empty:active{opacity:.55}
+.blank{margin:0;font-family:var(--serif);font-size:15px;line-height:2;letter-spacing:.03em;color:#8b7f6f}
+.blank-box{padding:26px 2px 6px}
+.line-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;font-size:13px;letter-spacing:.05em;color:var(--accent-ink)}
+.line-btn svg{width:13px;height:13px}
+.line-btn:active{opacity:.55}
+
+/* ---------- 底部动作带 ---------- */
+.dock{
+  position:absolute;left:50%;z-index:30;display:flex;align-items:center;gap:2px;max-width:calc(100% - 28px);
+  bottom:calc(61px + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  padding:5px;border-radius:999px;border:1px solid rgba(160,138,108,.34);
+  background:rgba(252,249,244,.9);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
+  box-shadow:0 16px 30px -16px rgba(60,42,24,.5),0 2px 6px rgba(60,42,24,.06);
+  animation:dockin .32s cubic-bezier(.2,.8,.25,1);
+}
+@keyframes dockin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.d-primary{
+  height:46px;padding:0 18px 0 14px;border-radius:999px;background:var(--accent);color:#fff9f1;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font-size:14.5px;font-weight:600;letter-spacing:.04em;
+  box-shadow:0 8px 16px -10px rgba(150,72,32,.85);transition:transform .12s ease,background .15s ease;
+}
+.d-primary svg{width:15px;height:15px}
+.d-primary:active{transform:scale(.955);background:#9e4624}
+.d-primary.no-ico{padding:0 22px}
+.d-ghost{
+  height:46px;padding:0 14px 0 11px;border-radius:999px;color:var(--ink-2);
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:14px;font-weight:500;letter-spacing:.03em;transition:background .15s ease,transform .1s ease;
+}
+.d-ghost svg{width:15px;height:15px;opacity:.82}
+.d-ghost:hover{background:rgba(110,88,60,.07)}
+.d-ghost:active{transform:scale(.955);background:rgba(110,88,60,.1)}
+.d-more{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);transition:background .15s ease}
+.d-more svg{width:20px;height:20px}
+.d-more:hover{background:rgba(110,88,60,.07)}
+.d-more:active{background:rgba(110,88,60,.1)}
+
+/* ---------- 底部标签栏（沿用原 App 外壳） ---------- */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px calc(7px + env(safe-area-inset-bottom));
+  background:rgba(247,243,235,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-top:1px solid var(--rule-soft);
+}
+.tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;
+  color:#7a7062;font-size:11px;letter-spacing:.08em;transition:color .15s ease;
+}
+.tab svg{width:21px;height:21px}
+.tab.active{color:var(--accent);font-weight:600}
+.tab.active::before{content:"";position:absolute;top:-6px;left:50%;width:22px;height:2.5px;border-radius:2px;background:var(--accent);transform:translateX(-50%)}
+.tab:active{opacity:.6}
+
+/* ---------- 底部面板 ---------- */
+.scrim{
+  position:absolute;inset:0;z-index:50;background:rgba(38,30,22,.3);opacity:0;pointer-events:none;
+  transition:opacity .24s ease;-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);
+}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:60;max-height:82%;overflow-y:auto;
+  padding:10px 20px calc(18px + env(safe-area-inset-bottom));
+  background:#fbf8f3;border-radius:26px 26px 0 0;
+  box-shadow:0 -22px 46px -24px rgba(48,34,20,.5),0 -2px 8px rgba(48,34,20,.06);
+  transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.22,1);visibility:hidden;
+}
+.sheet-on .scrim{opacity:1;pointer-events:auto}
+.sheet-on .sheet{transform:none;visibility:visible}
+.grab{width:36px;height:4px;border-radius:4px;background:rgba(105,86,62,.22);margin:0 auto 12px}
+.sheet-head{display:flex;align-items:baseline;gap:10px;padding:0 2px 6px}
+.sheet-head h3{margin:0;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.03em;color:#241f19;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.sheet-context{flex:1;min-width:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-close{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--muted);align-self:center;margin:-6px -8px -6px 0}
+.sheet-close svg{width:16px;height:16px}
+.sheet-close:hover{background:rgba(110,88,60,.07)}
+.sheet-sub{margin:0 2px 4px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.sheet-items{margin-top:4px}
+.sheet-item{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:100%;min-height:58px;
+  padding:11px 4px;text-align:left;border-bottom:1px solid var(--rule-soft);border-radius:8px;transition:background .15s ease;
+}
+.sheet-item:last-child{border-bottom:0}
+.sheet-item:hover{background:rgba(110,88,60,.045)}
+.sheet-item:active{background:rgba(110,88,60,.085)}
+.si-label{font-size:15px;font-weight:500;letter-spacing:.04em;color:var(--ink-2)}
+.si-hint{font-size:11.5px;letter-spacing:.04em;color:var(--faint);line-height:1.5}
+.sheet-item.danger .si-label{color:#a34e30}
+
+/* ---------- 轻提示 ---------- */
+.toast{
+  position:absolute;left:50%;z-index:80;bottom:calc(61px + 86px + env(safe-area-inset-bottom));
+  max-width:calc(100% - 36px);padding:10px 16px;border-radius:999px;text-align:center;
+  background:rgba(40,34,28,.93);color:#f6f0e6;font-size:12.5px;line-height:1.55;letter-spacing:.03em;
+  opacity:0;transform:translate(-50%,6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+  box-shadow:0 12px 24px -14px rgba(30,20,10,.6);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 手机全屏 ---------- */
+@media (max-width: 760px), (max-height: 700px){
+  body{background:var(--paper)}
+  .stage{display:block;padding:0;min-height:0;height:100dvh}
+  .note{display:none}
+  .phone{
+    width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none;
+    background-image:var(--grain), radial-gradient(120% 55% at 50% 0%, rgba(255,252,246,.75) 0%, rgba(255,252,246,0) 62%);
+  }
+  .phone::before{display:none}
+  .phone .appbar{height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+}
+@media (max-width: 1040px) and (min-width: 761px){
+  .stage{gap:36px}
+  .note{width:270px}
+  .note h1{font-size:31px}
+}
+@media (max-height: 780px) and (min-width: 761px){
+  .stage{padding:10px 24px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <aside class="note" aria-label="设计说明">
+    <p class="eyebrow">EDEN 写作台 · 世界页设计方案</p>
+    <h1>世界，<br>像一本书的目录。</h1>
+    <p class="intro">不画要拖来拖去的图。层级顺着读就懂：名字是主角，细线是关系，留白是呼吸。</p>
+    <dl>
+      <div><dt>点小箭头</dt><dd>原地展开 · 收起</dd></div>
+      <div><dt>点名字</dt><dd>进入这一层</dd></div>
+      <div><dt>点事件</dt><dd>打开它的分支树</dd></div>
+      <div><dt>底部 ⋯</dt><dd>更多 →「整理目录」</dd></div>
+    </dl>
+    <p class="tiny">手机上打开会自动全屏，可以像真的 App 一样点着试。预览稿不写真实数据。</p>
+  </aside>
+
+  <div class="phone" id="phone">
+    <header class="appbar">
+      <button class="icon-btn" type="button" id="btnMenu" aria-label="主菜单（预览稿保持原样）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="wordmark" aria-label="EDEN">EDEN</div>
+      <button class="icon-btn" type="button" id="btnSearch" aria-label="搜索（预览稿保持原样）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 4.3 4.3"/></svg>
+      </button>
+    </header>
+
+    <main class="screen" id="screen" role="main">
+      <div class="page" id="page"></div>
+    </main>
+
+    <div class="dock" id="dock" role="toolbar" aria-label="本页操作"></div>
+
+    <nav class="tabbar" aria-label="主标签栏">
+      <button class="tab" type="button" data-tab="home" aria-label="首页（预览稿保持原样）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6 12 4l8 6.6V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M9.6 20v-6h4.8v6"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="tab active" type="button" data-tab="world" aria-current="page" aria-label="世界">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4"/><path d="M12 3.8c2.4 2.2 3.6 5 3.6 8.2s-1.2 6-3.6 8.2c-2.4-2.2-3.6-5-3.6-8.2s1.2-6 3.6-8.2Z"/></svg>
+        <span>世界</span>
+      </button>
+      <button class="tab" type="button" data-tab="items" aria-label="物品（预览稿保持原样）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6Z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></svg>
+        <span>物品</span>
+      </button>
+      <button class="tab" type="button" data-tab="people" aria-label="人物（预览稿保持原样）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.6-3.8 3.4-5.8 7.2-5.8s6.6 2 7.2 5.8"/></svg>
+        <span>人物</span>
+      </button>
+      <button class="tab" type="button" data-tab="settings" aria-label="设置（预览稿保持原样）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="scrim" id="scrim"></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ 预览用数据（名字取自写作台的示例世界；不是线上真实数据） ============ */
+  var DATA = {
+    worlds: [
+      { id:'w1', name:'雾港', summary:'海雾常年不散的港城。', tags:['海雾','旧船'],
+        regions:[
+          { id:'r1', name:'码头', summary:'潮声与汽笛交错的旧码头。', events:[
+            { id:'e1', title:'灯塔守夜', rule:'总是出现', enabled:true },
+            { id:'e2', title:'旧船票', rule:'随机 · 权重 3', enabled:true }
+          ]},
+          { id:'r2', name:'旋梯', summary:'', events:[] }
+        ],
+        common:[ { id:'e3', title:'潮汐广播', rule:'条件出现', enabled:true } ]
+      },
+      { id:'w2', name:'伊甸', summary:'', tags:[],
+        regions:[
+          { id:'r3', name:'钟楼', summary:'', events:[
+            { id:'e5', title:'钟楼回响', rule:'总是出现', enabled:true }
+          ]}
+        ],
+        common:[]
+      }
+    ],
+    global:[ { id:'e6', title:'跨世界铃声', rule:'总是出现', enabled:true } ]
+  };
+
+  var worldById = {}, regionIndex = {}, eventIndex = {}, commonIndex = {};
+  DATA.worlds.forEach(function(w){
+    worldById[w.id] = w;
+    w.regions.forEach(function(r){
+      regionIndex[w.id + ':' + r.id] = { w:w, r:r };
+      r.events.forEach(function(e){ eventIndex[e.id] = { e:e, w:w, r:r, where:'区域 · ' + r.name }; });
+    });
+    w.common.forEach(function(e){ eventIndex[e.id] = { e:e, w:w, r:null, where:w.name + ' · 本世界通用' }; });
+    commonIndex[w.id] = w;
+  });
+  DATA.global.forEach(function(e){ eventIndex[e.id] = { e:e, w:null, r:null, where:'全局事件' }; });
+
+  /* ============ 图标 ============ */
+  function svg(inner, attrs){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + ((attrs && attrs.w) || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
+  var ICON = {
+    chevD: svg('<path d="m6 9 6 6 6-6"/>', {w:1.8}),
+    chevR: svg('<path d="m9 5.5 6.5 6.5L9 18.5"/>', {w:1.7}),
+    chevL: svg('<path d="M15 5.5 8.5 12 15 18.5"/>', {w:1.7}),
+    plus: svg('<path d="M12 5v14M5 12h14"/>', {w:2.1}),
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.6v14.8L19.6 12Z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+    undo: svg('<path d="M9.5 6.5 5 11l4.5 4.5"/><path d="M5 11h9.3a5 5 0 0 1 0 10h-2.2"/>', {w:1.7}),
+    redo: svg('<path d="M14.5 6.5 19 11l-4.5 4.5"/><path d="M19 11h-9.3a5 5 0 0 0 0 10h2.2"/>', {w:1.7}),
+    close: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', {w:1.8})
+  };
+
+  /* ============ 状态 ============ */
+  var state = { route:{ kind:'world' }, folded:{}, editing:false, sheet:null };
+  var phone = document.getElementById('phone');
+  var screenEl = document.getElementById('screen');
+  var pageEl = document.getElementById('page');
+  var dockEl = document.getElementById('dock');
+  var sheetEl = document.getElementById('sheet');
+  var scrimEl = document.getElementById('scrim');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function isOpen(key){ return !state.folded[key]; }
+  function toggleFold(key){ if(state.folded[key]) delete state.folded[key]; else state.folded[key] = true; render(); }
+  function evCountOfWorld(w){
+    var n = w.common.length;
+    w.regions.forEach(function(r){ n += r.events.length; });
+    return n;
+  }
+  function totalRegions(){ var n = 0; DATA.worlds.forEach(function(w){ n += w.regions.length; }); return n; }
+  function totalEvents(){ var n = DATA.global.length; DATA.worlds.forEach(function(w){ n += evCountOfWorld(w); }); return n; }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2300);
+  }
+  function hideToast(){
+    if(toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+    toastEl.classList.remove('on');
+  }
+
+  /* ============ 片段 ============ */
+  function viewToggle(){
+    return '<div class="views" role="tablist" aria-label="视图切换">' +
+             '<button class="on" type="button" role="tab" aria-selected="true" data-view="catalog">目录</button>' +
+             '<button type="button" role="tab" aria-selected="false" data-view="list">列表</button>' +
+           '</div>';
+  }
+  function editHint(){
+    if(!state.editing) return '';
+    return '<div class="edit-hint" role="status"><span class="accent-dot"></span>整理中 · 点任意一行，改名、移动或删除</div>';
+  }
+  function foldBtn(key, label, open){
+    return '<button class="fold" type="button" data-fold="' + key + '" aria-expanded="' + open + '" aria-label="' + (open ? '收起 ' : '展开 ') + esc(label) + '">' + ICON.chevD + '</button>';
+  }
+  function trailEdit(){
+    return '<span class="edit-dots" aria-hidden="true">' + ICON.more + '</span>';
+  }
+  function eventRow(ev){
+    var off = !ev.enabled;
+    var trail = state.editing ? trailEdit() : '<span class="trail rule">' + esc(off ? '已停用' : ev.rule) + '</span>';
+    return '<button class="ev' + (off ? ' off' : '') + '" type="button" data-ev="' + ev.id + '" aria-label="' + esc(ev.title) + '，' + esc(ev.rule) + (off ? '，已停用' : '') + '">' +
+             '<span class="dot" aria-hidden="true"></span>' +
+             '<span class="t">' + esc(ev.title) + '</span>' + trail +
+           '</button>';
+  }
+  function regionBranch(w, r){
+    var key = 'r:' + w.id + ':' + r.id;
+    var open = isOpen(key);
+    var main = state.editing
+      ? '<button class="main" type="button" data-edit="region:' + w.id + ':' + r.id + '"><span class="name">' + esc(r.name) + '</span><span class="count">' + r.events.length + ' 件</span>' + trailEdit() + '</button>'
+      : '<button class="main" type="button" data-nav="region:' + w.id + ':' + r.id + '"><span class="name">' + esc(r.name) + '</span><span class="count">' + r.events.length + ' 件</span><span class="go">' + ICON.chevR + '</span></button>';
+    var kids = '';
+    if(open){
+      if(r.events.length){
+        kids = r.events.map(eventRow).join('');
+      }else{
+        kids = '<div class="ghost-row"><button class="add-empty" type="button" data-add-event="' + esc(r.name) + '">' + ICON.plus + '<span>在这里写下第一件事</span></button></div>';
+      }
+    }
+    return '<div class="branch region-branch">' +
+             '<div class="row region">' + foldBtn(key, r.name, open) + main + '</div>' +
+             (open ? '<div class="kids">' + kids + '</div>' : '') +
+           '</div>';
+  }
+  function commonBranch(w){
+    if(!w.common.length) return '';
+    var key = 'c:' + w.id;
+    var open = isOpen(key);
+    var kids = '';
+    if(open){ kids = w.common.map(eventRow).join(''); }
+    return '<div class="branch region-branch common-branch">' +
+             '<div class="row region">' + foldBtn(key, '本世界通用', open) +
+               '<button class="main" type="button" data-fold="' + key + '" aria-expanded="' + open + '"><span class="name">本世界通用</span><span class="count">' + w.common.length + ' 件</span></button>' +
+             '</div>' +
+             (open ? '<div class="kids">' + kids + '</div>' : '') +
+           '</div>';
+  }
+  function worldBlock(w){
+    var key = 'w:' + w.id;
+    var open = isOpen(key);
+    var main = state.editing
+      ? '<button class="main" type="button" data-edit="world:' + w.id + '"><span class="name">' + esc(w.name) + '</span><span class="count">' + evCountOfWorld(w) + ' 件</span>' + trailEdit() + '</button>'
+      : '<button class="main" type="button" data-nav="world:' + w.id + '"><span class="name">' + esc(w.name) + '</span><span class="count">' + evCountOfWorld(w) + ' 件</span><span class="go">' + ICON.chevR + '</span></button>';
+    var kids = '';
+    if(open){
+      kids = w.regions.map(function(r){ return regionBranch(w, r); }).join('') + commonBranch(w);
+    }
+    return '<section class="block">' +
+             '<div class="row world">' + foldBtn(key, w.name, open) + main + '</div>' +
+             (open ? '<div class="kids">' + kids + '</div>' : '') +
+           '</section>';
+  }
+  function globalBlock(){
+    var key = 'g';
+    var open = isOpen(key);
+    var kids = open ? DATA.global.map(eventRow).join('') : '';
+    return '<section class="block global-block">' +
+             '<div class="row world">' + foldBtn(key, '全局事件', open) +
+               '<button class="main" type="button" data-nav="global"><span class="name">全局事件</span><span class="count">' + DATA.global.length + ' 件</span><span class="go">' + ICON.chevR + '</span></button>' +
+             '</div>' +
+             (open ? '<div class="kids">' + kids + '</div>' : '') +
+           '</section>';
+  }
+
+  /* ============ 四个页面 ============ */
+  function viewWorld(){
+    return '<header class="phead"><h1 class="h1">世界</h1>' + viewToggle() + '</header>' +
+           '<p class="meta">' + DATA.worlds.length + ' 个切片世界 · ' + totalRegions() + ' 个区域 · ' + totalEvents() + ' 件事件</p>' +
+           editHint() +
+           '<div class="outline">' + DATA.worlds.map(worldBlock).join('') + globalBlock() + '</div>';
+  }
+  function viewSlice(w){
+    var out = '';
+    out += '<button class="back" type="button" data-nav="root">' + ICON.chevL + '<span>世界</span></button>';
+    out += '<header class="phead"><h1 class="h1">' + esc(w.name) + '</h1>' + viewToggle() + '</header>';
+    out += '<p class="meta">切片世界 · ' + w.regions.length + ' 个区域 · ' + evCountOfWorld(w) + ' 件事件</p>';
+    if(w.summary) out += '<p class="lede">' + esc(w.summary) + '</p>';
+    if(w.tags && w.tags.length) out += '<p class="tags">' + w.tags.map(esc).join('<span>·</span>') + '</p>';
+    out += editHint();
+    var body = w.regions.map(function(r){ return regionBranch(w, r); }).join('') + commonBranch(w);
+    if(!w.regions.length && !w.common.length){
+      body = '<div class="blank-box"><p class="blank">这一卷还没有地方。<br>点下面的「新区域」，给它起个名字。</p></div>';
+    }
+    out += '<div class="outline">' + body + '</div>';
+    return out;
+  }
+  function viewRegion(w, r){
+    var out = '';
+    out += '<button class="back" type="button" data-nav="world:' + w.id + '">' + ICON.chevL + '<span>' + esc(w.name) + '</span></button>';
+    out += '<header class="phead"><h1 class="h1">' + esc(r.name) + '</h1>' + viewToggle() + '</header>';
+    out += '<p class="meta">区域 · ' + r.events.length + ' 件事件</p>';
+    if(r.summary) out += '<p class="lede">' + esc(r.summary) + '</p>';
+    out += editHint();
+    if(r.events.length){
+      out += '<div class="outline"><div class="ev-list">' + r.events.map(eventRow).join('') + '</div></div>';
+    }else{
+      out += '<div class="outline"><div class="blank-box"><p class="blank">' + esc(r.name) + '还是空白的。<br>写第一件事，让它开始发生。</p>' +
+             '<button class="line-btn" type="button" data-add-event="' + esc(r.name) + '">' + ICON.plus + '<span>写下第一件事</span></button></div></div>';
+    }
+    return out;
+  }
+  function viewGlobal(){
+    return '<button class="back" type="button" data-nav="root">' + ICON.chevL + '<span>世界</span></button>' +
+           '<header class="phead"><h1 class="h1">全局事件</h1>' + viewToggle() + '</header>' +
+           '<p class="meta">不挑世界，哪里都可能出现 · ' + DATA.global.length + ' 件事件</p>' +
+           editHint() +
+           '<div class="outline"><div class="ev-list">' + DATA.global.map(eventRow).join('') + '</div></div>';
+  }
+
+  function currentContext(){
+    var r = state.route;
+    if(r.kind === 'world') return '世界';
+    if(r.kind === 'slice') return '切片世界 · ' + worldById[r.w].name;
+    if(r.kind === 'region'){ var q = regionIndex[r.w + ':' + r.r]; return '区域 · ' + q.r.name; }
+    return '全局事件';
+  }
+
+  /* ============ 底部动作带 ============ */
+  function dockDef(){
+    if(state.editing){
+      return [
+        { kind:'ghost', act:'undo', icon:'undo', label:'撤销' },
+        { kind:'ghost', act:'redo', icon:'redo', label:'重做' },
+        { kind:'primary', act:'finish', label:'完成', noIcon:true }
+      ];
+    }
+    switch(state.route.kind){
+      case 'world':  return [ { kind:'primary', act:'new-slice', icon:'plus', label:'新切片' }, { kind:'ghost', act:'play', icon:'play', label:'试玩' }, { kind:'more' } ];
+      case 'slice':  return [ { kind:'primary', act:'new-region', icon:'plus', label:'新区域' }, { kind:'ghost', act:'new-common', icon:'plus', label:'通用事件' }, { kind:'more' } ];
+      case 'region': return [ { kind:'primary', act:'new-event', icon:'plus', label:'新事件' }, { kind:'ghost', act:'play', icon:'play', label:'试玩' }, { kind:'more' } ];
+      case 'global': return [ { kind:'primary', act:'new-event', icon:'plus', label:'新事件' }, { kind:'ghost', act:'play', icon:'play', label:'试玩' }, { kind:'more' } ];
+    }
+    return [];
+  }
+  function renderDock(){
+    dockEl.innerHTML = dockDef().map(function(d){
+      if(d.kind === 'more') return '<button class="d-more" type="button" data-dock="more" aria-label="更多操作" aria-haspopup="dialog">' + ICON.more + '</button>';
+      if(d.kind === 'primary') return '<button class="d-primary' + (d.noIcon ? ' no-ico' : '') + '" type="button" data-dock="' + d.act + '">' + (d.icon ? ICON[d.icon] : '') + '<span>' + d.label + '</span></button>';
+      return '<button class="d-ghost" type="button" data-dock="' + d.act + '">' + (d.icon ? ICON[d.icon] : '') + '<span>' + d.label + '</span></button>';
+    }).join('');
+  }
+
+  function render(){
+    var r = state.route;
+    var html = '';
+    if(r.kind === 'world') html = viewWorld();
+    else if(r.kind === 'slice') html = viewSlice(worldById[r.w]);
+    else if(r.kind === 'region'){ var q = regionIndex[r.w + ':' + r.r]; html = viewRegion(q.w, q.r); }
+    else html = viewGlobal();
+    pageEl.innerHTML = html;
+    renderDock();
+    phone.classList.toggle('editing', state.editing);
+  }
+
+  /* ============ 底部面板 ============ */
+  function showSheet(html){
+    hideToast();
+    sheetEl.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html;
+    sheetEl.setAttribute('aria-hidden', 'false');
+    phone.classList.add('sheet-on');
+    var first = sheetEl.querySelector('button');
+    if(first) first.focus({ preventScroll:true });
+    sheetEl.scrollTop = 0;
+  }
+  function closeSheet(){
+    phone.classList.remove('sheet-on');
+    sheetEl.setAttribute('aria-hidden', 'true');
+    state.sheet = null;
+  }
+  function sheetHead(title, context, sub){
+    return '<div class="sheet-head"><h3 id="sheetTitle">' + esc(title) + '</h3>' +
+           (context ? '<span class="sheet-context">' + esc(context) + '</span>' : '<span class="sheet-context"></span>') +
+           '<button class="sheet-close" type="button" data-close aria-label="关闭">' + ICON.close + '</button></div>' +
+           (sub ? '<p class="sheet-sub">' + esc(sub) + '</p>' : '');
+  }
+  function moreItems(){
+    var r = state.route;
+    if(r.kind === 'world'){
+      return [
+        { act:'organize', label:'整理目录', hint:'改名 · 移动 · 删除，整理时点任意一行' },
+        { act:'trash', label:'垃圾桶', hint:'现在 0 张' }
+      ];
+    }
+    if(r.kind === 'slice'){
+      return [
+        { act:'organize', label:'整理目录', hint:'改名 · 移动 · 删除，整理时点任意一行' },
+        { act:'settings', label:'编辑设定', hint:'简介、标签' },
+        { act:'trash', label:'垃圾桶', hint:'现在 0 张' }
+      ];
+    }
+    if(r.kind === 'region'){
+      return [
+        { act:'organize', label:'整理目录', hint:'改名 · 移动 · 删除，整理时点任意一行' },
+        { act:'scope', label:'自定义试玩范围…', hint:'只挑这个区域里的一部分事件来玩' },
+        { act:'edit-region', label:'编辑区域', hint:'名字、简介' },
+        { act:'import', label:'导入', hint:'' },
+        { act:'export', label:'导出', hint:'' },
+        { act:'trash', label:'垃圾桶', hint:'现在 0 张' }
+      ];
+    }
+    return [
+      { act:'organize', label:'整理目录', hint:'改名 · 移动 · 删除，整理时点任意一行' },
+      { act:'scope', label:'自定义试玩范围…', hint:'只挑已启用的全局事件来玩' },
+      { act:'import', label:'导入', hint:'' },
+      { act:'export', label:'导出', hint:'' },
+      { act:'trash', label:'垃圾桶', hint:'现在 0 张' }
+    ];
+  }
+  function openMore(){
+    state.sheet = 'more';
+    var items = moreItems().map(function(it){
+      return '<button class="sheet-item' + (it.act === 'trash' ? ' danger' : '') + '" type="button" data-menu="' + it.act + '">' +
+               '<span class="si-label">' + esc(it.label) + '</span>' +
+               (it.hint ? '<span class="si-hint">' + esc(it.hint) + '</span>' : '') +
+             '</button>';
+    }).join('');
+    showSheet(sheetHead('更多', currentContext(), '') + '<div class="sheet-items">' + items + '</div>');
+  }
+
+  function actionItems(key){
+    var p = key.split(':');
+    if(p[0] === 'world'){
+      var w = worldById[p[1]];
+      return { title:w.name, sub:'切片世界 · ' + w.regions.length + ' 个区域', items:[
+        { act:'rename', label:'改名…', hint:'只改名字，里面的区域和事件都不动' },
+        { act:'new-region', label:'新建区域…', hint:'在这一卷里再添一个地方' },
+        { act:'delete', label:'删除切片…', hint:'世界删掉后，里面的事件会留下、等重新归属', danger:true }
+      ]};
+    }
+    if(p[0] === 'region'){
+      var q = regionIndex[p[1] + ':' + p[2]];
+      return { title:q.r.name, sub:'区域 · ' + q.w.name, items:[
+        { act:'rename', label:'改名…', hint:'' },
+        { act:'new-event', label:'新建事件…', hint:'写在这里的第一件事' },
+        { act:'delete', label:'删除区域…', hint:'区域删掉后，里面的事件会留下、等重新归属', danger:true }
+      ]};
+    }
+    var it = eventIndex[p[1]];
+    return { title:it.e.title, sub:it.where, items:[
+      { act:'rename', label:'改名…', hint:'' },
+      { act:'move', label:'换个位置…', hint:'移到别的区域、本世界通用或全局' },
+      { act:'trash', label:'移进垃圾桶…', hint:'还能从垃圾桶里原样放回', danger:true }
+    ]};
+  }
+  function openAction(key){
+    state.sheet = 'action:' + key;
+    var def = actionItems(key);
+    var items = def.items.map(function(it){
+      return '<button class="sheet-item' + (it.danger ? ' danger' : '') + '" type="button" data-action-label="' + esc(it.label.replace(/…$/, '')) + '">' +
+               '<span class="si-label">' + esc(it.label) + '</span>' +
+               (it.hint ? '<span class="si-hint">' + esc(it.hint) + '</span>' : '') +
+             '</button>';
+    }).join('');
+    showSheet(sheetHead(def.title, '', def.sub) + '<div class="sheet-items">' + items + '</div>');
+  }
+
+  /* ============ 导航 ============ */
+  function nav(key){
+    if(key === 'root') state.route = { kind:'world' };
+    else if(key === 'global') state.route = { kind:'global' };
+    else{
+      var p = key.split(':');
+      if(p[0] === 'world') state.route = { kind:'slice', w:p[1] };
+      else if(p[0] === 'region') state.route = { kind:'region', w:p[1], r:p[2] };
+    }
+    state.editing = false;
+    closeSheet();
+    render();
+    screenEl.scrollTop = 0;
+  }
+
+  var DOCK_TOAST = {
+    'new-slice':'新建切片世界',
+    'play':'进入试玩范围选择',
+    'new-region':'在这一卷里新建一个区域',
+    'new-common':'给这一卷加一件通用事件',
+    'new-event':'在这里新建一件事件'
+  };
+
+  /* ============ 事件 ============ */
+  pageEl.addEventListener('click', function(ev){
+    var t = ev.target;
+    var fold = t.closest('[data-fold]');
+    if(fold){ toggleFold(fold.getAttribute('data-fold')); return; }
+    var add = t.closest('[data-add-event]');
+    if(add){ toast('预览稿 · 真实版会在这里新建事件'); return; }
+    var editBtn = t.closest('[data-edit]');
+    if(editBtn){ openAction(editBtn.getAttribute('data-edit')); return; }
+    var evBtn = t.closest('[data-ev]');
+    if(evBtn){
+      if(state.editing){ openAction('event:' + evBtn.getAttribute('data-ev')); }
+      else{ var item = eventIndex[evBtn.getAttribute('data-ev')]; toast('→ 打开《' + item.e.title + '》的编辑器与分支树'); }
+      return;
+    }
+    var navBtn = t.closest('[data-nav]');
+    if(navBtn){ nav(navBtn.getAttribute('data-nav')); return; }
+    var viewBtn = t.closest('[data-view]');
+    if(viewBtn){
+      if(viewBtn.getAttribute('data-view') === 'list') toast('列表模式保留现在的票券页，这次不改它');
+      return;
+    }
+  });
+
+  dockEl.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-dock]');
+    if(!b) return;
+    var act = b.getAttribute('data-dock');
+    if(act === 'more'){ openMore(); return; }
+    if(act === 'finish'){ state.editing = false; render(); return; }
+    if(act === 'undo'){ toast('预览稿 · 真实版会撤销上一次整理（最多 50 步）'); return; }
+    if(act === 'redo'){ toast('预览稿 · 真实版会重做上一次撤销'); return; }
+    toast('预览稿 · 真实版会：' + (DOCK_TOAST[act] || act));
+  });
+
+  sheetEl.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t.closest('[data-close]')){ closeSheet(); return; }
+    var menu = t.closest('[data-menu]');
+    if(menu){
+      var act = menu.getAttribute('data-menu');
+      if(act === 'organize'){
+        state.editing = true; closeSheet(); render();
+        toast('整理模式 · 点任意一行试试');
+        return;
+      }
+      var label = menu.querySelector('.si-label').textContent;
+      closeSheet();
+      toast('预览稿 · 真实版会打开「' + label.replace(/…$/, '') + '」');
+      return;
+    }
+    var action = t.closest('[data-action-label]');
+    if(action){
+      var name = action.getAttribute('data-action-label');
+      closeSheet();
+      toast('预览稿 · 真实版会执行「' + name + '」');
+    }
+  });
+
+  scrimEl.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeSheet();
+  });
+
+  /* 外壳：保持原样，只做轻提示 */
+  document.getElementById('btnMenu').addEventListener('click', function(){ toast('预览稿 · 主菜单保持原样'); });
+  document.getElementById('btnSearch').addEventListener('click', function(){ toast('预览稿 · 搜索保持原样'); });
+  document.querySelectorAll('.tabbar .tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var k = tab.getAttribute('data-tab');
+      if(k === 'world'){ nav('root'); }
+      else{ toast('预览稿 · 这个页面保持原样'); }
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
