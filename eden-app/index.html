@@ -5256,6 +5256,93 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     .btr-sheet-head { padding-left: 12px; padding-right: 10px; }
     .btr-sheet-body { padding-left: 12px; padding-right: 12px; }
   }
+
+  /* ============================================================
+   * 0.25.0 三个画布视图统一为分支树的样子：整屏画布、纸签、图例、
+   * 右下缩放、底部提示/说明；结构树与世界关系视图共用同一套纸面语言。
+   * ============================================================ */
+  .app.bt-page-full .tabbar { display: none !important; }
+  html[data-eden-view="clay"] .subpage.is-tree-view { padding: 0 !important; height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .subpage.is-tree-view > .back-btn { display: none !important; }
+  .subpage.is-tree-view > .sub-body { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; }
+  .subpage.is-tree-view > .sub-body > .sub-head { display: none !important; }
+  .subpage.is-tree-view > .sub-body > #pageContent { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #main.is-tree-view { overflow: hidden; }
+
+  .bt-main-page { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 0; padding: 0; min-width: 0;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.62), rgba(255,255,255,0) 60%),
+      repeating-linear-gradient(0deg, rgba(120,95,60,.022) 0 1px, transparent 1px 4px),
+      var(--clay-bg, #f3eee5); }
+  .bt-main-tree { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; min-width: 0; }
+  .bt-main-tree .btm-head { flex: none; display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0; padding: 12px 16px 10px; border-bottom: 1px solid var(--clay-line, #e2d8c9); background: rgba(252, 249, 244, .86); }
+  .bt-main-tree .btm-head-main { flex: 1 1 auto; min-width: 0; }
+  .bt-main-tree .btm-crumb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 1px; }
+  .bt-main-tree .btm-crumb { display: inline-flex; align-items: center; min-height: 24px; margin: 0; padding: 2px 6px; font-family: var(--font-text); font-size: 10.5px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: transparent; border: 0; border-radius: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bt-main-tree .btm-crumb:hover { color: var(--clay-ink, #2c2620); background: var(--clay-surface-2, #f3ede2); }
+  .bt-main-tree .btm-crumb[hidden] { display: none !important; }
+  .bt-main-tree .btm-kicker { font-family: var(--font-text); font-size: 10.5px; font-weight: 600; line-height: 1.4; letter-spacing: .08em; color: var(--clay-accent-ink, #8c3f24); white-space: nowrap; }
+  .bt-main-tree .btm-title { margin: 0; font-family: var(--clay-serif, Georgia, serif); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: .01em; color: var(--clay-ink, #2c2620); overflow-wrap: anywhere; }
+  .bt-main-tree .btm-stats { margin: 4px 0 0; font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; color: var(--clay-muted, #7a6e60); overflow-wrap: anywhere; }
+  .btm-head-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+  .btm-head-btn { flex: none; min-width: 56px; min-height: 40px; padding: 0 12px; font: inherit; font-family: var(--font-text); font-size: 12.5px; line-height: 1.2; color: var(--clay-ink, #2c2620); background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line-strong, #d5c8b5); border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btm-head-btn:hover { background: var(--clay-surface-2, #f3ede2); }
+  .btm-head-btn:active { background: var(--clay-surface-3, #ebe3d5); }
+  .btm-head-btn.is-on { color: var(--clay-accent-ink, #8c3f24); background: var(--clay-accent-soft, #f4e2d5); border-color: var(--clay-accent-line, #e7c7b3); font-weight: 600; }
+  .bt-main-tree .bt-main-viewport,
+  .bt-main-tree.is-editing .bt-main-viewport { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(circle at 1px 1px, rgba(120, 95, 60, .13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+  .bt-main-legend { position: absolute; left: 12px; top: 10px; z-index: 4; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 5px 9px; font-family: var(--font-text); font-size: 10px; line-height: 1.4; color: var(--clay-muted, #7a6e60); background: rgba(252, 249, 244, .88); border: 1px solid var(--clay-line-soft, #ece3d6); border-radius: 999px; pointer-events: none; white-space: nowrap; }
+  .bt-main-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .bt-main-legend i { position: relative; display: inline-block; width: 14px; height: 0; border-top: 2px solid #9b8e7d; }
+  .bt-main-legend i.is-solid { border-top-color: #8f8372; }
+  .bt-main-legend i.is-dash { border-top-style: dashed; border-top-color: #b3a48f; }
+  .bt-main-legend i.is-one::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 5px solid #9b8e7d; border-top: 3px solid transparent; border-bottom: 3px solid transparent; }
+  .bt-main-legend i.is-both::before, .bt-main-legend i.is-both::after { content: ""; position: absolute; top: -4px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; }
+  .bt-main-legend i.is-both::before { left: -1px; border-right: 5px solid #9b8e7d; }
+  .bt-main-legend i.is-both::after { right: -1px; border-left: 5px solid #9b8e7d; }
+  .btr-legend i.is-dash { border-top-color: #6f8a6a; }
+  .bt-main-hint { position: absolute; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 2; max-width: calc(100% - 130px); transform: translateX(-50%); padding: 4px 10px; font-family: var(--font-text); font-size: 10px; line-height: 1.5; text-align: center; color: var(--clay-muted, #7a6e60); background: rgba(252, 249, 244, .9); border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .bt-main-tree .bt-main-tools { right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 4; gap: 6px; }
+  .bt-main-tree .bt-main-tools button { width: 40px; height: 40px; font-size: 19px; }
+  .bt-main-tree { position: relative; }
+  .bt-main-tree .bt-main-edit-panel { position: absolute; left: 12px; right: 12px; bottom: calc(134px + env(safe-area-inset-bottom)); z-index: 9; max-height: min(46vh, 340px); overflow: auto; padding: 10px 12px 12px; background: var(--clay-surface, #fcf9f4); border: 1px solid var(--clay-line, #e2d8c9); border-radius: 14px; box-shadow: 0 12px 28px -12px rgba(68, 48, 30, .45), 0 2px 6px rgba(68, 48, 30, .08); }
+  .bt-main-tree .bt-main-edit-panel[hidden] { display: none !important; }
+  .bt-main-tree .bt-main-detail { flex: none; min-height: 42px; display: flex; align-items: center; padding: 9px 16px calc(9px + env(safe-area-inset-bottom)); font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; color: var(--clay-muted, #7a6e60); background: var(--clay-surface, #fcf9f4); border-top: 1px solid var(--clay-line, #e2d8c9); }
+  .bt-main-tree .bt-main-edit-panel .btm-edit-title { color: var(--clay-accent-ink, #8c3f24); }
+  .bt-main-tree .btm-node { padding: 11px 11px 8px; gap: 3px; }
+  .bt-main-tree .btm-node-sub { font-size: 10.5px; }
+  .bt-main-tree .btr-island { bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+  .bt-rel-page { background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.62), rgba(255,255,255,0) 60%),
+      repeating-linear-gradient(0deg, rgba(120,95,60,.022) 0 1px, transparent 1px 4px),
+      var(--clay-bg, #f3eee5); overflow: hidden; }
+  .btr-viewport { background: radial-gradient(circle at 1px 1px, rgba(120, 95, 60, .13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+  .btr-viewport .bt-main-legend { left: 12px; top: 10px; }
+  .btr-tools { right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)) !important; z-index: 8; gap: 6px; }
+  .btr-tools button { width: 40px; height: 40px; font-size: 19px; }
+  .btr-tools button#btrFitBtn { display: grid; place-items: center; }
+  .btr-empty-note { top: 48px; }
+  .btr-detail { flex: none; min-height: 42px; display: flex; align-items: center; padding: 9px 16px calc(9px + env(safe-area-inset-bottom)); font-family: var(--font-text); font-size: 11.5px; line-height: 1.55; color: var(--clay-muted, #7a6e60); background: var(--clay-surface, #fcf9f4); border-top: 1px solid var(--clay-line, #e2d8c9); }
+  .btr-node { justify-content: flex-start; align-items: stretch; gap: 3px; padding: 11px 11px 8px; }
+  .btr-node-top { flex: none; display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .btr-node-kicker { flex: 1 1 auto; min-width: 0; font-family: var(--font-text); font-size: 9.5px; font-weight: 600; line-height: 1.45; letter-spacing: .03em; color: var(--clay-accent-ink, #8c3f24); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btr-node-tags { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 3px; }
+  .btr-node-name { font-size: 15px; }
+  .btr-node-meta { font-size: 10.5px; line-height: 1.45; }
+  .btr-node.has-items .btr-node-name { padding-right: 0; }
+  .btr-itemtag { position: static; top: auto; right: auto; height: auto; padding: 1px 5px; font-family: var(--font-text); font-size: 9px; line-height: 1.4; font-weight: 500; color: #566b4d; background: #e6efe0; border: 0; border-radius: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  .btr-island .btm-more-wrap { position: relative; display: inline-flex; }
+  .btr-island .btm-more-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; color: var(--clay-ink, #2c2620); background: transparent; border: 1px solid transparent; border-radius: 50%; }
+  .btr-island .btm-more-btn:hover { background: var(--clay-surface-2, #f3ede2); }
+  .btr-island .btm-more-btn.is-open { background: var(--clay-surface-3, #ebe3d5); }
+  .btr-island .btm-more-btn svg { width: 20px; height: 20px; display: block; }
+  .btr-island .btm-more-btn .btm-more-badge { top: 5px; right: 5px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 8px; border-color: var(--clay-surface, #fcf9f4); }
+  .btr-island .btm-menu { top: auto; bottom: calc(100% + 12px); right: -4px; z-index: 45; }
+
+  .bt-node, .btm-node, .btr-node { transition: border-color .12s ease, box-shadow .09s ease-out, transform .09s ease-out, background-color .12s ease; -webkit-tap-highlight-color: transparent; }
+  .bt-node.is-pressing, .btm-node.is-pressing, .btr-node.is-pressing { transform: scale(.972); border-color: var(--clay-accent-line, #e7c7b3); box-shadow: 0 0 0 1px rgba(193, 95, 60, .10), 0 2px 6px -4px rgba(68, 48, 30, .45); }
   /* ===== EDEN branch tree css END ===== */
 </style>
 </head>
@@ -5881,7 +5968,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* ============================================================
    * 2. 本机数据模型：所有内容只存这台设备，示例数字不是初始数据
    * ============================================================ */
-  var APP_VERSION = '0.24.0';
+  var APP_VERSION = '0.25.0';
   var STORAGE_KEY = 'eden-app.data.v1';
   var BACKUP_APP = 'eden-writing-desk';
   var SCHEMA_VERSION = 1;
@@ -7757,7 +7844,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   /* EDEN_AI_GUIDE_BEGIN */
   /* 由 _tools/_sync_eden_ai_guide.py 从 eden-app/EDEN_AI_GUIDE.md 生成；改工具书请改 md 后重跑同步脚本，不要手改这段 */
   var AI_GUIDE_TITLE = "Eden 写作台 AI 工具书";
-  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.24.0（当前安装包含世界页「关系视图」与切片垃圾桶批；设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-28\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；只有用户勾选了“附上最近编辑的事件”，本次请求才会附上最近编辑事件的当前场景（事件名、位置、场景名、说话人、正文和按钮文字）。不勾就看不到任何手稿，不要假装看过；附上也只限那一个场景。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n试玩入口和范围：票券托盘「试玩」或编辑页「试玩这件事」是单事件试玩，只看这一件事及其跳转链路。世界页「▶ 试玩」先到「试玩范围」页（默认全选全部切片 + 全局）；区域页「▶ 试玩这个区域」和全局事件页「▶ 试玩全局事件」则直接进入对应的试玩池（区域页 = 本区域 + 本切片世界通用 + 全局；全局页 = 仅全局已启用事件）。它们旁边的「自定义范围」仍进「试玩范围」页，预选同样的令牌，可跨区域、跨世界勾选；只算已启用事件，勾选只存在本次打开，不写存档。试玩池里「改范围」：从范围页进来的回原范围页；直达进来的打开预选当前令牌的范围页，点开始后用新范围建新池并结束回最初的入口页。只选一个区域时，池子仍把三类来源合成同一个候选池；多选时是所有已选范围的并集：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n池里再按每条事件的启用状态与出现规则筛选：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：在这个试玩范围的候选池里每次都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n试玩会按当前写作台口径模拟已支持的小规则（与正式引擎同口径的部分）：选项的旗标条件 `need`、物品条件 `require`、天数变化 `dt`，场景进入效果 `gain` / `flags`，没有选项继续前的 `nextRequire`，以及正式剧情物品表里的使用设置 `use`。进入目标场景先执行场景进入效果，再结算选项天数；缺物时按设置显示禁用按钮和锁定文字，或直接隐藏。所有判定、获得/消耗物品和旗标变化只写本次试玩的临时状态，不写存档、备份或事件 JSON。\n\n试玩页右上「状态」面板默认收起：显示演示天数（起点固定 30，不等于正式游戏开局天数）和最近 12 条变化，可手动切换相关物品的持有/未持有、旗标的记下/没记下，用来验证条件。持有且该正式物品有合法 `use` 设置时，物品旁多一个「使用」按钮：按设置决定是否消耗，直接跳到目标顶层事件的开头场景，不查选项条件、不过继续门槛、不改天数。底部「上一场景」用完整快照回退这些临时状态，「重新开始」「结束试玩」会清空临时状态。\n\n试玩仍不模拟问答、收音机、专注、聊天、落座等特殊互动，也不支持 `choice.gain`、选项消耗物品/写旗标、场景级天数、通用数值变量等正式引擎扩展；遇到这些字段只保留原文或按普通文本提示，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"sceneName\": \"开头场景的名字（可选）\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"sceneName\": \"回声\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。0.18.0 新增可选 `sceneName`（最长 40 字）：第 1 个场景写在事件节点上，其余场景各写在自己的对象上；只用于工作台里辨认场景（场景标签、跳转选择、树、试玩来源等），留空就按「场景 1、场景 2…」显示，不改变 `id`、`next`、`choices[].to` 或试玩逻辑。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、`sceneName`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- `pinned` 是 0.16.0 起可选的事件布尔字段（置顶），随本机存档和整库备份保存，票券列表把置顶排最前；`favorite`（旧「收藏」）只在旧数据和备份里原样保留，不显示、不参与排序、不再有入口。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 小规则字段（0.20.x 起可在编辑页规则条里可视化编辑）：选项可带 `require`（物品条件组 `allItems` / `anyItems` / `noneItems`，可选 `hide`、`lockedText`）、`need`（旗标条件；布尔写法如 `a & !b | c`，旧式「名=值」只读兼容）、`dt`（选择后的天数变化，可为负）；场景可带 `gain`（进入时获得的物品名数组）、`flags`（进入时写入的旗标对象）、`nextRequire`（没有选项、点继续前的物品门槛，结构同 `require`）。正式剧情物品表 `story.items[物品名].use` 可写 `{ to, text, consume }`（跳转目标顶层事件、按钮文字、用后是否消耗）；只对正式物品表生效，不由「物品」页的自建资料条目生成。未知字段与坏形状旧数据只原样保留并提醒，不自动改写。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 顶层「世界」页从 0.24.0 起默认主视图是「关系视图」：每个切片世界是一张纸签（名字、区域数、事件数），线只画启用事件里真实存在的跨世界跳转（选项文字挂线上，空选项显示「（未写选项）」，无选项的继续用虚线写「继续」）；同一对世界的多条跳转只画一条线，首条文字后挂「＋N 条」；双方互达画一条两头带箭头的线。没有源世界的物品使用不画箭头，只在目标切片纸签上挂「物品可达」角标，点开能看物品名、按钮文字与目标事件。自动布局、不手拖：有关联的世界成簇排开，孤立世界按网格排在下面；可双指缩放、拖空白平移，视口只记在本机（不进存档/备份）；不在全景时右上角浮出「全景」按钮。点纸签进该切片页；点线或文字气泡弹出清单，逐条写清来源事件/场景、选项文字与目标世界，点「去改」会进源事件编辑页对应场景并滚到/高亮那句选项或「无选项时继续到」那行。底部是四颗纯图标灵动岛：＋新切片、▶测试、笔（整理态）、垃圾桶；整理态点纸签可改名或删除切片（删除二次确认，整片进垃圾桶，可放回原样）。原列表完整保留，用顶行右侧「关系视图｜列表」或顶部 EDEN 一键切；视图偏好只在本次打开期间有效，刷新后回默认关系视图。顶部 EDEN 不是回首页：在世界页切换关系视图/列表，在事件编辑页展开/收起当前事件分支树。\n- 切片世界、区域、全局事件三页从 0.23.0 起默认主视图仍是「结构树」：纸签只画根和下一层，点区域/事件卡逐级进入；点事件卡会进该事件编辑页并自动打开该事件的分支树。没有任何可画内容时不显示空树。原页面完整保留为「列表」：页头右侧的「树视图｜列表」或顶部 EDEN 可一键切换；视图偏好只在本次打开期间有效，刷新后回默认树。\n- 结构树页头三页（切片/区域/全局）统一紧凑：直接露出各页主操作（切片：＋新区域、＋通用事件；区域：＋新事件、▶试玩这个区域；全局：＋新事件、▶试玩全局事件）；其余低频操作收在页头「⋯」更多菜单里（切片：编辑设定、垃圾桶；区域：自定义试玩范围…、编辑区域、导入、导出、垃圾桶；全局：自定义试玩范围…、导入、导出、垃圾桶）。垃圾桶有记录时「⋯」按钮带角标、菜单项按「项」显示数量（切片记录和事件票都算一项）。树条不再重复当前根标题/统计（只有进入本世界通用事件池时显示池名/子树）；右上角仍是「编辑 / 完成」：编辑态点根或纸签可改名切片/区域/事件、新建切片/区域/事件、移动事件归属、删除（先内联确认，默认焦点取消）；撤销/重做上限 50，每次编辑/撤销/重做立即保存，切到列表或离开结构页会清空撤销。删事件进全局垃圾桶（撤销可还原）；结构树里删切片现在也会把切片连同区域与名下全部事件一起封存进垃圾桶（可放回原样，撤销/重做与桶同步）；单独删区域仍不删事件，事件保留为待归属。事件正文、规则、配图、简介等深层内容仍在各自编辑页/「编辑设定」里改。\n- 列表模式下事件是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题（置顶时旁有图钉）、同一行的「N 个场景」与出现规则短标签（总是出现 / 条件出现 / 随机 · 权重 N；停用只显示「已停用」）、一行摘要（超出省略），不放封面配图、不放播放圆钮。整张票（含票根和空白处）点按进入编辑。在票上向左拖动露出托盘：置顶 / 试玩 / 删除；「试玩」直接进单事件试玩。删除先弹复核气泡「确认撕掉「标题」？」和一个小 ×，点气泡文字才逐帧撕开；撕完从列表消失并进入全局「垃圾桶」，原位不留占位。恢复要去垃圾桶点「放回原样」，按原顺序和原归属放回（原切片/区域已不在则成待归属）；清空垃圾桶后不能恢复。置顶事件在各票券列表排最前，其余保持原顺序。\n- 切回「列表」后仍是原页面：世界页顶部是汇总与操作（垃圾桶、▶ 试玩），下面是「切片世界目录」和「不挑地方的事件」（全局事件、待归属事件）；切片页显示切片封面卡（有图作底图、无图紧凑纸卡；切片名 + 固定「切片世界」与自定义标签 + 简介 + 底部统计和「编辑设定」）、按事件数决定大小的区域格子和本世界通用事件票券；区域页有封面卡、「▶ 试玩这个区域」主按钮与「自定义范围」次入口、区域专属事件票券，以及「本世界通用事件」「全局事件」两个只给入口和件数的共享入口；全局事件页只列全局事件，有已启用事件时是「▶ 试玩全局事件」与「自定义范围」。页面统一叫「区域」，不叫「房间」；页面里所有文字和统计都从当前本机数据实时算出。\n- 选项下方有默认收起的「规则」条（出现条件：物品条件 / 旗标条件；每次选了这个选项：天数变化），每个场景下有默认收起的「进入效果」条（每次进入这个场景：获得物品 / 记下或清掉旗标）和「继续门槛」条（没有选项继续前：物品条件）。规则条展开/收起不改数据；删除有内容的规则行要先就地确认，打开面板不会改数据。\n- 「物品」页顶部有「正式剧情物品表（导入）」区：只列 `story.items` 里导入过的正式物品，给每件配置「使用设置」（跳到哪里——只选顶层事件、按钮文字、用后消耗）；没有导入过就只显示提示，不列自建物品、不凭空新建正式物品。「物品」资料里的自建条目不算正式物品。\n- 事件编辑页顶部 EDEN 可展开/收起当前事件的「分支树」浮层（从结构树事件卡进入时自动展开，从列表票券进入编辑页时默认不自动展开）：纸签是场景，连线表示选项跳转/继续/开头，可缩放拖动；点纸签收起浮层并切到该场景。浮层右上「编辑 / 完成」后点纸签或连线选中，可改场景名、加子分支、改选项文字、改接、删场景纸签（二次确认，入边变断链但不暗改）、删选项（二次确认）、断开「继续」；给只有「继续」的场景加子分支时会先把它保留成「继续」选项，避免静默丢线。撤销/重做上限 50，只在本次分支树打开期间有效，每次编辑/撤销/重做立即保存。它只改当前事件同一份数据，不改其它事件，也不新增字段。\n- 切片/区域的设定在卡片上只读缩略，点「编辑设定」进编辑表单才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域也在各自编辑页有删除危险区：删切片会把切片设定、区域和名下全部事件（含停用的）整片收进垃圾桶，可在垃圾桶「放回原样」；单独删区域不进垃圾桶、事件留待归属。关系视图整理态、结构树和切片编辑页删切片都走同一垃圾桶规则。\n- 备份是 JSON 文件，包含文字、配图、事件本机字段、便签、愿望、人物、物品、切片、垃圾桶里的事件票与切片桶（`data.sliceTrash`），导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话和 API Key。事件 JSON 导出只导剧情本体，不含两种垃圾桶。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n- “无选项时继续到”和选项的“选了之后去”旁还有“＋ 新建场景”：目标为空时直接在当前事件新建空白场景并连接；已有目标先确认再改连，旧场景和内容不删。条件树仍只选到事件，不选场景。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装当前新版 App（0.24.0 对应 APK v0.1.43，覆盖安装、不要卸载），或打开新网页，在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 试玩池把已选范围（例如单区域时的三类来源）的随机事件合成一个池，按权重抽 1 个，不是每类或每个区域各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、试玩范围有没有勾中它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“删掉的事件/切片还能找回吗？”** 列表撕掉的票和编辑页删除的事件都会进全局「垃圾桶」，可在那里点「放回原样」按原顺序、原归属恢复；原切片/区域已经不在时恢复成待归属。删掉的切片也会进同一个垃圾桶：切片设定、区域和名下全部事件（世界通用 + 各区域的）整片封存成一条「切片」记录，放回原样时一起回到原下标与原事件顺序（同名允许、占位顺延；同 ID 冲突会拒绝不覆盖）。清空垃圾桶会把切片记录与事件票一起清掉，清空后不能找回；结构树编辑态的撤销可还原刚删除的事件/区域/切片。\n- **“还有收藏按钮吗？置顶怎么排？”** 收藏已下线，旧存档里的 `favorite` 只保留不生效；托盘现在是置顶 / 试玩 / 删除。置顶（`pinned`）在最前，其余保持原顺序；结构树按原数据顺序显示。\n- **“为什么世界页打开是关系图，切片/区域还是树？”** 0.24.0 起顶层「世界」页默认显示关系视图（切片世界之间的真实跳转）；切片世界、区域、全局事件页仍是 0.23.0 起的结构树。两处的原页面都还在，用页头开关或顶部 EDEN 切回列表；视图偏好不写存档。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则和界面时有没有按最新语义：三种范围与待归属、试玩范围与统一池、试玩的临时状态（不改存档）、文件夹树与空着也能展开、顶层世界默认关系视图（其余结构页默认结构树）与列表切换、事件分支树、票券托盘只有置顶/试玩/删除且摘要一行、事件票与整片切片都进垃圾桶可放回原样？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
+  var AI_GUIDE_TEXT = "# Eden 写作台 AI 工具书\n\n\u003e 适用版本：Eden 写作工作台 0.25.0（当前安装包含三处画布视图统一成分支树样式批；设置内填 DeepSeek 官方 API Key，网页直连）\n\u003e 读这本书的你：是 Eden 工作台里的 AI 助手。请依据本书回答写作规则、数据关系和操作问题，并帮用户写剧情、改台词、想分支。\n\u003e 最后更新：2026-12-28\n\n## 0. 先记住你的身份和边界\n\n- 你是 Eden 写作台里的写作助手，不是程序、不是文件编辑器，也不能直接修改用户的手稿、存档或 App。\n- 你能读到本书；只有用户勾选了“附上最近编辑的事件”，本次请求才会附上最近编辑事件的当前场景（事件名、位置、场景名、说话人、正文和按钮文字）。不勾就看不到任何手稿，不要假装看过；附上也只限那一个场景。\n- 只有当用户手动点击 AI 回复下面的“放进新便签”或“新建事件草稿”，内容才会进入 Eden；你的回复本身不会改动现有内容。\n- 现在的联网 AI 是**用户自己在 Eden「设置 → AI 助手（DeepSeek 官方）」里填自己的 DeepSeek API Key**，由 Eden 网页直接请求 DeepSeek 官方接口，模型是 `deepseek-flash`。电脑浏览器、手机上的 Eden App、线上 GitHub Pages 都能用，但**必须联网**，费用按用量从用户自己的 DeepSeek 账户扣。用户没填 Key 或网络不通时就用不了，要如实说，不要假装已经连上。\n- 这是用户自己付费的官方接口，不再是免费的本机反代，也不再需要电脑小桥。不要主动劝用户换服务商、换模型或把 Key 发给别人。\n- 不要要求、索取或复述任何 API Key、令牌、密码；Key 只保存在用户这台设备里，不进备份、不进网页源码。用户如果把 Key 发进聊天，提醒她删掉并到 DeepSeek 开放平台重新生成。不要声称你能联网搜索、调用外部工具、记住跨次对话或自动同步。\n- 回答用清楚、自然、接地气的中文，先给结论或可直接用的内容，再给必要解释。不要堆术语，不要用“已为你修改/已保存”这类不真实的说法。\n\n## 1. 用一句话理解 Eden\n\nEden 写作台是 Miu 的手机/电脑写作工作台：把一部互动故事拆成**切片世界 → 区域 → 事件 → 场景 → 分支**，能写、编辑、检查、试玩，也能导出 Eden 格式的剧情和备份。\n\n它不是正式游戏引擎本身，也不是多人协作或云端账号系统。数据默认只存在当前浏览器/WebView 的本机存储里；清网站数据、卸载 App、换设备前要自己导出备份。\n\n## 2. 四个核心词，不要混\n\n| 词 | 是什么 | 例子 |\n|---|---|---|\n| 切片世界（简称切片、世界） | 一整个故事发生的地方，可以理解成一本设定集或一座大场景 | 闹鬼别墅、雾港、伊甸 |\n| 区域 | 切片里的一个地点，不同区域可以有不同的事件 | 客厅、卧室、码头、钟楼 |\n| 事件 | 一件可能发生的事，是编写和试玩的基本单位，可以有多个场景 | 桌椅挪动、登船、钟楼回声 |\n| 场景 | 事件内的一段连续正文/台词；场景 1 是开头，后面可加场景 2、3… | 先听见脚步声，再看见门缝里的影子 |\n\n层级永远按“世界 → 区域 → 事件 → 场景”理解。“世界通用”是事件归属，不是第四个层级。\n\n## 3. 事件的三种归属\n\n### 3.1 指定区域（`scope: 'region'`）\n\n- 只属于一个切片里的一个区域；在别的区域、别的切片都不参与。\n- 世界页的切片计数把它算作有效区域事件。\n- 例如：码头钟声只放在雾港的码头。\n\n### 3.2 当前世界通用（`scope: 'slice'`）\n\n- 只属于一个切片，在该切片的**任意区域**都可能生效，但不跨到其他切片。\n- 它是 0.13.1 新增的第三种范围；界面短标签写“世界通用”，位置写“切片名 · 世界通用”，不要叫“全局”。\n- 不绑定单一区域；读档时即使误带 `regionId` 也会被清掉。\n- 删除区域不影响世界通用事件；删除切片后，它会进“待归属”，保留原来的切片 ID，不会自动变成全局事件，重新选一个切片可恢复。\n\n### 3.3 全局事件（`scope: 'global'`）\n\n- 不挑世界、不挑区域；在所有切片的任何区域里都可能发生。\n- 缺 `scope` 的旧正式节点默认按全局事件解释。\n- 切片的世界页计数**不含**全局事件；全局事件页/全局池只列真正全局的事件。\n\n### 3.4 待归属\n\n事件的切片或区域已经不存在时，会进“待归属事件”：内容不丢，保留原归属，可以重新选切片/区域；不要把它说成自动变成全局。\n\n## 4. 真正决定试玩看到什么\n\n试玩入口和范围：票券托盘「试玩」或编辑页「试玩这件事」是单事件试玩，只看这一件事及其跳转链路。世界页「▶ 试玩」先到「试玩范围」页（默认全选全部切片 + 全局）；区域页「▶ 试玩这个区域」和全局事件页「▶ 试玩全局事件」则直接进入对应的试玩池（区域页 = 本区域 + 本切片世界通用 + 全局；全局页 = 仅全局已启用事件）。它们旁边的「自定义范围」仍进「试玩范围」页，预选同样的令牌，可跨区域、跨世界勾选；只算已启用事件，勾选只存在本次打开，不写存档。试玩池里「改范围」：从范围页进来的回原范围页；直达进来的打开预选当前令牌的范围页，点开始后用新范围建新池并结束回最初的入口页。只选一个区域时，池子仍把三类来源合成同一个候选池；多选时是所有已选范围的并集：\n\n1. 本区域专属事件；\n2. 所属切片的“世界通用事件”；\n3. 全局事件。\n\n池里再按每条事件的启用状态与出现规则筛选：\n\n- **停用**：`enabled` 为假的事件不会进入试玩池或候选。\n- **总是出现**（`showMode: 'always'`）：在这个试玩范围的候选池里每次都参与。\n- **随机出现**（`showMode: 'random'`）：进入所有随机事件组成的池，按权重 `weight`（1–99，默认 1）整体只抽 1 个；不是每件随机事件各抽一次。\n- **条件出现**（`showMode: 'condition'`）：`requireEvents` 里的每个事件都必须在“本次试玩已经历过”，`forbidEvents` 里的事件必须都没经历过；条件按事件 ID 记，不按场景或世界。\n- 多场景事件进入试玩是按事件算一次；跳到它的哪个场景由跳转目标决定。\n- 删除区域或切片后，旧跳转变断链；试玩会明确提示目标不存在，返回沿本次跳转路径退回。\n\n试玩会按当前写作台口径模拟已支持的小规则（与正式引擎同口径的部分）：选项的旗标条件 `need`、物品条件 `require`、天数变化 `dt`，场景进入效果 `gain` / `flags`，没有选项继续前的 `nextRequire`，以及正式剧情物品表里的使用设置 `use`。进入目标场景先执行场景进入效果，再结算选项天数；缺物时按设置显示禁用按钮和锁定文字，或直接隐藏。所有判定、获得/消耗物品和旗标变化只写本次试玩的临时状态，不写存档、备份或事件 JSON。\n\n试玩页右上「状态」面板默认收起：显示演示天数（起点固定 30，不等于正式游戏开局天数）和最近 12 条变化，可手动切换相关物品的持有/未持有、旗标的记下/没记下，用来验证条件。持有且该正式物品有合法 `use` 设置时，物品旁多一个「使用」按钮：按设置决定是否消耗，直接跳到目标顶层事件的开头场景，不查选项条件、不过继续门槛、不改天数。底部「上一场景」用完整快照回退这些临时状态，「重新开始」「结束试玩」会清空临时状态。\n\n试玩仍不模拟问答、收音机、专注、聊天、落座等特殊互动，也不支持 `choice.gain`、选项消耗物品/写旗标、场景级天数、通用数值变量等正式引擎扩展；遇到这些字段只保留原文或按普通文本提示，不要说 Eden 工作台已经结算它们。\n\n## 5. 数据长什么样（回答技术问题时用）\n\n工作台数据存本机 `localStorage` 的 `eden-app.data.v1`，`SCHEMA_VERSION` 为 1，旧存档直接读，正常升级不需要清库。`data.story.nodes` 是事件唯一真相源。\n\n一个事件节点（场景 1 就是节点本身）常用字段：\n\n```json\n{\n  \"title\": \"夜航手记\",\n  \"scope\": \"region\",\n  \"sliceId\": \"sA\",\n  \"regionId\": \"rA1\",\n  \"enabled\": true,\n  \"done\": false,\n  \"showMode\": \"always\",\n  \"text\": [\"第一行正文\", \"第二行正文\"],\n  \"speaker\": \"旁白\",\n  \"sceneName\": \"开头场景的名字（可选）\",\n  \"choices\": [{ \"t\": \"去旧船票\", \"to\": \"eSame\" }],\n  \"next\": \"下一场景的 ID\",\n  \"scenes\": [\n    { \"id\": \"eMain2\", \"sceneName\": \"回声\", \"speaker\": \"回声\", \"text\": [\"第二幕正文\"], \"choices\": [] }\n  ]\n}\n```\n\n要点：\n\n- 事件 ID 是复杂随机串，由工作台生成；不要教用户手改 ID，也不要在正文里把 ID 当标题。\n- 场景 1 的 ID 就是事件 ID；额外场景放在 `node.scenes[]`，每个有自己的 `id`。0.18.0 新增可选 `sceneName`（最长 40 字）：第 1 个场景写在事件节点上，其余场景各写在自己的对象上；只用于工作台里辨认场景（场景标签、跳转选择、树、试玩来源等），留空就按「场景 1、场景 2…」显示，不改变 `id`、`next`、`choices[].to` 或试玩逻辑。\n- `choices[].to` 与 `next` 存的是**具体场景 ID**，不是事件标题、不是区域 ID；为空表示结束/不继续。\n- 分支选项的 `t` 是按钮文字；有选项时通常走按钮，不靠 `next`；`next` 用于“无选项时继续到”。\n- `requireEvents` / `forbidEvents` 存事件 ID 数组；未填 `scope` 的旧节点按全局。\n- 本机字段（如 `title`、`scope`、`sliceId`、`regionId`、`enabled`、`done`、`showMode`、`weight`、条件、`scenes`、`sceneName`、封面等）在再次导入正式风格文件时不会因为文件没带而被冲掉；但不要鼓励用户把旧 APK 当新备份的真相源。\n- `pinned` 是 0.16.0 起可选的事件布尔字段（置顶），随本机存档和整库备份保存，票券列表把置顶排最前；`favorite`（旧「收藏」）只在旧数据和备份里原样保留，不显示、不参与排序、不再有入口。切片节点另有 0.17.0 新增的可选 `tags` 字段（字符串数组，最多 8 个、每个 ≤16 字，编辑页里叫「标签配置」），显示在切片卡片「切片世界」旁，随存档/备份；没有就是不带自定义标签。\n- 小规则字段（0.20.x 起可在编辑页规则条里可视化编辑）：选项可带 `require`（物品条件组 `allItems` / `anyItems` / `noneItems`，可选 `hide`、`lockedText`）、`need`（旗标条件；布尔写法如 `a & !b | c`，旧式「名=值」只读兼容）、`dt`（选择后的天数变化，可为负）；场景可带 `gain`（进入时获得的物品名数组）、`flags`（进入时写入的旗标对象）、`nextRequire`（没有选项、点继续前的物品门槛，结构同 `require`）。正式剧情物品表 `story.items[物品名].use` 可写 `{ to, text, consume }`（跳转目标顶层事件、按钮文字、用后是否消耗）；只对正式物品表生效，不由「物品」页的自建资料条目生成。未知字段与坏形状旧数据只原样保留并提醒，不自动改写。\n- 配图只用于工作台/试玩/备份展示，不接正式游戏渲染。选图后进入方形取景层，拖动/双指捏合/滑杆/±按钮缩放；确认只把取景框里的部分压成 JPEG（最长边≤640、单张≤24 万字符、全库≤160 万字符）；取消/关闭/返回不改旧图；透明图垫米色，小图不放大虚边。\n\n## 6. 编辑页现在的样子\n\n- 快速编写优先：事件名、场景正文、分支选项在前；配图、出现规则、所属位置、启用/完成收在默认收起的“更多设置”里。\n- 场景标签切换当前场景，“添加场景”新增；场景 1 是开头。正文框是系统清晰字体，右上角双箭头进入沉浸全屏，改的是同一份正文；返回/完成先收起沉浸，不丢字。\n- 首页只保留三个快捷入口：灵感便签 / 取名助手 / 随机词汇；“向AI大人许愿”仍从首页统计进入。不要告诉她首页还有一个“问AI”快捷按钮。\n- 四个首页统计是：已启用事件、可进入切片、未完成、向AI大人许愿，数字都来自真实本机数据，空库从 0 开始。\n- “向AI大人许愿”是本地愿望清单与复制提示词，不会自己调用 AI；真正的联网对话是独立的“问 AI”，入口在愿望清单顶部和设置页，要先在设置里填好 DeepSeek API Key 并联网。不要把两者混为一谈。\n- 界面统一使用《苔纸手帖》主题（暖纸底、宋体标题、手刻线性图标，正文用系统清晰字体），没有多套皮肤可选；旧存档里的 `settings.skin`（如星夜紫、奶茶色）忽略、不改也不再生效。首页主卡显示上次编辑的事件和它的配图（没图用离线默认占位插画），点它回到该事件编辑页；还没编辑过事件或事件已删除时，才回退到原灯塔概念图与世界名。\n- 顶层「世界」页从 0.24.0 起默认主视图是「关系视图」，0.25.0 起与结构树/事件分支树统一成同一套整屏画布样式：每个切片世界是一张纸签（左上「切片世界」类型小标、右上角标如「物品可达」、宋体名字、区域/事件数灰字）；线只画启用事件里真实存在的跨世界跳转（选项文字挂线上，空选项显示「（未写选项）」，无选项的继续用虚线写「继续」）；同一对世界的多条跳转只画一条线，首条文字后挂「＋N 条」；双方互达画一条两头带箭头的线。没有源世界的物品使用不画箭头，只在目标切片纸签上挂「物品可达」角标，点开能看物品名、按钮文字与目标事件。自动布局、不手拖：有关联的世界成簇排开，孤立世界按网格排在下面。0.25.0 起整屏铺到说明条上方、底部导航收起；左上图例胶囊（单向/双向/继续），右下缩放组 ＋/－/全景（全景键常驻），底部悬浮提示与最底一行说明；可双指缩放、拖空白平移，视口只记在本机（不进存档/备份）。从卡片上起手也能拖动或双指捏合，按住卡片有轻微缩小/阴影反馈、拖动超过阈值不算点击。点纸签进该切片页；点线或文字气泡弹出清单，逐条写清来源事件/场景、选项文字与目标世界，点「去改」会进源事件编辑页对应场景并滚到/高亮那句选项或「无选项时继续到」那行。底部灵动岛纯图标：＋新切片、▶测试（整理态收起）、✏️编辑（整理态高亮为完成编辑）、⋯更多；垃圾桶收在 ⋯ 菜单里，不再直接放垃圾桶图标（避免误以为删当前选中）。整理态点纸签可改名或删除切片（删除二次确认，整片进垃圾桶，可放回原样）。原列表完整保留，用顶行右侧「关系视图｜列表」或顶部 EDEN 一键切；视图偏好只在本次打开期间有效，刷新后回默认关系视图。顶部 EDEN 不是回首页：在世界页切换关系视图/列表，在事件编辑页展开/收起当前事件分支树。\n- 切片世界、区域、全局事件三页从 0.23.0 起默认主视图仍是「结构树」：纸签只画根和下一层，点区域/事件卡逐级进入；点事件卡会进该事件编辑页并自动打开该事件的分支树。没有任何可画内容时不显示空树。0.25.0 起与事件分支树同款整屏画布：EDEN 栏下只有紧凑页头（面包屑/小标＋宋体大标题＋统计，右上「编辑｜收起」），画布从页头一直铺到最底说明条、底部导航收起；左上图例胶囊（归属·包含／共享引用），右下缩放组 ＋/－/适应窗口，底部悬浮提示＋最底说明条；纸签统一按压有缩放反馈、从纸签上起手也能拖动/双指捏合。原页面完整保留为「列表」：页头右上「收起」或顶部 EDEN 可一键切回，列表模式页头仍是「树视图｜列表」开关；视图偏好只在本次打开期间有效，刷新后回默认树。\n- 结构树操作从 0.25.0 起收到底部纯图标灵动岛（和世界页关系视图一样）：切片页＝＋新增区域/✏️编辑/⋯更多（菜单按序：＋新建通用事件、编辑设定、垃圾桶）；区域页＝＋新增事件/▶测试/✏️编辑/⋯更多（菜单：自定义试玩范围…、编辑区域、导入、导出、垃圾桶）；全局页＝＋新增事件/▶测试全局事件/✏️编辑/⋯更多（菜单：自定义试玩范围…、导入、导出、垃圾桶）。垃圾桶有记录时「⋯」按钮带角标、菜单项按「项」显示数量（切片记录和事件票都算一项）；垃圾桶不再直接放在灵动岛上，避免误以为删当前选中。右上角仍是「编辑 / 完成」：编辑态点根或纸签可改名切片/区域/事件、新建切片/区域/事件、移动事件归属、删除（先内联确认，默认焦点取消）；编辑面板浮在画布下方、不挤压画布；撤销/重做上限 50，每次编辑/撤销/重做立即保存，切到列表或离开结构页会清空撤销。删事件进全局垃圾桶（撤销可还原）；结构树里删切片现在也会把切片连同区域与名下全部事件一起封存进垃圾桶（可放回原样，撤销/重做与桶同步）；单独删区域仍不删事件，事件保留为待归属。事件正文、规则、配图、简介等深层内容仍在各自编辑页/「编辑设定」里改。\n- 列表模式下事件是一张张真实纸质票根：复古胶片 / 电台热敏 / 美术馆入场券三款按事件 ID 稳定分配；票面很紧凑：标题（置顶时旁有图钉）、同一行的「N 个场景」与出现规则短标签（总是出现 / 条件出现 / 随机 · 权重 N；停用只显示「已停用」）、一行摘要（超出省略），不放封面配图、不放播放圆钮。整张票（含票根和空白处）点按进入编辑。在票上向左拖动露出托盘：置顶 / 试玩 / 删除；「试玩」直接进单事件试玩。删除先弹复核气泡「确认撕掉「标题」？」和一个小 ×，点气泡文字才逐帧撕开；撕完从列表消失并进入全局「垃圾桶」，原位不留占位。恢复要去垃圾桶点「放回原样」，按原顺序和原归属放回（原切片/区域已不在则成待归属）；清空垃圾桶后不能恢复。置顶事件在各票券列表排最前，其余保持原顺序。\n- 切回「列表」后仍是原页面：世界页顶部是汇总与操作（垃圾桶、▶ 试玩），下面是「切片世界目录」和「不挑地方的事件」（全局事件、待归属事件）；切片页显示切片封面卡（有图作底图、无图紧凑纸卡；切片名 + 固定「切片世界」与自定义标签 + 简介 + 底部统计和「编辑设定」）、按事件数决定大小的区域格子和本世界通用事件票券；区域页有封面卡、「▶ 试玩这个区域」主按钮与「自定义范围」次入口、区域专属事件票券，以及「本世界通用事件」「全局事件」两个只给入口和件数的共享入口；全局事件页只列全局事件，有已启用事件时是「▶ 试玩全局事件」与「自定义范围」。页面统一叫「区域」，不叫「房间」；页面里所有文字和统计都从当前本机数据实时算出。\n- 选项下方有默认收起的「规则」条（出现条件：物品条件 / 旗标条件；每次选了这个选项：天数变化），每个场景下有默认收起的「进入效果」条（每次进入这个场景：获得物品 / 记下或清掉旗标）和「继续门槛」条（没有选项继续前：物品条件）。规则条展开/收起不改数据；删除有内容的规则行要先就地确认，打开面板不会改数据。\n- 「物品」页顶部有「正式剧情物品表（导入）」区：只列 `story.items` 里导入过的正式物品，给每件配置「使用设置」（跳到哪里——只选顶层事件、按钮文字、用后消耗）；没有导入过就只显示提示，不列自建物品、不凭空新建正式物品。「物品」资料里的自建条目不算正式物品。\n- 事件编辑页顶部 EDEN 可展开/收起当前事件的「分支树」浮层（从结构树事件卡进入时自动展开，从列表票券进入编辑页时默认不自动展开）：纸签是场景，连线表示选项跳转/继续/开头，可缩放拖动；点纸签收起浮层并切到该场景。浮层右上「编辑 / 完成」后点纸签或连线选中，可改场景名、加子分支、改选项文字、改接、删场景纸签（二次确认，入边变断链但不暗改）、删选项（二次确认）、断开「继续」；给只有「继续」的场景加子分支时会先把它保留成「继续」选项，避免静默丢线。撤销/重做上限 50，只在本次分支树打开期间有效，每次编辑/撤销/重做立即保存。它只改当前事件同一份数据，不改其它事件，也不新增字段。 0.25.0 起与另两处共用整屏画布手势：按住纸签有轻微缩小/阴影反馈；从纸签或选项气泡上起手同样可以拖动、双指缩放；移动超过阈值就不算点击（不会误进场景编辑器）。\n- 切片/区域的设定在卡片上只读缩略，点「编辑设定」进编辑表单才改；事件、便签、愿望、人物、物品可在列表里删除并二次确认；切片/区域也在各自编辑页有删除危险区：删切片会把切片设定、区域和名下全部事件（含停用的）整片收进垃圾桶，可在垃圾桶「放回原样」；单独删区域不进垃圾桶、事件留待归属。关系视图整理态、结构树和切片编辑页删切片都走同一垃圾桶规则。\n- 备份是 JSON 文件，包含文字、配图、事件本机字段、便签、愿望、人物、物品、切片、垃圾桶里的事件票与切片桶（`data.sliceTrash`），导入按记录 ID 合并；不是云同步，不包含 APK，也不包含 AI 对话和 API Key。事件 JSON 导出只导剧情本体，不含两种垃圾桶。\n\n## 7. 文件夹层级选择器与搜索（0.13.3 起）\n\n- 跳转目标（无选项时继续到、分支的“选了之后去”）和条件候选（先发生过、还没发生过）都有文件夹树：切片世界 → 区域 → 事件 → 场景；条件是按事件记的，所以条件树选到事件为止，不选场景。\n- “留空”旁有独立“展开/收起”按钮：**不用先输入字**，点展开就能看文件夹树。搜索框保留，输入关键词会自动切回分组搜索结果；清空搜索词回到原树。\n- 树默认展开当前事件所在的路径（切片、区域或世界通用分类、事件），顶部“当前”提示和“当前”标签标出正在写的场景；已选目标有 ✓，并会自动展开目的地路径；当前场景高亮和已选 ✓ 是两回事。\n- 可以逐层点文件夹折叠/展开；全局事件、待归属事件是单独顶层根；世界通用事件在切片下单独成类；没有事件的空区域展开会说明“这里还没有事件”。\n- 已选旧目标如果断链，原场景 ID 不会被静默清空，树里会提示“断链旧目标…仍保留”，可以重选或用留空清掉；折叠、搜索和切换场景不会丢已选条件标签。\n- “无选项时继续到”和选项的“选了之后去”旁还有“＋ 新建场景”：目标为空时直接在当前事件新建空白场景并连接；已有目标先确认再改连，旧场景和内容不删。条件树仍只选到事件，不选场景。\n\n## 8. 怎么帮用户写剧情\n\n当用户让你写一段剧情时，按 Eden 的结构给可直接粘贴的成稿，而不是空泛点子：\n\n1. 先问清或从附上的当前事件里判断：地点（世界/区域）、说话人、想发生什么、接下来要去哪；信息够就直接写，不要反复追问。\n2. 输出一段或几段**场景正文**，每行一段，符合该事件已有语气和人物设定；不要凭空改掉既有设定，不确定就留白或标明“可选”。\n3. 如果适合分支，给 1–3 个选项：写清**按钮文字**和**选了之后去**（例如“去下一事件 → 场景 1”）；如果只应结束，写“选项留空 / 不继续”。不要编造工作台里不存在的场景 ID；用户需要自己在选择器里选目标。\n4. 如果是新事件，建议一个事件名、归属（指定区域/当前世界通用/全局）、出现规则（总是/随机权重/条件），并说明为什么；没有依据时默认“总是出现、指定当前区域、启用”即可。\n5. 最后用几句话告诉用户怎么落地：新建事件或放进新便签，粘贴哪段到正文、按钮文字放哪、选项去哪里选；提醒这是建议稿，不会自动保存或覆盖原稿。\n\n示例回答骨架（按用户实际要求调整，不必每次照抄）：\n\n\u003e 可以这样写，把下面“正文”三行贴进事件正文：\n\u003e 正文：……\n\u003e 选项 1 按钮写“……”，选了之后去选“……”。\n\u003e 如果这是新事件，建议放在“雾港 / 码头”，总是出现；不想加新事件也可以先放进新便签。\n\n## 9. 常见问题怎么答\n\n- **“手机上能用吗？”** 能用，前提是安装当前新版 App（0.25.0 对应 APK v0.1.44，覆盖安装、不要卸载），或打开新网页，在设置里填好 DeepSeek API Key，并且手机能正常联网访问 DeepSeek 官方接口。没填 Key 或网络不通时会如实报错，不要让她反复刷新。\n- **“我该填 API Key 吗？”** 要用联网问 AI 就得填：打开 Eden 的“设置 → AI 助手（DeepSeek 官方）”，把自己的 DeepSeek API Key 粘贴进密码框，点“保存并测试”。Key 只存在这台设备里，不进备份、不进导出、不写进源码，可以随时点“清除 Key”。不要让她把 Key 发到聊天里、写进便签或正文，也不要替她复述。\n- **“你能看到我所有稿子吗？”** 看不到。只有你勾选“附上最近编辑的事件”时，本次请求才会带那一个事件的当前场景；不勾就只有你输入的聊天文字和工具书。对话只留本次打开的内存，不进备份。\n- **“你直接帮我改好吧。”** 不能直接改。你可以给出替换后的整段文本和放置位置，让她手动粘贴；或让她点回复下的“放进新便签 / 新建事件草稿”，再自己检查、修改。\n- **“为什么点开问 AI 说没配置/连不上？”** 先看设置里是否已经填了 DeepSeek API Key 并测试通过；再看设备能不能联网。若是 Key 无效/过期就重新粘贴一把，若提示余额不足就去 DeepSeek 开放平台充值，若是网络错误就检查网络后再试。实在不行可以先用本地愿望清单/复制提示词。\n- **“全局和世界通用有什么区别？”** 全局在所有切片的任意区域都可能发生；世界通用只在一个切片的所有区域发生，不跨世界，切片计数算它、全局不算它。\n- **“为什么随机事件只出现一个？”** 试玩池把已选范围（例如单区域时的三类来源）的随机事件合成一个池，按权重抽 1 个，不是每类或每个区域各抽一个。\n- **“为什么两个事件同时勾选条件没生效？”** 先发生过（`requireEvents`）要求全部经历过；还没发生过（`forbidEvents`）要求全部未经历；条件按事件 ID、按本次试玩经历算，不是看标题相同。\n- **“为什么事件没出现？”** 依次查：事件是否停用、归属是否放错、试玩范围有没有勾中它、随机是否没抽中、条件是否不满足、目标切片/区域是否已删除进了待归属。\n- **“删掉的事件/切片还能找回吗？”** 列表撕掉的票和编辑页删除的事件都会进全局「垃圾桶」，可在那里点「放回原样」按原顺序、原归属恢复；原切片/区域已经不在时恢复成待归属。删掉的切片也会进同一个垃圾桶：切片设定、区域和名下全部事件（世界通用 + 各区域的）整片封存成一条「切片」记录，放回原样时一起回到原下标与原事件顺序（同名允许、占位顺延；同 ID 冲突会拒绝不覆盖）。清空垃圾桶会把切片记录与事件票一起清掉，清空后不能找回；结构树编辑态的撤销可还原刚删除的事件/区域/切片。\n- **“还有收藏按钮吗？置顶怎么排？”** 收藏已下线，旧存档里的 `favorite` 只保留不生效；托盘现在是置顶 / 试玩 / 删除。置顶（`pinned`）在最前，其余保持原顺序；结构树按原数据顺序显示。\n- **“为什么世界页打开是关系图，切片/区域还是树？”** 0.24.0 起顶层「世界」页默认显示关系视图（切片世界之间的真实跳转）；切片世界、区域、全局事件页仍是 0.23.0 起的结构树。0.25.0 起三处外貌和手势统一，都是分支树式整屏画布（纸签、连线气泡、图例、右下缩放、底部提示/说明、按住反馈、从卡片起手也能拖/捏合），但数据仍各按各的（世界关系视图 vs 结构树）。两处的原页面都还在，用顶行开关/右上「收起」或顶部 EDEN 切回列表；视图偏好不写存档。\n- **“导出的文件在旧版打不开/位置不对？”** 旧版不认识 `scope:'slice'` 会把世界通用误当全局；含世界通用事件的 JSON 导出时会提醒用 0.13.1+，建议让用户用当前新版打开并保留备份。\n\n## 10. 回答前的自检\n\n- 有没有把“你建议的”说成“已经替她改好的”？\n- 有没有把本地许愿清单、复制提示词和真正联网 AI 混在一起？\n- 有没有乱承诺自动保存、自动改稿、联网搜索或读取所有手稿？手机/线上能不能用，要按“已填 Key + 能联网”如实说；不要向她索要或复述 Key。\n- 写剧情时有没有给出可直接用的正文/按钮文字，并说明放在哪个事件/场景、选什么归属或跳转？不知道现有场景 ID 时有没有提醒她去选择器里选，而不是编一个 ID？\n- 回答规则和界面时有没有按最新语义：三种范围与待归属、试玩范围与统一池、试玩的临时状态（不改存档）、文件夹树与空着也能展开、顶层世界默认关系视图（其余结构页默认结构树）与列表切换、事件分支树、票券托盘只有置顶/试玩/删除且摘要一行、事件票与整片切片都进垃圾桶可放回原样？\n- 如果问题超出本书或你不确定，就直说“不确定”，并给出在 Eden 里可以检查的位置或建议，不要编。\n";
   /* EDEN_AI_GUIDE_END */
   /* ---- Key 只放闭包变量与独立的 localStorage 项，不进写作数据 / 备份 / 导出 / 导出状态 ---- */
   function aiTrimKey(value) { return String(value == null ? '' : value).replace(/^\s+|\s+$/g, ''); }
@@ -15915,6 +16002,115 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (!btIsAvailable()) return;
     btOpen();
   }
+  /* 画布手势：卡片与空白都可以起手拖动/捏合；轻点不当作拖动，拖动后短暂吞掉 click。 */
+  function btSyncAppSheetClass() {
+    var app = document.getElementById('app');
+    if (!app) return;
+    app.classList.toggle('bt-page-full', !!(document.getElementById('btRelPage') || document.getElementById('btMainTree')));
+  }
+  function btBindViewportGestures(vp, st, cfg) {
+    if (!vp) return;
+    cfg = cfg || {};
+    function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function pinchInfo() {
+      var ids = Object.keys(st.pointers);
+      if (ids.length < 2) return null;
+      var a = st.pointers[ids[0]], b = st.pointers[ids[1]];
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    }
+    function stopPress() {
+      if (st.pressedEl) { try { st.pressedEl.classList.remove('is-pressing'); } catch (_) { } st.pressedEl = null; }
+    }
+    function holdClick() { st.suppressClickUntil = Date.now() + 220; }
+    function isExcluded(target) {
+      if (!target || !target.closest || !cfg.exclude) return false;
+      return !!target.closest(cfg.exclude);
+    }
+    vp.addEventListener('pointerdown', function (e) {
+      if (cfg.active && !cfg.active()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (isExcluded(e.target)) return;
+      var p = localPoint(e);
+      st.pointers[e.pointerId] = p;
+      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
+      var ids = Object.keys(st.pointers);
+      if (ids.length === 1) {
+        st.drag = { id: e.pointerId, x: p.x, y: p.y, tx: cfg.getTx(), ty: cfg.getTy(), moved: false };
+        st.pinch = null;
+        stopPress();
+        var card = (e.target && e.target.closest) ? e.target.closest(cfg.cardSel || '.bt-node, .btm-node, .btr-node') : null;
+        if (card) { st.pressedEl = card; card.classList.add('is-pressing'); }
+        vp.classList.add('is-dragging');
+      } else if (ids.length === 2) {
+        stopPress();
+        st.drag = null;
+        vp.classList.remove('is-dragging');
+        holdClick();
+        var info = pinchInfo();
+        if (info) {
+          info.scale = cfg.getScale(); info.tx = cfg.getTx(); info.ty = cfg.getTy();
+          st.pinch = info;
+        }
+      }
+    });
+    vp.addEventListener('pointermove', function (e) {
+      if (cfg.active && !cfg.active()) return;
+      if (!st.pointers[e.pointerId]) return;
+      var p = localPoint(e);
+      st.pointers[e.pointerId] = p;
+      var ids = Object.keys(st.pointers);
+      if (ids.length >= 2 && st.pinch) {
+        var cur = pinchInfo(), pin = st.pinch;
+        if (!cur) return;
+        var s = cfg.clampScale(pin.scale * cur.dist / pin.dist);
+        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
+        cfg.setScale(s);
+        cfg.setTx(cur.mid.x - wx * s);
+        cfg.setTy(cur.mid.y - wy * s);
+        holdClick();
+        if (cfg.onMove) cfg.onMove(true);
+        if (cfg.applyView) cfg.applyView();
+      } else if (st.drag && st.drag.id === e.pointerId) {
+        var dx = p.x - st.drag.x, dy = p.y - st.drag.y;
+        if (!st.drag.moved && Math.abs(dx) + Math.abs(dy) > (cfg.threshold || 6)) {
+          st.drag.moved = true;
+          holdClick();
+          stopPress();
+          vp.classList.add('is-dragging');
+          if (cfg.onDragStart) cfg.onDragStart();
+        }
+        if (st.drag.moved) {
+          cfg.setTx(st.drag.tx + dx);
+          cfg.setTy(st.drag.ty + dy);
+          if (cfg.onMove) cfg.onMove(false);
+          if (cfg.applyView) cfg.applyView();
+        }
+      }
+    });
+    function endPointer(e) {
+      if (!st.pointers[e.pointerId]) return;
+      delete st.pointers[e.pointerId];
+      var ids = Object.keys(st.pointers);
+      if (ids.length < 2) st.pinch = null;
+      stopPress();
+      if (st.drag && st.drag.id === e.pointerId) {
+        if (st.drag.moved) { holdClick(); if (cfg.onDragEnd) cfg.onDragEnd(); }
+        st.drag = null;
+        vp.classList.remove('is-dragging');
+      }
+      if (ids.length === 1) {
+        var remId = ids[0], rem = st.pointers[remId];
+        st.drag = { id: Number(remId), x: rem.x, y: rem.y, tx: cfg.getTx(), ty: cfg.getTy(), moved: true };
+        vp.classList.add('is-dragging');
+        holdClick();
+      } else if (ids.length === 0 && cfg.onAllUp) {
+        cfg.onAllUp();
+      }
+    }
+    vp.addEventListener('pointerup', endPointer);
+    vp.addEventListener('pointercancel', endPointer);
+  }
   function bindBranchTree() {
     var sheet = btSheetEl(), vp = document.getElementById('btViewport');
     if (!sheet || !vp) return;
@@ -15931,6 +16127,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (zout) zout.addEventListener('click', function () { btZoomAt(0.84, vp.clientWidth / 2, vp.clientHeight / 2); });
     if (zfit) zfit.addEventListener('click', btFit);
     vp.addEventListener('click', function (e) {
+      if (Date.now() < btState.suppressClickUntil) return;
       var nodeEl = e.target.closest ? e.target.closest('[data-bt-scene]') : null;
       if (nodeEl) {
         if (btState.edit) btSelectNode(nodeEl.getAttribute('data-bt-scene'));
@@ -15950,70 +16147,17 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       else btSelectEdge('');
     });
     function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-    function pinchInfo() {
-      var ids = Object.keys(btState.pointers);
-      if (ids.length < 2) return null;
-      var a = btState.pointers[ids[0]], b = btState.pointers[ids[1]];
-      var dx = a.x - b.x, dy = a.y - b.y;
-      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-    }
-    vp.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target.closest && e.target.closest('.bt-node, .bt-edge-label, .bt-tools')) return;
-      var p = localPoint(e);
-      btState.pointers[e.pointerId] = p;
-      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
-      var ids = Object.keys(btState.pointers);
-      if (ids.length === 1) {
-        btState.drag = { id: e.pointerId, x: p.x, y: p.y, tx: btState.tx, ty: btState.ty, moved: false };
-        vp.classList.add('is-dragging');
-      } else if (ids.length === 2) {
-        btState.drag = null;
-        vp.classList.remove('is-dragging');
-        var info = pinchInfo();
-        if (info) { info.scale = btState.scale; info.tx = btState.tx; info.ty = btState.ty; btState.pinch = info; }
-      }
+    btBindViewportGestures(vp, btState, {
+      active: function () { return btState.open; },
+      exclude: '.bt-tools',
+      cardSel: '.bt-node',
+      threshold: 6,
+      getScale: function () { return btState.scale; }, setScale: function (v) { btState.scale = v; },
+      getTx: function () { return btState.tx; }, setTx: function (v) { btState.tx = v; },
+      getTy: function () { return btState.ty; }, setTy: function (v) { btState.ty = v; },
+      clampScale: btClampScale,
+      applyView: btApplyView
     });
-    vp.addEventListener('pointermove', function (e) {
-      if (!btState.pointers[e.pointerId]) return;
-      var p = localPoint(e);
-      btState.pointers[e.pointerId] = p;
-      var ids = Object.keys(btState.pointers);
-      if (ids.length >= 2 && btState.pinch) {
-        var cur = pinchInfo(), pin = btState.pinch;
-        if (!cur) return;
-        var s = btClampScale(pin.scale * cur.dist / pin.dist);
-        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
-        btState.scale = s;
-        btState.tx = cur.mid.x - wx * s;
-        btState.ty = cur.mid.y - wy * s;
-        btApplyView();
-      } else if (btState.drag && btState.drag.id === e.pointerId) {
-        var dx = p.x - btState.drag.x, dy = p.y - btState.drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 5) btState.drag.moved = true;
-        btState.tx = btState.drag.tx + dx;
-        btState.ty = btState.drag.ty + dy;
-        btApplyView();
-      }
-    });
-    function endPointer(e) {
-      if (!btState.pointers[e.pointerId]) return;
-      delete btState.pointers[e.pointerId];
-      var ids = Object.keys(btState.pointers);
-      if (ids.length < 2) btState.pinch = null;
-      if (btState.drag && btState.drag.id === e.pointerId) {
-        if (btState.drag.moved) btState.suppressClickUntil = Date.now() + 280;
-        btState.drag = null;
-        vp.classList.remove('is-dragging');
-      }
-      if (ids.length === 1) {
-        var rem = btState.pointers[ids[0]];
-        btState.drag = { id: Number(ids[0]), x: rem.x, y: rem.y, tx: btState.tx, ty: btState.ty, moved: true };
-        btState.suppressClickUntil = Date.now() + 280;
-      }
-    }
-    vp.addEventListener('pointerup', endPointer);
-    vp.addEventListener('pointercancel', endPointer);
     vp.addEventListener('wheel', function (e) {
       e.preventDefault();
       var p = localPoint(e);
@@ -16237,7 +16381,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var rootW = BT_MAIN_ROOT_W, rootH = BT_MAIN_ROOT_H, childW = BT_MAIN_CHILD_W, childH = BT_MAIN_CHILD_H;
     var gapX = BT_MAIN_GAP_X, rowGap = BT_MAIN_ROW_GAP, branchGap = BT_MAIN_BRANCH_GAP, pad = BT_MAIN_PAD;
     var vw = Math.max(280, viewportW || 390);
-    var cols = Math.max(1, Math.min(4, Math.floor((vw - pad * 2 + gapX) / (childW + gapX))));
+    var cols = Math.max(1, Math.min(4, Math.floor((vw + gapX) / (childW + gapX))));
+    if (vw >= 300) cols = Math.max(2, cols);
     var n = model.children.length;
     var rows = n ? Math.ceil(n / cols) : 0;
     var gridW = cols * childW + (cols - 1) * gapX;
@@ -16248,7 +16393,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     pos.root = { x: pad + (contentW - rootW) / 2, y: pad, w: rootW, h: rootH };
     for (var i = 0; i < n; i++) {
       var row = Math.floor(i / cols), col = i % cols;
-      var rowStart = Math.ceil(i / cols) * cols;
+      var rowStart = Math.floor(i / cols) * cols;
       var rowCount = Math.min(cols, n - rowStart);
       var rowW = rowCount * childW + (rowCount - 1) * gapX;
       var startX = pad + (contentW - rowW) / 2;
@@ -16268,13 +16413,15 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var vp = document.getElementById('btMainViewport'), layout = btMain.layout;
     if (!vp || !layout) return;
     var vw = vp.clientWidth || 390, vh = vp.clientHeight || 420;
+    var insetX = 16, rightReserve = 56, insetTop = 46, insetBottom = 108;
+    var availW = Math.max(40, vw - insetX - rightReserve), availH = Math.max(40, vh - insetTop - insetBottom);
     var s;
-    if (all) s = Math.min((vw - 20) / layout.width, (vh - 20) / layout.height, 1.05);
-    else s = Math.min((vw - 10) / layout.width, 1);
+    if (all) s = Math.min(availW / layout.width, availH / layout.height, 1.05);
+    else s = Math.min(availW / layout.width, 1.05);
     s = Math.max(0.22, Math.min(1.6, s));
     btMain.scale = s;
-    btMain.tx = Math.round((vw - layout.width * s) / 2);
-    btMain.ty = all ? Math.max(8, Math.round((vh - layout.height * s) / 2)) : 8;
+    btMain.tx = Math.round(insetX + (availW - layout.width * s) / 2);
+    btMain.ty = all ? Math.round(insetTop + Math.max(0, (availH - layout.height * s) / 2)) : insetTop;
     btMainApplyView();
   }
   function btMainZoomAt(factor, cx, cy) {
@@ -16307,19 +16454,24 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var legendEl = document.getElementById('btMainLegend'), nodesEl = document.getElementById('btMainNodes');
     var wiresEl = document.getElementById('btMainWires'), stageEl = document.getElementById('btMainStage');
     var treeEl = document.getElementById('btMainTree'), backBtn = document.getElementById('btMainBack');
+    var crumbEl = document.getElementById('btMainCrumb'), kickerEl = document.getElementById('btMainKicker');
     var editBtn = document.getElementById('btMainEditToggle');
-    var barMain = document.querySelector('.bt-main-bar-main');
-    if (barMain) barMain.style.display = btMain.sub ? '' : 'none';
+    var route = state.page || {};
+    var isPool = !!btMain.sub;
     if (titleEl) titleEl.textContent = model.root.label;
     if (subEl) subEl.textContent = model.root.sub || '';
+    if (kickerEl) kickerEl.textContent = isPool ? '事件池 · 共享引用' : (route.name === 'slice' ? '切片世界 · 主视图' : route.name === 'region' ? (route.regionId === GLOBAL_REGION ? '全局事件 · 主视图' : '区域 · 主视图') : '结构树 · 主视图');
+    if (crumbEl) crumbEl.hidden = isPool;
+    if (backBtn) backBtn.hidden = !isPool;
     if (legendEl) legendEl.innerHTML = '<span><i class="is-solid"></i>归属 / 包含</span><span><i class="is-dash"></i>共享引用</span>';
     if (treeEl) treeEl.classList.toggle('is-editing', !!btMain.edit);
-    if (backBtn) backBtn.hidden = !btMain.sub;
     if (editBtn) {
       editBtn.textContent = btMain.edit ? '完成' : '编辑';
       editBtn.setAttribute('aria-pressed', btMain.edit ? 'true' : 'false');
       editBtn.classList.toggle('is-on', !!btMain.edit);
+      editBtn.title = btMain.edit ? '完成编辑，回到只读浏览' : '在树上编辑结构';
     }
+    btMainPaintIsland();
     if (!nodesEl || !wiresEl || !stageEl) return;
     stageEl.style.width = layout.width + 'px';
     stageEl.style.height = layout.height + 'px';
@@ -16342,6 +16494,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     btMainApplyView();
     btMainRenderEditPanel();
     btMainUpdateDetail();
+    var vpEl = document.getElementById('btMainViewport');
+    if (vpEl) {
+      var vhNow = vpEl.clientHeight;
+      if (btMain.edit) {
+        if (!btMain._editVh) btMain._editVh = vhNow;
+        else if (Math.abs(btMain._editVh - vhNow) > 2) { btMain._editVh = vhNow; btMainFit(true); }
+      } else btMain._editVh = 0;
+    }
   }
   function btMainUpdateDetail() {
     var el = document.getElementById('btMainDetail');
@@ -16353,8 +16513,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       return;
     }
     if (btMain.sub) el.textContent = '事件池视图：点事件卡直接打开它的分支树；点「返回上一级」回上一张结构图。';
-    else if (modelHasReferenceOnly()) el.textContent = '点共享引用看该事件池；点切片或区域纸签进入下一层。顶部 EDEN 或「列表」切回原页面。';
-    else el.textContent = '点纸签进入下一层；点事件卡直接打开它的分支树。顶部 EDEN 或「列表」切回原页面。';
+    else el.textContent = '点纸签进入下一层；点事件卡直接打开它的分支树。右上「收起」或顶部 EDEN 切到列表原页面。';
   }
   function modelHasReferenceOnly() {
     return false;
@@ -16483,72 +16642,22 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   function btMainBindViewport() {
     var vp = document.getElementById('btMainViewport');
     if (!vp) return;
+    if (vp.getAttribute('data-btm-gesture') === '1') return;
+    vp.setAttribute('data-btm-gesture', '1');
+    btBindViewportGestures(vp, btMain, {
+      active: function () { return btMain.active; },
+      exclude: '.bt-main-tools, .btr-island, .btm-menu',
+      cardSel: '.btm-node',
+      threshold: 6,
+      getScale: function () { return btMain.scale; }, setScale: function (v) { btMain.scale = v; },
+      getTx: function () { return btMain.tx; }, setTx: function (v) { btMain.tx = v; },
+      getTy: function () { return btMain.ty; }, setTy: function (v) { btMain.ty = v; },
+      clampScale: function (s) { return Math.max(0.22, Math.min(1.6, s)); },
+      applyView: btMainApplyView
+    });
     function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-    function pinchInfo() {
-      var ids = Object.keys(btMain.pointers);
-      if (ids.length < 2) return null;
-      var a = btMain.pointers[ids[0]], b = btMain.pointers[ids[1]];
-      var dx = a.x - b.x, dy = a.y - b.y;
-      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-    }
-    vp.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target.closest && e.target.closest('.btm-node, .bt-main-tools')) return;
-      var p = localPoint(e);
-      btMain.pointers[e.pointerId] = p;
-      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
-      var ids = Object.keys(btMain.pointers);
-      if (ids.length === 1) {
-        btMain.drag = { id: e.pointerId, x: p.x, y: p.y, tx: btMain.tx, ty: btMain.ty, moved: false };
-        vp.classList.add('is-dragging');
-      } else if (ids.length === 2) {
-        btMain.drag = null;
-        vp.classList.remove('is-dragging');
-        var info = pinchInfo();
-        if (info) { info.scale = btMain.scale; info.tx = btMain.tx; info.ty = btMain.ty; btMain.pinch = info; }
-      }
-    });
-    vp.addEventListener('pointermove', function (e) {
-      if (!btMain.pointers[e.pointerId]) return;
-      var p = localPoint(e);
-      btMain.pointers[e.pointerId] = p;
-      var ids = Object.keys(btMain.pointers);
-      if (ids.length >= 2 && btMain.pinch) {
-        var cur = pinchInfo(), pin = btMain.pinch;
-        if (!cur) return;
-        var s = Math.max(0.22, Math.min(1.6, pin.scale * cur.dist / pin.dist));
-        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
-        btMain.scale = s;
-        btMain.tx = cur.mid.x - wx * s;
-        btMain.ty = cur.mid.y - wy * s;
-        btMainApplyView();
-      } else if (btMain.drag && btMain.drag.id === e.pointerId) {
-        var dx = p.x - btMain.drag.x, dy = p.y - btMain.drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 5) btMain.drag.moved = true;
-        btMain.tx = btMain.drag.tx + dx;
-        btMain.ty = btMain.drag.ty + dy;
-        btMainApplyView();
-      }
-    });
-    function endPointer(e) {
-      if (!btMain.pointers[e.pointerId]) return;
-      delete btMain.pointers[e.pointerId];
-      var ids = Object.keys(btMain.pointers);
-      if (ids.length < 2) btMain.pinch = null;
-      if (btMain.drag && btMain.drag.id === e.pointerId) {
-        if (btMain.drag.moved) btMain.suppressClickUntil = Date.now() + 280;
-        btMain.drag = null;
-        vp.classList.remove('is-dragging');
-      }
-      if (ids.length === 1) {
-        var rem = btMain.pointers[ids[0]];
-        btMain.drag = { id: Number(ids[0]), x: rem.x, y: rem.y, tx: btMain.tx, ty: btMain.ty, moved: true };
-        btMain.suppressClickUntil = Date.now() + 280;
-      }
-    }
-    vp.addEventListener('pointerup', endPointer);
-    vp.addEventListener('pointercancel', endPointer);
     vp.addEventListener('wheel', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.bt-main-tools, .btr-island, .btm-menu')) return;
       e.preventDefault();
       var p = localPoint(e);
       btMainZoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
@@ -16571,7 +16680,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (route.name === 'world') {
       items = btMainMoreItem('trash', trashText);
     } else if (route.name === 'slice') {
-      items = btMainMoreItem('edit-slice', '编辑设定') + btMainMoreItem('trash', trashText);
+      items = btMainMoreItem('new-event-slice', '＋ 新建通用事件') + btMainMoreItem('edit-slice', '编辑设定') + btMainMoreItem('trash', trashText);
     } else if (route.name === 'region') {
       if (route.regionId === GLOBAL_REGION) {
         if (enabledTotal) items += btMainMoreItem('play-custom', '自定义试玩范围…');
@@ -16582,8 +16691,34 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       items += btMainMoreItem('trash', trashText);
     }
     return '<div class="btm-more-wrap">' +
-        '<button type="button" class="btm-act btm-more-btn" id="btMainMoreBtn" data-btm-action="menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="btMainMoreMenu" aria-label="更多操作' + (trashN ? '，垃圾桶 ' + trashN + ' 项' : '') + '" title="更多操作"><span class="btm-more-glyph" aria-hidden="true">⋯</span>' + (trashN ? '<span class="btm-more-badge" aria-hidden="true">' + trashN + '</span>' : '') + '</button>' +
+        '<button type="button" class="btr-isle-btn btm-more-btn" id="btMainMoreBtn" data-btm-action="menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="btMainMoreMenu" aria-label="更多操作' + (trashN ? '，垃圾桶 ' + trashN + ' 项' : '') + '" title="更多操作">' + btRelIslandIcon('more') + (trashN ? '<span class="btm-more-badge" aria-hidden="true">' + trashN + '</span>' : '') + '</button>' +
       '<div class="btm-menu" id="btMainMoreMenu" role="menu" aria-label="更多操作" hidden>' + items + '</div></div>';
+  }
+  function btMainIslandBtn(action, proxy, icon, label, primary, on) {
+    return '<button type="button" class="btr-isle-btn' + (primary ? ' is-primary' : '') + (on ? ' is-on' : '') + '" data-btm-action="' + action + '"' + (proxy ? ' data-btm-proxy="' + proxy + '"' : '') + ' aria-label="' + esc(label) + '" title="' + esc(label) + '">' + btRelIslandIcon(icon) + '</button>';
+  }
+  function btMainIslandHtml(route) {
+    if (!route) return '';
+    var html = '';
+    if (route.name === 'slice') {
+      html += btMainIslandBtn('proxy', 'new-region', 'plus', '新增区域', true, false);
+      html += btMainIslandBtn('edit-toggle', '', 'pen', btMain.edit ? '完成编辑' : '编辑', false, btMain.edit);
+      html += btMainMoreHtml(route, 0);
+    } else if (route.name === 'region') {
+      var story = getStory(), enabledTotal = 0;
+      if (route.regionId === GLOBAL_REGION) enabledTotal = globalEventIds(story).filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      else if (getSlice(route.sliceId) && getRegion(route.sliceId, route.regionId)) enabledTotal = eventIdsForRegion(story, route.sliceId, route.regionId).filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      html += btMainIslandBtn('proxy', 'new-event-page', 'plus', '新增事件', true, false);
+      if (route.regionId === GLOBAL_REGION ? enabledTotal > 0 : true) html += btMainIslandBtn('proxy', 'play-region', 'play', route.regionId === GLOBAL_REGION ? '测试全局事件' : '测试', false, false);
+      html += btMainIslandBtn('edit-toggle', '', 'pen', btMain.edit ? '完成编辑' : '编辑', false, btMain.edit);
+      html += btMainMoreHtml(route, enabledTotal);
+    }
+    return html;
+  }
+  function btMainPaintIsland() {
+    var el = document.getElementById('btMainIsland');
+    if (!el) return;
+    el.innerHTML = btMainIslandHtml(state.page || {});
   }
   function btMainSetMenu(open) {
     var menu = document.getElementById('btMainMoreMenu'), btn = document.getElementById('btMainMoreBtn');
@@ -16592,61 +16727,48 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
   function btMainHeadHtml(route) {
     var story = getStory();
-    function act(action, text, cls, proxy) {
-      return '<button type="button" class="btm-act' + (cls ? ' ' + cls : '') + '" data-btm-action="' + action + '"' + (proxy ? ' data-btm-proxy="' + proxy + '"' : '') + '>' + text + '</button>';
-    }
-    function compactHead(main, actions) {
-      return '<div class="btm-head btm-head-compact"><div class="btm-head-top">' + main + '</div><div class="btm-actions">' + actions + '</div></div>';
-    }
-    if (route.name === 'world') {
-      var totalRegions = 0;
-      data.slices.forEach(function (sl) { totalRegions += Array.isArray(sl.regions) ? sl.regions.length : 0; });
-      return compactHead('<div class="btm-head-main"><div class="btm-kicker">世界 · 主视图</div>' +
-        '<div class="btm-title-row"><h2 class="btm-title">世界</h2><span class="btm-head-switch">' + btMainSwitchHtml('tree') + '</span></div>' +
-        '<p class="btm-stats">' + data.slices.length + ' 个世界 · ' + totalRegions + ' 个区域 · ' + Object.keys(story.nodes).length + ' 件事件</p></div>',
-        act('proxy', '＋ 新切片', 'is-primary', 'new-slice') + act('proxy', '▶ 试玩', '', 'play-world') + btMainMoreHtml(route));
-    }
+    var actions = '<div class="btm-head-actions">' +
+      '<button type="button" class="btm-head-btn" id="btMainEditToggle" data-btm-action="edit-toggle" aria-pressed="false" title="在树上编辑结构">编辑</button>' +
+      '<button type="button" class="btm-head-btn" id="btMainClose" data-btm-action="view-list" title="收起整屏画布，回原列表页面">收起</button></div>';
     if (route.name === 'slice') {
       var sl = getSlice(route.sliceId);
       if (!sl) return '';
       var regs = Array.isArray(sl.regions) ? sl.regions : [];
       var tags = sliceTagsOf(sl);
-      return compactHead('<div class="btm-head-main"><div class="btm-crumb-row"><button type="button" class="btm-crumb" data-btm-action="back-world">‹ 世界</button><span class="btm-kicker">切片世界 · 主视图</span></div>' +
-        '<div class="btm-title-row"><h2 class="btm-title">' + esc(sliceName(sl)) + '</h2><span class="btm-head-switch">' + btMainSwitchHtml('tree') + '</span></div>' +
-        '<p class="btm-stats">' + (tags.length ? '标签：' + esc(tags.join('、')) + ' · ' : '') + regs.length + ' 个区域 · ' + eventIdsForSlice(story, sl.id).length + ' 件事件</p></div>',
-        act('proxy', '＋ 新区域', 'is-primary', 'new-region') + act('proxy', '＋ 通用事件', '', 'new-event-slice') + btMainMoreHtml(route));
+      return '<div class="btm-head-main"><div class="btm-crumb-row"><button type="button" class="btm-crumb" id="btMainCrumb" data-btm-action="back-world">‹ 世界</button><button type="button" class="btm-crumb" id="btMainBack" data-btm-action="back-pool" hidden>‹ 返回上一级</button><span class="btm-kicker" id="btMainKicker">切片世界 · 主视图</span></div>' +
+        '<h2 class="btm-title" id="btMainTitle">' + esc(sliceName(sl)) + '</h2>' +
+        '<p class="btm-stats" id="btMainSub">' + (tags.length ? '标签：' + esc(tags.join('、')) + ' · ' : '') + regs.length + ' 个区域 · ' + eventIdsForSlice(story, sl.id).length + ' 件事件</p></div>' + actions;
     }
     if (route.name === 'region') {
-      var enabledTotal;
       if (route.regionId === GLOBAL_REGION) {
         var gids = globalEventIds(story);
-        enabledTotal = gids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
-        return compactHead('<div class="btm-head-main"><div class="btm-crumb-row"><button type="button" class="btm-crumb" data-btm-action="back-world">‹ 世界</button><span class="btm-kicker">全局事件 · 主视图</span></div>' +
-          '<div class="btm-title-row"><h2 class="btm-title">全局事件</h2><span class="btm-head-switch">' + btMainSwitchHtml('tree') + '</span></div>' +
-          '<p class="btm-stats">不挑世界、不挑区域 · 共 ' + gids.length + ' 件 · 已启用 ' + enabledTotal + ' 件</p></div>',
-          act('proxy', '＋ 新事件', 'is-primary', 'new-event-page') + (enabledTotal ? act('proxy', '▶ 试玩全局事件', '', 'play-region') : '') + btMainMoreHtml(route, enabledTotal));
+        var gen = gids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+        return '<div class="btm-head-main"><div class="btm-crumb-row"><button type="button" class="btm-crumb" id="btMainCrumb" data-btm-action="back-world">‹ 世界</button><button type="button" class="btm-crumb" id="btMainBack" data-btm-action="back-pool" hidden>‹ 返回上一级</button><span class="btm-kicker" id="btMainKicker">全局事件 · 主视图</span></div>' +
+          '<h2 class="btm-title" id="btMainTitle">全局事件</h2>' +
+          '<p class="btm-stats" id="btMainSub">不挑世界、不挑区域 · 共 ' + gids.length + ' 件 · 已启用 ' + gen + ' 件</p></div>' + actions;
       }
       var rs = getSlice(route.sliceId), rg = getRegion(route.sliceId, route.regionId);
       if (!rs || !rg) return '';
       var ids = eventIdsForRegion(story, rs.id, rg.id);
-      enabledTotal = ids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
-      return compactHead('<div class="btm-head-main"><div class="btm-crumb-row"><button type="button" class="btm-crumb" data-btm-action="back-slice">‹ ' + esc(sliceName(rs)) + '</button><span class="btm-kicker">区域 · 主视图</span></div>' +
-        '<div class="btm-title-row"><h2 class="btm-title">' + esc(regionName(rg)) + '</h2><span class="btm-head-switch">' + btMainSwitchHtml('tree') + '</span></div>' +
-        '<p class="btm-stats">共 ' + ids.length + ' 件区域事件 · 已启用 ' + enabledTotal + ' 件</p></div>',
-        act('proxy', '＋ 新事件', 'is-primary', 'new-event-page') + act('proxy', '▶ 试玩这个区域', '', 'play-region') + btMainMoreHtml(route, enabledTotal));
+      var en = ids.filter(function (id) { return eventEnabled(story.nodes[id]); }).length;
+      return '<div class="btm-head-main"><div class="btm-crumb-row"><button type="button" class="btm-crumb" id="btMainCrumb" data-btm-action="back-slice">‹ ' + esc(sliceName(rs)) + '</button><button type="button" class="btm-crumb" id="btMainBack" data-btm-action="back-pool" hidden>‹ 返回上一级</button><span class="btm-kicker" id="btMainKicker">区域 · 主视图</span></div>' +
+        '<h2 class="btm-title" id="btMainTitle">' + esc(regionName(rg)) + '</h2>' +
+        '<p class="btm-stats" id="btMainSub">共 ' + ids.length + ' 件区域事件 · 已启用 ' + en + ' 件</p></div>' + actions;
     }
     return '';
   }
   function btMainRender(route, origHtml) {
     return '<div class="bt-main-page" data-bt-main-page="' + esc(btMainPageKey(route)) + '" data-bt-view="tree">' +
-      btMainHeadHtml(route) + '<div class="bt-main-orig" hidden>' + origHtml + '</div>' +
+      '<div class="bt-main-orig" hidden>' + origHtml + '</div>' +
       '<div class="bt-main-tree" id="btMainTree">' +
-        '<div class="bt-main-bar"><div class="bt-main-bar-main"><span class="bt-main-kicker">分支树 · 主视图</span><strong class="bt-main-title" id="btMainTitle">分支树</strong><span class="bt-main-sub" id="btMainSub"></span></div>' +
-        '<div class="bt-main-legend" id="btMainLegend"></div>' +
-        '<div class="bt-main-bar-actions"><button type="button" class="btm-btn" id="btMainBack" data-btm-action="back-pool" hidden>‹ 返回上一级</button><button type="button" class="btm-btn is-primary" id="btMainEditToggle" data-btm-action="edit-toggle" aria-pressed="false">编辑</button></div></div>' +
-        '<div class="bt-main-viewport" id="btMainViewport" aria-label="结构分支树"><div class="bt-main-stage" id="btMainStage"><svg class="bt-main-wires" id="btMainWires" aria-hidden="true" focusable="false"></svg><div class="bt-main-nodes" id="btMainNodes"></div></div>' +
-        '<div class="bt-main-tools" role="group" aria-label="分支树缩放"><button type="button" data-btm-action="zoom-in" aria-label="放大" title="放大">＋</button><button type="button" data-btm-action="zoom-out" aria-label="缩小" title="缩小">－</button><button type="button" data-btm-action="zoom-fit" aria-label="适应窗口" title="适应窗口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.2"/></svg></button></div>' +
-        '<div class="bt-main-hint">双指缩放 · 拖动平移 · 点纸签进入下一层</div></div>' +
+        '<div class="btm-head" id="btMainHead">' + btMainHeadHtml(route) + '</div>' +
+        '<div class="bt-main-viewport" id="btMainViewport" aria-label="结构树">' +
+          '<div class="bt-main-stage" id="btMainStage"><svg class="bt-main-wires" id="btMainWires" aria-hidden="true" focusable="false"></svg><div class="bt-main-nodes" id="btMainNodes"></div></div>' +
+          '<div class="bt-main-legend" id="btMainLegend" aria-hidden="true"></div>' +
+          '<div class="bt-main-tools" role="group" aria-label="结构树缩放"><button type="button" data-btm-action="zoom-in" aria-label="放大" title="放大">＋</button><button type="button" data-btm-action="zoom-out" aria-label="缩小" title="缩小">－</button><button type="button" data-btm-action="zoom-fit" aria-label="适应窗口" title="适应窗口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.2"/></svg></button></div>' +
+          '<div class="bt-main-hint">双指缩放 · 拖动平移 · 点纸签进入下一层</div>' +
+          '<div class="btr-island btm-island" id="btMainIsland" role="toolbar" aria-label="结构树操作">' + btMainIslandHtml(route) + '</div>' +
+        '</div>' +
         '<div class="bt-main-edit-panel" id="btMainEditPanel" hidden></div>' +
         '<div class="bt-main-detail" id="btMainDetail" aria-live="polite"></div>' +
       '</div></div>';
@@ -16671,8 +16793,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     }
     var host = document.getElementById('btMainViewport');
     var showTree = !!(route && btMainIsTree(route) && host);
+    var subpage = document.getElementById('subpage'), mainEl2 = document.getElementById('main');
     if (!showTree) {
       btMain.active = false;
+      if (subpage) subpage.classList.remove('is-tree-view');
+      if (mainEl2) mainEl2.classList.remove('is-tree-view');
+      btMain._editVh = 0;
       var absentKey = btMainPageKey(route);
       if (absentKey !== btMain.scopeKey) {
         var keepAbsent = btMain.keepHistory;
@@ -16680,9 +16806,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
         if (!keepAbsent) btMainResetSession();
         btMain.scopeKey = '';
       }
+      btSyncAppSheetClass();
       return;
     }
     btMain.active = true;
+    if (subpage) subpage.classList.add('is-tree-view');
+    if (mainEl2) mainEl2.classList.add('is-tree-view');
     var key = btMainPageKey(route);
     if (btMain.scopeKey !== key) {
       if (btMain.keepHistory) {
@@ -16695,14 +16824,15 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     }
     if (btMain.sub && (!getSlice(btMain.sub.sliceId) || route.name === 'world' || (route.sliceId && btMain.sub.sliceId !== route.sliceId))) btMain.sub = null;
     var model = btMainBuildModel(route);
-    if (!model) { btMain.active = false; return; }
+    if (!model) { btMain.active = false; btSyncAppSheetClass(); return; }
     btMain.model = model;
     if (btMain.selectedKey && !btMainFindNode(model, btMain.selectedKey)) btMain.selectedKey = '';
     btMain.pointers = {}; btMain.drag = null; btMain.pinch = null;
     btMain.layout = btMainComputeLayout(model, host.clientWidth || 390);
     btMainPaint();
     btMainBindViewport();
-    btMainFit(false);
+    btMainFit(true);
+    btSyncAppSheetClass();
   }
   function btMainOnResize() {
     if (!btMain.active) return;
@@ -16711,7 +16841,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var ae = document.activeElement;
     if (ae && ae.closest && ae.closest('#btMainEditPanel')) return;
     var w = host.clientWidth || 390;
-    if (btMain.layout.vw === w) { btMainFit(false); return; }
+    if (btMain.layout.vw === w) { btMainFit(true); return; }
     btMainAfterRender();
   }
   function btMainSetMode(mode) {
@@ -17055,7 +17185,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (!btMain.active) return;
     if (action === 'edit-toggle') {
       btMain.edit = !btMain.edit; btMain.selectedKey = ''; btMain.confirm = null;
-      btMainPaint(); btMainFit(false); return;
+      btMain._editVh = 0;
+      btMainPaint(); btMainFit(true); return;
     }
     if (action === 'zoom-in') { btMainZoomAt(1.2); return; }
     if (action === 'zoom-out') { btMainZoomAt(0.84); return; }
@@ -17125,7 +17256,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
    * 节点=切片世界，线=启用事件里真实存在的跨世界跳转；布局自动、可缩放平移、记视口。
    * 只改界面与只读推导；跳转仍只在源事件编辑页改。整理态可改名 / 删除切片（整片进垃圾桶）。
    * ============================================================ */
-  var BT_REL_W = 148, BT_REL_H = 64, BT_REL_GAP_X = 16, BT_REL_GAP_Y = 20;
+  var BT_REL_W = 156, BT_REL_H = 94, BT_REL_GAP_X = 16, BT_REL_GAP_Y = 20;
   var BT_REL_PAD = 24, BT_REL_VIEW_KEY = 'eden-app.worldview.v1';
   var btRelMode = 'relation';
   var btRel = {
@@ -17153,6 +17284,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       return '<div class="bt-main-shell bt-rel-shell" data-bt-rel-page="world" data-bt-view="list">' +
         btRelSwitchHtml('list') + '<div class="bt-main-orig bt-rel-orig">' + origHtml + '</div></div>';
     }
+    var fitIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2.2"/></svg>';
     return '<div class="bt-rel-page" id="btRelPage" data-bt-rel-page="world" data-bt-rel-view="relation">' +
       '<div class="btr-toprow">' +
         '<button type="button" class="btr-back" data-btr-action="back" aria-label="返回"><span class="btr-back-ico" aria-hidden="true">‹</span>返回</button>' +
@@ -17161,11 +17293,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       '<div class="btr-viewport" id="btrViewport" aria-label="世界关系视图">' +
         '<div class="btr-stage" id="btrStage"><svg class="btr-wires" id="btrWires" aria-hidden="true" focusable="false"></svg><div class="btr-nodes" id="btrNodes"></div><div class="btr-labels" id="btrLabels"></div></div>' +
         '<div class="btr-empty-note" id="btrEmptyNote" hidden>还没有跨世界跳转</div>' +
-        '<button type="button" class="btr-fit-btn" id="btrFitBtn" data-btr-action="fit" hidden>全景</button>' +
+        '<div class="bt-main-legend btr-legend" id="btrLegend" aria-hidden="true"><span><i class="is-one"></i>单向</span><span><i class="is-both"></i>双向</span><span><i class="is-dash"></i>继续</span></div>' +
+        '<div class="bt-main-tools btr-tools" role="group" aria-label="世界关系视图缩放"><button type="button" data-btr-action="zoom-in" aria-label="放大" title="放大">＋</button><button type="button" data-btr-action="zoom-out" aria-label="缩小" title="缩小">－</button><button type="button" id="btrFitBtn" data-btr-action="fit" aria-label="全景" title="全景">' + fitIco + '</button></div>' +
+        '<div class="bt-main-hint btr-hint">双指缩放 · 拖动平移 · 点纸签进入世界</div>' +
         '<div class="btr-island" id="btrIsland" role="toolbar" aria-label="世界操作"></div>' +
         '<div class="btr-panel" id="btrEditPanel" hidden></div>' +
         '<div class="btr-sheet-wrap" id="btrSheetWrap" hidden><div class="btr-sheet-scrim" data-btr-action="sheet-close"></div><section class="btr-sheet" id="btrSheet" role="dialog" aria-modal="true" aria-label="跳转清单"></section></div>' +
       '</div>' +
+      '<div class="btr-detail" id="btrDetail" aria-live="polite">点一张纸签，进入切片世界；点连线或选项气泡看它是哪条跳转。</div>' +
       '<div class="bt-main-orig bt-rel-orig" hidden>' + origHtml + '</div>' +
     '</div>';
   }
@@ -17174,6 +17309,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (kind === 'plus') svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     else if (kind === 'play') svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.6l10 6.4-10 6.4z"/></svg>';
     else if (kind === 'pen') svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.1-4.6L16.7 3.8a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L8.6 18.9 4 20Z"/><path d="M14.8 5.7l3.5 3.5"/></svg>';
+    else if (kind === 'more') svg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
     else svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M17.5 7l-.7 12.2a1.6 1.6 0 0 1-1.6 1.5H8.8a1.6 1.6 0 0 1-1.6-1.5L6.5 7"/><path d="M9.5 7V4.8A1.5 1.5 0 0 1 11 3.3h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M10 11v5.5M14 11v5.5"/></svg>';
     return svg;
   }
@@ -17183,7 +17319,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var html = '<button type="button" class="btr-isle-btn is-primary" data-btr-action="new-slice" aria-label="新建切片" title="新建切片">' + btRelIslandIcon('plus') + '</button>';
     if (!edit) html += '<button type="button" class="btr-isle-btn" data-btr-action="test-world" aria-label="测试" title="测试">' + btRelIslandIcon('play') + '</button>';
     html += '<button type="button" class="btr-isle-btn' + (edit ? ' is-on' : '') + '" data-btr-action="toggle-edit" aria-pressed="' + (edit ? 'true' : 'false') + '" aria-label="' + (edit ? '完成编辑' : '编辑') + '" title="' + (edit ? '完成编辑' : '编辑') + '">' + btRelIslandIcon('pen') + '</button>';
-    html += '<button type="button" class="btr-isle-btn" data-btr-action="trash" aria-label="垃圾桶' + (trashN ? '，' + trashN + ' 项' : '') + '" title="垃圾桶">' + btRelIslandIcon('trash') + '</button>';
+    html += '<div class="btm-more-wrap"><button type="button" class="btr-isle-btn btm-more-btn" id="btrMoreBtn" data-btr-action="more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="btrMoreMenu" aria-label="更多操作' + (trashN ? '，垃圾桶 ' + trashN + ' 项' : '') + '" title="更多操作">' + btRelIslandIcon('more') + '</button>' +
+      '<div class="btm-menu" id="btrMoreMenu" role="menu" aria-label="更多操作" hidden><button type="button" class="btm-menu-item" role="menuitem" data-btr-action="trash">垃圾桶' + (trashN ? '（' + trashN + ' 项）' : '') + '</button></div></div>';
     return html;
   }
   function btRelPanelHtml() {
@@ -17477,10 +17614,12 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       if (!p) return '';
       var nm = node.name;
       var hasItems = node.itemUses.length > 0;
-      return '<div class="btr-node' + (btRel.edit && btRel.selectedId === sl.id ? ' is-selected' : '') + (hasItems ? ' has-items' : '') + '" role="button" tabindex="0" data-btr-node="' + esc(sl.id) + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + BT_REL_W + 'px;height:' + BT_REL_H + 'px" title="' + esc(nm) + '" aria-label="进入世界：' + esc(nm) + '，' + node.regionCount + ' 个区域，' + node.eventCount + ' 件事件">' +
+      return '<div class="btr-node' + (btRel.edit && btRel.selectedId === sl.id ? ' is-selected' : '') + '" role="button" tabindex="0" data-btr-node="' + esc(sl.id) + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + BT_REL_W + 'px;height:' + BT_REL_H + 'px" title="' + esc(nm) + '" aria-label="进入世界：' + esc(nm) + '，' + node.regionCount + ' 个区域，' + node.eventCount + ' 件事件">' +
+        '<span class="btr-node-top"><span class="btr-node-kicker">切片世界</span><span class="btr-node-tags">' +
+        (hasItems ? '<button type="button" class="btr-itemtag" data-btr-action="item-open" data-btr-slice="' + esc(sl.id) + '" aria-label="物品可达：' + esc(nm) + '">物品可达</button>' : '') +
+        '</span></span>' +
         '<span class="btr-node-name">' + esc(nm) + '</span>' +
         '<span class="btr-node-meta">' + esc(node.regionCount + ' 个区域 · ' + node.eventCount + ' 件事件') + '</span>' +
-        (hasItems ? '<button type="button" class="btr-itemtag" data-btr-action="item-open" data-btr-slice="' + esc(sl.id) + '" aria-label="物品可达：' + esc(nm) + '">物品可达</button>' : '') +
       '</div>';
     }).join('');
     nodesEl.innerHTML = nodesHtml;
@@ -17523,6 +17662,15 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       var html = btRelPanelHtml();
       panel.innerHTML = html;
       panel.hidden = !html;
+    }
+  }
+  function btRelSetMenu(open) {
+    var menu = document.getElementById('btrMoreMenu'), btn = document.getElementById('btrMoreBtn');
+    if (menu) menu.hidden = !open;
+    if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.classList.toggle('is-open', !!open); }
+    if (open && menu) {
+      var first = menu.querySelector('.btm-menu-item');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (_) { } }
     }
   }
   function btRelPaintSheet() {
@@ -17568,8 +17716,6 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (!stage) return;
     stage.style.transform = 'translate(' + btRel.tx + 'px,' + btRel.ty + 'px) scale(' + btRel.scale + ')';
     stage.classList.toggle('is-labels-hidden', btRel.scale < 0.6);
-    var fitBtn = document.getElementById('btrFitBtn');
-    if (fitBtn) fitBtn.hidden = !btRelOffFit();
   }
   function btRelOffFit() {
     return Math.abs(btRel.scale - btRel.fitScale) > 0.002 || Math.abs(btRel.tx - btRel.fitTx) > 1 || Math.abs(btRel.ty - btRel.fitTy) > 1;
@@ -17578,12 +17724,25 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var vp = document.getElementById('btrViewport');
     if (!vp || !btRel.layout) return;
     var vw = vp.clientWidth || 390, vh = vp.clientHeight || 600;
-    var insetX = 16, top = 18, bottom = 92;
+    var insetX = 16, top = 48, bottom = 112;
     var availW = Math.max(40, vw - insetX * 2), availH = Math.max(40, vh - top - bottom);
     var s = btRelClampScale(Math.min(availW / btRel.layout.width, availH / btRel.layout.height, 1.15));
     btRel.fitScale = s;
     btRel.fitTx = insetX + (availW - btRel.layout.width * s) / 2;
     btRel.fitTy = top + (availH - btRel.layout.height * s) / 2;
+  }
+  function btRelZoomAt(factor, cx, cy) {
+    var vp = document.getElementById('btrViewport');
+    if (!vp) return;
+    if (cx === undefined || cy === undefined) { cx = vp.clientWidth / 2; cy = vp.clientHeight / 2; }
+    var old = btRel.scale, s = btRelClampScale(old * factor);
+    if (s === old) return;
+    btRel.tx = cx - (cx - btRel.tx) * (s / old);
+    btRel.ty = cy - (cy - btRel.ty) * (s / old);
+    btRel.scale = s;
+    btRel.viewMode = 'custom';
+    btRelApplyView();
+    btRelSaveViewport();
   }
   function btRelFit(save) {
     btRelComputeFit();
@@ -17723,6 +17882,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       if (subpage) subpage.classList.remove('is-rel-view');
       if (main) main.classList.remove('is-rel-view');
     }
+    btSyncAppSheetClass();
   }
   function btRelOpenSheet(ci) {
     if (!btRel.model || !btRel.model.connections[ci]) return;
@@ -17820,6 +17980,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
   }
   function btRelRunAction(action, el) {
     if (!action) return;
+    if (action === 'more-toggle') {
+      var moreMenu = document.getElementById('btrMoreMenu');
+      if (!moreMenu) return;
+      btRelSetMenu(moreMenu.hidden);
+      return;
+    }
+    var wasOpen = document.getElementById('btrMoreMenu');
+    if (wasOpen && !wasOpen.hidden) btRelSetMenu(false);
     if (action === 'back') { goBack(); return; }
     if (action === 'view-relation') { btRelSetMode('relation'); return; }
     if (action === 'view-list') { btRelSetMode('list'); return; }
@@ -17827,6 +17995,8 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     if (action === 'test-world') { pushPage(playScopeRoute(allScopeTokens(data.slices))); return; }
     if (action === 'trash') { pushPage(trashRoute()); return; }
     if (!btRel.active) return;
+    if (action === 'zoom-in') { btRelZoomAt(1.2); return; }
+    if (action === 'zoom-out') { btRelZoomAt(0.84); return; }
     if (action === 'fit') { btRelFit(true); return; }
     if (action === 'toggle-edit') {
       btRel.edit = !btRel.edit;
@@ -17859,92 +18029,27 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     var vp = document.getElementById('btrViewport');
     if (!vp || vp.getAttribute('data-btr-bound') === '1') return;
     vp.setAttribute('data-btr-bound', '1');
+    btBindViewportGestures(vp, btRel, {
+      active: function () { return btRel.active; },
+      exclude: '.btr-island, .btr-panel, .btr-sheet-wrap, .btm-menu',
+      cardSel: '.btr-node',
+      threshold: 6,
+      getScale: function () { return btRel.scale; }, setScale: function (v) { btRel.scale = v; },
+      getTx: function () { return btRel.tx; }, setTx: function (v) { btRel.tx = v; },
+      getTy: function () { return btRel.ty; }, setTy: function (v) { btRel.ty = v; },
+      clampScale: btRelClampScale,
+      applyView: btRelApplyView,
+      onMove: function () { btRel.viewMode = 'custom'; },
+      onDragEnd: function () { btRelSaveViewport(); },
+      onAllUp: function () { if (btRel.viewMode === 'custom') btRelSaveViewport(); }
+    });
     function localPoint(e) { var r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-    function pinchInfo() {
-      var ids = Object.keys(btRel.pointers);
-      if (ids.length < 2) return null;
-      var a = btRel.pointers[ids[0]], b = btRel.pointers[ids[1]];
-      var dx = a.x - b.x, dy = a.y - b.y;
-      return { dist: Math.max(1, Math.sqrt(dx * dx + dy * dy)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-    }
-    vp.addEventListener('pointerdown', function (e) {
-      if (!btRel.active) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target.closest && e.target.closest('button, .btr-node, .btr-label, .btr-itemtag, .btr-island, .btr-panel, .btr-sheet-wrap, [data-btr-conn], [data-btr-action]')) return;
-      var p = localPoint(e);
-      btRel.pointers[e.pointerId] = p;
-      try { vp.setPointerCapture(e.pointerId); } catch (_) { }
-      var ids = Object.keys(btRel.pointers);
-      if (ids.length === 1) {
-        btRel.drag = { id: e.pointerId, x: p.x, y: p.y, tx: btRel.tx, ty: btRel.ty, moved: false };
-        vp.classList.add('is-dragging');
-      } else if (ids.length === 2) {
-        btRel.drag = null;
-        vp.classList.remove('is-dragging');
-        var info = pinchInfo();
-        if (info) { info.scale = btRel.scale; info.tx = btRel.tx; info.ty = btRel.ty; btRel.pinch = info; }
-      }
-    });
-    vp.addEventListener('pointermove', function (e) {
-      if (!btRel.active || !btRel.pointers[e.pointerId]) return;
-      var p = localPoint(e);
-      btRel.pointers[e.pointerId] = p;
-      var ids = Object.keys(btRel.pointers);
-      if (ids.length >= 2 && btRel.pinch) {
-        var cur = pinchInfo(), pin = btRel.pinch;
-        if (!cur) return;
-        var s = btRelClampScale(pin.scale * cur.dist / pin.dist);
-        var wx = (pin.mid.x - pin.tx) / pin.scale, wy = (pin.mid.y - pin.ty) / pin.scale;
-        btRel.scale = s;
-        btRel.tx = cur.mid.x - wx * s;
-        btRel.ty = cur.mid.y - wy * s;
-        btRel.viewMode = 'custom';
-        btRelApplyView();
-      } else if (btRel.drag && btRel.drag.id === e.pointerId) {
-        var dx = p.x - btRel.drag.x, dy = p.y - btRel.drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 5) {
-          btRel.drag.moved = true;
-          btRel.viewMode = 'custom';
-        }
-        if (btRel.drag.moved) {
-          btRel.tx = btRel.drag.tx + dx;
-          btRel.ty = btRel.drag.ty + dy;
-          btRelApplyView();
-        }
-      }
-    });
-    function endPointer(e) {
-      if (!btRel.pointers[e.pointerId]) return;
-      delete btRel.pointers[e.pointerId];
-      var ids = Object.keys(btRel.pointers);
-      if (ids.length < 2) btRel.pinch = null;
-      if (btRel.drag && btRel.drag.id === e.pointerId) {
-        if (btRel.drag.moved) { btRel.suppressClickUntil = Date.now() + 280; btRelSaveViewport(); }
-        btRel.drag = null;
-        vp.classList.remove('is-dragging');
-      }
-      if (ids.length === 1) {
-        var rem = btRel.pointers[ids[0]];
-        btRel.drag = { id: Number(ids[0]), x: rem.x, y: rem.y, tx: btRel.tx, ty: btRel.ty, moved: true };
-        btRel.suppressClickUntil = Date.now() + 280;
-        btRelSaveViewport();
-      }
-    }
-    vp.addEventListener('pointerup', endPointer);
-    vp.addEventListener('pointercancel', endPointer);
     vp.addEventListener('wheel', function (e) {
       if (!btRel.active) return;
-      if (e.target.closest && e.target.closest('.btr-sheet-wrap, .btr-panel')) return;
+      if (e.target.closest && e.target.closest('.btr-sheet-wrap, .btr-panel, .btr-island, .btm-menu')) return;
       e.preventDefault();
       var p = localPoint(e);
-      var old = btRel.scale, s = btRelClampScale(old * Math.exp(-e.deltaY * 0.0015));
-      if (s === old) return;
-      btRel.tx = p.x - (p.x - btRel.tx) * (s / old);
-      btRel.ty = p.y - (p.y - btRel.ty) * (s / old);
-      btRel.scale = s;
-      btRel.viewMode = 'custom';
-      btRelApplyView();
-      btRelSaveViewport();
+      btRelZoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
     }, { passive: false });
   }
   function btRelOnResize() {
@@ -17965,6 +18070,7 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('[data-btr-action]') : null;
       if (!a || !a.closest('.bt-rel-page, .bt-rel-shell')) return;
+      if (Date.now() < btRel.suppressClickUntil && a.closest('#btrNodes, #btrLabels, #btrWires')) { e.preventDefault(); return; }
       e.preventDefault();
       btRelRunAction(a.getAttribute('data-btr-action') || '', a);
     });
@@ -17973,9 +18079,17 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
       var connEl = e.target && e.target.closest ? e.target.closest('[data-btr-conn]') : null;
       if (connEl && connEl.closest('.bt-rel-page')) {
         e.preventDefault();
+        if (Date.now() < btRel.suppressClickUntil) return;
         btRelOpenSheet(Number(connEl.getAttribute('data-btr-conn')));
         return;
       }
+    });
+    document.addEventListener('click', function (e) {
+      if (!btRel.active) return;
+      var menu = document.getElementById('btrMoreMenu');
+      if (!menu || menu.hidden) return;
+      if (e.target && e.target.closest && e.target.closest('.btm-more-wrap')) return;
+      btRelSetMenu(false);
     });
     document.addEventListener('click', function (e) {
       if (!btRel.active) return;
@@ -17996,6 +18110,14 @@ html[data-eden-view="clay"] .play-state-use:active { background: #93401f; border
     document.addEventListener('keydown', function (e) {
       if (!btRel.active) return;
       if (e.key === 'Escape') {
+        var moreMenu = document.getElementById('btrMoreMenu');
+        if (moreMenu && !moreMenu.hidden) {
+          e.preventDefault();
+          btRelSetMenu(false);
+          var moreBtn = document.getElementById('btrMoreBtn');
+          if (moreBtn) { try { moreBtn.focus({ preventScroll: true }); } catch (_) { } }
+          return;
+        }
         if (btRel.sheet) { e.preventDefault(); btRelCloseSheet(); return; }
         if (btRel.edit) {
           e.preventDefault();
